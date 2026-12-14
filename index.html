@@ -568,7 +568,7 @@ h1{margin:0 0 4px;font-size:30px}
 .mycard small{font-size:9px;font-weight:700;color:#8a6b2f;text-transform:uppercase;letter-spacing:.05em}
 button.mycard{cursor:pointer;justify-content:flex-start}
 button.mycard:hover{transform:translateY(-3px)}
-button.mycard[aria-pressed=true]{box-shadow:0 0 0 3px #4ade80,0 6px 14px #000a}
+button.mycard[aria-pressed=true]{color:#2b2118;box-shadow:0 0 0 3px #4ade80,0 6px 14px #000a}
 button.mycard:disabled{opacity:.45;cursor:default;transform:none}
 #myrefute{z-index:15!important}
 #mysheet,#myrefute,#myhelp{position:fixed;inset:0;z-index:12;background:#04070fcc;display:flex;align-items:center;justify-content:center;padding:12px}
@@ -2303,7 +2303,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2414d792b6'; // replaced when the page is built
+const BUILD='5aa65921a5'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4399,7 +4399,7 @@ function draw(before){
   $('myplayers').replaceChildren(...v.seats.map(s=>{
     const li=el('li'),pic=el('canvas'),who=el('span','who'),p=person(s.id);pic.width=52;pic.height=68;figurine(pic.getContext('2d'),s.suspect,26,67,66);
     li.classList.toggle('act',v.turn===s.id);li.classList.toggle('out',s.out);
-    const nm=el('strong','',s.id===v.me?p.n+' (you)':p.n);nm.style.color=p.col;who.append(nm,el('br'),el('small','',v.names.s[s.suspect]+(s.out?' · accused wrongly':s.away?' · away':'')));
+    const nm=el('strong','',s.id===v.me?p.n+' (you)':p.n);nm.style.color=`color-mix(in srgb, ${p.col} 62%, white)`;who.append(nm,el('br'),el('small','',v.names.s[s.suspect]+(s.out?' · accused wrongly':s.away?' · away':'')));
     li.append(pic,who);if(v.stage!=='waiting')li.append(el('small','',s.cards+' cards'));return li;
   }));
   // choosing who to play
@@ -4421,7 +4421,7 @@ function draw(before){
   else if(rolling)text=`${nameOf(v.roller)} ${v.roller===v.me?'roll':'rolls'} the dice…`;
   else if(sug){
     text=`${nameOf(sug.by)} ${sug.by===v.me?'suggest':'suggests'}: ${sentence(sug)}.`;
-    if(sug.passed?.length){const none=sug.passed.map(nameOf);text+=`\n${none.join(' and ')} ${none.length>1||none[0]==='You'?'have':'has'} none of these.`}
+    if(sug.passed?.length){const none=sug.passed.map(id=>id===v.me?'you':nameOf(id));if(none[0]==='you')none[0]='You';text+=`\n${none.length>2?none.slice(0,-1).join(', ')+' and '+none.at(-1):none.join(' and ')} ${none.length>1||none[0]==='You'?'have':'has'} none of these.`}
     if(sug.refuter)text+=`\n${sug.refuter===v.me?'You must show a card.':nameOf(sug.refuter)+' is choosing a card to show…'}`;
     else if(sug.none)text+='\nNobody can disprove it!';
     else text+=`\n${nameOf(sug.shower)} showed ${nameOf(sug.by)==='You'?'you':nameOf(sug.by)} a card.`;
@@ -4429,12 +4429,14 @@ function draw(before){
     text=v.phase==='start'?(v.maySuggest?'You were brought here: suggest right away, or roll and move on.':'Your turn.'):
       v.phase==='move'?`You rolled ${v.dice[0]+v.dice[1]}: click a green square or room.`:v.phase==='suggest'?'You are in the room. Make a suggestion?':'Your turn is nearly over.';
   }else text=v.phase==='move'?`${turnName} rolled ${v.dice[0]+v.dice[1]}…`:`It is ${turnName}’s turn.`;
+  // a wrong accusation earns a private look in the envelope
+  if(play&&v.solution)text+=`\nOnly you can see this: it was ${sentence({s:v.solution[0],w:v.solution[1],r:v.solution[2]})}.`;
   set($('mybanner'),text);
   set($('mystat'),!mine?'You are watching.':play&&mine.out?'You accused wrongly; keep showing cards.':play&&v.turn===v.me?'Your turn':'');
   // a card shown in secret
   const sk=v.card&&sug?v.turnNo+v.card+sug.shower:'';
   if(sk!==seenKey){seenKey=sk;$('myseen').hidden=!v.card;
-    if(v.card){$('myseen').replaceChildren(card(v.card),el('b','',sug.by===v.me?`${person(sug.shower).n} showed you this.`:`You showed ${person(sug.by).n} this.`));tone(520,.15,.07);tone(780,.2,.06,.1)}}
+    if(v.card){$('myseen').replaceChildren(card(v.card),el('b','',sug.by===v.me?'Only you can see this card.':'This is the card you showed.'));tone(520,.15,.07);tone(780,.2,.06,.1)}}
   const host=window.may('games'),quietNow=myTurn&&!rolling;
   $('mysit').hidden=!!mine||play;$('mysit').disabled=v.seats.length>=6;
   $('mystart').hidden=!(mine&&!play&&v.seats.length>=2&&host);set($('mystart'),v.stage==='over'?'New case':'Start the case');
