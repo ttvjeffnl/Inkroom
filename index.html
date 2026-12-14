@@ -553,7 +553,7 @@ h1{margin:0 0 4px;font-size:30px}
 #mybanner{font-weight:800;font-size:17px;min-height:24px;white-space:pre-line}
 #myacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 #myacts button{font-weight:800;border-radius:999px;padding:9px 18px}
-#myacts button[hidden],#mysheet[hidden],#myrefute[hidden],#myseen[hidden],#mychoose[hidden]{display:none}
+#myacts button[hidden],#mysheet[hidden],#myhelp[hidden],#myrefute[hidden],#myseen[hidden],#mychoose[hidden]{display:none}
 #myaccuse{background:#6b2630}
 #myplayers{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 #myplayers li{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;border:2px solid transparent;font-size:14px}
@@ -570,7 +570,8 @@ button.mycard{cursor:pointer;justify-content:flex-start}
 button.mycard:hover{transform:translateY(-3px)}
 button.mycard[aria-pressed=true]{box-shadow:0 0 0 3px #4ade80,0 6px 14px #000a}
 button.mycard:disabled{opacity:.45;cursor:default;transform:none}
-#mysheet,#myrefute{position:fixed;inset:0;z-index:12;background:#04070fcc;display:flex;align-items:center;justify-content:center;padding:12px}
+#myrefute{z-index:15!important}
+#mysheet,#myrefute,#myhelp{position:fixed;inset:0;z-index:12;background:#04070fcc;display:flex;align-items:center;justify-content:center;padding:12px}
 .mymodal{background:#13182c;border:2px solid #d8b46a;border-radius:16px;padding:14px 16px;max-width:560px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
 .mymodal h3{margin:0}
 .mymodal .myrow{justify-content:center}
@@ -585,6 +586,24 @@ button.mycard:disabled{opacity:.45;cursor:default;transform:none}
 #mynotes tr.gone td.n{text-decoration:line-through;opacity:.55}
 #mylog{list-style:none;margin:6px 0 0;padding:0;max-height:220px;overflow:auto;font-size:13px}
 #mymsg{margin:6px 0 0;color:#ffb4a8}#mymsg:empty{display:none}
+#myhelp{z-index:14}
+#myhelp .mymodal{width:min(640px,100%);max-width:640px;height:min(760px,94vh);overflow:hidden}
+.hhead{display:flex;align-items:center;gap:12px}.hhead h3{flex:1;color:#f6e7c1;font-size:21px}.hhead span{color:#9fb0a8;font-size:13px}
+#myhelpbody{flex:1;overflow:auto;font-size:15px;line-height:1.5;padding-right:4px}
+#myhelpbody p{margin:0 0 10px}#myhelpbody ul,#myhelpbody ol{margin:0 0 10px;padding-left:22px}#myhelpbody li{margin-bottom:6px}
+#myhelpbody figure{margin:6px 0 14px;text-align:center}#myhelpbody figcaption{font-size:13px;color:#cbb98a;margin-top:6px}
+#myhelpbody .myrow{justify-content:center}
+.hboard{width:100%;border-radius:10px;display:block;margin:0 auto}.hdice{width:170px}
+.hnote{border-left:4px solid #d8b46a;background:#d8b46a1c;border-radius:6px;padding:8px 12px;font-size:14px}
+.hbtn{display:inline-block;border-radius:999px;padding:0 10px;font-size:13px;font-weight:800;background:#2a3340;border:1px solid #ffffff33;white-space:nowrap}
+.hbtn.go{background:#f2b84b;color:#1c1305}.hbtn.red{background:#6b2630}
+.hnotes,.hcompare{border-collapse:collapse;margin:0 auto}
+.hnotes th,.hnotes td,.hcompare th,.hcompare td{border:1px solid #ffffff2a;padding:4px 12px;text-align:center}
+.hnotes td.n,.hcompare th{text-align:left}.hnotes td{font-weight:800}
+.hnotes td.y{background:#1d6b4966;color:#8ff0b8}.hnotes td.no{color:#ff9d8f}.hnotes td.q{color:#ffd54a}
+#myhelpdots{display:flex;gap:7px;justify-content:center}
+#myhelpdots button{width:11px;height:11px;min-width:0;padding:0;border-radius:50%;border:0;background:#ffffff33}
+#myhelpdots button[aria-current=true]{background:#f2b84b}
 </style>
 <section id="mystery_game" hidden>
   <div id="mybar">
@@ -593,6 +612,7 @@ button.mycard:disabled{opacity:.45;cursor:default;transform:none}
     <span class="info" id="myinfo"></span>
     <span class="gap"></span>
     <span class="info" id="mystat" role="status"></span>
+    <button id="myhow" type="button">❓ How to play</button>
   </div>
   <div id="mywrap">
     <div>
@@ -619,11 +639,16 @@ button.mycard:disabled{opacity:.45;cursor:default;transform:none}
       <div class="mybox" id="mynotes"><h4>Detective's notebook</h4><div id="mygrid"></div></div>
       <details class="mybox"><summary>What happened, and the rules</summary>
         <ul id="mylog"></ul>
-        <p>One suspect, one weapon and one room card are hidden in the envelope; everyone else's cards are dealt out. On your turn, roll two dice and move that many squares (no diagonals, not through another piece), or take a hidden passage between far rooms. Entering a room ends the move, and there you may suggest a suspect and a weapon for that room. The others, in turn, must show you one matching card if they have one. If a suggestion carried your piece into a room, you may suggest there on your turn without moving. When you are sure, accuse: you only get one try, and if you are wrong you can no longer win but still show cards.</p></details>
+        <p>One suspect, one weapon and one room card are hidden in the envelope; everyone else's cards are dealt out. On your turn, roll two dice and move up to that many squares (no diagonals, not through another piece), or take a hidden passage between far rooms. Entering a room ends the move, and there you may suggest a suspect and a weapon for that room. The others, in turn, must show you one matching card if they have one. If a suggestion carried your piece into a room, you may suggest there on your turn without moving. When you are sure, accuse: you only get one try, and if you are wrong you can no longer win but still show cards.</p></details>
     </div>
   </div>
   <div id="mysheet" hidden><div class="mymodal"><h3 id="mysheettitle"></h3><div id="mysheetbody"></div>
     <div class="btns"><button type="button" id="mycancel">Cancel</button><button type="button" id="myok" class="primary">OK</button></div></div></div>
+  <div id="myhelp" role="dialog" aria-labelledby="myhelptitle" hidden><div class="mymodal">
+    <div class="hhead"><h3 id="myhelptitle"></h3><span id="myhelpnum"></span><button type="button" id="myhelpx" aria-label="Close">✕</button></div>
+    <div id="myhelpbody"></div>
+    <div id="myhelpdots"></div>
+    <div class="btns"><button type="button" id="myhelpprev">← Back</button><button type="button" id="myhelpnext" class="primary">Next →</button></div></div></div>
   <div id="myrefute" hidden><div class="mymodal"><h3 id="myrefutetitle"></h3><div class="myrow" id="myrefutecards"></div></div></div>
 </section>
 <style>
@@ -2278,7 +2303,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='50cbde689f'; // replaced when the page is built
+const BUILD='2414d792b6'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4365,7 +4390,7 @@ function notes(){
 /* ---- showing the table ---- */
 let handKey='',refuteKey='',sheet=null;
 const said=t=>{const at=t.indexOf('|'),id=t.slice(0,at),what=t.slice(at+1);if(!id)return what;
-  return nameOf(id)+' '+(id!==view.me?what:what.startsWith('is ')?'are '+what.slice(3):what.replace(/^(\w+)s\b/,'$1'))};
+  return nameOf(id)+' '+(id!==view.me?what:what.startsWith('is ')?'are '+what.slice(3):what.startsWith('has ')?'have '+what.slice(4):what.replace(/^(\w+)s\b/,'$1'))};
 const sentence=s=>`${view.names.s[s.s]} with the ${view.names.w[s.w].toLowerCase()} in the ${view.names.r[s.r]}`;
 function draw(before){
   if(!open_||!view)return;
@@ -4396,6 +4421,7 @@ function draw(before){
   else if(rolling)text=`${nameOf(v.roller)} ${v.roller===v.me?'roll':'rolls'} the dice…`;
   else if(sug){
     text=`${nameOf(sug.by)} ${sug.by===v.me?'suggest':'suggests'}: ${sentence(sug)}.`;
+    if(sug.passed?.length){const none=sug.passed.map(nameOf);text+=`\n${none.join(' and ')} ${none.length>1||none[0]==='You'?'have':'has'} none of these.`}
     if(sug.refuter)text+=`\n${sug.refuter===v.me?'You must show a card.':nameOf(sug.refuter)+' is choosing a card to show…'}`;
     else if(sug.none)text+='\nNobody can disprove it!';
     else text+=`\n${nameOf(sug.shower)} showed ${nameOf(sug.by)==='You'?'you':nameOf(sug.by)} a card.`;
@@ -4482,6 +4508,130 @@ async function watch(stop){
   }
 }
 
+/* ---- how to play: pages drawn with the game's own board, pieces and cards ---- */
+const h=(tag,cls,...kids)=>{const d=el(tag,cls);d.append(...kids.filter(k=>k!==null&&k!==undefined));return d};
+const P=(...kids)=>h('p','',...kids),B=t=>el('b','',t),note=(...kids)=>h('div','hnote',...kids);
+const list=(...items)=>h('ul','',...items.map(i=>h('li','',...[].concat(i))));
+const figure=(pic,caption)=>h('figure','',pic,el('figcaption','',caption));
+const cards=(...codes)=>h('div','myrow',...codes.map(c=>card(c)));
+const fake=(text,cls)=>el('span','hbtn '+(cls||''),text);
+// a piece of the real board, "cells" squares from (x, y), drawn with squares of side s
+function boardShot(x0,y0,w,hh,s,extra){
+  const keep=cell;cell=s;const full=drawBase();cell=keep;
+  const x=full.getContext('2d'),dpr=full.width/((view.layout.w+2)*s);
+  extra?.(x,s,(cx,cy)=>[(cx+1)*s,(cy+1)*s]);
+  const c=el('canvas','hboard');c.width=Math.round(w*s*dpr);c.height=Math.round(hh*s*dpr);
+  c.getContext('2d').drawImage(full,x0*s*dpr,y0*s*dpr,w*s*dpr,hh*s*dpr,0,0,c.width,c.height);c.style.maxWidth=Math.round(w*s)+'px';return c;
+}
+const badge=(x,s,cx,cy,n)=>{disc(x,(cx+1)*s,(cy+1)*s,s*.75,'#fff');disc(x,(cx+1)*s,(cy+1)*s,s*.62,'#c0392b');x.fillStyle='#fff';x.font=`900 ${s*.85}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(n,(cx+1)*s,(cy+1)*s+1)};
+function dicePic(a,b){
+  const c=el('canvas','hdice'),x=c.getContext('2d');c.width=230;c.height=100;
+  [[a,10,'#1c1a22'],[b,120,'#9b1c2c']].forEach(([n,left,pip])=>{rr(x,left,10,80,80,14);x.fillStyle='#f4eede';x.fill();for(const [i,j] of PIPS[n])disc(x,left+40+i*22,50+j*22,8,pip)});
+  return c;
+}
+function sampleNotes(rows){
+  const t=el('table','hnotes'),head=el('tr');head.append(el('th','',''),el('th','','You'),el('th','','Alex'),el('th','','Kim'));t.append(head);
+  for(const [name,...marks] of rows){const tr=el('tr');tr.append(el('td','n',name));for(const m of marks)tr.append(el('td',m==='✓'?'y':m==='✗'?'no':'q',m));t.append(tr)}
+  return t;
+}
+const PAGES=[
+['The goal',()=>[
+  P('Someone has been found dead aboard the ship Meridian. Three cards are hidden in the ',B('Case File'),' envelope: ',B('who'),' did it, ',B('with what'),', and ',B('where'),'. Nobody has seen them.'),
+  figure(cards('s1','w0','r4'),'An example answer: Dr. Harrow, with the fire axe, in the Galley. In a real game it is a secret.'),
+  P('Be the first to work out all three, then say so. You do it by finding out which cards other people are holding: a card someone holds ',B('cannot'),' be in the envelope.'),
+  note('There are 21 cards: 6 suspects, 6 weapons and 9 rooms. One of each goes in the envelope.')]],
+['The ship',()=>[
+  figure(boardShot(0,0,27,19,17,(x,s)=>{badge(x,s,4.2,1.6,1);badge(x,s,4,4,2);badge(x,s,17,8,3);badge(x,s,1.3,3.5,4);badge(x,s,15,6.6,5);badge(x,s,17.9,0.5,6)}),'The whole board.'),
+  h('ol','',...[
+    [B('Rooms'),': nine of them. You can only make a guess from inside a room.'],
+    [B('Doorways'),': the pale strips. The only way in or out of a room on foot.'],
+    [B('Deck squares'),': where you walk.'],
+    [B('Hidden passages'),': the round hatch in four of the rooms. It leads to the room named beside it.'],
+    [B('Case File'),': the envelope with the answer. Nobody walks here.'],
+    [B('Coloured rings'),': where each suspect starts.']].map(i=>h('li','',...i)))]],
+['Setting up',()=>[
+  list([B('Sit down'),' at the table. Up to six can play, and it is best with three or more.'],
+    ['Pick who you play under ',B('Play as'),'. Your piece has that colour.'],
+    ['Press ',fake('Start the case','go'),'. The game hides the three answer cards and deals all the others out.']),
+  figure(h('div','myrow',...[0,1,2,3,4,5].map(k=>card('s'+k))),'The six suspects. All six pieces stand on the board, even with fewer players.'),
+  P('Your cards appear under ',B('Your cards'),'. Only you can see them. None of them can be in the envelope, so your notebook crosses them off for you.'),
+  note('With 4 or 5 players, some people get one card more than others. That is normal.')]],
+['Your turn: moving',()=>[
+  P('Turns go in the order of the list under ',B('Aboard'),'. Press ',fake('Roll the dice','go'),' and both dice are thrown.'),
+  figure(dicePic(3,1),'3 + 1 = 4: you may move up to 4 squares.'),
+  figure(boardShot(0,3,15,11,26,(x,s,at)=>{
+    const L=view.layout,deck=(i,j)=>j>=0&&j<L.h&&i>=L.hull[j][0]&&i<=L.hull[j][1]&&![...L.rooms,L.well].some(([a,b,w,q])=>i>=a&&i<a+w&&j>=b&&j<b+q);
+    let edge=[[5,7]];const seen=new Set(['5,7']),rooms=new Set();
+    for(let n=0;n<=4&&edge.length;n++){const next=[];for(const [i,j] of edge){
+      if(n>0){const [px,py]=at(i,j);rr(x,px+2,py+2,s-4,s-4,s*.2);x.fillStyle='#4ade80b0';x.fill()}
+      if(n<4){for(const d of L.doors)if(d[3]===i&&d[4]===j)rooms.add(d[0]);
+        for(const [u,v] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])if(deck(u,v)&&!seen.has(u+','+v)){seen.add(u+','+v);next.push([u,v])}}}edge=next}
+    for(const k of rooms){const [rx,ry,rw,rh]=L.rooms[k],[px,py]=at(rx,ry);rr(x,px+2,py+2,rw*s-4,rh*s-4,s*.2);x.strokeStyle='#4ade80';x.lineWidth=s*.18;x.stroke()}
+    const [px,py]=at(5.5,7.85);figurine(x,0,px,py,s*1.8);
+  }),'Green shows where the Captain can go with a 4. Click a green square or a green room.'),
+  list('You may move fewer squares than you rolled.','Up, down, left and right only, never diagonally.','You cannot pass through or stop on another piece.')]],
+['Rooms and passages',()=>[
+  list([B('Getting in:'),' you do not need the exact number. Once you step through a doorway, you stop.'],
+    [B('Getting out:'),' on a later turn, roll and leave by any doorway that no piece is blocking. You cannot go back into the same room on that turn.'],
+    [B('Hidden passage:'),' if your turn starts in a room with a hatch, press ',fake('Passage to the …'),' instead of rolling.'],
+    [B('Brought in:'),' if somebody’s guess pulled your piece into a room, on your turn you may ',fake('Make a suggestion','go'),' right there without rolling, or roll and leave.']),
+  figure(boardShot(0,0,11,8,30),'The Radio Room has a hatch that leads straight to the Infirmary, at the other end of the ship.')]],
+['Making a suggestion',()=>[
+  P('When you get into a room, press ',fake('Make a suggestion','go'),'. Pick a suspect and a weapon. The room is always the one you are standing in. You get ',B('one suggestion per turn'),'.'),
+  figure(boardShot(7,6,7,7,38,(x,s,at)=>{
+    const [a,b]=at(8.6,10.8),[c,d]=at(10.4,10.8);figurine(x,0,a,b,s*1.8);figurine(x,1,c,d,s*1.8);const [e,f]=at(11.3,7.7);disc(x,e,f,s*.5,'#f4ecd8');weapon(x,0,e,f,s*.8)}),'The named suspect and weapon are moved into your room.'),
+  P('Example: Sam is in the Galley and says:'),
+  figure(cards('s1','w0','r4'),'“Dr. Harrow, with the fire axe, in the Galley.”'),
+  note('It costs the suspect nothing: whoever plays them simply starts their next turn from that room.')]],
+['Answering a suggestion',()=>[
+  P('The others are asked one at a time, in turn order, starting with the player after you.'),
+  h('ol','',h('li','',B('Alex'),' has none of the three. The game says so to everyone.'),
+    h('li','',B('Kim'),' holds Dr. Harrow and the Galley. Kim ',B('must'),' show one, and chooses which.'),
+    h('li','','Sam alone sees the card. Everyone else only sees that Kim showed ',B('a'),' card.'),
+    h('li','','The asking stops there, even if someone further along has another of the three.')),
+  figure(cards('s1'),'What Sam is shown.'),
+  P('When it is your turn to show, a window opens with the cards you can pick. You have 45 seconds.'),
+  note('If nobody can show anything, those cards are in the envelope, or the one asking holds them.')]],
+['Your notebook',()=>[
+  P(B('This is how you win.'),' Tap a box to change it: ',B('✗'),' they do not have it, ',B('✓'),' they do, ',B('?'),' not sure, tap again to clear.'),
+  figure(sampleNotes([['Dr. Harrow','✗','✗','✓'],['Fire axe','✗','✗','?'],['Galley','✗','✗','?']]),'Sam’s notebook after the example.'),
+  list(['Kim showed Dr. Harrow: ',B('✓'),' under Kim. (The game marks this one for you.)'],
+    ['Alex had none of the three: put ',B('✗'),' under Alex for all three.'],
+    ['Kim might still have the fire axe or the Galley: ',B('?'),'.']),
+  P('A row with ✗ for everybody, you included, is in the envelope.')]],
+['What to watch',()=>[
+  list([B('Who had nothing.'),' The message at the side names them. That is three ✗ marks for free.'],
+    [B('Other people’s guesses.'),' If Kim shows Alex a card, Kim holds at least one of those three. If you can already rule out two, it is the third.'],
+    [B('What people keep asking.'),' A player who keeps naming the same weapon may hold it, or may be close to the answer.'],
+    [B('Bluffing.'),' Name a card you hold yourself. Then whatever you are shown is about the other two, and others are misled.'],
+    [B('How many cards'),' each player holds is under their name. Once you know all of them, everything else in their column is ✗.'])]],
+['Accusing and winning',()=>[
+  P('When you are sure of all three, press ',fake('Accuse…','red'),' on your turn. You do ',B('not'),' need to be in that room. Press Accuse twice to confirm.'),
+  figure(cards('s1','w0','r4'),'“I accuse Dr. Harrow, with the fire axe, in the Galley.”'),
+  list([B('All three right:'),' you win, and the cards are shown to everyone.'],
+    [B('Even one wrong:'),' only you get to know the answer. You cannot win or move any more, but you still show cards when asked.'],
+    'If your piece was blocking a doorway, it is moved into that room.'),
+  h('table','hcompare',h('tr','',el('th',''),el('th','','Suggestion'),el('th','','Accusation')),
+    ...[['Purpose','Find things out','Win the game'],['Room','The one you are in','Any room'],['How often','Once a turn','Once a game'],['If wrong','Nothing bad','You cannot win']].map(r=>h('tr','',...r.map((t,i)=>el(i?'td':'th','',t)))))]]];
+let page=0;
+function showHelp(n){
+  if(!view)return;
+  page=Math.max(0,Math.min(PAGES.length-1,n));
+  $('myhelp').hidden=false;set($('myhelptitle'),PAGES[page][0]);set($('myhelpnum'),`${page+1} of ${PAGES.length}`);
+  $('myhelpbody').replaceChildren(...PAGES[page][1]());$('myhelpbody').scrollTop=0;
+  $('myhelpprev').disabled=page===0;set($('myhelpnext'),page===PAGES.length-1?'Done':'Next →');
+  $('myhelpdots').replaceChildren(...PAGES.map(([title],i)=>{const b=el('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.ariaCurrent=String(i===page);b.onclick=()=>showHelp(i);return b}));
+}
+const hideHelp=()=>$('myhelp').hidden=true;
+$('myhow').onclick=()=>showHelp(0);
+$('myhelpx').onclick=hideHelp;
+$('myhelpprev').onclick=()=>showHelp(page-1);
+$('myhelpnext').onclick=()=>page===PAGES.length-1?hideHelp():showHelp(page+1);
+addEventListener('keydown',e=>{
+  if(!open_||$('myhelp').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(e.key==='Escape')hideHelp();else if(e.key==='ArrowRight')showHelp(page+1);else if(e.key==='ArrowLeft')showHelp(page-1);
+});
+
 /* ---- in and out ---- */
 window.mysteryGame={
   info(){
@@ -4492,7 +4642,7 @@ window.mysteryGame={
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;base=null;shown=[];walk=null;dice=null;handKey='';refuteKey='';seenKey='';notesKey='';markKey='';heard=-1;rolls=-1;movedN=-1;leaving=0;
   for(const id of ['myplayers','myhand','mylog','mypicks'])$(id).replaceChildren();$('mypicks').dataset.key='';$('mylog').dataset.key='';set($('mymsg'),'');set($('myback'),'← Menu');
-  $('myseen').hidden=true;$('myrefute').hidden=true;closeSheet();
+  $('myseen').hidden=true;$('myrefute').hidden=true;closeSheet();hideHelp();
   $('home').hidden=true;$('mystery_game').hidden=false;
   room.presence({t:'mystery',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stop=poll;
