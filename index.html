@@ -58,7 +58,7 @@ h1{margin:0 0 4px;font-size:30px}
 </main>
 <main id="home" hidden>
   <h1>Inkroom</h1>
-  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
+  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
@@ -88,6 +88,8 @@ h1{margin:0 0 4px;font-size:30px}
 #players{position:absolute;right:8px;top:110px;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;background:var(--panel);border:1px solid #3b4d48;border-radius:10px;padding:4px 10px}
 #show{padding:8px}
 #players .roster .nm{flex:none;max-width:140px}
+#pscore{border-top:1px solid #3b4d48;margin-top:6px;padding:6px 0 2px;font-size:14px}
+#pscore div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 #players .roster small{white-space:normal;text-align:right;line-height:1.2}
 #picked:not(:empty){background:#000a;padding:8px 10px;border-radius:8px}
 #win{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:#231a05;padding:14px 22px;border-radius:12px;font-weight:700;text-align:center}
@@ -164,6 +166,8 @@ h1{margin:0 0 4px;font-size:30px}
 #dclock{height:8px;background:#22302d;border-radius:4px;margin-top:8px;overflow:hidden}
 #dclock[hidden]{display:none}
 #dclock i{display:block;height:100%;background:var(--accent);transition:width .5s linear}
+#dpick,#dwords{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#dpick{margin-top:10px}#dpick[hidden]{display:none}
+#dwords button{font-size:18px;padding:10px 18px}#dother:disabled{opacity:.5}
 #dword{font-weight:700;font-size:20px;letter-spacing:1px;white-space:pre}
 #dmain{display:grid;grid-template-columns:1fr 270px;gap:10px;margin-top:10px}
 @media(max-width:800px){#dmain{grid-template-columns:1fr}}
@@ -188,8 +192,6 @@ h1{margin:0 0 4px;font-size:30px}
     <span id="dword"></span>
     <span id="dtime"></span>
     <span id="dstat" role="status"></span>
-    <button id="dother" hidden>Another word</button>
-    <button id="dgo" hidden>Start drawing</button>
     <button id="dnext" class="primary" hidden></button>
     <button id="dend" hidden>End game</button>
   </div>
@@ -199,6 +201,7 @@ h1{margin:0 0 4px;font-size:30px}
     <label>Guessing time <input id="dsecs" type="number" min="15" max="600" step="5" value="80"> seconds</label>
     <label>Turns each <input id="dturns" type="number" min="1" max="10" value="2"></label>
   </div>
+  <div id="dpick" hidden><span id="dwords"></span><button id="dother" type="button">3 new words (once)</button></div>
   <form id="downform" hidden><input id="dcustom" maxlength="30" autocomplete="off" placeholder="Type your secret word or phrase"><button class="primary">Start drawing</button></form>
   <div id="dmain">
     <div id="dleft">
@@ -213,10 +216,77 @@ h1{margin:0 0 4px;font-size:30px}
   </div>
 </section>
 <style>
+#cards_game{max-width:1200px;margin:0 auto;padding:10px}
+#cbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#cturn{color:#9fb0a8}
+#ctime{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#cnext:disabled,#cplay:disabled{opacity:.5;cursor:default}
+#csettings{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+#csettings input{width:80px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid #3b4d48;border-radius:8px;padding:5px 8px}
+#cmain{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px;margin-top:10px;align-items:start}
+@media(max-width:800px){#cmain{grid-template-columns:minmax(0,1fr)}}
+#cq{background:#111;color:#fff;border:1px solid #555;border-radius:14px;padding:20px 22px;font-size:22px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#ctable,#chand{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.fcard{position:relative;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:8px;text-align:left;background:#f4f1ea;color:#161616;border:3px solid transparent;border-radius:12px;padding:12px;font-size:15px;line-height:1.3;overflow-wrap:anywhere;opacity:1}
+.fcard:not(:disabled):hover{border-color:var(--accent)}
+.fcard:disabled{cursor:default;opacity:1;color:#161616}
+.fcard.on,.fcard.won{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.fcard.back{background:#2c3b37;color:#9fb0a8;font-size:34px;align-items:center;justify-content:center}
+.fcard.back:disabled{color:#9fb0a8}
+.fcard small{font-weight:700;color:#555}
+#cplay{margin-top:12px;font-size:17px;padding:10px 22px}
+#cscores{background:var(--panel);border-radius:10px;padding:8px 10px;margin:0;list-style:none}
+</style>
+<section id="cards_game" hidden>
+  <div id="cbar">
+    <button id="cback" type="button">← Menu</button>
+    <span id="cturn"></span>
+    <span id="ctime"></span>
+    <span id="cstat" role="status"></span>
+    <button id="cnext" type="button" class="primary" hidden></button>
+    <button id="cend" type="button" hidden>End game</button>
+  </div>
+  <div id="csettings" hidden>
+    <label>Points to win <input id="cgoal" type="number" min="1" max="30" value="7"></label>
+    <label>Time to play a card <input id="csecs" type="number" min="20" max="600" step="10" value="90"> seconds</label>
+  </div>
+  <div id="cmain">
+    <div>
+      <div id="cq">Fill the Blank</div>
+      <div id="ctable" aria-label="Cards played"></div>
+      <div id="chand" aria-label="Your cards"></div>
+      <button id="cplay" type="button" class="primary" hidden></button>
+    </div>
+    <ul id="cscores" aria-label="Scores"></ul>
+  </div>
+</section>
+<style>
 #studio{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 #smenu,#sbar,#sopts{display:flex;align-items:center;padding:2px 8px;font-size:14px;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin}
 #smenu{height:34px;gap:6px}
 #sbar{height:32px;gap:2px;border-top:1px solid #3b4d48}
+#sopts input.num{width:64px;font:inherit;color:inherit;background:#1e1e21;border:1px solid #55555c;border-radius:3px;padding:1px 4px}
+#sopts input.bigs{width:100px}
+#rwin .rbar{padding:6px;display:flex;gap:6px}
+#rwin .rbox{position:relative;resize:both;overflow:hidden;width:320px;height:260px;min-width:170px;min-height:120px;max-width:80vw;max-height:70vh;background:#1b1b1d}
+#rcv{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#rnone{position:absolute;inset:0;margin:0;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:12px;font-size:13px;color:#bbb;pointer-events:none}
+#rnone[hidden]{display:none}
+#settings{position:fixed;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 20px));height:min(600px,calc(100vh - 40px));display:flex;flex-direction:column;background:#2b2b2e;color:#eee;border:1px solid #5a5a62;border-radius:10px;box-shadow:0 20px 60px #000c}
+#settings[hidden]{display:none}
+.sethead{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #47474d}
+.sethead span{flex:1}
+.sethead [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#setbody{overflow:auto;padding:12px 16px;display:grid;gap:6px;align-content:start}
+#setbody.keys{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 22px}
+#setbody h4{margin:10px 0 6px;color:var(--accent);font-size:14px}
+#setbody label{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;margin:6px 0;max-width:520px}
+#setbody select{font:inherit;color:inherit;background:#1e1e21;border:1px solid #55555c;border-radius:4px;padding:4px 6px}
+.krow{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:3px 0;border-bottom:1px solid #3a3a40;font-size:13px}
+.krow kbd,.krow button{font:600 12px/1.4 ui-monospace,monospace;background:#1e1e21;border:1px solid #55555c;border-radius:4px;padding:2px 7px;color:#eee;text-align:right}
+.krow button{min-width:44px;text-align:center;cursor:pointer}.krow button:hover{border-color:var(--accent)}
+.knote{grid-column:1/-1;font-size:13px;color:#bbb}
+#setwins{justify-self:start;margin-top:12px}
 #sopts{min-height:40px;gap:4px 12px;flex-wrap:wrap;overflow:visible}
 #smenu>*,#sbar>*,#sopts>*{flex:none;white-space:nowrap}
 #smenus{display:flex}
@@ -247,7 +317,7 @@ h1{margin:0 0 4px;font-size:30px}
 #fzin{width:62px;text-align:right;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:4px}
 #fzoom{width:130px;padding:0}
 @media(max-width:600px){#fzoom,#ffit{display:none}#sfoot{gap:6px}}
-#rtop,#rleft{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+#rtop,#rleft{position:absolute;left:0;top:0;z-index:2}
 #rtop{width:100%;height:18px}#rleft{width:18px;height:100%}
 #rtop[hidden],#rleft[hidden],#rcorner[hidden]{display:none}
 #rcorner{position:absolute;left:0;top:0;width:18px;height:18px;z-index:3;background:#2b2b2f}
@@ -388,6 +458,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <button id="slayers" aria-pressed="true" class="wicon" title="Layers" aria-label="Layers"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 2l8 4-8 4-8-4z" fill="#9fd0ff"/><path d="M2 10l8 4 8-4M2 13.5l8 4 8-4" fill="none" stroke="#6fb2ff" stroke-width="1.8"/></svg></button>
     <button id="splayers" aria-pressed="false" class="wicon" title="Players" aria-label="Players"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="7" cy="6.5" r="3.2" fill="#eee"/><path d="M1.5 17c0-7 11-7 11 0z" fill="#eee"/><circle cx="14" cy="7.5" r="2.6" fill="#8fc4ff"/><path d="M13 17c1-3-.5-5-.5-5 2-1.5 6-.5 6 5z" fill="#8fc4ff"/></svg></button>
     <button id="shistory" aria-pressed="false" class="wicon" title="History" aria-label="History"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><circle cx="11" cy="10" r="7" fill="none" stroke="#eee" stroke-width="1.8"/><path d="M11 6v4.5l3 2" fill="none" stroke="#ffd23f" stroke-width="1.8"/><path d="M1 8l3.5 4 3-4.5z" fill="#eee"/></svg></button>
+    <button id="sgear" class="wicon" type="button" title="Settings and hotkeys" aria-label="Settings and hotkeys"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.6 1.5h2.8l.4 2.4 1.5.6 2-1.4 2 2-1.4 2 .6 1.5 2.4.4v2.8l-2.4.4-.6 1.5 1.4 2-2 2-2-1.4-1.5.6-.4 2.4H8.6l-.4-2.4-1.5-.6-2 1.4-2-2 1.4-2-.6-1.5-2.4-.4V9l2.4-.4.6-1.5-1.4-2 2-2 2 1.4 1.5-.6z" fill="#cfd6de"/><circle cx="10" cy="10.4" r="2.8" fill="#2b2b2e"/></svg></button>
     <input id="sfile" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,.avif,.jxl,.heic" hidden>
   </div>
   <div id="sbar"></div>
@@ -396,7 +467,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
       <label data-for="brush">Type <select id="sbrush"></select></label>
       <label data-for="shapes">Shape <select id="sshape"></select></label>
       <label data-for="shapes">Draw <select id="smode"><option value="outline">Outline</option><option value="fill">Filled</option><option value="both">Filled with outline</option></select></label>
-      <label data-for="size">Size <input id="ssize" type="range" min="1" max="200"> <output id="ssizen"></output></label>
+      <label data-for="size">Size <input id="ssizes" class="bigs" type="range" min="0" max="1000" aria-label="Size slider"> <input id="ssize" class="num" type="number" min="1" max="2000"> <output hidden id="ssizen"></output></label>
       <label data-for="gap" title="Gap between brush dabs, as part of the width. Off draws a solid line.">Spacing <input id="sgap" type="range" min="0" max="400" step="5"> <output id="sgapn"></output></label>
       <label data-for="smudge">Mode <select id="ssmode"><option value="smudge">Smudge (push paint)</option><option value="blend">Blend (soften)</option></select></label>
       <label data-for="smudge">Strength <input id="sstrength" type="range" min="5" max="100"> <output id="sstrengthn"></output></label>
@@ -412,11 +483,12 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
       <label data-for="pattern">Fill <canvas id="spatview" width="40" height="24"></canvas> <select id="spat"></select></label>
       <label data-for="tol">Tolerance <input id="stol" type="range" min="0" max="160"> <output id="stoln"></output></label>
       <label data-for="grad">Gradient <select id="sgrad"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
-      <label data-for="font">Text size <input id="sfont" type="range" min="10" max="200"> <output id="sfontn"></output></label>
+      <label data-for="font">Text size <input id="sfonts" class="bigs" type="range" min="0" max="1000" aria-label="Text size slider"> <input id="sfont" class="num" type="number" min="10" max="2000"> <output hidden id="sfontn"></output></label>
       <label data-for="sym" title="Repeats what you draw, mirrored or around a centre">Symmetry <select id="ssym"></select> <button type="button" id="ssymat">Set centre</button></label>
       <span data-for="preset"><label>Preset <select id="spreset"></select></label> <button type="button" id="spresetsave" title="Keep the current brush settings">Save</button> <button type="button" id="spresetx" title="Delete this preset">✕</button></span>
       <label data-for="wipe">Eraser removes <select id="swipe"><option value="line">Whole lines</option><option value="rub">Only what I rub</option></select></label>
-      <label data-for="eraser">Eraser <input id="serase" type="range" min="1" max="200"> <output id="serasen"></output></label>
+      <label data-for="eraser">Eraser <input id="serases" class="bigs" type="range" min="0" max="1000" aria-label="Eraser size slider"> <input id="serase" class="num" type="number" min="1" max="2000"> <output hidden id="serasen"></output></label>
+      <span data-for="lock"><button type="button" id="slock"></button></span>
       <span data-for="flip">
         <button id="smirrorx" title="Mirror left to right">Mirror ↔</button> <button id="smirrory" title="Mirror top to bottom">Mirror ↕</button>
       </span>
@@ -433,6 +505,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <canvas id="sptr" aria-hidden="true"></canvas>
     <canvas id="rtop" aria-hidden="true" hidden></canvas><canvas id="rleft" aria-hidden="true" hidden></canvas><span id="rcorner" hidden></span>
     <form id="sdlg" hidden><b id="dtitle"></b><div id="dbody"></div><p id="dmsg" role="status"></p><div class="row"><button class="primary" id="dyes">OK</button><button type="button" id="dno">Cancel</button></div></form>
+    <div id="settings" role="dialog" aria-label="Settings" hidden><div class="sethead"><b>Settings</b><button type="button" id="setgeneral" aria-pressed="true">General</button><button type="button" id="setkeys" aria-pressed="false">Hotkeys</button><span></span><button type="button" id="setclose" aria-label="Close">✕</button></div><div id="setbody"></div></div>
     <form id="csetup" hidden>
       <b>Whiteboard size</b>
       <label><input type="radio" name="ckind" id="cendless"> Endless canvas</label>
@@ -483,6 +556,11 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <div id="lguest">Only the host, or someone the host allows, can change layers. Click one to draw on it.</div>
   </div>
   <div id="pwin" class="win" hidden><div class="wtitle"><span>Players</span><button type="button" class="wx" aria-label="Close players">×</button></div><ul id="plist" class="roster"></ul></div>
+  <div id="rwin" class="win" hidden>
+    <div class="wtitle"><span>Reference</span><button type="button" class="wx" aria-label="Close reference">×</button></div>
+    <div class="rbar"><button type="button" id="ropen">Open picture</button> <button type="button" id="rfit">Fit</button><input type="file" id="rfile" accept="image/*" hidden></div>
+    <div class="rbox"><canvas id="rcv"></canvas><p id="rnone">A picture to look at while you draw. Only you see it.<br>Wheel: zoom. Drag: move. Click: take a colour.</p></div>
+  </div>
   <div id="hwin" class="win" hidden>
     <div class="wtitle"><span>History</span><button type="button" class="wx" aria-label="Close history">×</button></div>
     <div id="htabs"><button type="button" data-tab="mine">Mine</button><button type="button" data-tab="all">Everyone</button></div>
@@ -589,6 +667,11 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
           <label>Guessing time <input id="lsecs" type="number" min="15" max="600" step="5"> seconds</label>
           <label>Turns each <input id="lturns" type="number" min="1" max="10"></label>
         </div><div class="row"><span id="drawopen"></span></div></div>
+      <div class="box setup" id="cardspanel" hidden><h3>Fill the Blank</h3><p id="cardinfo"></p>
+        <div class="row" id="cardsettings">
+          <label>Points to win <input id="lgoal" type="number" min="1" max="30"></label>
+          <label>Time to play a card <input id="lcsecs" type="number" min="20" max="600" step="10"> seconds</label>
+        </div><div class="row" id="cardspot"></div></div>
       <div class="box setup" id="pixelpanel" hidden><h3>Pixel wall</h3><p id="pixelinfo"></p><div class="row" id="pixelspot"></div></div>
       <div class="box setup" id="wallpanel" hidden><h3>Whiteboard</h3><p id="wallinfo"></p>
         <div class="row" id="wallsettings">
@@ -647,7 +730,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <button id="redo">Restart</button>
     <button id="pwho" aria-pressed="true" hidden>Players</button>
   </div>
-  <div id="players" hidden><ul class="roster"></ul></div>
+  <div id="players" hidden><ul class="roster"></ul><div id="pscore" hidden></div></div>
   <img id="peek" alt="Finished picture" hidden>
   <div id="hint"></div>
   <div id="note" role="status" style="position:absolute;left:8px;top:62px;background:#000c;padding:8px 12px;border-radius:8px;max-width:80vw" hidden></div>
@@ -822,7 +905,7 @@ function snap(g){
         const r=pc.row+dr,c=pc.col+dc;if(r<0||c<0||r>=P.rows||c>=P.cols)continue;
         const h=G.owner[r*P.cols+c];
         if(h!==g&&h.rot===g.rot&&near(h)&&!buried(h,P.pieces[r*P.cols+c],g)){
-          g.x=h.x;g.y=h.y;g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=joined=true;break}
+          if(G.co)G.co.made++;g.x=h.x;g.y=h.y;g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=joined=true;break}
       }
       if(again)break;
     }
@@ -864,9 +947,20 @@ function status(){
   const P=G.p,total=2*P.pieces.length-P.cols-P.rows,done=P.pieces.length-G.groups.length;
   const sec=Math.floor(G.co&&G.co.done!=null?G.co.done:G.time),mm=Math.floor(sec/60),ss=String(sec%60).padStart(2,'0');
   $('stat').textContent=`${P.pieces.length} pieces · ${Math.round(100*done/(P.pieces.length-1))}% · ${mm}:${ss}`;
-  const won=G.groups.length===1;
+  const won=G.groups.length===1,ranked=scoreBoard();
   if(G.co){const n=peers.filter(p=>p.presence.t===G.co.id).length;if(n>1)$('stat').textContent+=` · ${n} here`;
-    if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}$('win').hidden=!won;if(won)$('win').textContent=`Puzzle complete in ${mm}:${ss} 🎉`;
+    if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}$('win').hidden=!won;if(won)$('win').textContent=`Puzzle complete in ${mm}:${ss} 🎉`+(ranked[0]?.[1]?` Most pieces joined: ${ranked[0][0]} (${ranked[0][1]})`:'');
+}
+// who joined how many pieces, shown above the player list
+function scoreBoard(){
+  const box=$('pscore');box.hidden=!G.co;if(!G.co)return[];
+  const sum=new Map(G.co.scores.filter(s=>s.id!==me).map(s=>[s.n,0]));
+  for(const s of G.co.scores)if(s.id!==me)sum.set(s.n,sum.get(s.n)+s.made);
+  const mine=nick||'Friend';sum.set(mine,(sum.get(mine)||0)+G.co.made);
+  const ranked=[...sum].sort((a,b)=>b[1]-a[1]),key=JSON.stringify(ranked);
+  if(box.dataset.key!==key){box.dataset.key=key;box.replaceChildren(Object.assign(document.createElement('b'),{textContent:'Pieces joined'}),
+    ...ranked.map(([n,v])=>{const row=document.createElement('div'),name=document.createElement('span'),num=document.createElement('span');name.textContent=n+(n===mine?' (you)':'');num.textContent=v;row.append(name,num);return row}))}
+  return ranked;
 }
 function touch(g){if(G.co)g.at=++G.co.clock}
 function save(){if(!G)return;if(G.co){queueWrite();return}try{localStorage.setItem(G.key,JSON.stringify({seed:G.seed,time:G.time,groups:G.groups}))}catch(e){}}
@@ -1057,6 +1151,7 @@ async function flush(){
   if(writing||!dirty||!G||!G.co)return;writing=true;dirty=false;const co=G.co;
   const data={table:co.id,groups:G.groups.filter(g=>g.at>0).map(g=>({ids:[...g.ids],x:Math.round(g.x*10)/10,y:Math.round(g.y*10)/10,rot:g.rot,at:g.at}))};
   if(co.done!=null)data.done=co.done;
+  data.n=nick||'Friend';data.made=co.made;
   try{await shared.doc('tables/current/players/'+me).set(data)}
   catch(e){if(e&&e.code==='invalid_argument'){co.readonly=true;note('The server refused your moves. Reload and sign in again.')}
     else{dirty=true;note('A move could not be saved yet. Trying again…');setTimeout(flush,2000)}}
@@ -1066,6 +1161,9 @@ function watch(){
   tableSub=shared.collection('tables/current/players').onSnapshot(q=>{
     if(!G||!G.co)return;
     const docs=q.docs.map(d=>d.data()).filter(d=>d.table===G.co.id);
+    // my own count survives a reload
+    const own=q.docs.find(d=>d.id===me)?.data();if(own&&own.table===G.co.id&&own.made>G.co.made)G.co.made=own.made;
+    G.co.scores=q.docs.filter(d=>d.data().table===G.co.id).map(d=>({id:d.id,n:String(d.data().n||'Friend').slice(0,20),made:+d.data().made||0}));
     for(const d of docs){if(Array.isArray(d.groups))d.groups.forEach(merge);if(Number.isFinite(d.done))G.co.done=G.co.done==null?d.done:Math.min(G.co.done,d.done)}
     if(!G.co.ready&&!(q.metadata&&q.metadata.fromCache)){G.co.ready=true;note(mayMove()?'':WATCHING);tools()}
     status();draw();
@@ -1083,7 +1181,7 @@ async function joinTable(){
   const t=table,rec=t&&images.find(i=>i.id===t.pic);if(!rec)return;
   let img;try{img=await loadImg(rec.data)}catch(e){$('msg').textContent='That picture could not be loaded. Try again.';return}
   $('home').hidden=true;$('game').hidden=false;
-  G={rotate:!!t.rotate,filter:'all',sel:new Set(),selecting:false,time:0,p:cut(img,t.count,t.seed),co:{id:t.id,at:t.at,clock:0,ready:false,readonly:false,done:null}};
+  G={rotate:!!t.rotate,filter:'all',sel:new Set(),selecting:false,time:0,p:cut(img,t.count,t.seed),co:{id:t.id,at:t.at,clock:0,ready:false,readonly:false,done:null,made:0,scores:[]}};
   scatter(rng(t.seed+1));owners();
   setup(rec);note('Loading the shared puzzle…');status();fit();watch();
   if(room)room.presence({t:t.id,n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
@@ -1169,7 +1267,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='443c5ecb96'; // replaced when the page is built
+const BUILD='c7ef287f8c'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -1530,6 +1628,7 @@ $('login').onsubmit=async e=>{
       picture:pictureURL
     };
     window.getWords=async()=>(await api('GET','/words')).json();
+    window.getCards=async()=>(await api('GET','/cards')).json();
     link.open();loop();connect().catch(shareError);
   }catch(x){say(x&&x.code==='invalid_argument'?'Wrong password.':(x&&x.message)||'Could not connect.')}
   button.disabled=false;
@@ -1666,6 +1765,13 @@ const present=()=>{const seen=new Map();for(const p of room.peers()){const q=p.p
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[^\p{L}\p{N}]/gu,'');
 const close=(a,b)=>{if(Math.abs(a.length-b.length)>1||b.length<4)return false;let i=0,j=0,miss=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++miss>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else{i++;j++}}return miss+(a.length-i)+(b.length-j)===1};
 const randomWord=()=>list[Math.random()*list.length|0];
+// three words to choose from; only the drawer ever sees them
+let choices=[],swapped=false;
+function threeWords(avoid=[]){
+  let pool=list.filter(w=>!avoid.includes(w));if(pool.length<3)pool=[...list];
+  const out=[];while(out.length<3&&pool.length)out.push(pool.splice(Math.random()*pool.length|0,1)[0]);
+  return out;
+}
 const hint=w=>[...w].map(c=>c===' '?'  ':/[\p{L}\p{N}]/u.test(c)?'_':c).join(' ');
 
 /* saving: one write at a time, only what changed */
@@ -1684,7 +1790,7 @@ setInterval(pump,60);
 let unkept=false;
 const saveState=()=>{dirty.add('state');unkept=true};
 const slot=()=>'jig:turn:'+uid();
-function keepTurn(){if(!unkept||!state||!round)return;unkept=false;try{localStorage.setItem(slot(),JSON.stringify({id:round.id,word,state,strokes}))}catch(e){}}
+function keepTurn(){if(!unkept||!state||!round)return;unkept=false;try{localStorage.setItem(slot(),JSON.stringify({id:round.id,word,state,strokes,choices,swapped}))}catch(e){}}
 function keptTurn(id){try{const k=JSON.parse(localStorage.getItem(slot()));return k&&k.id===id&&k.state&&Array.isArray(k.strokes)?k:null}catch(e){return null}}
 setInterval(keepTurn,400);addEventListener('pagehide',keepTurn);
 function saveInk(from){const n=Math.ceil(strokes.length/8);for(let i=Math.floor(from/8);i<n;i++)dirty.add(String(i));if(state){state.chunks=n;saveState()}}
@@ -1824,21 +1930,20 @@ async function onRound(s){
   const d=s.exists?s.data():null;
   if(!d||typeof d.id!=='string'){round=null;forget();strokes=[];state=null;word='';paint();render();return}
   if(round&&round.id===d.id){render();return}
-  round=d;forget();myGuesses=[];strokes=[];current=null;state=null;word='';goneSince=0;overSince=0;dirty.clear();feedShown='';
+  round=d;choices=[];swapped=false;forget();myGuesses=[];strokes=[];current=null;state=null;word='';goneSince=0;overSince=0;dirty.clear();feedShown='';
   $('dcustom').value='';
   if(amDrawer()){
     paint();render();await loadWords();if(round!==d)return;
     const kept=keptTurn(d.id);
-    if(kept){({word,state,strokes}=kept);saveState();saveInk(0)}
-    else{word=d.mode==='own'?'':randomWord();const wait=d.mode==='own'?45:20;
+    if(kept){({word,state,strokes}=kept);choices=kept.choices||[];swapped=!!kept.swapped;saveState();saveInk(0)}
+    else{word='';choices=d.mode==='own'?[]:threeWords();const wait=d.mode==='own'?45:20;
       state={round:d.id,phase:'choose',hint:'',left:wait,ends:Date.now()+wait*1000,feed:[],solved:{},judged:[],scores:{...d.scores},chunks:0};saveState()}}
   paint();render();
 }
 $('dnext').onclick=nextTurn;
 $('dend').onclick=()=>{const b=$('dend');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to end it';setTimeout(()=>{b.dataset.sure='';b.textContent='End game'},4000);return}b.dataset.sure='';b.textContent='End game';put(waiting())};
-$('dother').onclick=async()=>{await loadWords();word=randomWord();saveState();render()};
+$('dother').onclick=async()=>{if(swapped)return;swapped=true;await loadWords();choices=threeWords(choices);saveState();render()};
 const startDrawing=()=>{state.phase='draw';state.hint=hint(word);state.left=round.secs;state.ends=Date.now()+round.secs*1000;saveState();render()};
-$('dgo').onclick=startDrawing;
 $('downform').onsubmit=e=>{
   e.preventDefault();const own=$('dcustom').value.trim().replace(/\s+/g,' ');
   if(!amDrawer()||!state||state.phase!=='choose')return;
@@ -1852,7 +1957,7 @@ function tick(){
   if(amDrawer()&&state){
     if(state.phase!=='over'){const left=Math.max(0,Math.ceil((state.ends-Date.now())/1000));if(left!==state.left){state.left=left;saveState()}}
     if(state.phase==='choose'&&!state.left){
-      const own=$('dcustom').value.trim().replace(/\s+/g,' ');word=round.mode==='own'&&norm(own)?own:word||randomWord();startDrawing();
+      const own=$('dcustom').value.trim().replace(/\s+/g,' ');word=round.mode==='own'&&norm(own)?own:word||choices[Math.random()*choices.length|0]||randomWord();startDrawing();
     }else if(state.phase==='draw'){if(!state.left)finish();else judge()}
   }
   if(playing(round)){
@@ -1875,16 +1980,20 @@ function render(){
   const scores={...(round&&round.scores),...(v&&v.scores)};
   for(const [p,n] of here)scores[p]={n,pts:scores[p]?.pts||0};
   const ranked=Object.entries(scores).sort((a,b)=>b[1].pts-a[1].pts),best=ranked[0]?.[1];
-  $('dword').textContent=done?(best?.pts?'Winner: '+ranked.filter(x=>x[1].pts===best.pts).map(x=>x[1].n).join(' and '):'Game over'):!turn?'Draw and guess':drawing?(!phase?'':phase==='over'?word:word?'Your word: '+word:'Make up a word'):phase==='draw'?v.hint:phase==='over'?v.answer:'';
+  $('dword').textContent=done?(best?.pts?'Winner: '+ranked.filter(x=>x[1].pts===best.pts).map(x=>x[1].n).join(' and '):'Game over'):!turn?'Draw and guess':drawing?(!phase?'':phase==='over'?word:word?'Your word: '+word:round.mode==='own'?'Make up a word':'Pick a word'):phase==='draw'?v.hint:phase==='over'?v.answer:'';
   const counting=turn&&v&&(phase==='choose'||phase==='draw'),next=turn&&phase==='over'&&overSince?Math.max(0,Math.ceil(NEXT-(Date.now()-overSince)/1000)):null;
   $('dtime').textContent=counting?v.left+' s':'';$('dtime').classList.toggle('low',counting&&phase==='draw'&&v.left<=10);
   $('dclock').hidden=!counting;if(counting){const whole=phase==='draw'?round.secs:round.mode==='own'?45:20;$('dclock').firstElementChild.style.width=Math.min(100,100*v.left/whole)+'%'}
   $('dturn').textContent=turn&&round.turn?`Turn ${round.turn} of ${round.total}`:'';
   const away=turn&&phase!=='over'&&!drawing&&!here.has(round.drawer);
   $('dstat').textContent=away&&here.size>1?'Waiting for '+round.name+' to come back…':here.size<2?'Waiting for another player to open Draw and guess…':done?'Everyone has had their turns.':!turn?here.size+' players here. Press Start game when everyone is in.':
-    phase==='over'?(next?`Round over. Next turn in ${next}…`:'Round over.'):drawing?(!phase?'Picking a word…':phase==='choose'?(word?'Only you can see this. Drawing starts when the time runs out.':'Only you will see it. Type it below, then start.'):'Draw it. No letters or numbers!'):
+    phase==='over'?(next?`Round over. Next turn in ${next}…`:'Round over.'):drawing?(!phase?'Picking a word…':phase==='choose'?(round.mode!=='own'?'Pick a word to draw. Only you can see these.':'Only you will see it. Type it below, then start.'):'Draw it. No letters or numbers!'):
     phase==='draw'?(v.solved[uid()]!=null?'You got it!':round.name+' is drawing. Guess!'):round.name+(round.mode==='own'?' is making up a word.':' is getting ready.');
-  $('dother').hidden=$('dgo').hidden=!(drawing&&phase==='choose'&&round.mode!=='own');
+  const picking=drawing&&phase==='choose'&&round.mode!=='own';
+  $('dpick').hidden=!picking;$('dother').disabled=swapped;$('dother').textContent=swapped?'No more new words':'3 new words (once)';
+  const shownWords=picking?choices.join('\n'):'';
+  if($('dwords').dataset.key!==shownWords){$('dwords').dataset.key=shownWords;$('dwords').replaceChildren(...(picking?choices:[]).map(w=>{const b=document.createElement('button');b.type='button';b.className='primary';b.textContent=w;
+    b.onclick=()=>{if(!amDrawer()||state?.phase!=='choose')return;word=w;startDrawing()};return b}))}
   $('downform').hidden=!(drawing&&phase==='choose'&&round.mode==='own');
   // turns follow each other by themselves; the button starts a game, or skips the short pause
   $('dnext').hidden=!(!turn||phase==='over'||away);
@@ -1923,6 +2032,203 @@ $('dback').onclick=()=>{
 };
 // joins the game people are in; with nobody there, whatever was left behind is cleared and a new one begins
 $('playdraw').onclick=()=>{if(!shared||!room){$('msg').textContent='Still connecting. Try again in a moment.';return}present().size?enter():window.drawGame.create()};
+})();
+</script>
+<script>
+/* ---------- Fill the Blank: one person judges, everyone else plays the funniest card ----------
+   The round (question, judge, scores and hands) is one shared record, written by one screen at a time:
+   the one that moves the game along. Each player writes only what they play, or the winner they pick. */
+(()=>{
+const $=id=>document.getElementById(id);
+const HAND=8,NEXT=8,AWAY=30;
+let open_=false,round=null,docs={},unsubs=[],chosen=[],seen=0,overAt=0,goneSince=0,sending=false,shownHand='',shownTable='',dealing=false,myPlay=null,myJudge=null,deck=null;
+const uid=()=>window.uid();
+const may=p=>!window.may||window.may(p);
+const name=()=>nick||'Friend';
+const present=()=>{const m=new Map();for(const p of room.peers()){const q=p.presence;if(q.t==='cards'&&typeof q.pid==='string')m.set(q.pid,String(q.n||'Friend').slice(0,20))}return m};
+const canPlay=pid=>{if(pid===uid())return may('draw');const p=room.peers().find(q=>q.presence.pid===pid),m=p&&window.folk?.get(p.member);return!m||m.host||m.can.includes('draw')};
+const canRun=pid=>{if(pid===uid())return may('games');const p=room.peers().find(q=>q.presence.pid===pid),m=p&&window.folk?.get(p.member);return!m||m.host||m.can.includes('games')};
+const conductor=()=>[...present().keys()].filter(canRun).sort()[0]===uid();
+const playing=r=>!!r&&!!r.judge;
+const blanks=q=>Math.max(1,Math.min(3,(String(q).match(/_{3,}/g)||[]).length));
+const shuffled=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[b[i],b[j]]=[b[j],b[i]]}return b};
+const num_=(id,lo,hi,std)=>Math.max(lo,Math.min(hi,Math.round(+$(id).value)||std));
+const goal=()=>num_('cgoal',1,30,7),secs=()=>num_('csecs',20,600,90);
+try{$('cgoal').value=localStorage.getItem('jig:cgoal')||7;$('csecs').value=localStorage.getItem('jig:csecs')||90}catch(e){}
+function keepSettings(){$('cgoal').value=goal();$('csecs').value=secs();try{localStorage.setItem('jig:cgoal',goal());localStorage.setItem('jig:csecs',secs())}catch(e){}}
+$('cgoal').onchange=$('csecs').onchange=keepSettings;
+const gid=()=>'c'+Date.now().toString(36);
+const hand=()=>(round?.hands?.[uid()]||[]);
+// what the others have done in this round
+const playOf=pid=>{const d=pid===uid()&&myPlay?myPlay:docs[pid];return d&&d.round===round?.id&&Array.isArray(d.play)?d:null};
+const judged=()=>{const d=round&&(round.judge===uid()&&myJudge?myJudge:docs[round.judge]);return d&&d.round===round.id?d:null};
+// the cards on the table, in an order that gives nothing away
+function entries(){
+  const list=[];
+  for(const pid of Object.keys(round.hands||{})){if(pid===round.judge)continue;const d=playOf(pid);if(d)list.push({pid,n:String(d.name||'Friend').slice(0,20),cards:d.play.slice(0,3).map(String)})}
+  if(round.house)list.push({pid:'house',n:'The deck',cards:round.house});
+  const order=k=>{let h=2166136261;for(const c of round.id+k)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+  return list.sort((a,b)=>order(a.pid)-order(b.pid));
+}
+async function loadDeck(){deck=await window.getCards()}
+
+async function put(doc){
+  if(!may('games')){$('cstat').textContent='The host has turned starting games off for you.';return false}
+  if(sending)return false;sending=true;let ok=true;
+  try{await shared.doc('cards/current').set(doc)}catch(e){$('cstat').textContent='That did not work. Try again.';ok=false}
+  sending=false;return ok;
+}
+const waiting=()=>({id:gid(),waiting:true,goal:goal(),secs:secs()});
+// gives everyone a full hand again, using cards nobody is holding
+function deal(hands,players,answers,used){
+  const held=new Set(Object.values(hands).flat());
+  let pool=shuffled(answers.filter(a=>!held.has(a)&&!used.has(a)));
+  for(const pid of players){const h=hands[pid]||=[];while(h.length<HAND){if(!pool.length){used.clear();pool=shuffled(answers.filter(a=>!Object.values(hands).flat().includes(a)));if(!pool.length)return}h.push(pool.pop())}}
+}
+async function nextTurn(){
+  if(dealing)return;dealing=true;
+  try{
+    const here=[...present()].filter(([p])=>canPlay(p));
+    if(here.length<2){$('cstat').textContent='At least two players need to be in this game.';return}
+    await loadDeck();
+    if(!deck?.q?.length||!deck?.a?.length){$('cstat').textContent='The card file has no questions or no answers.';return}
+    const fresh=!playing(round),scores=fresh?{}:totals(),toWin=fresh?goal():round.goal||7,time=fresh?secs():round.secs||90;
+    const best=Object.values(scores).reduce((m,s)=>Math.max(m,s.pts),0);
+    if(!fresh&&best>=toWin){await put({id:gid(),over:true,scores,goal:toWin,secs:time});return}
+    const hands={},used=new Set(fresh?[]:round.used||[]);
+    if(!fresh){const table=new Set(entries().flatMap(e=>e.cards));
+      for(const [pid,h] of Object.entries(round.hands||{}))hands[pid]=h.filter(c=>!(table.has(c)&&playOf(pid)?.play.includes(c)));
+      for(const c of table)used.add(c)}
+    deal(hands,here.map(p=>p[0]),deck.a,used);
+    // judges go round in turn
+    const order=here.map(p=>p[0]).sort(),before=fresh?'':round.judge;
+    const judge=order.find(p=>p>before)||order[0];
+    let asked=fresh?[]:round.asked||[],left=deck.q.filter(q=>!asked.includes(q));if(!left.length){asked=[];left=deck.q}
+    const q=left[Math.random()*left.length|0],doc={id:gid(),judge,name:new Map(here).get(judge),q,asked:[...asked,q].slice(-200),hands,used:[...used].slice(-400),scores,goal:toWin,secs:time,turn:fresh?1:(round.turn||1)+1};
+    // with only two people there would be nothing to choose between, so the deck plays a card too
+    if(here.length<3){const spare=shuffled(deck.a.filter(a=>!Object.values(hands).flat().includes(a))).slice(0,blanks(q));if(spare.length===blanks(q))doc.house=spare}
+    await put(doc);
+  }finally{dealing=false}
+}
+// scores including the round on the table
+function totals(){
+  const scores={...(round?.scores||{})},win=judged()?.win;
+  if(win&&win!=='house'){const e=entries().find(e=>e.pid===win);if(e)scores[win]={n:e.n,pts:(scores[win]?.pts||0)+1}}
+  return scores;
+}
+function onRound(s){
+  const d=s.exists?s.data():null;
+  if(!d||typeof d.id!=='string'){round=null;render();return}
+  if(!round||round.id!==d.id){chosen=[];myPlay=null;myJudge=null;seen=Date.now();overAt=0;goneSince=0;$('cstat').textContent=''}
+  round=d;render();
+}
+$('cnext').onclick=nextTurn;
+$('cend').onclick=()=>{const b=$('cend');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Click again to end it';setTimeout(()=>{b.dataset.sure='';b.textContent='End game'},4000);return}b.dataset.sure='';b.textContent='End game';put(waiting())};
+async function writeMine(data){
+  try{await shared.doc('cards/current/players/'+uid()).set(data)}
+  catch(e){myPlay=myJudge=null;$('cstat').textContent='That did not work. Try again.';render()}
+}
+function play(){
+  if(!playing(round)||round.judge===uid()||playOf(uid())||judged()?.open||chosen.length!==blanks(round.q))return;
+  myPlay={round:round.id,play:[...chosen],name:name()};chosen=[];writeMine(myPlay);render();
+}
+$('cplay').onclick=play;
+function choose(pid){
+  const j=judged();if(!round||round.judge!==uid()||!j?.open||j.win)return;
+  myJudge={round:round.id,open:true,win:pid,name:name()};writeMine(myJudge);render();
+}
+function tick(){
+  if(!open_)return;
+  if(playing(round)){
+    const here=present(),j=judged();
+    // the judge turns the cards over when everyone has played, or time is up
+    if(round.judge===uid()&&!j){
+      const who=Object.keys(round.hands||{}).filter(p=>p!==uid()&&here.has(p));
+      const all=who.length&&who.every(p=>playOf(p)),late=Date.now()-seen>=round.secs*1000;
+      if((all||late)&&entries().length){myJudge={round:round.id,open:true,name:name()};writeMine(myJudge)}
+      else if(late&&!entries().length)seen=Date.now();
+    }
+    if(j?.win)overAt||=Date.now();
+    const gone=!here.has(round.judge);goneSince=gone?goneSince||Date.now():0;
+    if(here.size>=2&&conductor()){
+      if(overAt&&Date.now()-overAt>=NEXT*1000||goneSince&&Date.now()-goneSince>AWAY*1000)nextTurn();
+      // someone who joined in the middle of a round gets cards straight away
+      else{const late=[...here.keys()].filter(p=>canPlay(p)&&!round.hands?.[p]);
+        if(late.length&&!j&&deck&&!sending){const hands={...round.hands};deal(hands,late,deck.a,new Set(round.used||[]));put({...round,hands})}
+        else if(!deck)loadDeck().catch(()=>{})}
+    }
+  }
+  render();
+}
+setInterval(tick,500);addEventListener('jig:tick',tick);
+function card(text,cls){const d=document.createElement('button');d.type='button';d.className='fcard '+(cls||'');d.textContent=text;return d}
+const filled=(q,cards)=>{let i=0;const out=String(q).replace(/_{3,}/g,()=>cards[i]!==undefined?cards[i++].replace(/\.$/,''):'___');return i?out:q+'  →  '+cards.join(' / ')};
+function render(){
+  if(!open_)return;
+  const here=present(),turn=playing(round),done=!!round?.over,j=turn?judged():null,judging=turn&&round.judge===uid();
+  const scores=turn?totals():{...(round?.scores||{})};
+  for(const [p,n] of here)scores[p]={n,pts:scores[p]?.pts||0};
+  const ranked=Object.entries(scores).sort((a,b)=>b[1].pts-a[1].pts),best=ranked[0]?.[1];
+  $('cturn').textContent=turn?`Round ${round.turn||1} · first to ${round.goal}`:'';
+  const q=turn?round.q:done?(best?.pts?'Winner: '+ranked.filter(x=>x[1].pts===best.pts).map(x=>x[1].n).join(' and '):'Game over'):'Fill the Blank';
+  $('cq').textContent=q;
+  const need=turn?blanks(round.q):1,mine=turn?playOf(uid()):null,left=turn&&!j?Math.max(0,Math.ceil(round.secs-(Date.now()-seen)/1000)):null;
+  $('ctime').textContent=left!==null?left+' s':'';
+  const waitingFor=turn?Object.keys(round.hands||{}).filter(p=>p!==round.judge&&here.has(p)&&!playOf(p)).map(p=>here.get(p)):[];
+  const winner=j?.win?entries().find(e=>e.pid===j.win):null;
+  const status=here.size<2?'Waiting for another player to open Fill the Blank…':done?'Press Play again for a new game.':!turn?here.size+' players here. Press Start game.':
+    winner?(winner.pid==='house'?'The deck wins this one!':winner.n+' wins the round!'):
+    j?.open?(judging?'Pick the funniest one.':round.name+' is picking the funniest one…'):
+    judging?'You are the judge. Waiting for '+(waitingFor.join(', ')||'the cards')+'…':
+    mine?'Card played. Waiting for '+(waitingFor.join(', ')||round.name)+'…':!round.hands?.[uid()]?'You join in at the next card.':`${round.name} is the judge. Play ${need===1?'a card':need+' cards, in order'}.`;
+  if(!$('cstat').textContent||turn)$('cstat').textContent=status;
+  $('cnext').hidden=!(!turn||winner||turn&&!here.has(round.judge));
+  $('cnext').disabled=here.size<2||!may('games');$('cnext').textContent=done?'Play again':!turn?'Start game':winner?'Next card':'Skip the judge';
+  $('cend').hidden=!(turn&&may('games'));
+  $('csettings').hidden=turn;
+  // the table: face down until the judge turns them over
+  const list=turn?entries():[],key=JSON.stringify([round?.id,j?.open,j?.win,list.map(e=>e.pid),judging]);
+  if(key!==shownTable){shownTable=key;
+    $('ctable').replaceChildren(...list.map(e=>{
+      if(!j?.open){const b=card('?','back');b.disabled=true;return b}
+      const b=card(filled(round.q,e.cards),'answer'+(j.win===e.pid?' won':''));b.disabled=!judging||!!j.win;b.onclick=()=>choose(e.pid);
+      if(j.win){const who=document.createElement('small');who.textContent=e.n;b.append(who)}return b}));
+  }
+  // my hand
+  chosen=chosen.filter(c=>hand().includes(c));
+  const canPick=turn&&!judging&&!mine&&!j,mineNow=turn&&!judging?hand().filter(c=>!mine?.play.includes(c)):[];
+  const hk=JSON.stringify([mineNow,chosen,canPick]);
+  if(hk!==shownHand){shownHand=hk;
+    $('chand').replaceChildren(...mineNow.map(c=>{const i=chosen.indexOf(c),b=card(c,'hand'+(i>=0?' on':''));b.disabled=!canPick;b.ariaPressed=String(i>=0);
+      if(i>=0&&need>1){const n=document.createElement('small');n.textContent=i+1;b.append(n)}
+      b.onclick=()=>{if(i>=0)chosen.splice(i,1);else{if(need===1)chosen=[c];else if(chosen.length<need)chosen.push(c)}render()};return b}));
+  }
+  $('cplay').hidden=!canPick||!mineNow.length;$('cplay').disabled=chosen.length!==need;
+  $('cplay').textContent=need>1?`Play these ${need}`:'Play this card';
+  $('cscores').replaceChildren(...ranked.map(([p,s])=>{const li=document.createElement('li');li.textContent=`${s.n}${turn&&p===round.judge?' ⚖️':''}${p===uid()?' (you)':''}${here.has(p)?'':' · left'}: ${s.pts}`;return li}));
+}
+let lobbyDoc=null,watching=false;
+window.cardGame={
+  info(){if(!watching&&shared){watching=true;shared.doc('cards/current').onSnapshot(s=>lobbyDoc=s.exists?s.data():null)}return lobbyDoc},
+  async create(){if(may('games'))await put(waiting());enter()}
+};
+function enter(){
+  if(open_)return;open_=true;saveWho();shownHand=shownTable='';
+  $('home').hidden=true;$('cards_game').hidden=false;
+  room.presence({t:'cards',pid:uid(),n:name(),col:ncolor,c:null,h:null}).catch(()=>{});
+  loadDeck().catch(()=>{});
+  unsubs=[
+    shared.doc('cards/current').onSnapshot(onRound),
+    shared.collection('cards/current/players').onSnapshot(q=>{docs=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));render()})
+  ];
+  render();
+}
+$('cback').onclick=()=>{
+  open_=false;unsubs.forEach(u=>u());unsubs=[];
+  room.presence({t:null}).catch(()=>{});
+  $('cards_game').hidden=true;$('home').hidden=false;
+};
+$('playcards').onclick=()=>{if(!shared||!room){$('msg').textContent='Still connecting. Try again in a moment.';return}present().size?enter():window.cardGame.create()};
 })();
 </script>
 <script>
@@ -2428,7 +2734,7 @@ async function wiped(b){
   if(!rubs.length)return gone;
   let since=performance.now();
   for(const o of all){
-    if(isEraser(o)||isCard(o)||o.t==='x'||o.t==='r'&&!picture(o).img)continue;
+    if(isEraser(o)||isCard(o)||o.t==='x'||o.t==='i'||o.t==='r'&&!picture(o).img)continue;
     const box=dirtyBox(o),part=o.ly||'base',later=rubs.filter(e=>e.n>o.n&&partsOf(e).includes(part)&&meet(dirtyBox(e),box));
     if(!later.length)continue;
     const w=box[2]-box[0],h=box[3]-box[1],s=Math.min(1,1024/Math.max(w,h)),c=canvas(Math.ceil(w*s),Math.ceil(h*s)),g=c.getContext('2d',{willReadFrequently:true});
@@ -2499,7 +2805,7 @@ function shapePath(g,o){
   else if(o.sh==='rtriangle')poly([[0,0],[1,1],[0,1]]);
   else g.rect(x,y,w,h);
 }
-const lineWidth=o=>Math.max(.5,Math.min(400,+o.lw||6));
+const lineWidth=o=>Math.max(.5,Math.min(2000,+o.lw||6));
 function shape(g,o){
   const fill=o.mode==='fill'?o.c:o.mode==='both'?o.c2:null;
   if(fill){shapePath(g,o);
@@ -2570,7 +2876,7 @@ function spacedStroke(g,o,c,w){
 }
 function stroke(g,o,s){
   const p=o.p,n=p.length;if(n<2)return;
-  const w=Math.max(.5,Math.min(400,+o.w||6)),c=HEX.test(o.c)?o.c:'#111111',b=o.b;
+  const w=Math.max(.5,Math.min(2000,+o.w||6)),c=HEX.test(o.c)?o.c:'#111111',b=o.b;
   if(b==='pen'&&o.sp>0){spacedStroke(g,o,c,w);return}
   if(TEXTURES[b]){textured(g,o,c,w,s);return}
   if((b==='pen'||b==='eraser')&&o.hd<100&&(exact||w*s>=4)){softStroke(g,o,b==='eraser'?'#000000':c.slice(0,7),w,b==='eraser');return}
@@ -2638,7 +2944,8 @@ function flatCard(g,o,s){
   wrap(g,o.text,o.w-size*1.4).forEach((row,i)=>g.fillText(row,o.x+size*.7,o.y+size*(.7+i*1.3)));
   g.restore();
 }
-const isCard=o=>o.t==='i'||o.t==='n';
+// a picture is protected (kept apart, under the drawing) unless it was unlocked: then it is part of the drawing
+const isCard=o=>o.t==='i'&&!o.ink||o.t==='n';
 const fontOf=(o,fs)=>(o.it?'italic ':'')+(o.bd?'bold ':'')+fs+'px '+(FONTS.find(f=>f[0]===(o.ff||''))||FONTS[0])[2];
 function textLines(g,o){
   const fs=Math.max(4,o.fs||32),al=o.al==='center'?.5:o.al==='right'?1:0;g.font=fontOf(o,fs);g.textBaseline='top';g.fillStyle=o.c;g.textAlign=['left','center','right'][al*2];
@@ -2652,6 +2959,7 @@ function area(g,o){
   if(o.e){g.globalCompositeOperation='destination-out';g.fillStyle='#000'}
   else{const [x0,y0,x1,y1]=o.g||[0,0,1,1],gr=o.k==='radial'?g.createRadialGradient(x0,y0,0,x0,y0,Math.max(.1,Math.hypot(x1-x0,y1-y0))):g.createLinearGradient(x0,y0,x1,y1);
     gr.addColorStop(0,HEX.test(o.c)?o.c:'#000000');gr.addColorStop(1,HEX.test(o.c2)?o.c2:'#ffffff');g.fillStyle=gr}
+  if(o.so>0){const m=g.getTransform();g.filter=`blur(${o.so*Math.hypot(m.a,m.b)/2}px)`}
   g.fill();g.restore();
 }
 // anything on the drawing layer (the eraser can rub all of it out)
@@ -2660,6 +2968,7 @@ function item(g,o,s){
   if(o.at)g.globalCompositeOperation='source-atop';
   if(o.rot&&o.t!=='float')turn(g,o);
   if(o.t==='float')g.drawImage(o.img,o.x,o.y,o.w,o.h);else if(o.t==='s')stroke(g,o,s);else if(o.t==='h')shape(g,o);else if(o.t==='c')curve(g,o);else if(o.t==='x')textLines(g,o);else if(o.t==='f')area(g,o);
+  else if(o.t==='i')flatCard(g,o,s);
   else if(o.t==='r'){const p=picture(o);if(p.img){
     if(o.flat&&!o.rot&&!o.fx&&!o.fy){const m=g.getTransform(),x=Math.round(m.a*o.x+m.e),y=Math.round(m.d*o.y+m.f); // flattened squares meet without a seam
       g.setTransform(1,0,0,1,0,0);g.drawImage(p.img,x,y,Math.round(m.a*(o.x+o.w)+m.e)-x,Math.round(m.d*(o.y+o.h)+m.f)-y)}
@@ -2756,9 +3065,10 @@ async function copySelection(){
     if(!any){say('Nothing to copy there.');return false}
     g.putImageData(d,0,0);clip={img,w:img.width,h:img.height};
   }else{
-    const img=await renderArea(sel,scaleFor(x1-x0,y1-y0));
+    const so=featherOf(sel),m=so*1.5,w=x1-x0+m*2,h=y1-y0+m*2,k=scaleFor(w,h),img=await renderArea(so?rectPoly(x0-m,y0-m,w,h):sel,k);
+    if(so)softMask(img.getContext('2d'),sel,so,k,x0-m,y0-m);
     if(blank(img)){say('Nothing to copy there.');return false}
-    clip={img,w:x1-x0,h:y1-y0};
+    clip={img,w,h};
   }
   say('Copied. Ctrl+V pastes it.');return true;
 }
@@ -2770,9 +3080,10 @@ function eraseSelection(){
   if(!sel){say('Select an area first.');return}
   newStep();hint('Erase selection');
   if(mode==='pixels'){const cells=cellsInside(sel);if(cells)paintCells(cells.map(([x,y])=>[x,y,null]));return}
-  const poly=sel,cutOut=activeObjects().filter(o=>o.t==='i'&&!within(o,poly)&&overlaps(o,poly));
-  const undo=[],o={id:newId(),t:'f',p:poly.map(round1),e:1};change(['add',o]);push(undo);undo.push(['del',o.id]);
+  const poly=sel,cutOut=[];
+  const undo=[],so=featherOf(poly),o={id:newId(),t:'f',p:poly.map(round1),e:1,...(so?{so}:{})};change(['add',o]);push(undo);undo.push(['del',o.id]);
   for(const c of activeObjects())if(isCard(c)&&within(c,poly)){const {box,...copy}=c;copy.ly||='base';change(['del',c.id]);undo.push(['add',copy])}
+  if(protectedUnder(poly))say(LEFT_ALONE);
   if(cutOut.length)keepSaving(async()=>{
     const edits=[];
     for(const o of cutOut){const src=await pixelsOfPicture(o);if(pieceOf(src,o,poly))edits.push({o,canvas:punched(src,o,poly)})}
@@ -2849,6 +3160,7 @@ const floatW=()=>float.w??float.img.width,floatH=()=>float.h??float.img.height;
 const floatMiddle=()=>[float.x+floatW()/2,float.y+floatH()/2];
 // the carried pixels as they look now, turned if they have been rotated
 function carried(){
+  if(float.quad)return warped();
   if(!float.a)return float;
   const f=float,key=[f.a,f.x,f.y,floatW(),floatH()].join();if(f.cache?.key===key)return f.cache;
   const [mx,my]=floatMiddle(),b=bounds(turnPoly(rectPoly(f.x,f.y,floatW(),floatH()),mx,my,f.a));
@@ -2878,7 +3190,7 @@ function dropFloat(){
   if(mode==='wall'){
     const undo=[];float=null;push(undo);
     for(const {o,from} of f.cards||[]){const now=snapshot(o);if(JSON.stringify(now)===JSON.stringify(from))continue;st.pending.push(['set',o.id,now]);undo.push(['set',o.id,from]);st.version++}
-    if(!f.empty){const c=turned(f);stampLayer(c.img,c,f.from,undo)}
+    if(!f.empty){const c=turned(f);stampLayer(c.img,c,f.from,undo,f.so)}
     if(f.edits?.length)keepSaving(()=>savePictures(f.edits,undo));
   }else{const cells=new Map();
     if(f.from)for(const [x,y] of cellsInside(f.from)||[])if(getPixel(st,x,y))cells.set(x+','+y,[x,y,null]);
@@ -2912,7 +3224,8 @@ function canLift(){if(lockedHere())return false;if(may('draw')&&may('erase'))ret
 function pickUp(poly){if(!canLift())return Promise.resolve();return lifting||=lift(poly).catch(()=>say('That could not be picked up.')).finally(()=>lifting=null)}
 async function lift(poly){
   await saves;
-  const [x0,y0,x1,y1]=bounds(poly),shape=(x,y,w,h)=>moved(poly,-x-w/2,-y-h/2);
+  let [x0,y0,x1,y1]=bounds(poly);const so=featherOf(poly),shape=(x,y,w,h)=>moved(poly,-x-w/2,-y-h/2);
+  if(so&&mode==='wall'){const m=so*1.5;x0-=m;y0-=m;x1+=m;y1+=m}
   if(mode==='pixels'){
     const cells=cellsInside(poly);if(!cells)return;
     if(!cells.some(([x,y])=>getPixel(st,x,y))){float=hollow(poly);draw();return}
@@ -2921,13 +3234,16 @@ async function lift(poly){
     float={img,x,y,from:poly,a:0,shape:shape(x,y,img.width,img.height)};return;
   }
   const whole=activeObjects().filter(o=>isCard(o)&&within(o,poly)),part=[];
-  for(const o of activeObjects())if(o.t==='i'&&!within(o,poly)&&overlaps(o,poly)){const src=await pixelsOfPicture(o);if(pieceOf(src,o,poly))part.push({o,src})}
+  
   const w=x1-x0,h=y1-y0,sharp=Math.max(0,...part.map(p=>p.src.width/p.o.w)),ids=new Set(part.map(p=>p.o.id));
-  const img=await renderArea(poly,Math.max(scaleFor(w,h),Math.min(sharp,1600/Math.max(w,h))),{cards:o=>ids.has(o.id)}),empty=blank(img);
+  const k_=Math.max(scaleFor(w,h),Math.min(sharp,1600/Math.max(w,h))),img=await renderArea(so?rectPoly(x0,y0,w,h):poly,k_,{cards:o=>ids.has(o.id)});
+  if(so)softMask(img.getContext('2d'),poly,so,k_,x0,y0);
+  const empty=blank(img);
   if(mode!=='wall'||sel!==poly||float)return;
+  if(protectedUnder(poly))say(LEFT_ALONE);
   if(empty&&!whole.length){float=hollow(poly);draw();return}
   const edits=part.map(p=>({o:p.o,canvas:punched(p.src,p.o,poly)}));
-  float={img,x:x0,y:y0,w,h,from:poly,a:0,keep:true,empty,edits,shape:shape(x0,y0,w,h),
+  float={img,x:x0,y:y0,w,h,from:poly,so,a:0,keep:true,empty,edits,shape:shape(x0,y0,w,h),
     cards:whole.map(o=>({o,from:snapshot(o),rel:[o.x+o.w/2-x0-w/2,o.y+o.h/2-y0-h/2],rot:o.rot||0}))};
   for(const e of edits)showInstead(e.o,e.canvas);
   draw();
@@ -2941,6 +3257,7 @@ function flipped(img,across){
 async function mirror(across){
   if(!may('draw')){say(OFF);return}
   if(float?.fx){say('Press Apply or Cancel for the effect first.');return}
+  if(float?.quad)return say('Press Enter to keep the shape first.');
   if(lockedHere())return;
   const o=current();
   if(o&&!float){mirrorObject(o,across);return}
@@ -2969,6 +3286,7 @@ $('smirrorx').onclick=()=>mirror(0);$('smirrory').onclick=()=>mirror(1);
 
 /* ---- resizing: the eight handles around a selection ---- */
 function selHandles(){
+  if(float?.quad)return warpHandles();
   if(st.tool!=='move'&&st.tool!=='movesel'||!sel||float?.fx||current())return[];
   const [a,b,c,d]=bounds(sel),xs=[a,(a+c)/2,c],ys=[b,(b+d)/2,d];
   return[[0,0],[1,0],[2,0],[2,1],[2,2],[1,2],[0,2],[0,1]].map(([i,j])=>({k:[i,j],x:xs[i],y:ys[j]}));
@@ -2976,12 +3294,13 @@ function selHandles(){
 const selHandle=p=>selHandles().find(h=>Math.hypot(h.x-p[0],h.y-p[1])<=7/st.view.s);
 const RESIZE=([i,j])=>i===1?'ns-resize':j===1?'ew-resize':i===j?'nwse-resize':'nesw-resize';
 function startResize(h,p){
-  const g=gesture={kind:'resize',k:h.k,p,shift:false,base:null};
+  const g=gesture={kind:'resize',k:h.k,p,from:p,shift:false,base:null};
   const ready=()=>{if(!float)return;readyResize(g);if(gesture===g||g.moved)resize(g);if(gesture!==g)settle()};
   if(float)ready();else pickUp(sel).then(ready);
 }
 // remember how things were when the drag began, so dragging back and forth loses nothing
 function readyResize(g){
+  if(float.quad){g.base={quad:[...float.quad],at:g.from};return}
   if(float.a){ // a turned piece is first made into an upright one
     const c=turned(float),a=float.a,[mx,my]=floatMiddle(),nx=c.x+c.w/2,ny=c.y+c.h/2;
     for(const q of float.cards||[]){const [rx,ry]=turnPoly(q.rel,0,0,a);q.rel=[mx+rx-nx,my+ry-ny];q.rot+=a}
@@ -2992,6 +3311,7 @@ function readyResize(g){
 }
 function resize(g){
   const b=g.base;if(!b||!float)return;
+  if(float.quad)return warpDrag(g);
   const [x0,y0,x1,y1]=b.box,[i,j]=g.k,W=x1-x0,H=y1-y0,least=mode==='pixels'?1:4/st.view.s;
   let nw=i===0?x1-g.p[0]:i===2?g.p[0]-x0:W,nh=j===0?y1-g.p[1]:j===2?g.p[1]-y0:H;
   nw=Math.max(least,nw);nh=Math.max(least,nh);
@@ -3228,6 +3548,30 @@ function hit(o,x,y,reach){
   [x,y]=unturn(o,x,y);
   const pad=o.t==='h'?lineWidth(o)/2:0;return x>=o.x-pad&&x<=o.x+o.w+pad&&y>=o.y-pad&&y<=o.y+o.h+pad;
 }
+const LEFT_ALONE='A protected picture is left as it is. Unlock it to change it: click it with the Move tool.';
+const protectedUnder=poly=>mode==='wall'&&activeObjects().some(o=>o.t==='i'&&!o.ink&&!within(o,poly)&&overlaps(o,poly));
+const openPictureAt=(x,y)=>[...st.objects.values()].find(o=>o.t==='i'&&o.ink&&onLayer(o)&&canTouch(o)&&hit(o,x,y,0));
+// lock or unlock a picture. Unlocked, it goes underneath what was drawn, so nothing changes on screen
+function setLock(o,open){
+  if(mode!=='wall'||!o||o.t!=='i'||!!o.ink===open)return;
+  if(!canTouch(o))return say('That is not yours to change.');
+  if(open&&!may('draw'))return say(OFF);
+  saveText();finishEdit();
+  const {box,n,...was}=o,now={...was,id:newId()},part=o.ly||'base';if(open)now.ink=1;else delete now.ink;
+  now.ly=part;
+  let under,rubbed=false;
+  if(open){
+    const all=[...st.objects.values()],mine=dirtyBox(o);
+    let last=-1;all.forEach((e,i)=>{if(isEraser(e)&&partsOf(e).includes(part)&&meet(dirtyBox(e),mine))last=i});rubbed=last>=0;
+    under=all.find((e,i)=>i>last&&e!==o&&!isCard(e)&&(e.ly||'base')===part)?.id; // after the last rubbing out, so that does not bite into it
+  }
+  const undo=[['del',now.id],['add',{...was,ly:part}]];
+  change(['del',o.id]);change(['add',under?{...now,under}:now]);push(undo);
+  edit=now.id;options();draw();
+  say(!open?'Locked: the picture is protected again. What was rubbed out of it shows again.'
+    :rubbed?'Unlocked. Older rubbing out was here, so lines from before it are now behind the picture.'
+    :'Unlocked: brush, eraser, smudge and effects now work on this picture.');
+}
 function topAt(x,y){
   const reach=8/st.view.s,all=[...st.objects.values()].reverse();
   return all.find(o=>onLayer(o)&&!isCard(o)&&canTouch(o)&&hit(o,x,y,reach))||all.find(o=>onLayer(o)&&isCard(o)&&canTouch(o)&&hit(o,x,y,reach));
@@ -3326,7 +3670,7 @@ const TS=512,MOST=260,live=new Map(),topPart=new Map();
 let serialN=0,exact=false,shownLevel=null,nextLevel=null,lastScale=0,zoomedAt=0,frame=0;
 const level=s=>({s,tiles:new Map()});
 const partsOf=o=>isEraser(o)?o.er||[o.ly||'base']:[o.ly||'base'];
-function dirtyBox(o){const b=boxOf(o),m=40+(o.t==='h'?lineWidth(o)*2:0);return[b[0]-m,b[1]-m,b[2]+m,b[3]+m]}
+function dirtyBox(o){const b=boxOf(o),m=40+(o.so>0?o.so*2:0)+(o.t==='h'?lineWidth(o)*2:0);return[b[0]-m,b[1]-m,b[2]+m,b[3]+m]}
 const inTile=(t,b,s)=>{const w=TS/s;return b[0]<(t.i+1)*w&&b[2]>t.i*w&&b[1]<(t.j+1)*w&&b[3]>t.j*w};
 const levels=()=>[shownLevel,nextLevel].filter(Boolean);
 function dropCache(){shownLevel=nextLevel=null;live.clear();topPart.clear()}
@@ -3416,7 +3760,7 @@ function paintWall(d,v,W,H){
   const mineParts=activeParts().map(p=>p.k),top=mineParts.at(-1);
   if(gesture?.draft)moving.push({...gesture.draft,ly:top,at:layer().lock&&!maskEdit()?1:0});
   if(gesture?.kind==='smudge'&&gesture.ready){const g=gesture;moving.push({t:'f',p:g.rect,e:1,ly:top,er:mineParts},{t:'float',img:g.out,x:g.x,y:g.y,w:g.W/g.s,h:g.H/g.s,ly:top})}
-  if(float){const c=carried();if(float.from)moving.push({t:'f',p:float.from,e:1,ly:top,er:mineParts});moving.push({t:'float',img:c.img,x:c.x,y:c.y,w:c.w,h:c.h,ly:top})}
+  if(float){const c=carried();if(float.from)moving.push({t:'f',p:float.from,so:float.so,e:1,ly:top,er:mineParts});moving.push({t:'float',img:c.img,x:c.x,y:c.y,w:c.w,h:c.h,ly:top})}
   const has=part=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=l.tiles.get(part+'|'+i+'|'+j);if(t&&(t.ink||t.cards))return true}return false};
   const paintKey=(into,key)=>{
     const here=moving.filter(o=>partsOf(o).includes(key)),ink_=here.filter(o=>!isCard(o));
@@ -3534,6 +3878,7 @@ function ants(p){
 function overlay(v){
   const g=gesture;
   paintOverlay(v);symGuides(v);
+  drawGuides(v);
   if(sel)ants(sel);
   if(g?.kind==='grad'){ux.strokeStyle='#1e88e5';ux.lineWidth=2/v.s;ux.beginPath();ux.moveTo(...g.from);ux.lineTo(...g.to);ux.stroke();
     for(const [p,c] of [[g.from,window.colors.primary],[g.to,window.colors.secondary]]){ux.fillStyle=c;ux.beginPath();ux.arc(p[0],p[1],6/v.s,0,7);ux.fill();ux.stroke()}}
@@ -3572,7 +3917,7 @@ setInterval(()=>{if(mode){drawTop();if(live.size)draw();status()}},120);
 const TURN=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8c7-3 12 2 11 11M5 8l5-5M5 8l6 3M16 19l-4-4M16 19l4-5" stroke="#fff" stroke-width="4.5"/><path d="M5 8c7-3 12 2 11 11M5 8l5-5M5 8l6 3M16 19l-4-4M16 19l4-5" stroke="#111" stroke-width="1.8"/></g></svg>')}") 12 12, grab`;
 // what would turn: with a point, only if the mouse is just outside one of its corners
 function turnTarget(p){
-  if(!mode||!st.view||float?.fx)return null;
+  if(!mode||!st.view||float?.fx||float?.quad)return null;
   const o=current();let t=null;
   if(o&&adjustable(o)&&!o.flat&&(draft||onLayer(o))&&['move','shape','line','text'].includes(st.tool))t={o,frame:frameOf(o)};
   else if(sel&&!o&&(selecting(st.tool)||st.tool==='move'||float)){
@@ -3638,16 +3983,14 @@ async function openEffects(kind){
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){const c=getPixel(st,x+i,y+j);if(c)d.data.set(rgbaOf(c),(j*w+i)*4)}
     g.putImageData(d,0,0);
   }else{
-    const pad=30;x=x0-pad;y=y0-pad;w=x1-x0+pad*2;h=y1-y0+pad*2;
+    const pad=30+featherOf(poly)*1.5;x=x0-pad;y=y0-pad;w=x1-x0+pad*2;h=y1-y0+pad*2;
     k=Math.min(scaleFor(w,h),1200/Math.max(w,h));
     ink=!blank(await renderArea(poly,k,{cards:false}));
     src=await renderArea(rectPoly(x,y,w,h),k,{cards:false,clipped:false});w=src.width/k;h=src.height/k;
-    for(const o of activeObjects())if(o.t==='i'&&overlaps(o,poly))try{
-      const full=await pixelsOfPicture(o),at=pieceOf(full,o,poly);if(at)pics.push({o,full,at,k:full.width/o.w});
-    }catch(e){}
+    
   }
   if(mode===null||sel!==poly||effect)return;
-  effect={poly,x,y,w,h,k,ink,pics,src:src.getContext('2d').getImageData(0,0,src.width,src.height)};
+  effect={poly,locked:protectedUnder(poly),so:mode==='wall'?featherOf(poly):0,x,y,w,h,k,ink,pics,src:src.getContext('2d').getImageData(0,0,src.width,src.height)};
   if(typeof kind==='string')$('fxkind').value=kind;
   const f=window.fx[$('fxkind').value];$('ewin').hidden=!!f.instant;effectControls();if(f.instant)applyEffect();else effectsAt();
 }
@@ -3674,7 +4017,12 @@ function work(){
       g.putImageData(new ImageData(out,W,H),0,0);
     }else{
       g.putImageData(new ImageData(out,W,H),0,0);
-      g.globalCompositeOperation='destination-in';g.setTransform(e.k,0,0,e.k,-e.x*e.k,-e.y*e.k);polyPath(g,e.poly);g.fill();
+      if(e.so){
+        const m=canvas(W,H),q=m.getContext('2d',{willReadFrequently:true});q.filter=`blur(${e.so*e.k/2}px)`;q.setTransform(e.k,0,0,e.k,-e.x*e.k,-e.y*e.k);polyPath(q,e.poly);q.fill();
+        const mask=q.getImageData(0,0,W,H).data,mix=g.getImageData(0,0,W,H),n=mix.data,was=e.src.data;
+        for(let i=0;i<W*H*4;i+=4){const t=mask[i+3]/255,na=n[i+3]*t,wa=was[i+3]*(1-t),al=na+wa;for(let c=0;c<3;c++)n[i+c]=al?(n[i+c]*na+was[i+c]*wa)/al:0;n[i+3]=al}
+        g.putImageData(mix,0,0);
+      }else{g.globalCompositeOperation='destination-in';g.setTransform(e.k,0,0,e.k,-e.x*e.k,-e.y*e.k);polyPath(g,e.poly);g.fill()}
     }
   }
   for(const p of f.blank?[]:e.pics){ // the picture's own pixels are changed, only inside the selection
@@ -3684,7 +4032,7 @@ function work(){
     showInstead(p.o,p.out);
   }
   if(f.blank)for(const p of e.pics){p.out=null;showInstead(p.o,null)}
-  float={img,x:e.x,y:e.y,w:e.w,h:e.h,from:e.painted?e.poly:null,fx:true};noticeUntil=0;status();draw();
+  float={img,x:e.x,y:e.y,w:e.w,h:e.h,from:e.painted?(e.so?rectPoly(e.x,e.y,e.w,e.h):e.poly):null,fx:true};noticeUntil=0;status();draw();if(e.locked)say(LEFT_ALONE);
 }
 function endEffect(){clearTimeout(effectTimer);effectTimer=0;for(const p of effect?.pics||[])showInstead(p.o,null);effect=null;$('ewin').hidden=true;if(float?.fx)float=null;noticeUntil=0;draw()}
 function applyEffect(){
@@ -3697,15 +4045,15 @@ function applyEffect(){
     endEffect();paintCells(cells);
   }else{
     const undo=[],edits=e.pics.filter(p=>p.out).map(p=>({o:p.o,canvas:p.out}));push(undo);
-    if(e.painted)stampLayer(f.img,f,e.poly,undo);
+    if(e.painted)stampLayer(f.img,f,f.from||e.poly,undo);
     e.pics=[];endEffect(); // the new pixels stay on screen while they are saved
     if(edits.length)keepSaving(()=>savePictures(edits,undo));
   }
   say('Effect applied. Undo takes it back.');
 }
 // replaces what is drawn inside an area of the current layer with a picture; "undo" is the step it belongs to
-function stampLayer(img,at,cut,undo){
-  const gone=cut&&{id:newId(),t:'f',p:cut.map(round1),e:1},part=trimmed(img),k=img.width/at.w,ky=at.h?img.height/at.h:k;
+function stampLayer(img,at,cut,undo,so){
+  const gone=cut&&{id:newId(),t:'f',p:cut.map(round1),e:1,...(so?{so}:{})},part=trimmed(img),k=img.width/at.w,ky=at.h?img.height/at.h:k;
   const x=part&&at.x+part.x/k,y=part&&at.y+part.y/ky,w=part&&part.img.width/k,h=part&&part.img.height/ky;
   const put=o=>{if(gone)change(['add',gone]);if(o){change(['add',o]);undo.push(['del',o.id])}if(gone)undo.push(['del',gone.id]);draw()};
   if(!part){put(null);return}
@@ -3750,10 +4098,10 @@ const TOOLS=[['selrect','Rectangle select','S','rect'],['move','Move (objects an
   ['bucket','Paint bucket (inside a selection)','F','bucket'],['grad','Gradient (inside a selection)','G','grad'],
   ['brush','Paintbrush','B','brush'],['erase','Eraser','E','erase'],
   ['pencil','Pencil','P','pencil'],['pick','Colour picker','K','pick'],
-  ['image','Add picture','','image'],null,
+  ['image','Add picture','','image'],['smudge','Smudge and blend','J','smudge'],
   ['text','Text','T','text'],['line','Line and curve','O','line'],
   ['shape','Shapes','U','shape'],['selwand','Magic wand (select similar colours)','W','wand'],
-  ['clone','Clone stamp (Ctrl-click the source first)','C','clone'],['recolor','Recolor','R','recolor'],['smudge','Smudge and blend','J','smudge']];
+  ['clone','Clone stamp (Ctrl-click the source first)','C','clone'],['recolor','Recolor','R','recolor']];
 const BRUSHES=[['pen','Paintbrush'],['marker','Marker'],['highlighter','Highlighter'],['calligraphy','Calligraphy'],['spray','Spray paint'],['glow','Neon glow'],['dashed','Dashed'],['grain','Dry pencil'],['chalk','Chalk'],['charcoal','Charcoal'],['water','Watercolour']];
 const SHAPES=[['rect','Rectangle'],['round','Rounded rectangle'],['ellipse','Ellipse'],['diamond','Diamond'],['trapezoid','Trapezoid'],['parallelogram','Parallelogram'],['triangle','Triangle'],['rtriangle','Right triangle']];
 for(const [v,l] of BRUSHES)$('sbrush').add(new Option(l,v));
@@ -3774,16 +4122,18 @@ function options(){
     wipe:wall&&t==='erase',hard:t==='clone'||t==='recolor'||t==='smudge'||t==='erase'&&!(wall&&opt.wipe==='line')||t==='brush'&&(mode==='pixels'||opt.brush==='pen'),dash:shapes||lines,ends:lines,
     round:shapes&&opt.shape==='round',slant:shapes&&(opt.shape==='trapezoid'||opt.shape==='parallelogram'),
     tol:t==='bucket'||t==='selwand'||t==='recolor',gap:wall&&t==='brush'&&opt.brush==='pen',pattern:t==='bucket'||shapes&&opt.mode!=='outline',recfrom:t==='recolor',steady:wall&&(['brush','pencil'].includes(t)||t==='erase'&&opt.wipe!=='line'),press:wall&&(t==='erase'&&opt.wipe!=='line'||t==='brush'&&opt.brush==='pen'),grad:t==='grad',flip:!!sel||['h','c','i','r'].includes(kind),font:text,eraser:true,clip:selecting(t)||!!sel||t==='bucket'||t==='grad'};
+  show.lock=wall&&o?.t==='i'&&(!!edit||!!draft);
+  if(show.lock){$('slock').textContent=o.ink?'🔓 Unlocked: lock the picture':'🔒 Protected: unlock to paint on it';$('slock').dataset.open=o.ink?'':'1'}
   for(const el of $('sopts').querySelectorAll('[data-for]'))el.hidden=!show[el.dataset.for];
-  const max=mode==='pixels'?32:200;
-  $('ssize').max=$('serase').max=max;$('ssize').value=st.size;$('serase').value=st.erase;$('ssizen').value=st.size;$('serasen').value=st.erase;
+  const max=maxSize();
+  $('ssize').max=$('serase').max=max;showSize('ssize',st.size,1,max);showSize('serase',st.erase,1,max);
   const hard=t==='erase'?opt.ehard:opt.hard;$('shard').value=hard;$('shardn').value=hard+'%';
   $('ssmode').value=opt.smode;$('sstrength').value=opt.strength;$('sstrengthn').value=opt.strength+'%';$('spaint').value=opt.paint;$('spaintn').value=opt.paint+'%';$('spaintrow').hidden=opt.smode!=='smudge';
   $('ssym').value=st.sym?.kind||'';$('ssymat').hidden=!st.sym?.kind;
   $('spat').value=opt.pat;$('sgap').value=opt.gap;$('sgapn').value=opt.gap?opt.gap+'%':'off';$('srecfrom').value=opt.recfrom;
   $('ssteady').value=opt.steady;$('ssteadyn').value=opt.steady||'off';$('spress').checked=opt.pressure;
   $('sbrush').value=opt.brush;$('swipe').value=opt.wipe;$('sshape').value=opt.shape;$('smode').value=opt.mode;$('sdash').value=opt.dash;$('sends').value=opt.ends;
-  $('sround').value=opt.round;$('sslant').value=opt.slant;$('stol').value=opt.tol;$('stoln').value=opt.tol;$('sgrad').value=opt.grad;$('sfont').value=opt.font;$('sfontn').value=opt.font;
+  $('sround').value=opt.round;$('sslant').value=opt.slant;$('stol').value=opt.tol;$('stoln').value=opt.tol;$('sgrad').value=opt.grad;showSize('sfont',opt.font,10,2000);
   draw();
 }
 const NEEDS={brush:['draw'],pencil:['draw'],bucket:['draw'],grad:['draw'],text:['draw'],line:['draw'],shape:['draw'],note:['draw'],move:['draw'],erase:['draw','erase'],image:['draw','images'],clone:['draw'],recolor:['draw'],smudge:['draw','erase']};
@@ -3802,7 +4152,19 @@ function chooseTool(t){
 }
 const cursor=()=>({pan:'grab',move:'default',movesel:'move',text:'text',zoom:'zoom-in'}[st.tool]||'crosshair');
 const on=(id,fn)=>$(id).oninput=()=>{fn($(id).value);options();restyle()};
-on('ssize',v=>st.size=+v);on('serase',v=>st.erase=+v);on('shard',v=>{st.tool==='erase'?opt.ehard=+v:opt.hard=+v});
+// sizes go up to 2000: the slider gives most of its length to the small ones, and the box takes an exact number
+const maxSize=()=>mode==='pixels'?32:2000;
+function showSize(id,v,lo,hi){
+  const box=$(id);if(document.activeElement!==box||+box.value>hi)box.value=v;
+  $(id+'s').value=Math.round(1000*Math.log(v/lo)/Math.log(hi/lo));$(id+'n').value=v;
+}
+function onSize(id,lo,hi,fn){
+  const box=$(id),set=v=>{fn(Math.max(lo,Math.min(hi(),Math.round(v))));options();restyle()};
+  box.oninput=()=>{if(+box.value>=lo)set(+box.value)};
+  box.onchange=()=>{set(+box.value||lo);box.blur();options()};
+  $(id+'s').oninput=()=>set(lo*(hi()/lo)**($(id+'s').value/1000));
+}
+onSize('ssize',1,maxSize,v=>st.size=v);onSize('serase',1,maxSize,v=>st.erase=v);onSize('sfont',10,()=>2000,v=>opt.font=v);on('shard',v=>{st.tool==='erase'?opt.ehard=+v:opt.hard=+v});
 on('sbrush',v=>opt.brush=v);on('swipe',v=>{opt.wipe=v;try{localStorage.setItem('jig:wipe',v)}catch(e){}});on('sshape',v=>opt.shape=v);on('smode',v=>opt.mode=v);on('sdash',v=>opt.dash=v);on('sends',v=>opt.ends=v);
 on('sround',v=>opt.round=+v);on('ssteady',v=>{opt.steady=+v;try{localStorage.setItem('jig:steady',v)}catch(e){}});
 $('spress').onchange=()=>{opt.pressure=$('spress').checked;try{localStorage.setItem('jig:pressure',opt.pressure?'1':'0')}catch(e){}};on('sslant',v=>opt.slant=+v);on('stol',v=>opt.tol=+v);on('sgrad',v=>opt.grad=v);on('sfont',v=>opt.font=+v);
@@ -3938,7 +4300,7 @@ cv.addEventListener('pointerdown',e=>{
   if(t==='erase'){
     if(float)dropFloat();if(draft)finishEdit();
     if(mode==='pixels'){gesture={kind:'pixels',erase:true,round:opt.ehard<100,before:new Map(),cover:new Map(),last:p};dab(...p)}
-    else if(opt.wipe==='line'){gesture={kind:'wipe',undo:[],last:p};wipe(gesture,p)}
+    else if(opt.wipe==='line'&&!openPictureAt(...p)){gesture={kind:'wipe',undo:[],last:p};wipe(gesture,p)}
     else gesture=startStroke(p,true,e);
     return}
   if(float?.fx){say('Press Apply or Cancel for the effect first.');return}
@@ -3954,13 +4316,15 @@ cv.addEventListener('pointerdown',e=>{
     dropFloat()}
   if(t==='zoom'){zoom(...s,e.shiftKey?1/1.6:1.6);return}
   if(t==='pick'){gesture={kind:'pick',second:e.shiftKey};pickAt(s,p,e.shiftKey);return}
+  if(t==='move'&&view.showGuides!==false&&!(sel&&inside(sel,p[0],p[1]))){const guide=guideAt(p);if(guide){finishEdit();gesture={kind:'guide',guide};return}}
   if(t==='clone'||t==='recolor'){finishEdit();startPaint(t,p,e);return}
   if(t==='smudge'){finishEdit();startSmudge(p);return}
   if(t==='selwand'){finishEdit();wand(p,more);return}
   if(selecting(t)){
     if(t==='movesel'){if(sel)gesture={kind:'movesel',from:sel,at:p};return}
     finishEdit();
-    gesture={kind:'select',shape:t.slice(3),from:p,pts:[p[0],p[1]],add:more?sel&&sameWay(sel):null,box:null};sel=gesture.add;options();return}
+    const q=t==='selrect'||t==='selellipse'?snapPoint(p):p;
+    gesture={kind:'select',shape:t.slice(3),from:q,pts:[q[0],q[1]],add:more?sel&&sameWay(sel):null,box:null};sel=gesture.add;options();return}
   if(t==='bucket'){bucket(p,window.colors.primary);return}
   if(t==='grad'){
     if(!sel||!inside(sel,p[0],p[1])){say(sel?'Start the drag inside the selected area.':'Select an area first.');return}
@@ -3977,7 +4341,7 @@ cv.addEventListener('pointerdown',e=>{
     finishEdit();
     const found=mode==='wall'&&activeObjects().reverse().filter(canTouch).find(o=>t==='line'?o.t==='c'&&hit(o,p[0],p[1],8/st.view.s):o.t==='h'&&onEdge(o,p[0],p[1]));
     if(found){reEdit(found);startEdit(e,p);return}
-    gesture={kind:'create',from:p,draft:null};return}
+    gesture={kind:'create',from:snapPoint(p),draft:null};return}
   if(t==='text'){
     saveText();finishEdit();const o=mode==='wall'&&layer().text&&!maskEdit()?textOf(layer()):activeObjects().reverse().find(o=>o.t==='x'&&canTouch(o)&&hit(o,p[0],p[1],4));
     if(o)editText(o.id);else editText(null,p);return}
@@ -3995,13 +4359,15 @@ function pickAt(s,p,second){
 }
 cv.addEventListener('pointermove',e=>{
   if(!st.view)return;
-  const s=screenPos(e),p=world(e);hover=e.pointerType==='touch'?null:p;gesture||pinch?draw():drawTop();
+  const s=screenPos(e);let p=world(e);hover=e.pointerType==='touch'?null:p;gesture||pinch?draw():drawTop();
   if(!gesture){const h=selHandle(p);cv.style.cursor=onGrip(p)?'move':h?RESIZE(h.k):!((e.ctrlKey||e.metaKey)&&selecting(st.tool))&&st.tool!=='selwand'&&turnTarget(p)?TURN:cursor()}
   if(room)room.presence({t:mode,n:nick||'Friend',col:ncolor,c:[round1(p[0]),round1(p[1])]}).catch(()=>{});
   if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,s);
   if(pinch&&pointers.size===2){const [a,b]=[...pointers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;
     st.view.x+=x-pinch.x;st.view.y+=y-pinch.y;zoom(x,y,d/pinch.d);pinch={d,x,y};return}
   const g=gesture;if(!g)return;
+  if(g.kind==='guide'){dragGuide(g,p);return}
+  p=snapped(g,p);
   if(g.kind==='pan'){st.view.x+=s[0]-g.last[0];st.view.y+=s[1]-g.last[1];g.last=s}
   else if(g.kind==='pixels'){lineDabs(g.last,p);g.last=p}
   else if(g.kind==='wipe')wipe(g,p);
@@ -4058,6 +4424,7 @@ function finish(){
     let box=g.box;if(box){const [a,b,c,d]=bounds(box);if(c-a<(mode==='pixels'?1:2)||d-b<(mode==='pixels'?1:2))box=null}
     sel=box?unite(g.add,box):g.add}
   else if(g.kind==='paint')endPaint(g);
+  else if(g.kind==='guide')dropGuide(g,[g.guide.v*st.view.s+st.view.x,g.guide.v*st.view.s+st.view.y]);
   else if(g.kind==='smudge')endSmudge(g);
   else if(g.kind==='grad'){if(Math.hypot(g.to[0]-g.from[0],g.to[1]-g.from[1])*st.view.s>4)gradient(g.from,g.to)}
   else if(g.kind==='create'&&g.draft){
@@ -4133,7 +4500,7 @@ async function addPicture(file){
     const asset=await window.boards.upload(await smallest(c,kind));
     let small;if(c.width>800||c.height>800){const k=640/Math.max(c.width,c.height),m=canvas(Math.round(c.width*k),Math.round(c.height*k)),g=m.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,m.width,m.height);small=await window.boards.upload(await smallest(m,kind))}
     const v=st.view,fit_=Math.min(1,cv.clientWidth*.5/c.width,cv.clientHeight*.5/c.height);
-    const w=c.width*fit_/v.s,h=c.height*fit_/v.s,[mx,my]=centre(),o={id:newId(),t:'i',a:asset,...(small?{sm:small}:{}),x:round1(mx-w/2),y:round1(my-h/2),w:round1(w),h:round1(h)};
+    const w=c.width*fit_/v.s,h=c.height*fit_/v.s,[mx,my]=centre(),o={id:newId(),t:'i',a:asset,...(small?{sm:small}:{}),x:round1(mx-w/2),y:round1(my-h/2),w:round1(w),h:round1(h),...(view.pictures==='open'&&may('draw')?{ink:1}:{})};
     sel=null;chooseTool('move');add(o);edit=o.id;noticeUntil=0;options();
   }catch(e){say('This browser cannot open that kind of picture. PNG and JPG always work.')}
   URL.revokeObjectURL(url);
@@ -4179,7 +4546,9 @@ function redo(){
   newStep();hint('Redo: '+(ops.name||'Change'),ops.step);const again=replay(ops);again.step=stepNow();again.name=ops.name;st.undo.push(again);newStep();if(edit&&!st.objects.has(edit))edit=null;options();
 }
 addEventListener('keydown',e=>{
-  if(!mode||typing(e))return;
+  if(!mode)return;
+  if(!$('settings').hidden){settingsKey(e);return}
+  if(typing(e))return;
   if(e.code==='Space'){space=true;e.preventDefault();if(!gesture)cv.style.cursor='grab';return}
   if(openMenu){if(e.key==='Escape')closeMenus();return}
   if(!$('sdlg').hidden){if(e.key==='Escape')closeDialog();return}
@@ -4191,12 +4560,7 @@ addEventListener('keydown',e=>{
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();if(float?.fx)endEffect();else if(float){cancelFloat();sel=null}else if(draft){draft=null}else if(sel)eraseSelection();else if(edit)remove();options()}
   else if(e.key==='Enter'){e.preventDefault();if(float?.fx)applyEffect();else{dropFloat();finishEdit()}}
   else if(e.key==='Escape'){if(draft){draft=null}else if(float?.fx)endEffect();else if(float){cancelFloat();sel=null}else if(edit)edit=null;else sel=null;options()}
-  else if(e.key==='M'&&e.shiftKey)flipView();
-  else if(e.key==='4'||e.key==='6')turnBy(e.key==='4'?-15:15);
-  else if(e.key==='5')setTurn(0,false);
-  else if(e.key.toLowerCase()==='x')window.colors.swap();
-  else if(e.key.toLowerCase()==='d')window.colors.reset();
-  else{const t=TOOLS.find(t=>t&&t[2]&&t[2].toLowerCase()===e.key.toLowerCase());if(t)chooseTool(t[0])}
+  else runKey(e);
 });
 const letGo=()=>{if(!space)return;space=false;if(mode&&!gesture)cv.style.cursor=cursor()};
 addEventListener('keyup',e=>{if(e.code==='Space')letGo()});addEventListener('blur',letGo);
@@ -4384,7 +4748,7 @@ function showLayers(){
   for(const o of all)if(!isEraser(o)){const q=boxOf(o);a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[2]);d=Math.max(d,q[3])}
   const s=a>c?1:Math.min(1,96/Math.max(1,c-a),64/Math.max(1,d-b)),ox=a>c?0:48-(a+c)/2*s,oy=a>c?0:32-(b+d)/2*s;
   // thousands of lines look the same in a preview this small if only some are drawn
-  const step=Math.max(1,Math.ceil(all.length/1200)),few=step>1?all.filter((o,i)=>i%step===0||isCard(o)||o.t==='r'||isEraser(o)):all;
+  const step=Math.max(1,Math.ceil(all.length/1200)),few=step>1?all.filter((o,i)=>i%step===0||isCard(o)||o.t==='i'||o.t==='r'||isEraser(o)):all;
   for(const l of st.layers){const pic=thumbs.get(l.id);if(!pic)continue;const g=pic.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,64);
     composite(g,96,64,q=>q.setTransform(s,0,0,s,ox,oy),[{...l,op:100,bm:''}],few,s);
     if(l.adj){g.setTransform(1,0,0,1,0,0);g.fillStyle='#6fb2ff';g.font='44px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('✧',48,32)}}
@@ -4587,7 +4951,7 @@ function fillSelection(){
   if(!sel)return say('Select an area first.');if(lockedHere())return;
   const c=window.colors.primary;
   if(mode==='pixels'){const cells=cellsInside(sel);if(cells){newStep();hint('Fill selection');paintCells(cells.map(([x,y])=>[x,y,plain(c)]))}return}
-  newStep();hint('Fill selection');const [x0,y0]=bounds(sel);add({id:newId(),t:'f',p:sel.map(round1),g:[x0,y0,x0+1,y0].map(round1),c,c2:c,k:'linear'});
+  newStep();hint('Fill selection');const [x0,y0]=bounds(sel);add({id:newId(),t:'f',...(featherOf(sel)?{so:featherOf(sel)}:{}),p:sel.map(round1),g:[x0,y0,x0+1,y0].map(round1),c,c2:c,k:'linear'});
 }
 
 /* ---- a picture of the whole board, or of part of it ---- */
@@ -4770,20 +5134,29 @@ const MENUS=[
     entry('Erase Selection','Del',eraseSelection,{ic:MI.erase,ok:()=>!!sel&&may('erase')&&may('draw'),key:false}),
     entry('Fill Selection','Backspace',fillSelection,{ic:MI.fill,ok:()=>!!sel&&may('draw'),key:false}),
     entry('Invert Selection','Ctrl+I',invertSelection,{ok:()=>!!sel}),
-    entry('Select All','Ctrl+A',selectAll,{ic:MI.all}),entry('Deselect','Ctrl+D',deselect,{ic:MI.deselect,ok:()=>!!sel})]],
+    entry('Select All','Ctrl+A',selectAll,{ic:MI.all}),entry('Deselect','Ctrl+D',deselect,{ic:MI.deselect,ok:()=>!!sel}),'-',
+    entry('Grow Selection…','',growSelection,{ok:()=>!!sel}),entry('Shrink Selection…','',shrinkSelection,{ok:()=>!!sel}),entry('Soften Selection Edge…','',softenSelection,{ok:()=>!!sel&&mode==='wall'}),'-',
+    ...Object.entries(WARPS).map(([k,t])=>entry(t,'',()=>startWarp(k),{ok:()=>mode==='wall'&&(!!sel||!!current())&&may('draw')&&may('erase')}))]],
   ['View',()=>[
     entry('Transparent background','',()=>setBackground(!st.clearBg),{check:()=>mode==='wall'&&!!st.clearBg,ok:()=>wallOnly()&&may('layers')}),'-',
     entry('Zoom In','Ctrl++',()=>setZoom(st.view.s*1.25),{ic:MI.zin}),entry('Zoom Out','Ctrl+-',()=>setZoom(st.view.s/1.25),{ic:MI.zout}),
     entry('Zoom to Window','Ctrl+B',fit),entry('Zoom to Selection','Ctrl+Shift+B',zoomToSelection,{ok:()=>!!sel}),entry('Actual Size','Ctrl+0',()=>setZoom(1)),'-',
     entry('Pixel grid','',()=>{view.grid[mode]=!view.grid[mode];keepView();draw()},{ic:MI.grid,check:gridOn}),
     entry('Rulers','',()=>{view.rulers=!view.rulers;keepView();draw()},{ic:MI.ruler,check:()=>view.rulers}),
+    entry('Reference window','',()=>toggleRef(),{check:()=>!$('rwin').hidden}),
+    entry('Guides','',null,{sub:()=>[
+      entry('Show guides','',()=>{view.showGuides=view.showGuides===false;keepView();draw()},{check:()=>view.showGuides!==false}),
+      entry('Snap to guides and canvas','',()=>{view.snap=view.snap===false;keepView()},{check:()=>view.snap!==false}),'-',
+      entry('New guide…','',guideDialog),entry('Remove all guides','',clearGuides,{ok:()=>!!guides().length}),
+      {note:'Drag from a ruler to pull out a guide. Move it with the Move tool.'}]}),
     entry('History window','',()=>$('shistory').click(),{check:()=>!$('hwin').hidden}),
     entry('Mouse and touchpad','',null,{sub:()=>[
       ...[['auto','Scrolling: automatic'],['zoom','Scrolling zooms (mouse wheel)'],['move','Scrolling moves (touchpad)']].map(([v,t])=>entry(t,'',()=>{view.wheel=v;keepView()},{check:()=>view.wheel===v})),'-',
       ...[['erase','Right-drag erases'],['move','Right-drag moves the board']].map(([v,t])=>entry(t,'',()=>{view.right=v;keepView()},{check:()=>view.right===v})),'-',
       {note:'Space + drag, Alt (Option) + drag and the arrow keys always move'},{note:'Shift + scroll: left and right. Alt + scroll: up and down'}]}),
-    entry('Mirror My View','Shift+M',flipView,{check:()=>turnOf().flip}),entry('Turn My View Left','4',()=>turnBy(-15)),entry('Turn My View Right','6',()=>turnBy(15)),
-    entry('Straighten My View','5',()=>setTurn(0,false),{ok:viewTurned}),'-',
+    entry('Mirror My View',keyOf('mirror'),flipView,{check:()=>turnOf().flip}),entry('Turn My View Left',keyOf('turnleft'),()=>turnBy(-15)),entry('Turn My View Right',keyOf('turnright'),()=>turnBy(15)),
+    entry('Straighten My View',keyOf('straight'),()=>setTurn(0,false),{ok:viewTurned}),'-',
+    entry('Settings and hotkeys…','',()=>openSettings()),'-',
     unitItem('px','Pixels'),unitItem('in','Inches'),unitItem('cm','Centimeters')]],
   ['Image',()=>[
     entry('Crop to Selection','Ctrl+Shift+X',cropToSelection,{ic:MI.crop,ok:()=>wallOnly()&&!!sel&&maySize()}),
@@ -5368,7 +5741,7 @@ function kindPanel(act){
     if(!o)box.append(button('Write the text','kwrite',()=>{chooseTool('text');editText(null,centre())}));
     else{
       const words=el('textarea',{id:'kwords',value:o.text,maxLength:500,rows:2});words.onchange=()=>setText({text:words.value});box.append(words);
-      const size=el('input',{id:'ksize',type:'number',min:6,max:600,value:Math.round(o.fs||32)});size.onchange=()=>setText({fs:Math.max(6,Math.min(600,+size.value||32))});row('Size',size);
+      const size=el('input',{id:'ksize',type:'number',min:6,max:2000,value:Math.round(o.fs||32)});size.onchange=()=>setText({fs:Math.max(6,Math.min(2000,+size.value||32))});row('Size',size);
       const font=pick('kfont',FONTS.map(f=>[f[0],f[1]]),o.ff||'');font.onchange=()=>setText({ff:font.value});row('Font',font);
       const al=pick('kalign',[['','Left'],['center','Centre'],['right','Right']],o.al||'');al.onchange=()=>setText({al:al.value});row('Align',al);
       const ticks=el('div',{className:'kticks'});
@@ -5674,6 +6047,317 @@ $('vflip').onclick=flipView;$('vleft').onclick=()=>turnBy(-15);$('vright').oncli
 $('vreset').onclick=$('vang').onclick=()=>setTurn(0,false);
 // a turned canvas is sized by hand, so follow the room it has
 new ResizeObserver(()=>{if(mode&&st.turn?.a){applyTurn();draw()}}).observe(cv.parentElement);
+
+/* ---- skew, distort, perspective: four corners you can pull about ---- */
+const WARPS={skew:'Skew',distort:'Distort',perspective:'Perspective'};
+function convex(q){
+  let way=0;
+  for(let i=0;i<8;i+=2){
+    const ax=q[(i+2)%8]-q[i],ay=q[(i+3)%8]-q[i+1],bx=q[(i+4)%8]-q[(i+2)%8],by=q[(i+5)%8]-q[(i+3)%8],z=ax*by-ay*bx;
+    if(Math.abs(z)<1e-3)return false;if(way&&Math.sign(z)!==way)return false;way=Math.sign(z);
+  }
+  return true;
+}
+// the carried pixels stretched into their four corners, sharp at every size
+function warped(){
+  const f=float,q=f.quad,key=[f.x,f.y,...q].join();if(f.cache?.key===key)return f.cache;
+  const [mx,my]=floatMiddle(),at=q.map((v,i)=>v+(i%2?my:mx)),[bx0,by0,bx1,by1]=bounds(at);
+  const k=Math.min(Math.max(f.img.width/floatW(),f.img.height/floatH()),1600/Math.max(1,bx1-bx0,by1-by0));
+  const W=Math.max(1,Math.ceil((bx1-bx0)*k)),H=Math.max(1,Math.ceil((by1-by0)*k));
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=at,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+  let g=0,h=0;
+  if(Math.abs(dx3)>1e-9||Math.abs(dy3)>1e-9){const det=dx1*dy2-dx2*dy1;g=(dx3*dy2-dx2*dy3)/det;h=(dx1*dy3-dx3*dy1)/det}
+  const a=x1-x0+g*x1,b=x3-x0+h*x3,c=x0,d=y1-y0+g*y1,e=y3-y0+h*y3,ff=y0;
+  const A=e-ff*h,B=c*h-b,C=b*ff-c*e,D=ff*g-d,E=a-c*g,F=c*d-a*ff,G=d*h-e*g,I_=b*g-a*h,J=a*e-b*d;
+  const sw=f.img.width,sh=f.img.height,src=f.img.getContext('2d').getImageData(0,0,sw,sh).data;
+  const img=canvas(W,H),gx=img.getContext('2d',{willReadFrequently:true}),out=gx.createImageData(W,H),o=out.data;
+  for(let j=0;j<H;j++){
+    const Y=by0+(j+.5)/k;
+    for(let i=0;i<W;i++){
+      const X=bx0+(i+.5)/k,z=G*X+I_*Y+J,u=(A*X+B*Y+C)/z,v=(D*X+E*Y+F)/z;
+      if(u<0||u>1||v<0||v>1)continue;
+      const px=Math.max(0,Math.min(sw-1,u*sw-.5)),py=Math.max(0,Math.min(sh-1,v*sh-.5)),ix=px|0,iy=py|0,fx=px-ix,fy=py-iy,ix2=Math.min(sw-1,ix+1),iy2=Math.min(sh-1,iy+1);
+      let r=0,gr=0,bl=0,al=0; // see-through parts must not tint their neighbours
+      for(const [sx,sy,w] of [[ix,iy,(1-fx)*(1-fy)],[ix2,iy,fx*(1-fy)],[ix,iy2,(1-fx)*fy],[ix2,iy2,fx*fy]]){
+        const n=(sy*sw+sx)*4,pa=src[n+3]*w;r+=src[n]*pa;gr+=src[n+1]*pa;bl+=src[n+2]*pa;al+=pa}
+      if(al>0){const n=(j*W+i)*4;o[n]=r/al;o[n+1]=gr/al;o[n+2]=bl/al;o[n+3]=al}
+    }
+  }
+  gx.putImageData(out,0,0);
+  return f.cache={key,img,x:bx0,y:by0,w:W/k,h:H/k};
+}
+let warpStarting=false;
+async function startWarp(kind){
+  if(mode!=='wall'||warpStarting)return;
+  if(!may('draw')||!may('erase'))return say(OFF);
+  if(float?.fx)return say('Press Apply or Cancel for the effect first.');
+  if(float?.quad){float.warp=kind;return warpHint(kind)}
+  const o=current();
+  if(o&&!float){
+    if(o.t==='i'&&!o.ink)return say('This picture is protected. Unlock it first, then '+WARPS[kind].toLowerCase()+' it.');
+    const [a,b,c,d]=bounds(frameOf(o));finishEdit();sel=rectPoly(a,b,c-a,d-b);
+  }
+  if(!sel&&!float)return say('Select an area first.');
+  warpStarting=true;
+  try{
+    chooseTool('move');
+    if(!float){await pickUp(sel);if(!float)return}
+    if(float.hollow){float=null;return say('There is nothing drawn in that area.')}
+    if(float.cards?.length){cancelFloat();return say('A protected picture or a note is in there. Unlock the picture, or select around the note.')}
+    if(float.a){const c=turned(float);float={...float,img:c.img,x:c.x,y:c.y,w:c.w,h:c.h,a:0,cache:undefined}}
+    const w=floatW(),h=floatH();
+    float.quad=[-w/2,-h/2,w/2,-h/2,w/2,h/2,-w/2,h/2];float.warp=kind;float.shape=[...float.quad];delete float.cache;
+    follow();options();warpHint(kind);
+  }finally{warpStarting=false}
+}
+const warpHint=kind=>say(WARPS[kind]+': drag the dots. Enter keeps it, Esc puts everything back.');
+function warpHandles(){
+  const [mx,my]=floatMiddle(),q=float.quad.map((v,i)=>v+(i%2?my:mx)),P=n=>[q[n*2],q[n*2+1]],mid=(m,n)=>[(q[m*2]+q[n*2])/2,(q[m*2+1]+q[n*2+1])/2];
+  return[[[0,0],P(0)],[[1,0],mid(0,1)],[[2,0],P(1)],[[2,1],mid(1,2)],[[2,2],P(2)],[[1,2],mid(3,2)],[[0,2],P(3)],[[0,1],mid(0,3)]].map(([k,[x,y]])=>({k,x,y}));
+}
+function warpDrag(g){
+  const q=[...g.base.quad],dx=g.p[0]-g.base.at[0],dy=g.p[1]-g.base.at[1],[i,j]=g.k,kind=float.warp,add=(n,x,y)=>{q[n*2]+=x;q[n*2+1]+=y};
+  if(i===1||j===1){ // a side: both of its corners
+    const pair=j===0?[0,1]:j===2?[3,2]:i===2?[1,2]:[0,3];
+    for(const n of pair)if(kind==='distort')add(n,dx,dy);else i===1?add(n,dx,0):add(n,0,dy);
+  }else{
+    const n=j===0?(i===0?0:1):(i===0?3:2),across=Math.abs(dx)>Math.abs(dy);
+    if(kind==='distort')add(n,dx,dy);
+    else{across?add(n,dx,0):add(n,0,dy);
+      if(kind==='perspective')across?add([1,0,3,2][n],-dx,0):add([3,2,1,0][n],0,-dy)}
+  }
+  if(!convex(q))return; // a corner may not be pushed through the opposite side
+  float.quad=q;float.shape=[...q];delete float.cache;follow();
+}
+
+/* ---- grow, shrink and soften a selection ---- */
+// how far every square is from the nearest marked one (squared), row by row and then column by column
+function distances(mark,w,h){
+  const far=1e12,out=new Float64Array(w*h),n=Math.max(w,h),f=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1);
+  for(let i=0;i<w*h;i++)out[i]=mark[i]?0:far;
+  const pass=(len,get,set)=>{
+    for(let i=0;i<len;i++)f[i]=get(i);
+    let k=0;v[0]=0;z[0]=-Infinity;z[1]=Infinity;
+    for(let q=1;q<len;q++){let s;for(;;){const p=v[k];s=(f[q]+q*q-f[p]-p*p)/(2*q-2*p);if(s>z[k])break;k--}k++;v[k]=q;z[k]=s;z[k+1]=Infinity}
+    k=0;for(let q=0;q<len;q++){while(z[k+1]<q)k++;const p=v[k];set(q,(q-p)*(q-p)+f[p])}
+  };
+  for(let x=0;x<w;x++)pass(h,y=>out[y*w+x],(y,d)=>out[y*w+x]=d);
+  for(let y=0;y<h;y++)pass(w,x=>out[y*w+x],(x,d)=>out[y*w+x]=d);
+  return out;
+}
+// by > 0 grows, by < 0 shrinks (in board pixels)
+function offsetSelection(by){
+  if(!sel)return 'Select an area first.';
+  if(float)dropFloat();
+  const [a,b,c,d]=bounds(sel),pad=Math.max(0,by)+4,x0=Math.floor(a-pad),y0=Math.floor(b-pad),x1=Math.ceil(c+pad),y1=Math.ceil(d+pad);
+  const s=mode==='pixels'?1:Math.min(2,1400/Math.max(x1-x0,y1-y0)),w=Math.ceil((x1-x0)*s)+2,h=Math.ceil((y1-y0)*s)+2;
+  if(w*h>4e6)return 'That area is too big for this. Select a smaller one.';
+  const cv_=canvas(w,h),g=cv_.getContext('2d',{willReadFrequently:true});g.setTransform(s,0,0,s,1-x0*s,1-y0*s);polyPath(g,sel);g.fill();
+  const d_=g.getImageData(0,0,w,h).data,mark=new Uint8Array(w*h);for(let i=0;i<w*h;i++)mark[i]=(d_[i*4+3]>127)===(by>0)?1:0;
+  const dist=distances(mark,w,h),r=Math.abs(by)*s,on=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++)on[i]=(by>0?dist[i]<=r*r:dist[i]>r*r)?1:0;
+  const out=outlineOf(on,w,h,mode==='pixels'?0:.9);if(!out)return 'Nothing is left of the selection at that size.';
+  const soft_=featherOf(sel);
+  sel=out.map((n,i)=>round1((n-1)/s+(i%2?y0:x0)));if(soft_)setFeather(soft_);options();draw();
+}
+// a soft edge belongs to one outline: move or redraw the selection and it is crisp again
+let feather={p:null,r:0};
+const featherOf=p=>p&&feather.p===p?feather.r:0;
+const setFeather=r=>{feather={p:sel,r};draw()};
+// keeps only what a blurred copy of the outline covers
+function softMask(g,poly,so,k,x,y){
+  g.save();g.globalCompositeOperation='destination-in';
+  const m=canvas(g.canvas.width,g.canvas.height),q=m.getContext('2d');q.filter=`blur(${so*k/2}px)`;q.setTransform(k,0,0,k,-x*k,-y*k);polyPath(q,poly);q.fill();
+  g.setTransform(1,0,0,1,0,0);g.drawImage(m,0,0);g.restore();
+}
+function askNumber(title,label,start,max,done){
+  if(!sel)return say('Select an area first.');
+  dialog(title,`<label>${label} <input type="number" id="dn" min="0" max="${max}" value="${start}"></label>`,'OK',()=>{
+    const n=Math.round(+$('dn').value);if(!(n>=0&&n<=max))return `A number from 0 to ${max}.`;return done(n)});
+}
+const growSelection=()=>askNumber('Grow selection','Pixels further out',10,500,n=>n?offsetSelection(n):undefined);
+const shrinkSelection=()=>askNumber('Shrink selection','Pixels further in',10,500,n=>n?offsetSelection(-n):undefined);
+const softenSelection=()=>askNumber('Soften selection edge','Soft edge, pixels',featherOf(sel)||20,150,n=>{
+  if(float)dropFloat();if(!sel)return 'Select an area first.';setFeather(n);
+  say(n?`Soft edge ${n}. It counts for copy, cut, move, delete, fill and effects, until you change the selection.`:'The edge is crisp again.');
+});
+
+/* ---- guides, and snapping to them ---- */
+const guides=()=>(view.guides||={})[mode]||=[];
+function snapLines(axis){
+  const out=guides().filter(g=>g.a===axis).map(g=>g.v),c=st.canvas;
+  if(c?.w){const from=(axis==='x'?c.x:c.y)||0,len=axis==='x'?c.w:c.h;out.push(from,from+len/2,from+len)}
+  return out;
+}
+// how far to nudge so that one of these places lands exactly on a line
+function nudge(axis,places){
+  let best=0,near=8/st.view.s;
+  for(const line of snapLines(axis))for(const v of places)if(Math.abs(line-v)<near){near=Math.abs(line-v);best=line-v}
+  return best;
+}
+const snapping=()=>view.snap!==false&&!!st.view;
+const snapPoint=p=>snapping()?[p[0]+nudge('x',[p[0]]),p[1]+nudge('y',[p[1]])]:p;
+// for dragging a whole thing: its edges and its middle catch on the lines
+function snapDrag(box,at,p){
+  if(!snapping()||!box)return p;
+  const dx=p[0]-at[0],dy=p[1]-at[1],[a,b,c,d]=box;
+  return[p[0]+nudge('x',[a+dx,(a+c)/2+dx,c+dx]),p[1]+nudge('y',[b+dy,(b+d)/2+dy,d+dy])];
+}
+function snapped(g,p){
+  if(['create','stretch','resize','grad'].includes(g.kind)||g.kind==='select'&&g.shape!=='lasso')return snapPoint(p);
+  if(g.kind==='float'&&float){g.box||=(()=>{const [a,b,c,d]=bounds(sel);return[a-(float.x-g.x),b-(float.y-g.y),c-(float.x-g.x),d-(float.y-g.y)]})();return snapDrag(g.box,g.at,p)}
+  if(g.kind==='movesel')return snapDrag(g.box||=bounds(g.from),g.at,p);
+  if(g.kind==='move'){const o=current();if(o)return snapDrag(g.box||=bounds(frameOf(o)),g.at,p)}
+  return p;
+}
+function addGuide(axis,v){guides().push({a:axis,v:Math.round(v)});keepView();draw()}
+function clearGuides(){(view.guides||={})[mode]=[];keepView();draw()}
+function guideDialog(){
+  dialog('New guide','<label>Direction <select id="gdir"><option value="x">Upright</option><option value="y">Level</option></select></label><label>Position in pixels <input type="number" id="gat" value="0"></label>','Add',()=>{
+    const v=+$('gat').value;if(!Number.isFinite(v))return 'A number.';addGuide($('gdir').value,v)});
+}
+const guideAt=p=>{const near=5/st.view.s;return guides().find(g=>Math.abs((g.a==='x'?p[0]:p[1])-g.v)<near)};
+function dragGuide(g,p){g.guide.v=Math.round(g.guide.a==='x'?p[0]:p[1]);draw()}
+function dropGuide(g,s){ // dragged off the board, or back onto its ruler: gone
+  const list=guides(),off=g.guide.a==='x'?s[0]<2||s[0]>cv.clientWidth-2:s[1]<2||s[1]>cv.clientHeight-2;
+  if(off)list.splice(list.indexOf(g.guide),1);keepView();draw();
+}
+function drawGuides(v){
+  if(view.showGuides===false||!guides().length)return;
+  const far=4*(cv.clientWidth+cv.clientHeight)/v.s,cx_=(cv.clientWidth/2-v.x)/v.s,cy_=(cv.clientHeight/2-v.y)/v.s;
+  ux.save();ux.strokeStyle='#00b8d4';ux.lineWidth=1/v.s;ux.beginPath();
+  for(const g of guides())if(g.a==='x'){ux.moveTo(g.v,cy_-far);ux.lineTo(g.v,cy_+far)}else{ux.moveTo(cx_-far,g.v);ux.lineTo(cx_+far,g.v)}
+  ux.stroke();ux.restore();
+}
+// pull a new guide out of a ruler, like in other painting programs
+for(const [id,axis] of [['rtop','y'],['rleft','x']]){
+  const el=$(id);let made=null;el.style.cursor=axis==='y'?'ns-resize':'ew-resize';el.style.touchAction='none';el.title='Drag onto the board for a guide';
+  el.addEventListener('wheel',e=>{e.preventDefault();cv.dispatchEvent(new WheelEvent('wheel',e))},{passive:false});
+  el.addEventListener('pointerdown',e=>{if(!st.view||e.button)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}made={a:axis,v:Math.round(world(e)[axis==='x'?0:1])};guides().push(made);view.showGuides=true;draw()});
+  el.addEventListener('pointermove',e=>{if(made)dragGuide({guide:made},world(e))});
+  el.addEventListener('pointerup',e=>{if(!made)return;const s=screenPos(e),back=axis==='y'?s[1]<0:s[0]<0;if(back)guides().splice(guides().indexOf(made),1);made=null;keepView();draw()});
+}
+
+/* ---- a reference picture beside the canvas: only on your own screen ---- */
+const rwin=$('rwin'),rcv=$('rcv'),rx=rcv.getContext('2d',{willReadFrequently:true}),putRef=window.floating(rwin,'ref',()=>[120,130]);
+let ref=null,rview=null,rgrab=null;
+function drawRef(){
+  const w=rcv.clientWidth,h=rcv.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;
+  if(rcv.width!==Math.round(w*d)||rcv.height!==Math.round(h*d)){rcv.width=Math.round(w*d);rcv.height=Math.round(h*d)}
+  rx.setTransform(1,0,0,1,0,0);rx.clearRect(0,0,rcv.width,rcv.height);$('rnone').hidden=!!ref;if(!ref)return;
+  if(!rview){const s=Math.min(w/ref.width,h/ref.height);rview={s,x:(w-ref.width*s)/2,y:(h-ref.height*s)/2}}
+  rx.setTransform(d*rview.s,0,0,d*rview.s,d*rview.x,d*rview.y);rx.drawImage(ref,0,0);
+}
+new ResizeObserver(drawRef).observe(rcv);
+function toggleRef(show=rwin.hidden){rwin.hidden=!show;if(show){putRef();drawRef();if(!ref)$('rfile').click()}}
+function setRef(file){
+  if(!file)return;const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const k=Math.min(1,3000/Math.max(img.width,img.height));ref=canvas(Math.round(img.width*k),Math.round(img.height*k));ref.getContext('2d').drawImage(img,0,0,ref.width,ref.height);rview=null;drawRef();URL.revokeObjectURL(url)};
+  img.onerror=()=>{say('This browser cannot open that kind of picture. PNG and JPG always work.');URL.revokeObjectURL(url)};img.src=url;
+}
+$('rfile').onchange=()=>{setRef($('rfile').files[0]);$('rfile').value=''};
+$('ropen').onclick=()=>$('rfile').click();$('rfit').onclick=()=>{rview=null;drawRef()};rwin.querySelector('.wx').onclick=()=>toggleRef(false);
+rcv.addEventListener('wheel',e=>{if(!rview)return;e.preventDefault();const r=rcv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,s=Math.max(.02,Math.min(40,rview.s*(e.deltaY<0?1.15:1/1.15))),k=s/rview.s;rview={s,x:x-(x-rview.x)*k,y:y-(y-rview.y)*k};drawRef()},{passive:false});
+rcv.addEventListener('pointerdown',e=>{if(!rview)return;try{rcv.setPointerCapture(e.pointerId)}catch(x){}rgrab={x:e.clientX,y:e.clientY,at:{...rview},moved:false}});
+rcv.addEventListener('pointermove',e=>{if(!rgrab)return;const dx=e.clientX-rgrab.x,dy=e.clientY-rgrab.y;if(Math.hypot(dx,dy)>3)rgrab.moved=true;if(rgrab.moved){rview.x=rgrab.at.x+dx;rview.y=rgrab.at.y+dy;drawRef()}});
+rcv.addEventListener('pointerup',e=>{ // a click without dragging takes the colour
+  if(rgrab&&!rgrab.moved){const r=rcv.getBoundingClientRect(),d=devicePixelRatio||1,px=rx.getImageData((e.clientX-r.left)*d,(e.clientY-r.top)*d,1,1).data;if(px[3]){window.colors.set(hexOf(px[0],px[1],px[2]),e.shiftKey?1:0);say('Colour taken from the reference.')}}
+  rgrab=null;
+});
+
+/* ---- your own keys, and the Settings window ---- */
+// keys you can change: one per tool, and a few things done all the time
+const ACTIONS=[
+  ['swap','View and colours','Swap main and second colour','X',()=>window.colors.swap()],
+  ['reset','View and colours','Black and white again','D',()=>window.colors.reset()],
+  ['smaller','Brush','Brush or eraser smaller','[',()=>nudgeSize(-1)],
+  ['bigger','Brush','Brush or eraser bigger',']',()=>nudgeSize(1)],
+  ['mirror','View and colours','Mirror my view','Shift+M',()=>flipView()],
+  ['turnleft','View and colours','Turn my view left','4',()=>turnBy(-15)],
+  ['turnright','View and colours','Turn my view right','6',()=>turnBy(15)],
+  ['straight','View and colours','Straighten my view','5',()=>setTurn(0,false)],
+  ...TOOLS.filter(t=>t&&t[0]!=='image').map(t=>['tool:'+t[0],'Tools',t[1].replace(/ \(.*/,''),t[2],()=>chooseTool(t[0])])];
+let myKeys={};try{const v=JSON.parse(localStorage.getItem('jig:keys')||'{}');if(v&&typeof v==='object')myKeys=v}catch(e){}
+const keyOf=id=>{const a=ACTIONS.find(a=>a[0]===id);return a?typeof myKeys[id]==='string'?myKeys[id]:a[3]:''};
+const keyName=e=>/^Key/.test(e.code)?e.code.slice(3):/^Digit|^Numpad\d/.test(e.code)?e.code.slice(-1):e.key.length===1?e.key.toUpperCase():e.key;
+function nudgeSize(way){
+  const erasing=st.tool==='erase',was=erasing?st.erase:st.size,step=Math.max(1,Math.round(was*.15));
+  const v=Math.max(1,Math.min(maxSize(),was+way*step));if(erasing)st.erase=v;else st.size=v;options();restyle();say((erasing?'Eraser ':'Brush ')+v);
+}
+function runKey(e){
+  const k=keyName(e),find=c=>ACTIONS.find(a=>keyOf(a[0])===c);
+  const a=(e.shiftKey&&find('Shift+'+k))||find(k)||find(e.key.toUpperCase());
+  if(a){e.preventDefault();a[4]()}
+}
+function labelTools(){for(const t of TOOLS)if(t){const b=toolButton(t[0]),k=t[0]==='image'?'':keyOf('tool:'+t[0]);if(b)b.title=t[1]+(k?` (${k})`:'')}}
+labelTools();
+
+let listening=null; // the action waiting for its new key
+const FIXED=[
+  ['Moving around',[['Move the board','Space + drag, Alt + drag, or middle button'],['Move with the keyboard','Arrow keys (Shift for bigger steps)'],['Zoom','Mouse wheel, or pinch'],['Scroll left and right','Shift + wheel'],['Scroll up and down','Alt + wheel']]],
+  ['Drawing and selecting',[['Erase with the mouse','Right-drag'],['Zoom out with the zoom tool','Shift + click'],['Pick the clone source','Ctrl + click'],['Add to a selection','Ctrl + drag'],['Delete the selection or object','Delete'],['Fill the selection','Backspace'],['Finish a shape, text or move','Enter'],['Cancel or deselect','Esc'],['Layers window','F4']]]];
+function hotkeyHtml(){
+  const groups=new Map();
+  const add=(cat,row)=>{if(!groups.has(cat))groups.set(cat,[]);groups.get(cat).push(row)};
+  for(const [id,cat,name] of ACTIONS)add(cat,`<span>${name}</span><button type="button" class="kkey" data-id="${id}">${listening===id?'Press a key…':escapeHtml(keyOf(id)||'none')}</button>`);
+  const walk=(cat,list)=>{for(const it of list){if(!it||typeof it!=='object')continue;if(it.sub){walk(cat,it.sub());continue}
+    if(it.k&&!ACTIONS.some(a=>keyOf(a[0])===it.k))add(cat,`<span>${escapeHtml(it.t.replace(/…$/,''))}</span><kbd>${it.k}</kbd>`)}};
+  for(const [name,list,only] of MENUS)if(!only||only===mode)walk(name+' menu',list());
+  for(const [cat,rows] of FIXED)for(const [name,keys] of rows)add(cat,`<span>${name}</span><kbd>${keys}</kbd>`);
+  return[...groups].map(([cat,rows])=>`<section><h4>${cat}</h4>${rows.map(r=>`<div class="krow">${r}</div>`).join('')}</section>`).join('');
+}
+const escapeHtml=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// each setting: label, choices, what it is now, what choosing does
+const SETTINGS=[
+  ['Mouse and keyboard',[
+    ['Scrolling',[['auto','Automatic'],['zoom','Zooms (mouse wheel)'],['move','Moves (touchpad)']],()=>view.wheel,v=>view.wheel=v],
+    ['Right-drag',[['erase','Erases'],['move','Moves the board']],()=>view.right,v=>view.right=v]]],
+  ['Drawing',[
+    ['Pen pressure',[['1','On'],['0','Off']],()=>opt.pressure?'1':'0',v=>{opt.pressure=v==='1';store('jig:pressure',v)}],
+    ['Steady hand',[['0','Off'],['15','Light'],['35','Medium'],['60','Strong'],['90','Strongest']],()=>String(opt.steady),v=>{opt.steady=+v;store('jig:steady',v)}],
+    ['Eraser removes',[['line','Whole lines'],['rub','Only what you rub over']],()=>opt.wipe,v=>{opt.wipe=v;store('jig:wipe',v)}],
+    ['New pictures',[['locked','Stay as a picture (protected)'],['open','Can be painted on']],()=>view.pictures||'locked',v=>view.pictures=v]]],
+  ['Display',[
+    ['Units',[['px','Pixels'],['in','Inches'],['cm','Centimeters']],()=>view.units,v=>view.units=v],
+    ['Rulers',[['0','Hidden'],['1','Shown']],()=>view.rulers?'1':'0',v=>view.rulers=v==='1'],
+    ['Pixel grid',[['0','Hidden'],['1','Shown']],()=>gridOn()?'1':'0',v=>view.grid[mode]=v==='1']]]];
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let setTab='general';
+function showSettings(){
+  $('setgeneral').ariaPressed=String(setTab==='general');$('setkeys').ariaPressed=String(setTab==='keys');
+  if(setTab==='keys'){$('setbody').className='keys';$('setbody').innerHTML=hotkeyHtml()+'<p class="knote">Click a key in a button to change it, then press the new one. Backspace removes it. <button type="button" id="keysback">Back to the usual keys</button></p>';return}
+  $('setbody').className='';$('setbody').replaceChildren(...SETTINGS.map(([title,rows])=>{
+    const s=document.createElement('section');s.append(Object.assign(document.createElement('h4'),{textContent:title}));
+    for(const [label,choices,get,set] of rows){
+      const l=document.createElement('label'),sel=document.createElement('select');l.append(Object.assign(document.createElement('span'),{textContent:label}),sel);
+      for(const [v,t] of choices)sel.add(new Option(t,v));sel.value=get();
+      sel.onchange=()=>{set(sel.value);keepView();options();draw()};s.append(l);
+    }
+    return s;
+  }),(()=>{const b=document.createElement('button');b.type='button';b.id='setwins';b.textContent='Put the windows back where they started';
+    b.onclick=()=>{try{for(const k of Object.keys(localStorage))if(/^jig:(size|win):/.test(k))localStorage.removeItem(k)}catch(e){}say('Reload the page to see the windows in their usual places.')};return b})());
+}
+function openSettings(which){setTab=which||setTab;listening=null;closeMenus();$('settings').hidden=false;showSettings()}
+const closeSettings=()=>{$('settings').hidden=true;listening=null;document.activeElement?.blur()};
+$('slock').onclick=()=>setLock(current(),!!$('slock').dataset.open);
+$('sgear').onclick=()=>$('settings').hidden?openSettings():closeSettings();
+$('setclose').onclick=closeSettings;$('setgeneral').onclick=()=>openSettings('general');$('setkeys').onclick=()=>openSettings('keys');
+$('setbody').onclick=e=>{
+  if(e.target.id==='keysback'){myKeys={};store('jig:keys','{}');labelTools();showSettings();return}
+  const id=e.target.dataset?.id;if(id){listening=id;showSettings()}
+};
+// while the window is open it has the keyboard, so nothing happens on the board behind it
+function settingsKey(e){
+  if(!listening){if(e.key==='Escape')closeSettings();return}
+  if(['Shift','Control','Alt','Meta'].includes(e.key))return;
+  e.preventDefault();
+  if(e.key!=='Escape'){
+    const k=e.key==='Backspace'?'':(e.shiftKey&&/^Key/.test(e.code)?'Shift+':'')+keyName(e);
+    if(k){for(const a of ACTIONS)if(a[0]!==listening&&keyOf(a[0])===k)myKeys[a[0]]=''}
+    myKeys[listening]=k;store('jig:keys',JSON.stringify(myKeys));labelTools();
+  }
+  listening=null;showSettings();
+}
 /* ---- in and out ---- */
 function enter(m){
   if(!window.boards||!room){$('msg').textContent='Still connecting. Try again in a moment.';return}
@@ -5687,7 +6371,7 @@ function enter(m){
   room.presence({t:m,n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poller=new AbortController();listen(st,poller);status();draw();
 }
-$('sback').onclick=()=>{saveText();closeMenus();closeDialog();finish();commitStyle();dropFloat();endEffect();finishEdit();settleTwins();symPlacing=false;poller.abort();window.colors.show(false);$('twin').hidden=true;$('lwin').hidden=true;$('pwin').hidden=true;$('hwin').hidden=true;hist=null;mode=window.studioOpen=null;$('studio').hidden=true;$('home').hidden=false;room.presence({t:null,c:null}).catch(()=>{})};
+$('sback').onclick=()=>{saveText();closeMenus();closeDialog();finish();commitStyle();dropFloat();endEffect();finishEdit();settleTwins();closeSettings();symPlacing=false;poller.abort();window.colors.show(false);$('twin').hidden=true;$('lwin').hidden=true;$('pwin').hidden=true;$('hwin').hidden=true;hist=null;mode=window.studioOpen=null;$('studio').hidden=true;$('home').hidden=false;room.presence({t:null,c:null}).catch(()=>{})};
 let newSize=null;
 $('playpixels').onclick=()=>enter('pixels');
 $('playwall').onclick=()=>{
@@ -5714,8 +6398,8 @@ addEventListener('resize',draw);
 <script>
 /* ---------- the lobby: who is here, open games, chat and notices ---------- */
 (()=>{
-const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard'};
-const BUTTON={draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
+const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank'};
+const BUTTON={cards:'playcards',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
 const title='Inkroom';document.title=title;
 let started=0,unread=0,missed=0,since=0,caughtUp=false,reading=false,again=false,shownGames='',published='';
 const known=new Map(),seenMessages=new Set(),history=[];
@@ -5739,14 +6423,14 @@ function beep(high){
 
 /* who is here and what they are doing */
 const clean=n=>String(n||'Friend').slice(0,20);
-const where=q=>q.t==='draw'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
+const where=q=>q.t==='draw'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
 const doing=w=>w==='lobby'?'in the lobby':w==='solo'?'doing a puzzle alone':w==='puzzle'?'doing the shared puzzle':'in '+GAMES[w];
 function publish(){
   const mine={pid:window.uid(),n:nick||'Friend',col:ncolor,solo:!!(G&&!G.co)},key=JSON.stringify(mine),now=room.peers()[0].presence;
   if(key!==published||now.n!==mine.n||now.col!==mine.col){published=key;room.presence(mine).catch(()=>{})}
 }
 function people(){
-  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||($('draw').hidden?'lobby':'draw'),you:true,member:window.account.id}]]);
+  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':'lobby'),you:true,member:window.account.id}]]);
   for(const p of room.peers()){const q=p.presence;if(p.sameTab||typeof q.pid!=='string'||list.has(q.pid))continue;list.set(q.pid,{n:clean(q.n),col:HEX.test(q.col)?q.col:'#5ec8f2',w:where(q),member:p.member})}
   return list;
 }
@@ -5881,7 +6565,7 @@ function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
   if(table){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
+  for(const g of ['draw','cards','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
@@ -5952,20 +6636,20 @@ $('chatfab').onclick=()=>{$('chatfloat').hidden=!$('chatfloat').hidden;if(!$('ch
 function build(){
   // drawing together comes first; the games are extras
   const cards=[['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
-    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess']];
+    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins']];
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>show(g);return b}));
   $('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
   const home=$('home'),panel=$('puzzlepanel'),heading=[...home.querySelectorAll(':scope > h2')][0];
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
   $('cards').before($('msg')); // messages stay visible while the puzzle section is closed
-  for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
+  for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns'],['lgoal','cgoal'],['lcsecs','csecs']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
 }
 /* the choices for one game at a time */
-const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',pixels:'pixelpanel',wall:'wallpanel'};
+const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',pixels:'pixelpanel',wall:'wallpanel'};
 let opened=null,wall=null,looking=false;
 function show(g){
   opened=opened===g?null:g;
@@ -5998,6 +6682,12 @@ function panels(list){
     $('drawinfo').textContent=on?(d.drawer?`A game is running: turn ${d.turn} of ${d.total}. `:d.over?'The last game has finished. ':'A game is waiting to start. ')+who('draw'):'Choose how the game goes, then create it. Friends can join before you start.';
     $('playdraw').disabled=!on&&!window.may('games');
   }
+  if(opened==='cards'){
+    const d=window.cardGame.info(),on=!!d&&inside('cards').length>0;
+    $('cardsettings').hidden=on;$('playcards').textContent=on?'Join game':'Create game';
+    $('cardinfo').textContent=on?(d.judge?`A game is running: round ${d.turn}. `:d.over?'The last game has finished. ':'A game is waiting to start. ')+who('cards'):'One player judges, everyone else plays the funniest card. Edit CARDS.txt on the host’s computer to make the cards your own.';
+    $('playcards').disabled=!on&&!window.may('games');
+  }
   if(opened==='pixels')$('pixelinfo').textContent='One endless grid, saved on the host’s computer. '+who('pixels');
   if(opened==='wall'){
     const fresh=!!wall?.fresh;$('wallsettings').hidden=!fresh;$('wallchange').hidden=fresh||!wall?.maySize;$('playwall').disabled=!wall;
@@ -6016,7 +6706,7 @@ function tick(){
     if(window.account.host)setTimeout(()=>{if(!tidiedDisk){tidiedDisk=true;cleanDisk().catch(()=>{})}},15000);
   }
   saveWho();publish();place();mayUse();hostSettings();knocks();
-  const list=people();announce(list);roster($('people'),list);showGames(list);panels(list);window.drawGame.info();
+  const list=people();announce(list);roster($('people'),list);showGames(list);panels(list);window.drawGame.info();window.cardGame.info();
   $('herecount').textContent=`Players (${list.size} here)`;
 }
 addEventListener('jig:people',()=>{if(started)tick()});
