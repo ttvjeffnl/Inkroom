@@ -937,7 +937,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
   </div>
   <div id="hint"></div>
   <div id="note" role="status" style="position:absolute;left:8px;top:62px;background:#000c;padding:8px 12px;border-radius:8px;max-width:80vw" hidden></div>
-  <div id="win" role="status" hidden><b>★ Puzzle complete! ★</b><span id="wintext"></span><div><button id="winseams" type="button">Show the pieces</button><button id="winclean" type="button" class="primary">Just the picture</button></div></div>
+  <div id="win" role="status" hidden><b>★ Puzzle complete! ★</b><span id="wintext"></span><div><button id="winseams" type="button">Show the pieces</button><button id="winsave" type="button">Save picture</button><button id="winclean" type="button" class="primary">Just the picture</button></div></div>
 </section>
 <script>
 const $=id=>document.getElementById(id);
@@ -1679,7 +1679,7 @@ async function joinTable(){
 function setup(rec){
   carry=null;
   $('game').classList.remove('clean');document.body.classList.remove('puzzleclean');$('win').hidden=true;$('hint').hidden=false;
-  $('peekimg').src=rec.data;$('peek').classList.remove('big');$('pick').ariaPressed='false';showOptions(false);filterMenu();applyPrefs();showPlayers();
+  G.name=rec.name;$('peekimg').src=rec.data;$('peek').classList.remove('big');$('pick').ariaPressed='false';showOptions(false);filterMenu();applyPrefs();showPlayers();
   $('redo').hidden=!!G.co;
   $('hint').textContent='Drag pieces to join them. Drag the table to move, scroll or pinch to zoom.'+(G.rotate?' Right-click or double-tap to rotate.':'');
 }
@@ -1757,6 +1757,18 @@ addEventListener('keydown',e=>{
 $('fit').onclick=fit;
 function clean(on){if(!G||!G.win)return;G.win.clean=on;tidyWin();refit()}
 $('gather').onclick=()=>{gather(false);$('gather').blur()};$('spread').onclick=()=>{spread();$('spread').blur()};
+// hands the finished picture to the browser as an ordinary download, exactly as it is stored
+$('winsave').onclick=async()=>{
+  const b=$('winsave');if(!G||!G.win)return;b.blur();
+  try{
+    const data=await (await fetch(G.img.src)).blob(),kind=data.type==='image/png'?'png':data.type==='image/webp'?'webp':'jpg';
+    const a=document.createElement('a'),url=URL.createObjectURL(data);a.href=url;
+    a.download=(String(G.name||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').trim().replace(/^\.+/,'').slice(0,80)||'puzzle')+'.'+kind;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    b.textContent='Saved to Downloads';
+  }catch(e){b.textContent='Could not save it'}
+  setTimeout(()=>b.textContent='Save picture',3000);
+};
 $('winclean').onclick=()=>{clean(true);$('winclean').blur()};
 $('winseams').onclick=()=>{G.win.seams=!G.win.seams;tidyWin();draw();$('winseams').blur()};
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')letGo();if(e.key===' '&&spaced){e.preventDefault();spaced=false;cv.style.cursor=''}});
@@ -1813,7 +1825,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='98ca90022c'; // replaced when the page is built
+const BUILD='915e5fc094'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
