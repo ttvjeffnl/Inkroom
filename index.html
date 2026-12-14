@@ -217,7 +217,7 @@ h1{margin:0 0 4px;font-size:30px}
 #smenu,#sbar,#sopts{display:flex;align-items:center;padding:2px 8px;font-size:14px;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin}
 #smenu{height:34px;gap:6px}
 #sbar{height:32px;gap:2px;border-top:1px solid #3b4d48}
-#sopts{height:40px;gap:6px 12px}
+#sopts{min-height:40px;gap:4px 12px;flex-wrap:wrap;overflow:visible}
 #smenu>*,#sbar>*,#sopts>*{flex:none;white-space:nowrap}
 #smenus{display:flex}
 #smenus button{background:none;border:1px solid transparent}
@@ -323,6 +323,10 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
 #lop{flex:1;width:0;min-width:0}
 #lopn{width:4ch;text-align:right}
 #lbtns{display:flex;justify-content:space-between}
+#sarea{overflow:hidden}
+.ktoggles{display:flex;flex-wrap:wrap;gap:4px 10px}
+#sfoot .vbtns{display:inline-flex;gap:2px;align-items:center}
+#sfoot .vbtns [aria-pressed=true]{border-color:var(--accent)}
 #kadd{display:flex;gap:4px}
 .win #kadd button{flex:1;padding:4px 0;font-size:13px}
 #lkind{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;border-top:1px solid #55555c;margin:0 8px;padding:6px 0}
@@ -394,6 +398,9 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
       <label data-for="shapes">Draw <select id="smode"><option value="outline">Outline</option><option value="fill">Filled</option><option value="both">Filled with outline</option></select></label>
       <label data-for="size">Size <input id="ssize" type="range" min="1" max="200"> <output id="ssizen"></output></label>
       <label data-for="gap" title="Gap between brush dabs, as part of the width. Off draws a solid line.">Spacing <input id="sgap" type="range" min="0" max="400" step="5"> <output id="sgapn"></output></label>
+      <label data-for="smudge">Mode <select id="ssmode"><option value="smudge">Smudge (push paint)</option><option value="blend">Blend (soften)</option></select></label>
+      <label data-for="smudge">Strength <input id="sstrength" type="range" min="5" max="100"> <output id="sstrengthn"></output></label>
+      <span data-for="smudge"><label id="spaintrow" title="Mixes your main colour into the paint you push">Add colour <input id="spaint" type="range" min="0" max="100"> <output id="spaintn"></output></label></span>
       <label data-for="hard">Hardness <input id="shard" type="range" min="0" max="100"> <output id="shardn"></output></label>
       <label data-for="steady" title="Smooths out shaky lines: the line follows a little behind">Steady <input id="ssteady" type="range" min="0" max="90"> <output id="ssteadyn"></output></label>
       <label data-for="press" title="With a drawing tablet, pressing harder draws thicker"><input id="spress" type="checkbox"> Pen pressure</label>
@@ -406,6 +413,8 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
       <label data-for="tol">Tolerance <input id="stol" type="range" min="0" max="160"> <output id="stoln"></output></label>
       <label data-for="grad">Gradient <select id="sgrad"><option value="linear">Linear</option><option value="radial">Radial</option></select></label>
       <label data-for="font">Text size <input id="sfont" type="range" min="10" max="200"> <output id="sfontn"></output></label>
+      <label data-for="sym" title="Repeats what you draw, mirrored or around a centre">Symmetry <select id="ssym"></select> <button type="button" id="ssymat">Set centre</button></label>
+      <span data-for="preset"><label>Preset <select id="spreset"></select></label> <button type="button" id="spresetsave" title="Keep the current brush settings">Save</button> <button type="button" id="spresetx" title="Delete this preset">✕</button></span>
       <label data-for="wipe">Eraser removes <select id="swipe"><option value="line">Whole lines</option><option value="rub">Only what I rub</option></select></label>
       <label data-for="eraser">Eraser <input id="serase" type="range" min="1" max="200"> <output id="serasen"></output></label>
       <span data-for="flip">
@@ -442,6 +451,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
   <div id="sfoot">
     <span id="sstat" role="status"></span>
     <span id="fselbox" title="Size of the selection" hidden>⬚ <span id="fsel"></span></span>
+    <span class="vbtns" title="Your view only"><button type="button" id="vflip" aria-pressed="false" title="Mirror my view (Shift+M)">⇋</button><button type="button" id="vleft" title="Turn my view left (4)">↺</button><button type="button" id="vang" title="Straighten (5)">0°</button><button type="button" id="vright" title="Turn my view right (6)">↻</button><button type="button" id="vreset" title="Straighten and un-mirror" hidden>Reset view</button></span>
     <span title="Canvas size">▣ <span id="fsize"></span></span>
     <span title="Where your mouse is">⌖ <span id="fpos"></span></span>
     <select id="funits" aria-label="Units"><option value="px">px</option><option value="in">in</option><option value="cm">cm</option></select>
@@ -461,6 +471,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
       <label id="lfolderrow">Folder <select id="lfolder"></select></label>
       <label>Opacity <input id="lop" type="range" min="0" max="100"> <output id="lopn"></output></label>
       <label>Blend <select id="lblend"></select></label>
+      <div class="ktoggles"><label title="Painting only changes what is already there"><input id="llock" type="checkbox"> Alpha lock</label><label title="Shows only where the layer below has paint"><input id="lclip" type="checkbox"> Clip to below</label></div>
       <div id="lshare"><div class="lhead">Also allowed to draw here:</div><div id="lallow"></div><button type="button" id="lrelease">Give it back to everyone</button></div>
     </div>
     <div id="lkind" hidden></div>
@@ -1158,7 +1169,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='585fcded66'; // replaced when the page is built
+const BUILD='443c5ecb96'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -1231,7 +1242,7 @@ let signedIn=false;
 // back to the sign-in screen, saying why
 function thrownOut(why){
   if(window.leaving)return;window.leaving=true;
-  try{sessionStorage.setItem('jig:why',why)}catch(e){}
+  try{sessionStorage.setItem('jig:why',why);if(!local)sessionStorage.setItem('jig:back',base)}catch(e){}
   location.reload();
 }
 async function api(method,path,body,signal){
@@ -1440,6 +1451,7 @@ if(website&&$('newer'))$('newer').textContent='The host has updated the game. Re
 const invited=/^#https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(location.hash)?location.hash.slice(1):'';
 try{$('addr').value=local?location.origin:(invited||localStorage.getItem('jig:server')||'')}catch(e){$('addr').value=invited}
 $('gname').value=nick;$('gcolor').value=ncolor;
+try{const back=sessionStorage.getItem('jig:back');if(back){$('addr').value=back;sessionStorage.removeItem('jig:back')}}catch(e){}
 try{const why=sessionStorage.getItem('jig:why');if(why){$('loginmsg').textContent=why;sessionStorage.removeItem('jig:why')}}catch(e){}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 // until the host says yes
@@ -2149,7 +2161,7 @@ const ident=v=>typeof v==='string'&&/^[\w-]{1,80}$/.test(v);
 const people_=v=>Array.isArray(v)?[...new Set(v.filter(ident))].slice(0,30):[];
 const owned=l=>ident(l.own)?{own:l.own,al:people_(l.al)}:{};
 const cleanLayers=list=>Array.isArray(list)?list.slice(0,MAXLAYERS).filter(l=>l&&typeof l.id==='string'&&Array.isArray(l.parts)&&l.parts.length)
-  .map(l=>({id:l.id,name:String(l.name||'Layer').slice(0,24),...(typeof l.dir==='string'&&l.dir?{dir:l.dir.slice(0,24)}:{}),op:percent(l.op),...blended(l.bm),...owned(l),...(l.text?{text:1}:{}),...(l.mask&&ident(l.mask.k)?{mask:{k:l.mask.k,...(l.mask.inv?{inv:1}:{})}}:{}),...(l.adj&&cleanAdj(l.adj)?{adj:cleanAdj(l.adj)}:{}),parts:l.parts.filter(p=>p&&typeof p.k==='string').slice(0,200).map(p=>({k:p.k,op:percent(p.op),...blended(p.bm)}))})):[];
+  .map(l=>({id:l.id,name:String(l.name||'Layer').slice(0,24),...(typeof l.dir==='string'&&l.dir?{dir:l.dir.slice(0,24)}:{}),op:percent(l.op),...blended(l.bm),...owned(l),...(l.text?{text:1}:{}),...(l.lock?{lock:1}:{}),...(l.clip?{clip:1}:{}),...(l.mask&&ident(l.mask.k)?{mask:{k:l.mask.k,...(l.mask.inv?{inv:1}:{})}}:{}),...(l.adj&&cleanAdj(l.adj)?{adj:cleanAdj(l.adj)}:{}),parts:l.parts.filter(p=>p&&typeof p.k==='string').slice(0,200).map(p=>({k:p.k,op:percent(p.op),...blended(p.bm)}))})):[];
 const layerOf=(b,part)=>b.layers.find(l=>l.mask?.k===part||l.parts.some(p=>p.k===part));
 // a layer that belongs to someone may only be changed by them, the people they pick, and the host
 const lockedFor=(l,id)=>!!l?.own&&l.own!==id&&!(l.al||[]).includes(id);
@@ -2166,6 +2178,7 @@ function applyLayerOp(b,op){
     if(Number.isFinite(d.op))next.op=percent(d.op);
     if('bm' in d){delete next.bm;Object.assign(next,blended(d.bm))}
     if('al' in d)next.al=people_(d.al);
+    for(const k of ['lock','clip'])if(k in d){if(d[k])next[k]=1;else delete next[k]}
     if(d.own===''){delete next.own;delete next.al}
     else if(ident(d.own)){next.own=d.own;next.al||=[]}
     return next;
@@ -2176,7 +2189,7 @@ const S={pixels:make('pixels'),wall:make('wall')};
 let st=S.pixels;
 // things on the screen only: the selection, pixels being moved, and a shape still being adjusted
 let sel=null,float=null,draft=null,edit=null,gesture=null,pinch=null,hover=null,exporting=false,editing=null,clip=null;
-const opt={pat:'solid',gap:0,recfrom:'click',brush:'pen',shape:'rect',mode:'outline',hard:75,ehard:100,dash:'solid',ends:'plain',round:20,slant:25,tol:40,grad:'linear',font:32,pressure:true,steady:0,wipe:'line'};
+const opt={smode:'smudge',strength:60,paint:0,pat:'solid',gap:0,recfrom:'click',brush:'pen',shape:'rect',mode:'outline',hard:75,ehard:100,dash:'solid',ends:'plain',round:20,slant:25,tol:40,grad:'linear',font:32,pressure:true,steady:0,wipe:'line'};
 try{opt.steady=Math.max(0,Math.min(90,+localStorage.getItem('jig:steady')||0));opt.pressure=localStorage.getItem('jig:pressure')!=='0';opt.wipe=localStorage.getItem('jig:wipe')==='rub'?'rub':'line'}catch(e){}
 
 /* ---- history: what every change does ---- */
@@ -2269,7 +2282,7 @@ function vet(b,e,op){
     const l=b.layers.find(x=>x.id===a);if(!l||!d||typeof d!=='object')return null;
     if(has('layers'))return op;
     if(!e.by||l.own!==e.by)return null;
-    const mine={};for(const key of ['name','op','bm','al'])if(key in d)mine[key]=d[key];if(d.own==='')mine.own='';
+    const mine={};for(const key of ['name','op','bm','al','lock','clip'])if(key in d)mine[key]=d[key];if(d.own==='')mine.own='';
     return['lset',a,mine];
   }
   if(k==='p'){
@@ -2302,17 +2315,21 @@ function lockedHere(){if(mode!=='wall')return false;const why=!canDrawOn(layer()
 const canTouch=o=>(may('erase')||may('layers')||o.by===window.account?.id)&&(mode!=='wall'||canDrawOn(layerOf(st,o.ly||'base')));
 function change(op){
   if(op[0]==='p'&&op[2].length>4000){for(let i=0;i<op[2].length;i+=4000)change(['p',op[1],op[2].slice(i,i+4000)]);return}
+  let fresh_=null;
   if(op[0]==='add'){st.mine.add(op[1].id);
     // new things go on the layer you picked; a new eraser mark rubs out all of that layer
     if(mode==='wall'&&!op[1].ly){const why=kindBlocks();if(why&&!(op[1].t==='x'&&layer().text&&!textOf(layer()))){st.mine.delete(op[1].id);say(why);return}
-      const parts=activeParts();op[1].ly=parts.at(-1).k;if(isEraser(op[1]))op[1].er=parts.map(p=>p.k)}}
+      const parts=activeParts();op[1].ly=parts.at(-1).k;if(isEraser(op[1]))op[1].er=parts.map(p=>p.k);
+      else if(layer().lock&&!maskEdit()&&['s','h','c','x','f'].includes(op[1].t))op[1].at=1;fresh_=op[1]}}
   const who=window.account;
   if(who){const ok=vet(st,{by:who.id,can:who.can,h:who.host},op);if(!ok||ok[0]==='p'&&!ok[2].length){
     if(mode!=='wall'||canDrawOn(layer()))say(OFF);else say(belongs(layer()));return}op=ok}
   if(op[0]==='layers')st.sent.push(JSON.stringify(op[1]));
   apply(st,op);st.pending.push(op);draw();
+  if(fresh_)symmetryFor(fresh_);
 }
-function push(ops){ops.step=stepNow();st.redo.length=0;st.undo.push(ops);if(st.undo.length>60)st.undo.shift()}
+function push(ops){for(const op of [...ops])if(op[0]==='del'&&twins.has(op[1])){for(const t of twins.get(op[1]))ops.push(['del',t.id]);twins.delete(op[1])}
+  ops.step=stepNow();st.redo.length=0;st.undo.push(ops);if(st.undo.length>60)st.undo.shift()}
 // what would put things back as they are now, before "op" is carried out
 function inverse(op,st_=st){
   const [k,a,d]=op,copy=({box,n,...o})=>({...o,ly:o.ly||'base',...(o.p?{p:[...o.p]}:{}),...(o.pr?{pr:[...o.pr]}:{})});
@@ -2415,7 +2432,7 @@ async function wiped(b){
     const box=dirtyBox(o),part=o.ly||'base',later=rubs.filter(e=>e.n>o.n&&partsOf(e).includes(part)&&meet(dirtyBox(e),box));
     if(!later.length)continue;
     const w=box[2]-box[0],h=box[3]-box[1],s=Math.min(1,1024/Math.max(w,h)),c=canvas(Math.ceil(w*s),Math.ceil(h*s)),g=c.getContext('2d',{willReadFrequently:true});
-    g.setTransform(s,0,0,s,-box[0]*s,-box[1]*s);exact=true;item(g,o,s);for(const e of later)item(g,e,s);exact=false;
+    g.setTransform(s,0,0,s,-box[0]*s,-box[1]*s);exact=true;item(g,o.at?{...o,at:0}:o,s);for(const e of later)item(g,e,s);exact=false;
     const d=g.getImageData(0,0,c.width,c.height).data;let seen=false;for(let i=3;i<d.length;i+=4)if(d[i]>2){seen=true;break}
     if(!seen)gone.add(o.id);
     if(performance.now()-since>30){await pause();since=performance.now()}
@@ -2555,6 +2572,7 @@ function stroke(g,o,s){
   const p=o.p,n=p.length;if(n<2)return;
   const w=Math.max(.5,Math.min(400,+o.w||6)),c=HEX.test(o.c)?o.c:'#111111',b=o.b;
   if(b==='pen'&&o.sp>0){spacedStroke(g,o,c,w);return}
+  if(TEXTURES[b]){textured(g,o,c,w,s);return}
   if((b==='pen'||b==='eraser')&&o.hd<100&&(exact||w*s>=4)){softStroke(g,o,b==='eraser'?'#000000':c.slice(0,7),w,b==='eraser');return}
   g.save();g.strokeStyle=g.fillStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';
   if(b==='eraser'){g.globalCompositeOperation='destination-out';g.strokeStyle='#000'}
@@ -2639,6 +2657,7 @@ function area(g,o){
 // anything on the drawing layer (the eraser can rub all of it out)
 function item(g,o,s){
   g.save();
+  if(o.at)g.globalCompositeOperation='source-atop';
   if(o.rot&&o.t!=='float')turn(g,o);
   if(o.t==='float')g.drawImage(o.img,o.x,o.y,o.w,o.h);else if(o.t==='s')stroke(g,o,s);else if(o.t==='h')shape(g,o);else if(o.t==='c')curve(g,o);else if(o.t==='x')textLines(g,o);else if(o.t==='f')area(g,o);
   else if(o.t==='r'){const p=picture(o);if(p.img){
@@ -3255,7 +3274,7 @@ function endEdit(g){
   st.pending.push(['set',o.id,now]);push([['set',o.id,g.from]]);st.version++;
 }
 function finishEdit(){
-  if(draft){const o=draft;draft=null;paintCells(objectCells(o))}
+  if(draft){const o=draft;draft=null;paintCells([...objectCells(o),...symList().flatMap((tf,i)=>objectCells(twinOf(o,tf,i)))])}
   edit=null;options();draw();
 }
 // option or colour changes restyle the shape you are adjusting
@@ -3286,14 +3305,14 @@ function measure(o){cx.save();cx.font=fontOf(o,o.fs||32);const rows=String(o.tex
 
 /* ---- drawing on screen ---- */
 let corner=null;
-function box(){const r=cv.getBoundingClientRect();if(st.view&&corner){st.view.x-=r.left-corner[0];st.view.y-=r.top-corner[1]}corner=[r.left,r.top];return r}
-const world=e=>{const r=box(),v=st.view;return[(e.clientX-r.left-v.x)/v.s,(e.clientY-r.top-v.y)/v.s]};
+function box(){const h=cv.parentElement.getBoundingClientRect(),r={left:h.left+cv.offsetLeft,top:h.top+cv.offsetTop};if(st.view&&corner){st.view.x-=r.left-corner[0];st.view.y-=r.top-corner[1]}corner=[r.left,r.top];return r}
+const world=e=>{const [x,y]=screenPos(e),v=st.view;return[(x-v.x)/v.s,(y-v.y)/v.s]};
 let topQueued=false;
 function drawTop(){if(topQueued||!mode)return;topQueued=true;requestAnimationFrame(renderTop)}
 function draw(){drawTop();if(queued||!mode)return;queued=true;requestAnimationFrame(render)}
 // pointers, outlines and handles live on their own see-through sheet, so moving them costs next to nothing
 function renderTop(){
-  topQueued=false;if(!mode||!st.view)return;box();
+  topQueued=false;if(!mode||!st.view)return;box();settleTwins();
   const d=devicePixelRatio||1,W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d),v=st.view;
   if(top2.width!==W||top2.height!==H){top2.width=W;top2.height=H}
   ux.setTransform(1,0,0,1,0,0);ux.clearRect(0,0,W,H);ux.setTransform(d*v.s,0,0,d*v.s,d*v.x,d*v.y);
@@ -3395,7 +3414,8 @@ function paintWall(d,v,W,H){
   // still moving: live lines, a shape being dragged out, pixels being carried
   const moving=[...live.keys()].map(id=>st.objects.get(id)).filter(Boolean).sort((a,b)=>a.n-b.n);
   const mineParts=activeParts().map(p=>p.k),top=mineParts.at(-1);
-  if(gesture?.draft)moving.push({...gesture.draft,ly:top});
+  if(gesture?.draft)moving.push({...gesture.draft,ly:top,at:layer().lock&&!maskEdit()?1:0});
+  if(gesture?.kind==='smudge'&&gesture.ready){const g=gesture;moving.push({t:'f',p:g.rect,e:1,ly:top,er:mineParts},{t:'float',img:g.out,x:g.x,y:g.y,w:g.W/g.s,h:g.H/g.s,ly:top})}
   if(float){const c=carried();if(float.from)moving.push({t:'f',p:float.from,e:1,ly:top,er:mineParts});moving.push({t:'float',img:c.img,x:c.x,y:c.y,w:c.w,h:c.h,ly:top})}
   const has=part=>{for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const t=l.tiles.get(part+'|'+i+'|'+j);if(t&&(t.ink||t.cards))return true}return false};
   const paintKey=(into,key)=>{
@@ -3406,10 +3426,13 @@ function paintWall(d,v,W,H){
     else{const g=blank2d(ink,W,H);tiles(g,key,'ink');place(g);for(const o of ink_)item(g,o,s);lay(into,ink,1)}
   };
   const maskOf=l=>{if(!l.mask)return null;const g=blank2d(spare[0],W,H);paintKey(g,l.mask.k);return spare[0]};
+  const bases=clipBases(st.layers);let drawnBase=null;
   for(const lyr of shownLayers){
-    if(lyr.adj){adjustLayer(cx,lyr,place,maskOf(lyr));continue}
+    const onto=bases.get(lyr.id),isBase=[...bases.values()].includes(lyr.id);
+    if(onto&&drawnBase!==onto)continue; // the layer it is clipped to shows nothing
+    if(lyr.adj){adjustLayer(cx,lyr,place,maskOf(lyr),onto?clipBuf:null);continue}
     if(!moving.length&&!lyr.parts.some(p=>p.op&&has(p.k)))continue; // nothing of this layer is on screen
-    const apart_=lyr.op<100||lyr.bm||lyr.mask,whole=apart_?blank2d(groups[0],W,H):cx;
+    const apart_=lyr.op<100||lyr.bm||lyr.mask||onto||isBase,whole=apart_?blank2d(groups[0],W,H):cx;
     for(const part of lyr.parts){
       if(!part.op||!moving.length&&!has(part.k))continue;
       const apart=part.op<100||part.bm,into=apart?blank2d(groups[1],W,H):whole;
@@ -3417,6 +3440,8 @@ function paintWall(d,v,W,H){
       if(apart)lay(whole,groups[1],part.op/100,part.bm);
     }
     if(lyr.mask)lay(groups[0].getContext('2d'),maskOf(lyr),1,lyr.mask.inv?'destination-in':'destination-out');
+    if(isBase){lay(blank2d(clipBuf,W,H),groups[0],lyr.op/100);drawnBase=lyr.id}
+    if(onto)lay(groups[0].getContext('2d'),clipBuf,1,'destination-in');
     if(apart_)lay(cx,groups[0],lyr.op/100,lyr.bm);
   }
   // while a mask is being painted it shows in red, on your screen only
@@ -3458,6 +3483,13 @@ function render(){
 }
 /* each layer is drawn on its own, so its eraser marks and see-through level only affect that layer */
 const groups=[document.createElement('canvas'),document.createElement('canvas')];
+const clipBuf=document.createElement('canvas'); // the shape that clipped layers are held inside
+// which layer each clipped one is held inside: the nearest one underneath that is not itself clipped
+function clipBases(layers){
+  const by=new Map();let base=null;
+  for(const l of layers){if(l.clip&&base)by.set(l.id,base);else base=l.adj?null:l.id}
+  return by;
+}
 function blank2d(c,W,H){if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);return g}
 function lay(target,c,alpha,bm){target.save();target.setTransform(1,0,0,1,0,0);target.globalAlpha=alpha;target.globalCompositeOperation=(bm&&bm.startsWith('destination-')?bm:blendOf(bm))||'source-over';target.drawImage(c,0,0);target.restore()}
 function composite(target,W,H,place,layers,objects,s,cards=true){
@@ -3466,18 +3498,23 @@ function composite(target,W,H,place,layers,objects,s,cards=true){
   const maskOf=l=>{if(!l.mask)return null;const g=blank2d(spare[0],W,H),list=byPart.get(l.mask.k)||[];
     if(cards){place(g);for(const o of list)if(isCard(o))card(g,o,s)}
     const q=blank2d(ink,W,H);place(q);for(const o of list)if(!isCard(o))item(q,o,s);lay(g,ink,1);return spare[0]};
+  const bases=clipBases(st.layers);let drawnBase=null;
   for(const l of layers){
-    if(l.adj){if(cards&&l.op)adjustLayer(target,l,place,maskOf(l));continue}
+    const onto=bases.get(l.id),isBase=[...bases.values()].includes(l.id);
+    if(onto&&drawnBase!==onto)continue;
+    if(l.adj){if(cards&&l.op)adjustLayer(target,l,place,maskOf(l),onto?clipBuf:null);continue}
     const parts=l.parts.filter(p=>p.op&&byPart.has(p.k));if(!l.op||!parts.length)continue;
-    const apart_=l.op<100||l.bm||l.mask,whole=apart_?blank2d(groups[0],W,H):target;
+    const apart_=l.op<100||l.bm||l.mask||onto||isBase,whole=apart_?blank2d(groups[0],W,H):target;
     for(const part of parts){
       const list=byPart.get(part.k),apart=part.op<100||part.bm,into=apart?blank2d(groups[1],W,H):whole;
       if(cards){place(into);for(const o of list)if(isCard(o))card(into,o,s)}
-      if(!list.some(isEraser)){place(into);for(const o of list)if(!isCard(o))item(into,o,s)} // nothing rubbed out: no extra pass needed
+      if(!list.some(o=>isEraser(o)||o.at)){place(into);for(const o of list)if(!isCard(o))item(into,o,s)} // nothing rubbed out: no extra pass needed
       else if(list.some(o=>!isCard(o)&&!isEraser(o))){const g=blank2d(ink,W,H);place(g);for(const o of list)if(!isCard(o))item(g,o,s);lay(into,ink,1)}
       if(apart)lay(whole,groups[1],part.op/100,part.bm);
     }
     if(l.mask)lay(whole,maskOf(l),1,l.mask.inv?'destination-in':'destination-out');
+    if(isBase){lay(blank2d(clipBuf,W,H),groups[0],l.op/100);drawnBase=l.id}
+    if(onto)lay(whole,clipBuf,1,'destination-in');
     if(apart_)lay(target,groups[0],l.op/100,l.bm);
   }
 }
@@ -3496,7 +3533,7 @@ function ants(p){
 }
 function overlay(v){
   const g=gesture;
-  paintOverlay(v);
+  paintOverlay(v);symGuides(v);
   if(sel)ants(sel);
   if(g?.kind==='grad'){ux.strokeStyle='#1e88e5';ux.lineWidth=2/v.s;ux.beginPath();ux.moveTo(...g.from);ux.lineTo(...g.to);ux.stroke();
     for(const [p,c] of [[g.from,window.colors.primary],[g.to,window.colors.secondary]]){ux.fillStyle=c;ux.beginPath();ux.arc(p[0],p[1],6/v.s,0,7);ux.fill();ux.stroke()}}
@@ -3511,7 +3548,7 @@ function overlay(v){
   for(const h of selHandles()){const r=4.5/v.s;ux.fillStyle='#fff';ux.strokeStyle='#1e88e5';ux.lineWidth=1.5/v.s;ux.beginPath();ux.rect(h.x-r,h.y-r,r*2,r*2);ux.fill();ux.stroke()}
   if(st.tool==='move'&&sel&&!float?.fx)gripMark(v);
   const erasing=gesture?.erase??st.tool==='erase',size=erasing?st.erase:st.size;
-  if(hover&&(erasing||['brush','pencil','clone','recolor'].includes(st.tool))){ux.strokeStyle='#555';ux.lineWidth=1/v.s;ux.beginPath();
+  if(hover&&(erasing||['brush','pencil','clone','recolor','smudge'].includes(st.tool))){ux.strokeStyle='#555';ux.lineWidth=1/v.s;ux.beginPath();
     if(mode==='pixels'&&(erasing||st.tool==='pencil')){const k=(size-1)>>1;ux.rect(Math.floor(hover[0])-k,Math.floor(hover[1])-k,size,size)}else ux.arc(hover[0],hover[1],size/2,0,7);ux.stroke()}
 }
 function pointersOfOthers(d,v){
@@ -3522,6 +3559,7 @@ function pointersOfOthers(d,v){
     a[0]+=(c[0]-a[0])*.35;a[1]+=(c[1]-a[1])*.35;if(Math.hypot(c[0]-a[0],c[1]-a[1])*v.s>.5)moving=true;
     const color=/^#[0-9a-f]{6}$/i.test(q.col)?q.col:'#5ec8f2',name=String(q.n||'Friend').slice(0,20);
     ux.setTransform(d,0,0,d,d*(v.x+a[0]*v.s),d*(v.y+a[1]*v.s));
+    if(viewTurned()){const t=turnOf();if(t.flip)ux.scale(-1,1);ux.rotate(-t.a)} // names stay upright
     ux.fillStyle=color;ux.strokeStyle='#000';ux.lineWidth=1.5;ux.beginPath();ux.moveTo(0,0);for(const [x,y] of [[0,19],[5,14.5],[8.5,22],[12,20.5],[8.5,13.5],[15,13]])ux.lineTo(x,y);ux.closePath();ux.fill();ux.stroke();
     ux.font='600 13px system-ui,sans-serif';const tw=ux.measureText(name).width+12;ux.fillRect(14,20,tw,20);ux.strokeRect(14,20,tw,20);
     ux.fillStyle=luma(color)>140?'#111':'#fff';ux.textBaseline='middle';ux.fillText(name,20,30.5);
@@ -3584,7 +3622,7 @@ function turnApply(g){
 /* ---- effects: always inside a selection ---- */
 let effect=null,effectTimer=0;
 for(const [key,f] of Object.entries(window.fx))$('fxkind').add(new Option(f.name,key));
-const effectsAt=window.floating($('ewin'),'effects',el=>[innerWidth-el.offsetWidth-($('pwin').hidden?8:$('pwin').offsetWidth+16),cv.getBoundingClientRect().top+8]);
+const effectsAt=window.floating($('ewin'),'effects',el=>[innerWidth-el.offsetWidth-($('pwin').hidden?8:$('pwin').offsetWidth+16),cv.parentElement.getBoundingClientRect().top+8]);
 async function openEffects(kind){
   if(!may('effects')){say(OFF);return}
   if(!may('erase')||!may('draw')){say('Effects change what is there, so they need the eraser to be allowed too.');return}
@@ -3681,6 +3719,7 @@ $('fxapply').onclick=applyEffect;$('fxcancel').onclick=endEffect;$('ewin').query
 
 /* ---- the tools ---- */
 const I={ // small icons, 20x20
+  smudge:'<path d="M8 3q3 0 3 3v4l4 1q2 .5 1.500 3l-1 4h-7l-4-5q-.5-2 2-1.500l1.500 1v-7q0-2.500 0-2.500z" fill="#f2c79c" stroke="#8a5a36"/><path d="M13 3q4 0 4 4" fill="none" stroke="#7fc4ff" stroke-width="1.800" stroke-linecap="round"/>',
   clone:'<circle cx="10" cy="5" r="3" fill="#e8b36a"/><path d="M8.5 7.500h3l1 4h3v3h-11v-3h3z" fill="#e8b36a"/><path d="M4 17h12" stroke="#ddd" stroke-width="1.800"/>',
   recolor:'<circle cx="7" cy="8" r="5" fill="#ff6b6b"/><circle cx="13" cy="12" r="5" fill="#4ab4ff"/><path d="M11 3q5 0 6 5M17 8l-3-1.500M17 8l1-3" fill="none" stroke="#eee" stroke-width="1.500"/>',
   wand:'<path d="M3 17l9-9" stroke="#c9a26b" stroke-width="3" stroke-linecap="round"/><path d="M14 2v5M11.500 4.500h5M17 10v3M15.500 11.500h3M7 3v3M5.500 4.500h3" stroke="#ffd23f" stroke-width="1.600"/>',
@@ -3714,8 +3753,8 @@ const TOOLS=[['selrect','Rectangle select','S','rect'],['move','Move (objects an
   ['image','Add picture','','image'],null,
   ['text','Text','T','text'],['line','Line and curve','O','line'],
   ['shape','Shapes','U','shape'],['selwand','Magic wand (select similar colours)','W','wand'],
-  ['clone','Clone stamp (Ctrl-click the source first)','C','clone'],['recolor','Recolor','R','recolor']];
-const BRUSHES=[['pen','Paintbrush'],['marker','Marker'],['highlighter','Highlighter'],['calligraphy','Calligraphy'],['spray','Spray paint'],['glow','Neon glow'],['dashed','Dashed']];
+  ['clone','Clone stamp (Ctrl-click the source first)','C','clone'],['recolor','Recolor','R','recolor'],['smudge','Smudge and blend','J','smudge']];
+const BRUSHES=[['pen','Paintbrush'],['marker','Marker'],['highlighter','Highlighter'],['calligraphy','Calligraphy'],['spray','Spray paint'],['glow','Neon glow'],['dashed','Dashed'],['grain','Dry pencil'],['chalk','Chalk'],['charcoal','Charcoal'],['water','Watercolour']];
 const SHAPES=[['rect','Rectangle'],['round','Rounded rectangle'],['ellipse','Ellipse'],['diamond','Diamond'],['trapezoid','Trapezoid'],['parallelogram','Parallelogram'],['triangle','Triangle'],['rtriangle','Right triangle']];
 for(const [v,l] of BRUSHES)$('sbrush').add(new Option(l,v));
 for(const [v,l] of SHAPES)$('sshape').add(new Option(l,v));
@@ -3731,26 +3770,28 @@ const selecting=t=>t.startsWith('sel')||t==='movesel';
 function options(){
   const t=st.tool,o=current(),kind=draft||edit?o?.t:null,wall=mode==='wall';
   const shapes=t==='shape'||kind==='h',lines=t==='line'||kind==='c',text=t==='text'||kind==='x';
-  const show={brush:wall&&t==='brush',shapes,size:t==='brush'||t==='pencil'||t==='clone'||t==='recolor'||shapes||lines,
-    wipe:wall&&t==='erase',hard:t==='clone'||t==='recolor'||t==='erase'&&!(wall&&opt.wipe==='line')||t==='brush'&&(mode==='pixels'||opt.brush==='pen'),dash:shapes||lines,ends:lines,
+  const show={brush:wall&&t==='brush',shapes,size:t==='brush'||t==='pencil'||t==='clone'||t==='recolor'||t==='smudge'||shapes||lines,smudge:t==='smudge',sym:symTools.includes(t),preset:mode==='wall'&&['brush','pencil','erase','smudge'].includes(t),
+    wipe:wall&&t==='erase',hard:t==='clone'||t==='recolor'||t==='smudge'||t==='erase'&&!(wall&&opt.wipe==='line')||t==='brush'&&(mode==='pixels'||opt.brush==='pen'),dash:shapes||lines,ends:lines,
     round:shapes&&opt.shape==='round',slant:shapes&&(opt.shape==='trapezoid'||opt.shape==='parallelogram'),
     tol:t==='bucket'||t==='selwand'||t==='recolor',gap:wall&&t==='brush'&&opt.brush==='pen',pattern:t==='bucket'||shapes&&opt.mode!=='outline',recfrom:t==='recolor',steady:wall&&(['brush','pencil'].includes(t)||t==='erase'&&opt.wipe!=='line'),press:wall&&(t==='erase'&&opt.wipe!=='line'||t==='brush'&&opt.brush==='pen'),grad:t==='grad',flip:!!sel||['h','c','i','r'].includes(kind),font:text,eraser:true,clip:selecting(t)||!!sel||t==='bucket'||t==='grad'};
   for(const el of $('sopts').querySelectorAll('[data-for]'))el.hidden=!show[el.dataset.for];
   const max=mode==='pixels'?32:200;
   $('ssize').max=$('serase').max=max;$('ssize').value=st.size;$('serase').value=st.erase;$('ssizen').value=st.size;$('serasen').value=st.erase;
   const hard=t==='erase'?opt.ehard:opt.hard;$('shard').value=hard;$('shardn').value=hard+'%';
+  $('ssmode').value=opt.smode;$('sstrength').value=opt.strength;$('sstrengthn').value=opt.strength+'%';$('spaint').value=opt.paint;$('spaintn').value=opt.paint+'%';$('spaintrow').hidden=opt.smode!=='smudge';
+  $('ssym').value=st.sym?.kind||'';$('ssymat').hidden=!st.sym?.kind;
   $('spat').value=opt.pat;$('sgap').value=opt.gap;$('sgapn').value=opt.gap?opt.gap+'%':'off';$('srecfrom').value=opt.recfrom;
   $('ssteady').value=opt.steady;$('ssteadyn').value=opt.steady||'off';$('spress').checked=opt.pressure;
   $('sbrush').value=opt.brush;$('swipe').value=opt.wipe;$('sshape').value=opt.shape;$('smode').value=opt.mode;$('sdash').value=opt.dash;$('sends').value=opt.ends;
   $('sround').value=opt.round;$('sslant').value=opt.slant;$('stol').value=opt.tol;$('stoln').value=opt.tol;$('sgrad').value=opt.grad;$('sfont').value=opt.font;$('sfontn').value=opt.font;
   draw();
 }
-const NEEDS={brush:['draw'],pencil:['draw'],bucket:['draw'],grad:['draw'],text:['draw'],line:['draw'],shape:['draw'],note:['draw'],move:['draw'],erase:['draw','erase'],image:['draw','images'],clone:['draw'],recolor:['draw']};
+const NEEDS={brush:['draw'],pencil:['draw'],bucket:['draw'],grad:['draw'],text:['draw'],line:['draw'],shape:['draw'],note:['draw'],move:['draw'],erase:['draw','erase'],image:['draw','images'],clone:['draw'],recolor:['draw'],smudge:['draw','erase']};
 const toolOk=t=>(NEEDS[t]||[]).every(may);
 function chooseTool(t){
   if(float?.fx)endEffect();
   if(!toolOk(t)){say(OFF);t='pan'}
-  if(mode==='pixels'&&['note','image','text','clone','recolor'].includes(t))t='pencil';
+  if(mode==='pixels'&&['note','image','text','clone','recolor','smudge'].includes(t))t='pencil';
   if(float&&t!=='move')dropFloat();
   if(t!==st.tool){saveText();finishEdit()}
   st.tool=t;
@@ -3768,7 +3809,7 @@ $('spress').onchange=()=>{opt.pressure=$('spress').checked;try{localStorage.setI
 addEventListener('jig:color',()=>{if(mode&&!adopting)restyle()});let adopting=false;
 function reEdit(o){edit=o.id;adopting=true;adopt(o);adopting=false;options()}
 
-const tools=window.floating($('twin'),'tools',()=>[24,cv.getBoundingClientRect().top+26]);
+const tools=window.floating($('twin'),'tools',()=>[24,cv.parentElement.getBoundingClientRect().top+26]);
 function showWindows(t,c){$('twin').hidden=!t;$('stools').ariaPressed=String(t);tools();window.colors.show(c);$('schip').ariaPressed=String(c)}
 const wanted=k=>{try{return localStorage.getItem('jig:show:'+k)!=='0'}catch(e){return true}};
 const want=(k,v)=>{try{localStorage.setItem('jig:show:'+k,v?'1':'0')}catch(e){}};
@@ -3779,10 +3820,15 @@ window.colors.onclose=()=>{if(mode){want('colors',false);$('schip').ariaPressed=
 
 /* ---- pointer ---- */
 const pointers=new Map();
-const screenPos=e=>{const r=box();return[e.clientX-r.left,e.clientY-r.top]};
+// where the pointer is on the canvas itself, even when your view is turned or mirrored
+function screenPos(e){
+  const r=box(),x=e.clientX-r.left,y=e.clientY-r.top;if(!viewTurned())return[x,y];
+  const cx_=cv.clientWidth/2,cy=cv.clientHeight/2,[u,w]=unturned(x-cx_,y-cy);return[cx_+u,cy+w];
+}
 function zoom(x,y,f){const v=st.view,s=Math.max(.05,Math.min(mode==='pixels'?60:12,v.s*f));f=s/v.s;v.x=x-(x-v.x)*f;v.y=y-(y-v.y)*f;v.s=s;draw()}
 // pixel pencil, brush and eraser remember what was there, so they can be undone
-function dab(x,y){
+function dab(x,y){dabAt(x,y);for(const t of symList())dabAt(...t.pt(x,y))}
+function dabAt(x,y){
   const g=gesture,size=g.erase?st.erase:st.size,changed=new Map();
   const put=(px,py,cover)=>{
     if(Math.abs(px)>=LIMIT||Math.abs(py)>=LIMIT)return;
@@ -3824,13 +3870,13 @@ function touches(o,a,z,r){
   for(let i=0;i<=steps;i++){const x=a[0]+(z[0]-a[0])*i/steps,y=a[1]+(z[1]-a[1])*i/steps;
     if(o.t==='x'){if(hit(o,x,y,r))return true;continue}
     // shapes and curves: draw just the bit under the eraser and see whether anything is there
-    g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,48,48);g.beginPath();g.arc(24,24,24,0,7);g.clip();g.setTransform(k,0,0,k,24-x*k,24-y*k);item(g,o,k);g.restore();
+    g.save();g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,48,48);g.beginPath();g.arc(24,24,24,0,7);g.clip();g.setTransform(k,0,0,k,24-x*k,24-y*k);item(g,o.at?{...o,at:0}:o,k);g.restore();
     const d=g.getImageData(0,0,48,48).data;for(let j=3;j<d.length;j+=4)if(d[j]>40)return true}
   return false;
 }
 const wipeable=o=>(o.t==='s'&&!isEraser(o)||['h','c','x'].includes(o.t))&&!o.flat&&onLayer(o)&&canTouch(o);
 function wipe(g,p){
-  const r=Math.max(st.erase/2,4/st.view.s),found=[...st.objects.values()].filter(o=>wipeable(o)&&touches(o,g.last,p,r));g.last=p;
+  const r=Math.max(st.erase/2,4/st.view.s),paths=[[g.last,p],...symList().map(t=>[t.pt(...g.last),t.pt(...p)])],found=[...st.objects.values()].filter(o=>wipeable(o)&&paths.some(([a,z])=>touches(o,a,z,r)));g.last=p;
   // a very long line is saved in pieces: they all go together
   const whole=new Set(found.map(o=>o.g||o.id));
   if(found.length)for(const o of [...st.objects.values()].filter(o=>whole.has(o.g||o.id)&&wipeable(o))){
@@ -3852,11 +3898,11 @@ function strokeTo(g,p,pressure,settle){
   const q=g.soft=[g.soft[0]+(p[0]-g.soft[0])*k,g.soft[1]+(p[1]-g.soft[1])*k];
   if(Math.hypot(q[0]-g.last[0],q[1]-g.last[1])*st.view.s<(settle?.3:1.5))return true;
   g.last=q;const pt=[round1(q[0]),round1(q[1])],pr=g.press?[g.push]:undefined;
-  apply(st,['app',g.id,pt,pr]);g.fresh.push(...pt);if(pr)g.press.push(...pr);
+  apply(st,['app',g.id,pt,pr]);extendTwins(g.id,pt,pr);g.fresh.push(...pt);if(pr)g.press.push(...pr);
   return true;
 }
 const appOp=g=>g.press?['app',g.id,g.fresh,g.press]:['app',g.id,g.fresh];
-function sendPoints(){const g=gesture;if(g&&g.kind==='stroke'&&g.fresh.length){st.pending.push(appOp(g));g.fresh=[];if(g.press)g.press=[];g.sent=Date.now()}}
+function sendPoints(){const g=gesture;if(g&&g.kind==='stroke'&&g.fresh.length){pushPoints(g);g.fresh=[];if(g.press)g.press=[];g.sent=Date.now()}}
 // the shape or line being dragged out right now
 function dragged(a,b,shift){
   let [x0,y0]=a,[x1,y1]=b;
@@ -3885,6 +3931,7 @@ cv.addEventListener('pointerdown',e=>{
   const t=e.button===1||space||e.button===0&&e.altKey||e.button===2&&view.right==='move'?'pan':e.button===2||e.button===5?'erase':e.button===0?st.tool:'pan';
   if(!toolOk(t)){say(OFF);return}
   if(t==='pan'){gesture={kind:'pan',last:s};cv.style.cursor='grabbing';return}
+  if(symPlacing&&e.button===0){symPlacing=false;st.sym={kind:st.sym?.kind||'x',at:p.map(round1)};options();return}
   $('csetup').hidden=true;
   if(mode==='wall'&&st.hidden.has(layer().id)&&!['zoom','pick','movesel'].includes(t)&&!selecting(t)){say('That layer is hidden. Tick its box, or pick another layer.');return}
   if(!['zoom','pick','movesel','pan','move'].includes(t)&&!selecting(t)&&!(t==='text'&&layer().text&&!maskEdit()&&canDrawOn(layer()))&&lockedHere())return;
@@ -3908,6 +3955,7 @@ cv.addEventListener('pointerdown',e=>{
   if(t==='zoom'){zoom(...s,e.shiftKey?1/1.6:1.6);return}
   if(t==='pick'){gesture={kind:'pick',second:e.shiftKey};pickAt(s,p,e.shiftKey);return}
   if(t==='clone'||t==='recolor'){finishEdit();startPaint(t,p,e);return}
+  if(t==='smudge'){finishEdit();startSmudge(p);return}
   if(t==='selwand'){finishEdit();wand(p,more);return}
   if(selecting(t)){
     if(t==='movesel'){if(sel)gesture={kind:'movesel',from:sel,at:p};return}
@@ -3976,6 +4024,7 @@ cv.addEventListener('pointermove',e=>{
   else if(g.kind==='grad')g.to=p;
   else if(g.kind==='pick')pickAt(s,p,g.second);
   else if(g.kind==='paint')movePaint(g,p);
+  else if(g.kind==='smudge')moveSmudge(g,p);
   else if(g.kind==='create'){if(Math.hypot(p[0]-g.from[0],p[1]-g.from[1])*st.view.s>4)g.draft=dragged(g.from,p,e.shiftKey)}
   else if(g.kind==='move'||g.kind==='handle')dragEdit(p,e.shiftKey,e.altKey);
   else if(g.kind==='stroke'){
@@ -4004,11 +4053,12 @@ function finish(){
   else if(g.kind==='stroke'){const o=st.objects.get(g.id);if(!o)return;
     // a trailing line catches up with where you let go
     if(opt.steady)for(let i=0;i<80&&Math.hypot(g.raw[0]-g.soft[0],g.raw[1]-g.soft[1])*st.view.s>1;i++)strokeTo(g,g.raw,undefined,true);
-    if(g.fresh.length)st.pending.push(appOp(g));push([['del',g.id]])}
+    if(g.fresh.length)pushPoints(g);push([['del',g.id]])}
   else if(g.kind==='select'){
     let box=g.box;if(box){const [a,b,c,d]=bounds(box);if(c-a<(mode==='pixels'?1:2)||d-b<(mode==='pixels'?1:2))box=null}
     sel=box?unite(g.add,box):g.add}
   else if(g.kind==='paint')endPaint(g);
+  else if(g.kind==='smudge')endSmudge(g);
   else if(g.kind==='grad'){if(Math.hypot(g.to[0]-g.from[0],g.to[1]-g.from[1])*st.view.s>4)gradient(g.from,g.to)}
   else if(g.kind==='create'&&g.draft){
     if(mode==='wall'){add(g.draft);edit=g.draft.id}else draft=g.draft}
@@ -4020,17 +4070,23 @@ for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(!point
 cv.addEventListener('pointerleave',()=>{hover=null;drawTop()});
 let wheelKind=null,wheelAt=0;
 const slide=(dx,dy)=>{st.view.x+=dx;st.view.y+=dy;draw()};
+const slideSeen=(dx,dy)=>slide(...unturned(dx,dy)); // by what you see on the screen
+// Firefox and Edge open their menu when Alt is let go, unless told that Alt was used for something
+let altScrolled=false;
+addEventListener('keyup',e=>{if(e.key==='Alt'&&altScrolled){e.preventDefault();altScrolled=false}});
 cv.addEventListener('wheel',e=>{
   e.preventDefault();if(!st.view)return;
   const unit=e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1;let dx=e.deltaX*unit,dy=e.deltaY*unit;
   // pinching a touchpad arrives as scrolling with Ctrl held
   if(e.ctrlKey||e.metaKey){zoom(...screenPos(e),Math.exp(-dy*(Math.abs(dy)<50?.01:.0015)));return}
+  // Shift scrolls left and right, Alt scrolls up and down, with a wheel or a touchpad
+  if(e.shiftKey){slideSeen(-(dx||dy),0);return}
+  if(e.altKey){altScrolled=true;slideSeen(0,-(dy||dx));return}
   const now=performance.now();if(now-wheelAt>300)wheelKind=null;wheelAt=now;
   // a wheel clicks in big straight steps; a touchpad sends small ones, often sideways too
-  if(!e.deltaMode&&((dx&&!e.shiftKey)||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom';
+  if(!e.deltaMode&&(dx||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom';
   if((view.wheel==='auto'?wheelKind:view.wheel)==='zoom'){zoom(...screenPos(e),Math.exp(-dy*.0015));return}
-  if(e.shiftKey&&!dx){dx=dy;dy=0}
-  slide(-dx,-dy);
+  slideSeen(-dx,-dy);
 },{passive:false});
 // Safari on a Mac reports pinching its own way
 let pinched=1;
@@ -4129,12 +4185,15 @@ addEventListener('keydown',e=>{
   if(!$('sdlg').hidden){if(e.key==='Escape')closeDialog();return}
   if(e.ctrlKey||e.metaKey){shortcut(e);return}
   const arrow={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];
-  if(arrow){if(st.view&&!e.altKey){e.preventDefault();const step=e.shiftKey?300:60;slide(arrow[0]*step,arrow[1]*step)}return}
+  if(arrow){if(st.view&&!e.altKey){e.preventDefault();const step=e.shiftKey?300:60;slideSeen(arrow[0]*step,arrow[1]*step)}return}
   if(e.key==='F4'){e.preventDefault();if(mode==='wall'){want('layers',true);showLayerWindow(true)}return}
   if(e.key==='Backspace'&&sel&&!float&&!draft){e.preventDefault();fillSelection();return}
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();if(float?.fx)endEffect();else if(float){cancelFloat();sel=null}else if(draft){draft=null}else if(sel)eraseSelection();else if(edit)remove();options()}
   else if(e.key==='Enter'){e.preventDefault();if(float?.fx)applyEffect();else{dropFloat();finishEdit()}}
   else if(e.key==='Escape'){if(draft){draft=null}else if(float?.fx)endEffect();else if(float){cancelFloat();sel=null}else if(edit)edit=null;else sel=null;options()}
+  else if(e.key==='M'&&e.shiftKey)flipView();
+  else if(e.key==='4'||e.key==='6')turnBy(e.key==='4'?-15:15);
+  else if(e.key==='5')setTurn(0,false);
   else if(e.key.toLowerCase()==='x')window.colors.swap();
   else if(e.key.toLowerCase()==='d')window.colors.reset();
   else{const t=TOOLS.find(t=>t&&t[2]&&t[2].toLowerCase()===e.key.toLowerCase());if(t)chooseTool(t[0])}
@@ -4150,10 +4209,10 @@ function fit(){
   let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;const grow=(x,y,x2,y2)=>{a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x2);d=Math.max(d,y2)};
   if(mode==='pixels'){for(const t of st.tiles.values())for(let i=0;i<T*T;i++)if(t.img.data[i*4+3]){const x=t.tx*T+i%T,y=t.ty*T+(i/T|0);grow(x,y,x+1,y+1)}}
   else for(const o of st.objects.values())if(!(o.b==='eraser'||o.e))grow(...boxOf(o));
-  const w=cv.clientWidth,h=cv.clientHeight,most=mode==='pixels'?14:1,sheet=fixed();
+  const w=cv.clientWidth,h=cv.clientHeight,most=mode==='pixels'?14:1,sheet=fixed(),seen=cv.parentElement;
   if(sheet){a=sheet.x||0;b=sheet.y||0;c=a+sheet.w;d=b+sheet.h}
   if(a>c)st.view={x:w/2,y:h/2,s:mode==='pixels'?12:1};
-  else{const s=Math.max(.05,Math.min(most,w*.8/(c-a),h*.8/(d-b)));st.view={s,x:w/2-(a+c)/2*s,y:h/2-(b+d)/2*s}}
+  else{const s=Math.max(.05,Math.min(most,seen.clientWidth*.8/(c-a),seen.clientHeight*.8/(d-b)));st.view={s,x:w/2-(a+c)/2*s,y:h/2-(b+d)/2*s}}
   draw();
 }
 $('sfit').onclick=fit;
@@ -4217,13 +4276,13 @@ const layerAction={
   dup(){if(st.layers.length>=MAXLAYERS)return say(MAXLAYERS+' layers is the most.');
     const from=layer(),id=newId(),keys=new Map(from.parts.map((p,i)=>[p.k,i?id+'_'+i:id]));if(from.mask)keys.set(from.mask.k,id+'_m');
     const things=[...st.objects.values()].filter(o=>keys.has(o.ly||'base')),undo=copyLayers(),list=copyLayers();maskOn=null;
-    list.splice(list.findIndex(l=>l.id===from.id)+1,0,{id,...(from.dir?{dir:from.dir}:{}),name:(from.name+' copy').slice(0,24),op:from.op,...blended(from.bm),...(from.text?{text:1}:{}),...(from.adj?{adj:structuredClone(from.adj)}:{}),...(from.mask?{mask:{...from.mask,k:id+'_m'}}:{}),parts:from.parts.map(p=>({k:keys.get(p.k),op:p.op,...blended(p.bm)}))});
+    list.splice(list.findIndex(l=>l.id===from.id)+1,0,{id,...(from.dir?{dir:from.dir}:{}),name:(from.name+' copy').slice(0,24),op:from.op,...blended(from.bm),...(from.text?{text:1}:{}),...(from.lock?{lock:1}:{}),...(from.clip?{clip:1}:{}),...(from.adj?{adj:structuredClone(from.adj)}:{}),...(from.mask?{mask:{...from.mask,k:id+'_m'}}:{}),parts:from.parts.map(p=>({k:keys.get(p.k),op:p.op,...blended(p.bm)}))});
     st.active=id;setLayers(list,undo);
     for(const {box,...o} of things)change(['add',{...o,id:newId(),ly:keys.get(o.ly||'base')||id,...(o.er?{er:o.er.map(k=>keys.get(k)).filter(Boolean)}:{})}])},
   merge(){const i=st.layers.indexOf(layer());if(i<1)return say('There is no layer underneath.');
     const list=copyLayers(),top=list[i],under=list[i-1];
     if(!canDrawOn(top)||!canDrawOn(under))return say(belongs(canDrawOn(top)?under:top));
-    if(top.adj||under.adj||top.mask||under.mask)return say('Layers with a mask or an adjustment cannot be merged. Remove that first.');
+    if(top.adj||under.adj||top.mask||under.mask||top.clip||under.clip)return say('Layers with a mask, an adjustment or clipping cannot be merged. Turn that off first.');
     delete under.text;
     // both layers' see-through levels move into the parts, so the picture looks exactly the same
     const bake=l=>l.parts.map(p=>({k:p.k,op:Math.round(p.op*l.op/100),...blended(p.bm||l.bm)}));
@@ -4286,11 +4345,11 @@ const thumbs=new Map();let carrying=null,listKey='',thumbKey='',thumbAt=0,seenKe
 function showLayers(){
   if($('lwin').hidden||mode!=='wall'||carrying?.on)return;
   const act=layer(),crew=[...(window.folk?.values()||[])].filter(m=>m.status==='in').map(m=>[m.id,m.n,!!m.host]);
-  const key=JSON.stringify([st.layers.map(l=>[l.id,l.name,l.op,l.bm,l.own,l.al,l.dir,kindOf(l),l.adj?.k,l.adj?.v,l.mask?.inv]),maskOn,act.text&&snapshotText(act),[...folded],act.id,[...st.hidden],may('layers'),may('draw'),crew,window.account?.id]);
+  const key=JSON.stringify([st.layers.map(l=>[l.id,l.name,l.op,l.bm,l.own,l.al,l.dir,kindOf(l),l.adj?.k,l.adj?.v,l.mask?.inv,l.lock,l.clip]),maskOn,act.text&&snapshotText(act),[...folded],act.id,[...st.hidden],may('layers'),may('draw'),crew,window.account?.id]);
   if(key!==listKey){listKey=key;thumbKey='';
     $('llist').replaceChildren(...layerRows([...st.layers].reverse().map(l=>{
       const li=document.createElement('li'),pic=thumbs.get(l.id)||document.createElement('canvas'),name=document.createElement('span'),see=document.createElement('input');
-      pic.width=96;pic.height=64;thumbs.set(l.id,pic);name.textContent=(l.text?'𝐓 ':l.adj?'✧ ':'')+l.name+(l.mask?' ◐':'')+(l.op<100?` (${l.op}%)`:'');
+      pic.width=96;pic.height=64;thumbs.set(l.id,pic);name.textContent=(l.clip?'↳ ':'')+(l.text?'𝐓 ':l.adj?'✧ ':'')+l.name+(l.lock?' 🔒α':'')+(l.mask?' ◐':'')+(l.op<100?` (${l.op}%)`:'');
       if(l.own){const tag=document.createElement('small');tag.textContent=(canDrawOn(l)?'':'🔒 ')+nameOf(l.own);name.append(tag)}name.title=name.textContent;li.dataset.id=l.id;li.ariaCurrent=String(l.id===act.id);
       see.type='checkbox';see.checked=!st.hidden.has(l.id);see.title='Show this layer (only on your screen)';see.ariaLabel='Show '+l.name;
       see.onclick=e=>e.stopPropagation();see.onchange=()=>{see.checked?st.hidden.delete(l.id):st.hidden.add(l.id);showLayers();draw()};
@@ -4301,6 +4360,7 @@ function showLayers(){
     $('lkind').hidden=!kindOf(act);
     $('lstyle').hidden=!manage&&!mineNow;$('lhost').hidden=!manage;$('lguest').hidden=manage||mineNow;
     if(document.activeElement!==$('lname'))$('lname').value=act.name;
+    $('llock').checked=!!act.lock;$('lclip').checked=!!act.clip;$('lclip').disabled=st.layers.indexOf(act)<1;
     $('lop').value=act.op;$('lopn').value=act.op+'%';$('lblend').value=act.bm||'';
     const others_=crew.filter(([id,,host])=>id!==act.own&&!host);
     if(document.activeElement!==$('lowner'))$('lowner').replaceChildren(new Option('Everyone',''),...crew.map(([id,n])=>new Option(n,id)));
@@ -4362,9 +4422,11 @@ function draggable_(li,id,tick){
 // whoever manages layers changes them in a way Undo can take back; an owner changes only their own
 function setStyle(fields){
   if(!st.loaded||mode!=='wall')return;
-  if(may('layers')){const list=copyLayers(),l=list.find(x=>x.id===layer().id);for(const [k,v] of Object.entries(fields)){if(k==='own'&&!v){delete l.own;delete l.al}else if(k==='bm'&&!v)delete l.bm;else l[k]=v}if(l.own)l.al||=[];setLayers(list)}
+  if(may('layers')){const list=copyLayers(),l=list.find(x=>x.id===layer().id);for(const [k,v] of Object.entries(fields)){if(k==='own'&&!v){delete l.own;delete l.al}else if((k==='bm'||k==='lock'||k==='clip')&&!v)delete l[k];else l[k]=v}if(l.own)l.al||=[];setLayers(list)}
   else{dropFloat();finishEdit();change(['lset',layer().id,fields]);showLayers()}
 }
+$('llock').onchange=()=>{$('llock').blur();setStyle({lock:$('llock').checked?1:0})};
+$('lclip').onchange=()=>{$('lclip').blur();setStyle({clip:$('lclip').checked?1:0})};
 for(const [v,t] of BLENDS)$('lblend').add(new Option(t,v));
 $('lblend').onchange=()=>setStyle({bm:$('lblend').value});
 $('lowner').onchange=()=>{const v=$('lowner').value;$('lowner').blur();setStyle({own:v})};
@@ -4380,7 +4442,7 @@ $('lwin').querySelector('.wx').onclick=()=>{want('layers',false);showLayerWindow
 setInterval(()=>{if(mode==='wall')showLayers()},300);
 
 /* ---- the Players window ---- */
-const playersAt=window.floating($('pwin'),'players',el=>[innerWidth-el.offsetWidth-8,cv.getBoundingClientRect().top+8]);
+const playersAt=window.floating($('pwin'),'players',el=>[innerWidth-el.offsetWidth-8,cv.parentElement.getBoundingClientRect().top+8]);
 function showPlayers(on){$('pwin').hidden=!on;$('splayers').ariaPressed=String(on);if(on){window.playerList?.($('plist'));playersAt()}}
 const playersWanted=()=>{try{const v=localStorage.getItem('jig:show:players');return v===null?innerWidth>=1000:v==='1'}catch(e){return false}};
 $('splayers').onclick=()=>{const v=$('pwin').hidden;want('players',v);showPlayers(v)};
@@ -4481,8 +4543,8 @@ function ruler(el,across){
   if(hover){const at=(across?v.x+hover[0]*v.s:v.y+hover[1]*v.s);g.fillStyle='#ffd23f';across?g.fillRect(at,0,1,RW):g.fillRect(0,at,RW,1)}
 }
 function rulers(){
-  for(const id of ['rtop','rleft'])$(id).hidden=!view.rulers;
-  $('rcorner').hidden=!view.rulers;if(!view.rulers)return;ruler($('rtop'),true);ruler($('rleft'),false);
+  const on_=view.rulers&&!viewTurned();for(const id of ['rtop','rleft'])$(id).hidden=!on_;
+  $('rcorner').hidden=!on_;if(!on_)return;ruler($('rtop'),true);ruler($('rleft'),false);
 }
 
 /* ---- little dialogs ---- */
@@ -4643,7 +4705,7 @@ function resizeDialog(){
 }
 function flattenImage(){
   if(!settled()||!mayAll())return;if(st.layers.length<2)return say('There is only one layer.');
-  if(st.layers.some(l=>l.mask||l.adj))return say('Remove the masks and adjustment layers first.');
+  if(st.layers.some(l=>l.mask||l.adj||l.clip))return say('Remove the masks, adjustment layers and clipping first.');
   const list=copyLayers(),bake=l=>l.parts.map(p=>({k:p.k,op:Math.round(p.op*l.op/100),...blended(p.bm||l.bm)}));
   const parts=list.flatMap(bake);if(parts.at(-1).op<100||parts.at(-1).bm)parts.push({k:newId(),op:100});
   newStep();hint('Flatten layers');const under={id:list[0].id,name:list[0].name,op:100,parts};st.active=under.id;setLayers([under]);
@@ -4719,7 +4781,9 @@ const MENUS=[
     entry('Mouse and touchpad','',null,{sub:()=>[
       ...[['auto','Scrolling: automatic'],['zoom','Scrolling zooms (mouse wheel)'],['move','Scrolling moves (touchpad)']].map(([v,t])=>entry(t,'',()=>{view.wheel=v;keepView()},{check:()=>view.wheel===v})),'-',
       ...[['erase','Right-drag erases'],['move','Right-drag moves the board']].map(([v,t])=>entry(t,'',()=>{view.right=v;keepView()},{check:()=>view.right===v})),'-',
-      {note:'Space + drag, Alt (Option) + drag and the arrow keys always move'}]}),'-',
+      {note:'Space + drag, Alt (Option) + drag and the arrow keys always move'},{note:'Shift + scroll: left and right. Alt + scroll: up and down'}]}),
+    entry('Mirror My View','Shift+M',flipView,{check:()=>turnOf().flip}),entry('Turn My View Left','4',()=>turnBy(-15)),entry('Turn My View Right','6',()=>turnBy(15)),
+    entry('Straighten My View','5',()=>setTurn(0,false),{ok:viewTurned}),'-',
     unitItem('px','Pixels'),unitItem('in','Inches'),unitItem('cm','Centimeters')]],
   ['Image',()=>[
     entry('Crop to Selection','Ctrl+Shift+X',cropToSelection,{ic:MI.crop,ok:()=>wallOnly()&&!!sel&&maySize()}),
@@ -4931,7 +4995,7 @@ function revert(list,label,one){
 }
 
 /* ---- the window ---- */
-const historyAt=window.floating($('hwin'),'history',el=>[innerWidth-el.offsetWidth-8,cv.getBoundingClientRect().top+8]);
+const historyAt=window.floating($('hwin'),'history',el=>[innerWidth-el.offsetWidth-8,cv.parentElement.getBoundingClientRect().top+8]);
 let tab='mine',chosen='',who='',hist=null,reading=false,shownKey='';
 const ICONS={Eraser:'erase','Erase selection':'erase','Erase pixels':'erase',Paste:'paste','Add picture':'open',Fill:'fill','Fill selection':'fill','Paint bucket':'fill',Delete:'deselect',Crop:'crop'};
 function iconFor(label){
@@ -5216,7 +5280,7 @@ const ADJ={
 const cleanAdj=a=>a&&ADJ[a.k]&&Array.isArray(a.p)&&a.p.length>=6&&a.p.length<=6000&&a.p.length%2===0&&a.p.every(num)?{k:a.k,v:Math.max(ADJ[a.k][1],Math.min(ADJ[a.k][2],num(a.v)?a.v:ADJ[a.k][3])),p:[...a.p]}:null;
 const spare=[0,1,2,3].map(()=>document.createElement('canvas')); // mask, result, coverage, small
 // changes what is already on "target"; "place" puts a canvas into board coordinates, "mask" is a finished mask or null
-function adjustLayer(target,l,place,mask){
+function adjustLayer(target,l,place,mask,clip){
   const c=target.canvas,W=c.width,H=c.height,{k,v,p}=l.adj;
   target.save();place(target);const m=target.getTransform();target.restore();
   const s=m.a,[x0,y0,x1,y1]=bounds(p);
@@ -5235,6 +5299,7 @@ function adjustLayer(target,l,place,mask){
   // where it applies: inside the area, less whatever the mask hides
   const cov=blank2d(spare[2],W,H);place(cov);polyPath(cov,p);cov.fillStyle=`rgba(0,0,0,${l.op/100})`;cov.fill();
   if(mask){cov.setTransform(1,0,0,1,0,0);cov.globalCompositeOperation=l.mask.inv?'destination-in':'destination-out';cov.drawImage(mask,0,0);cov.globalCompositeOperation='source-over'}
+  if(clip){cov.setTransform(1,0,0,1,0,0);cov.globalCompositeOperation='destination-in';cov.drawImage(clip,0,0);cov.globalCompositeOperation='source-over'}
   res.setTransform(1,0,0,1,0,0);res.globalCompositeOperation='destination-in';res.drawImage(spare[2],0,0);res.globalCompositeOperation='source-over';
   // swap the old pixels for the new ones by exactly that amount
   target.save();target.setTransform(1,0,0,1,0,0);target.globalAlpha=1;
@@ -5337,20 +5402,292 @@ function kindPanel(act){
 const kindOf=l=>(l.text?'t':'')+(l.adj?'a':'')+(l.mask?'m':'');
 const snapshotText=l=>{const o=textOf(l);return o?JSON.stringify([o.text,o.fs,o.ff,o.bd,o.it,o.al,o.oc,o.c]):''};
 for(const [id,go] of [['ktext',addTextLayer],['kmask',toggleMask],['kadjust',()=>addAdjustLayer()]])$(id).onclick=go;
+
+/* ---- symmetry: what you draw is repeated, mirrored or turned around a centre (your own setting) ---- */
+const SYMS=[['','Off'],['x','Left ↔ right'],['y','Top ↕ bottom'],['xy','Four ways'],['r3','3 around'],['r6','6 around'],['r8','8 around']];
+const symTools=['brush','pencil','erase','shape','line','smudge'];
+function symCentre(){const s=fixed();return st.sym?.at||(s?[(s.x||0)+s.w/2,(s.y||0)+s.h/2]:[0,0])}
+// every extra copy that has to be made: how to move a point, and how that turns or flips an object
+function symList(){
+  const k=st.sym?.kind;if(!k||!mode)return[];const [cx_,cy]=symCentre();
+  const mx={flip:'x',pt:(x,y)=>[2*cx_-x,y]},my={flip:'y',pt:(x,y)=>[x,2*cy-y]},half={ang:Math.PI,pt:(x,y)=>[2*cx_-x,2*cy-y]};
+  if(k==='x')return[mx];if(k==='y')return[my];if(k==='xy')return[mx,my,half];
+  const n=+k.slice(1),list=[];
+  for(let i=1;i<n;i++){const a=2*Math.PI*i/n,c=Math.cos(a),s=Math.sin(a);list.push({ang:a,pt:(x,y)=>[cx_+(x-cx_)*c-(y-cy)*s,cy+(x-cx_)*s+(y-cy)*c]})}
+  return list;
+}
+const symPoints=(p,tf)=>{const q=[];for(let i=0;i<p.length;i+=2)q.push(...tf.pt(p[i],p[i+1]).map(round1));return q};
+function twinOf(o,tf,i){
+  const {box,n,...c}=o;c.id=o.id+'-s'+i;if(c.er)c.er=[...c.er];if(c.pr)c.pr=[...c.pr];
+  if(c.p){c.p=symPoints(c.p,tf);if(Array.isArray(c.g))c.g=symPoints(c.g,tf);else if(c.g)c.g=c.g+'-s'+i;return c}
+  const [x,y]=tf.pt(o.x+o.w/2,o.y+o.h/2);c.x=round1(x-o.w/2);c.y=round1(y-o.h/2);
+  if(tf.flip){if(c.rot)c.rot=-c.rot;const key=tf.flip==='x'?'fx':'fy';c[key]=o[key]?0:1}
+  if(tf.ang)c.rot=(c.rot||0)+tf.ang;
+  return c;
+}
+const twins=new Map(); // the copies that go with a line still being drawn
+let twinning=false,symFresh=null;
+function addTwins(o){
+  const list=symList(),made=[];twinning=true;
+  list.forEach((tf,i)=>{const t=twinOf(o,tf,i);change(['add',t]);if(st.objects.has(t.id))made.push({id:t.id,tf})});
+  twinning=false;return made;
+}
+// called for everything newly drawn: lines are copied at once, shapes and curves when you finish adjusting them
+function symmetryFor(o){
+  if(twinning||!st.sym?.kind||!(symTools.includes(st.tool)||gesture?.erase))return;
+  if(o.t==='s')twins.set(o.id,addTwins(o));
+  else if(o.t==='h'||o.t==='c')symFresh=o.id;
+}
+function settleTwins(){
+  if(!symFresh||edit===symFresh)return;const id=symFresh;symFresh=null;
+  const o=st.objects.get(id);if(!o)return;
+  const made=addTwins(o),step=st.undo.find(s=>s.some(op=>op[0]==='del'&&op[1]===id));
+  if(step)for(const t of made)step.push(['del',t.id]);
+}
+function extendTwins(id,pts,press){for(const t of twins.get(id)||[])apply(st,['app',t.id,symPoints(pts,t.tf),press])}
+function pushPoints(g){
+  st.pending.push(appOp(g));
+  for(const t of twins.get(g.id)||[])st.pending.push(g.press?['app',t.id,symPoints(g.fresh,t.tf),g.press]:['app',t.id,symPoints(g.fresh,t.tf)]);
+}
+function symGuides(v){
+  const k=st.sym?.kind;if(!k||!symTools.includes(st.tool))return;
+  const [x,y]=symCentre(),far=20000/v.s;ux.save();ux.lineWidth=1.2/v.s;ux.strokeStyle='#e0409a';ux.setLineDash([8/v.s,6/v.s]);ux.beginPath();
+  const ray=a=>{ux.moveTo(x,y);ux.lineTo(x+Math.cos(a)*far,y+Math.sin(a)*far)};
+  if(k==='x'||k==='xy'){ray(Math.PI/2);ray(-Math.PI/2)}if(k==='y'||k==='xy'){ray(0);ray(Math.PI)}
+  if(k[0]==='r'){const n=+k.slice(1);for(let i=0;i<n;i++)ray(2*Math.PI*i/n-Math.PI/2)}
+  ux.stroke();ux.setLineDash([]);ux.beginPath();ux.arc(x,y,5/v.s,0,7);ux.fillStyle='#e0409a';ux.fill();
+  // shapes and curves not yet finished show their copies faintly
+  const o=mode==='wall'&&(gesture?.draft||(symFresh&&edit===symFresh?st.objects.get(symFresh):null));
+  if(o){ux.globalAlpha=.4;symList().forEach((tf,i)=>item(ux,twinOf(o,tf,i),v.s))}
+  ux.restore();
+}
+for(const [v,t] of SYMS)$('ssym').add(new Option(t,v));
+let symPlacing=false;
+$('ssym').onchange=()=>{const k=$('ssym').value;$('ssym').blur();st.sym={kind:k,at:st.sym?.at||(fixed()?null:centre().map(round1))};options()};
+$('ssymat').onclick=()=>{symPlacing=true;say('Click where the centre of the symmetry should be.')};
+
+/* ---- textured brushes: the same grain on every screen, fixed to the board ---- */
+const TEXTURES={ // strokes to lay down [width, strength, wobble, cut out], grain: how much it eats, how coarse, size on the board
+  grain:{passes:[[.8,.92,0]],bite:.5,cell:1,size:.9},
+  chalk:{passes:[[1,1,.07]],bite:.55,cell:2,size:1.3},
+  charcoal:{passes:[[1.3,.22,.2],[1,.45,.12],[.6,.7,.05]],bite:.55,cell:3,size:1.1},
+  water:{passes:[[1.2,.13,.2],[1.05,.14,.12],[.95,.2,.05],[.72,.45,.1,1],[.6,.12,.18]],bite:.45,cell:32,size:1.6}};
+const grains=new Map();
+// a tile of grain: smooth blobs of the wanted coarseness, with fine speckle on top for the dry brushes
+function grain(T_){
+  const key=T_.bite+':'+T_.cell;let n=grains.get(key);if(n)return n;
+  const N=128,cell=T_.cell,m=N/cell;n=canvas(N,N);const g=n.getContext('2d'),d=g.createImageData(N,N);
+  const at=(x,y)=>hash(((y%m+m)%m)*m+((x%m+m)%m)+cell*7919),ease=t=>t*t*(3-2*t);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const gx=Math.floor(x/cell),gy=Math.floor(y/cell),u=ease(x/cell-gx),v=ease(y/cell-gy);
+    let val=(at(gx,gy)*(1-u)+at(gx+1,gy)*u)*(1-v)+(at(gx,gy+1)*(1-u)+at(gx+1,gy+1)*u)*v;
+    if(cell<8)val=val*.55+hash(y*N+x+31)*.45;
+    const hole=Math.max(0,Math.min(1,(T_.bite-val)*(cell<8?5:1.6)+(cell<8?.5:.3)));
+    d.data[(y*N+x)*4+3]=Math.round(255*hole*(cell<8?1:.6));
+  }
+  g.putImageData(d,0,0);grains.set(key,n);return n;
+}
+// the line again, in even steps, pushed sideways by a slowly changing amount so the edges are ragged but not jagged
+function ragged(p,step,amount,seed){
+  const out=[];let done=0,next=0;
+  const wave=t=>{const i=Math.floor(t),u=t-i;return hash(i+seed)*(1-u)+hash(i+1+seed)*u-.5};
+  for(let i=0;i+3<p.length;i+=2){
+    const ax=p[i],ay=p[i+1],dx=p[i+2]-ax,dy=p[i+3]-ay,len=Math.hypot(dx,dy);if(!len)continue;
+    for(;next<=done+len;next+=step){const t=(next-done)/len,off=wave(next/step*.45)*amount*2;out.push(ax+dx*t-dy/len*off,ay+dy*t+dx/len*off)}
+    done+=len;
+  }
+  if(!out.length)return[p[0],p[1],p[0]+.01,p[1]];
+  out.push(p.at(-2),p.at(-1));return out;
+}
+const scratch_=document.createElement('canvas');
+function textured(g,o,c,w,s){
+  const T_=TEXTURES[o.b],p=o.p,m=g.getTransform(),[x0,y0,x1,y1]=boxOf(o);
+  const xs=[],ys=[];for(const [x,y] of [[x0,y0],[x1,y0],[x1,y1],[x0,y1]]){xs.push(m.a*x+m.c*y+m.e);ys.push(m.b*x+m.d*y+m.f)}
+  const rx=Math.max(0,Math.floor(Math.min(...xs))),ry=Math.max(0,Math.floor(Math.min(...ys)));
+  const rw=Math.min(g.canvas.width,Math.ceil(Math.max(...xs)))-rx,rh=Math.min(g.canvas.height,Math.ceil(Math.max(...ys)))-ry;
+  if(rw<=0||rh<=0)return;
+  if(scratch_.width<rw||scratch_.height<rh){scratch_.width=Math.max(scratch_.width,rw);scratch_.height=Math.max(scratch_.height,rh)}
+  const q=scratch_.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.globalAlpha=1;q.clearRect(0,0,rw,rh);
+  q.setTransform(m.a,m.b,m.c,m.d,m.e-rx,m.f-ry);q.strokeStyle=c;q.lineCap=q.lineJoin='round';
+  T_.passes.forEach(([wide,strength,wobble,cut],k)=>{
+    const line=wobble?ragged(p,Math.max(1,w*.3),w*wobble,k*977+13):p;
+    q.globalCompositeOperation=cut?'destination-out':'source-over';q.globalAlpha=strength;q.lineWidth=Math.max(.5,w*wide);q.beginPath();
+    q.moveTo(line[0],line[1]);if(line.length<4)q.lineTo(line[0]+.01,line[1]);
+    for(let i=2;i<line.length;i+=2)q.lineTo(line[i],line[i+1]);
+    q.stroke();
+  });
+  q.globalAlpha=1;q.globalCompositeOperation='destination-out';
+  const pattern=q.createPattern(grain(T_),'repeat');pattern.setTransform?.(new DOMMatrix([T_.size,0,0,T_.size,0,0]));
+  q.fillStyle=pattern;q.fillRect(x0-w,y0-w,x1-x0+2*w,y1-y0+2*w);
+  g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(scratch_,0,0,rw,rh,rx,ry,rw,rh);g.restore();
+}
+
+/* ---- brush presets: your favourite settings, kept in this browser ---- */
+const BUILTIN=[
+  ['Sketch pencil',{tool:'brush',brush:'grain',size:4}],['Ink pen',{tool:'brush',brush:'pen',size:5,hard:100}],
+  ['Soft airbrush',{tool:'brush',brush:'pen',size:60,hard:0}],['Chalk',{tool:'brush',brush:'chalk',size:22}],
+  ['Charcoal',{tool:'brush',brush:'charcoal',size:18}],['Watercolour wash',{tool:'brush',brush:'water',size:48}],
+  ['Dotted trail',{tool:'brush',brush:'pen',size:10,hard:100,gap:200}]];
+let mine_=[];try{const v=JSON.parse(localStorage.getItem('jig:presets')||'[]');if(Array.isArray(v))mine_=v.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&x[1]).slice(0,40)}catch(e){}
+const keepPresets=()=>{try{localStorage.setItem('jig:presets',JSON.stringify(mine_))}catch(e){}};
+let preset='';
+function listPresets(){
+  const group=(label,list,tag)=>{const g=document.createElement('optgroup');g.label=label;list.forEach(([n],i)=>g.append(new Option(n,tag+i)));return g};
+  $('spreset').replaceChildren(new Option('Choose…',''),group('Ready-made',BUILTIN,'b'),...(mine_.length?[group('Yours',mine_,'m')]:[]));
+  $('spreset').value=preset;$('spresetx').hidden=preset[0]!=='m';
+}
+function usePreset(p){
+  chooseTool(mode==='pixels'&&p.tool==='brush'?'brush':p.tool);
+  if(p.brush&&BRUSHES.some(b=>b[0]===p.brush))opt.brush=p.brush;
+  if(p.size){if(p.tool==='erase')st.erase=p.size;else st.size=mode==='pixels'?Math.min(32,p.size):p.size}
+  if(p.tool==='erase'){opt.ehard=p.hard??100}else opt.hard=p.hard??75;
+  opt.gap=p.gap||0;if(p.steady!==undefined)opt.steady=p.steady;
+  if(p.tool==='smudge'){opt.smode=p.smode||'smudge';opt.strength=p.strength??60;opt.paint=p.paint||0}
+  options();
+}
+$('spreset').onchange=()=>{preset=$('spreset').value;$('spreset').blur();const p=preset&&(preset[0]==='b'?BUILTIN:mine_)[+preset.slice(1)];if(p)usePreset(p[1]);listPresets()};
+$('spresetsave').onclick=()=>{
+  const now={tool:st.tool,brush:opt.brush,size:st.tool==='erase'?st.erase:st.size,hard:st.tool==='erase'?opt.ehard:opt.hard,gap:opt.gap,steady:opt.steady,smode:opt.smode,strength:opt.strength,paint:opt.paint};
+  dialog('Save brush preset','<label>Name <input id="dpreset" maxlength="30"></label>','Save',()=>{
+    const name=$('dpreset').value.trim();if(!name)return'Give it a name.';
+    const i=mine_.findIndex(x=>x[0]===name);if(i>=0)mine_[i]=[name,now];else mine_.push([name,now]);mine_=mine_.slice(-40);keepPresets();preset='m'+mine_.findIndex(x=>x[0]===name);listPresets()});
+};
+$('spresetx').onclick=()=>{if(preset[0]!=='m')return;mine_.splice(+preset.slice(1),1);preset='';keepPresets();listPresets()};
+listPresets();
+
+/* ---- smudge and blend: moves the paint that is already there ----
+   It works on a copy of the layer taken when the stroke starts, then puts the changed part back as pixels. */
+async function startSmudge(p){
+  if(mode!=='wall'){say('This tool is for the whiteboard.');return}
+  const v=st.view,x=Math.floor(-v.x/v.s),y=Math.floor(-v.y/v.s),w=cv.clientWidth/v.s+2,h=cv.clientHeight/v.s+2;
+  const s=Math.min(v.s*(devicePixelRatio||1),2048/Math.max(w,h),Math.max(.25,240/st.size));
+  const g=gesture={kind:'smudge',x,y,s,ready:false,over:false,queue:[p],last:null,copies:null,box:null,
+    r:Math.max(1,st.size/2*s),hard:opt.hard/100,strength:Math.min(.97,opt.strength/100),paint:opt.paint/100,soften:opt.smode==='blend',
+    colour:rgbaOf(window.colors.primary),keepAlpha:!!layer().lock&&!maskEdit(),tfs:[{pt:(a,b)=>[a,b]},...symList()],sel:sel&&[...sel]};
+  const all=rectPoly(x,y,w,h);let shown_,ink_;
+  try{shown_=await renderArea(all,s,{clipped:false});ink_=await renderArea(all,s,{cards:false,clipped:false})}
+  catch(e){if(gesture===g)gesture=null;say('That part of the board could not be read.');return}
+  const W=g.W=ink_.width,H=g.H=ink_.height;
+  const pre=c=>{const d=c.getContext('2d').getImageData(0,0,W,H).data,f=new Float32Array(d.length);for(let i=0;i<d.length;i+=4){const a=d[i+3]/255;f[i]=d[i]*a;f[i+1]=d[i+1]*a;f[i+2]=d[i+2]*a;f[i+3]=d[i+3]}return f};
+  g.work=pre(shown_);g.base=ink_.getContext('2d').getImageData(0,0,W,H);g.touched=new Uint8Array(W*H);
+  g.out=canvas(W,H);g.out.getContext('2d').putImageData(g.base,0,0);
+  if(g.sel){const m=canvas(W,H),q=m.getContext('2d');q.setTransform(s,0,0,s,-x*s,-y*s);polyPath(q,g.sel);q.fill();g.mask=q.getImageData(0,0,W,H).data}
+  g.rect=rectPoly(x,y,W/s,H/s);g.ready=true;
+  const queue=g.queue;g.queue=[];for(const q of queue)moveSmudge(g,q);
+  if(g.over)endSmudge(g);
+}
+// one dab at one place: "carry" is the paint the brush is holding for that copy
+function dabSmudge(g,n,cx_,cy){
+  const {W,H,r,work,touched,mask}=g,R=Math.ceil(r),D=R*2+1,x0=Math.round(cx_)-R,y0=Math.round(cy)-R;
+  const first=!g.copies[n],carry=first?(g.copies[n]=new Float32Array(D*D*4)):g.copies[n];
+  let before=null,q=0,left=0,top=0,span=0;
+  if(g.soften){ // blending averages each dot with its neighbours, as they were before this dab
+    q=Math.max(1,Math.round(r*.18));left=Math.max(0,x0-q);top=Math.max(0,y0-q);const right=Math.min(W,x0+D+q),bottom=Math.min(H,y0+D+q);
+    if(right<=left||bottom<=top)return;span=right-left;before=new Float32Array(span*(bottom-top)*4);
+    for(let y=top;y<bottom;y++)before.set(work.subarray((y*W+left)*4,(y*W+right)*4),(y-top)*span*4);
+  }
+  const rows=before?before.length/4/span:0,a=g.colour[3]/255;
+  for(let j=0;j<D;j++){const y=y0+j;if(y<0||y>=H)continue;
+    for(let i=0;i<D;i++){const x=x0+i;if(x<0||x>=W)continue;
+      const t=Math.hypot(i-R,j-R)/r;if(t>1)continue;
+      const at=(y*W+x)*4,k=(j*D+i)*4;
+      if(first&&!g.soften){for(let c=0;c<4;c++)carry[k+c]=work[at+c];continue}
+      if(mask&&!mask[at+3])continue;
+      const edge=t<=g.hard?1:(1-t)/(1-g.hard||1),f=edge*g.strength;
+      if(f<=0)continue;
+      if(before){
+        for(let c=0;c<4;c++){
+          let sum=0,count=0;
+          for(const [dx,dy] of [[0,0],[-q,0],[q,0],[0,-q],[0,q]]){const bx=x+dx-left,by=y+dy-top;if(bx>=0&&bx<span&&by>=0&&by<rows){sum+=before[(by*span+bx)*4+c];count++}}
+          work[at+c]+=(sum/count-work[at+c])*f;
+        }
+      }else{
+        if(g.paint){const m=g.paint*.12*edge,al=a*255;carry[k]+=(g.colour[0]*a-carry[k])*m;carry[k+1]+=(g.colour[1]*a-carry[k+1])*m;carry[k+2]+=(g.colour[2]*a-carry[k+2])*m;carry[k+3]+=(al-carry[k+3])*m}
+        for(let c=0;c<4;c++){const val=work[at+c]+(carry[k+c]-work[at+c])*f;work[at+c]=val;carry[k+c]=val}
+      }
+      touched[y*W+x]=1;
+    }
+  }
+  if(!first||g.soften){
+    const bx=Math.max(0,x0),by=Math.max(0,y0),bw=Math.min(W,x0+D)-bx,bh=Math.min(H,y0+D)-by;if(bw<=0||bh<=0)return;
+    g.box=g.box?[Math.min(g.box[0],bx),Math.min(g.box[1],by),Math.max(g.box[2],bx+bw),Math.max(g.box[3],by+bh)]:[bx,by,bx+bw,by+bh];
+    g.dirty=g.dirty?[Math.min(g.dirty[0],bx),Math.min(g.dirty[1],by),Math.max(g.dirty[2],bx+bw),Math.max(g.dirty[3],by+bh)]:[bx,by,bx+bw,by+bh];
+  }
+}
+function paintOut(g){
+  const d=g.dirty;if(!d)return;g.dirty=null;const [x0,y0,x1,y1]=d,w=x1-x0,h=y1-y0,img=new ImageData(w,h),o=img.data,base=g.base.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const at=((y+y0)*g.W+x+x0)*4,k=(y*w+x)*4;
+    if(!g.touched[at/4]){o[k]=base[at];o[k+1]=base[at+1];o[k+2]=base[at+2];o[k+3]=base[at+3];continue}
+    const a=g.work[at+3];
+    if(a>.5){const m=255/a;o[k]=g.work[at]*m;o[k+1]=g.work[at+1]*m;o[k+2]=g.work[at+2]*m}
+    o[k+3]=g.keepAlpha?base[at+3]:a;
+  }
+  g.out.getContext('2d').putImageData(img,x0,y0);
+}
+function moveSmudge(g,p){
+  if(!g.ready){g.queue.push(p);return}
+  const to=[(p[0]-g.x)*g.s,(p[1]-g.y)*g.s],step=Math.max(1,g.r*.12);
+  g.copies||=[];
+  const dabs=(px,py)=>g.tfs.forEach((tf,n)=>{const [wx,wy]=tf.pt(px/g.s+g.x,py/g.s+g.y);dabSmudge(g,n,(wx-g.x)*g.s,(wy-g.y)*g.s)});
+  if(!g.last){g.last=to;dabs(...to);if(g.soften)paintOut(g)}
+  else{const len=Math.hypot(to[0]-g.last[0],to[1]-g.last[1]),n=Math.min(400,Math.floor(len/step));
+    if(n){const [ax,ay]=g.last,ux_=(to[0]-ax)/len,uy=(to[1]-ay)/len;for(let i=1;i<=n;i++)dabs(ax+ux_*step*i,ay+uy*step*i);g.last=[ax+ux_*step*n,ay+uy*step*n]}}
+  paintOut(g);draw();
+}
+function endSmudge(g){
+  if(!g.ready){g.over=true;return}
+  if(!g.box){draw();return}
+  const [x0,y0,x1,y1]=g.box,pad=Math.ceil(g.s)+1,bx=Math.max(0,x0-pad),by=Math.max(0,y0-pad),bw=Math.min(g.W,x1+pad)-bx,bh=Math.min(g.H,y1+pad)-by;
+  const img=g.out.getContext('2d').getImageData(bx,by,bw,bh);
+  // the rim outside the replaced area keeps only what is fully solid, so nothing there is doubled up
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if((x+bx<x0||x+bx>=x1||y+by<y0||y+by>=y1)&&img.data[(y*bw+x)*4+3]<255)img.data[(y*bw+x)*4+3]=0;
+  const c=canvas(bw,bh);c.getContext('2d').putImageData(img,0,0);
+  newStep();hint(g.soften?'Blend':'Smudge');const undo=[];push(undo);
+  stampLayer(c,{x:g.x+bx/g.s,y:g.y+by/g.s,w:bw/g.s,h:bh/g.s},rectPoly(g.x+x0/g.s,g.y+y0/g.s,(x1-x0)/g.s,(y1-y0)/g.s),undo);draw();
+}
+$('ssmode').onchange=()=>{opt.smode=$('ssmode').value;$('ssmode').blur();options()};
+$('sstrength').oninput=()=>{opt.strength=+$('sstrength').value;$('sstrengthn').value=opt.strength+'%'};
+$('spaint').oninput=()=>{opt.paint=+$('spaint').value;$('spaintn').value=opt.paint+'%'};
+
+/* ---- mirroring and turning your own view (nobody else sees it) ---- */
+const turnOf=()=>st.turn||{a:0,flip:false};
+const viewTurned=()=>!!(st.turn&&(st.turn.a||st.turn.flip));
+// from a direction on the screen to one on the canvas, and back
+function unturned(x,y){const {a,flip}=turnOf(),c=Math.cos(a),s=Math.sin(a),u=x*c+y*s,w=y*c-x*s;return[flip?-u:u,w]}
+function applyTurn(){
+  const host=cv.parentElement,{a,flip}=turnOf(),W=host.clientWidth,H=host.clientHeight,D=a?Math.ceil(Math.hypot(W,H)):0;
+  for(const el of [cv,top2]){const s=el.style;
+    s.width=D?D+'px':'';s.height=D?D+'px':'';s.left=D?(W-D)/2+'px':'';s.top=D?(H-D)/2+'px':'';s.right=D?'auto':'';s.bottom=D?'auto':'';
+    s.transform=a||flip?`rotate(${a}rad)${flip?' scaleX(-1)':''}`:''}
+  const deg=Math.round(a*180/Math.PI);$('vang').textContent=deg+'°';$('vflip').ariaPressed=String(flip);$('vreset').hidden=!viewTurned();
+}
+function setTurn(a,flip){
+  if(!st.view)return;
+  a=Math.atan2(Math.sin(a),Math.cos(a));if(Math.abs(a)<.01)a=0;
+  box();st.turn={a,flip};applyTurn();box();draw();
+}
+const turnBy=deg=>{const t=turnOf();setTurn(t.a+deg*Math.PI/180,t.flip)};
+// the picture mirrors as you see it, so a turned view turns the other way
+const flipView=()=>{const t=turnOf();setTurn(-t.a,!t.flip)};
+$('vflip').onclick=flipView;$('vleft').onclick=()=>turnBy(-15);$('vright').onclick=()=>turnBy(15);
+$('vreset').onclick=$('vang').onclick=()=>setTurn(0,false);
+// a turned canvas is sized by hand, so follow the room it has
+new ResizeObserver(()=>{if(mode&&st.turn?.a){applyTurn();draw()}}).observe(cv.parentElement);
 /* ---- in and out ---- */
 function enter(m){
   if(!window.boards||!room){$('msg').textContent='Still connecting. Try again in a moment.';return}
   saveWho();corner=null;mode=window.studioOpen=m;st=S[m];sel=float=draft=edit=gesture=pinch=null;pointers.clear();shown.clear();
   $('home').hidden=true;$('studio').hidden=false;$('snote').hidden=true;
-  for(const t of ['note','image','text','clone','recolor'])toolButton(t).hidden=m!=='wall';
-  chooseTool(st.tool);
+  for(const t of ['note','image','text','clone','recolor','smudge'])toolButton(t).hidden=m!=='wall';
+  chooseTool(st.tool);applyTurn();
   showWindows(wanted('tools'),wanted('colors'));
   $('slayers').hidden=m!=='wall';menusFor(m);$('csetup').hidden=true;showLayerWindow(m==='wall'&&layersWanted());
   showPlayers(playersWanted());showHistoryWindow(historyWanted());gate();
   room.presence({t:m,n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poller=new AbortController();listen(st,poller);status();draw();
 }
-$('sback').onclick=()=>{saveText();closeMenus();closeDialog();finish();commitStyle();dropFloat();endEffect();finishEdit();poller.abort();window.colors.show(false);$('twin').hidden=true;$('lwin').hidden=true;$('pwin').hidden=true;$('hwin').hidden=true;hist=null;mode=window.studioOpen=null;$('studio').hidden=true;$('home').hidden=false;room.presence({t:null,c:null}).catch(()=>{})};
+$('sback').onclick=()=>{saveText();closeMenus();closeDialog();finish();commitStyle();dropFloat();endEffect();finishEdit();settleTwins();symPlacing=false;poller.abort();window.colors.show(false);$('twin').hidden=true;$('lwin').hidden=true;$('pwin').hidden=true;$('hwin').hidden=true;hist=null;mode=window.studioOpen=null;$('studio').hidden=true;$('home').hidden=false;room.presence({t:null,c:null}).catch(()=>{})};
 let newSize=null;
 $('playpixels').onclick=()=>enter('pixels');
 $('playwall').onclick=()=>{
