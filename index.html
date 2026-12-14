@@ -57,8 +57,9 @@ h1{margin:0 0 4px;font-size:30px}
     <label id="again2" hidden>Your own password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
     <label>Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
     <label>Server address<input id="addr" autocomplete="off" spellcheck="false" placeholder="https://….trycloudflare.com" required></label>
-    <label>Room password (from the host)<input id="pass" type="password" required></label>
+    <label>Room password (from the host)<input id="pass" type="password"></label>
     <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
+    <label style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" checked style="width:auto;margin:0"> Remember the room password on this device</label>
     <button id="go" class="primary">Connect</button>
     <p id="loginmsg" role="status"></p>
   </form>
@@ -70,6 +71,7 @@ h1{margin:0 0 4px;font-size:30px}
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
     <label class="btn">Add pictures<input id="file" type="file" accept="image/png,image/jpeg" multiple hidden></label>
+    <label id="keeplabel" hidden>Keep new ones <select id="keepfor"><option value="all">for every game</option><option value="once">for one game only</option></select></label>
     <label>Pieces <select id="count"><option>24</option><option selected>48</option><option>96</option><option>150</option><option>300</option><option>500</option><option>1000</option></select></label>
     <label><input id="rot" type="checkbox"> Rotated pieces</label>
     <button id="start" class="primary">Play alone</button>
@@ -913,6 +915,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <select id="show" aria-label="Which pieces to show"></select>
     <button id="pick" aria-pressed="false" title="Drag a box around pieces. Shift-click or Shift-drag does the same without this button.">Select</button>
     <button id="tidy">Tidy loose pieces</button>
+    <button id="uncover" title="Bring loose pieces and small clusters back on top of the bigger ones">Uncover pieces</button>
     <button id="untidy" hidden>Undo tidy</button>
     <span id="picked"></span>
     <button id="gather" hidden title="Stack the selected pieces (hold C to carry the stack)">Stack (C)</button>
@@ -930,8 +933,9 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <label><input type="checkbox" id="oghost"> Faint picture in the frame</label>
     <label class="sub">Strength <input type="range" id="ofade" min="5" max="70"></label>
     <label>Table <select id="otable"><option value="dark">Dark</option><option value="black">Black</option><option value="grey">Grey</option><option value="felt">Green felt</option><option value="light">Light</option></select></label>
-    <label><input type="checkbox" id="osound"> Click when pieces join</label>
-    <label><input type="checkbox" id="olock"> Lock pieces that are in their place</label>
+    <label><input type="checkbox" id="oaudio"> Sounds</label>
+    <label class="sub"><input type="checkbox" id="osound"> Click when pieces join</label>
+    <label class="sub"><input type="checkbox" id="ofanfare"> Fanfare when finished</label>
     <button id="ofull" type="button">Full screen</button>
     <p>Space or middle button: drag the table. Arrows: move. + and −: zoom. F: fit. P: preview. R: rotate (in rotated puzzles). Shift-drag selects; hold C to stack the selection and carry it, S to spread it out. Drag the preview window to put it anywhere.</p>
   </div>
@@ -959,6 +963,12 @@ function sample(){
 function openDB(){return new Promise(res=>{try{const q=indexedDB.open('jigsaw',1);q.onupgradeneeded=()=>q.result.createObjectStore('img',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
 const store=mode=>db.transaction('img',mode).objectStore('img');
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+const oneGame=id=>String(id).startsWith('once');
+// a "one game only" picture goes when its puzzle is taken off the table
+function dropOneGame(id){
+  const rec=images.find(i=>i.id===id&&i.shared);if(!rec||!oneGame(id)||!(window.may?window.may('games')||window.may('remove'):true))return;
+  shared.doc('pictures/'+id).delete().then(()=>assets.delete(rec.asset)).catch(()=>{});
+}
 // one line per picture being added, so it is clear whether it arrived
 function uploadRow(name){
   const li=document.createElement('li'),n=document.createElement('span'),bar=document.createElement('progress'),t=document.createElement('span');
@@ -988,7 +998,7 @@ async function addFiles(files){
       const im=await loadImg(url),s=Math.min(1,1800/Math.max(im.width,im.height));
       const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
       const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-      const rec={id:'i'+Date.now()+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.\w+$/,''),data:c.toDataURL('image/jpeg',.9)};
+      const rec={id:(assets&&$('keepfor').value==='once'?'once':'i')+Date.now()+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.\w+$/,''),data:c.toDataURL('image/jpeg',.9)};
       if(assets){row.step('Uploading…');try{await upload(rec,row)}catch(e){row.fail('Not added: '+why(e))}}
       else{
         images.push(rec);selected=rec.id;renderGrid();
@@ -1004,7 +1014,7 @@ function renderGrid(){
   for(const im of images){
     const card=document.createElement('div');card.className='card'+(im.id===selected?' sel':'');
     const b=document.createElement('button'),i=document.createElement('img'),s=document.createElement('span');
-    i.src=im.data;i.alt='';s.textContent=im.shared?im.name+' · shared':im.name;b.append(i,s);b.onclick=()=>{selected=im.id;renderGrid()};card.append(b);
+    i.src=im.data;i.alt='';s.textContent=im.shared?im.name+(oneGame(im.id)?' · one game only':' · shared'):im.name;b.append(i,s);b.onclick=()=>{selected=im.id;renderGrid()};card.append(b);
     if(assets&&!im.fixed&&!im.shared){const u=document.createElement('button');u.className='share';u.textContent='Share with friends';
       u.onclick=async()=>{u.disabled=true;u.textContent='Uploading…';const row=uploadRow(im.name);try{images=images.filter(o=>o!==im);await upload(im,row);try{store('readwrite').delete(im.id)}catch(e){}}catch(e){images.push(im);row.fail('Not shared: '+why(e))}renderGrid()};card.append(u)}
     if(!im.fixed&&(!im.shared||(assets&&window.canDelete!==false))){const d=document.createElement('button');d.className='del';d.textContent='✕';d.title='Remove';
@@ -1039,6 +1049,7 @@ async function connect(){
   },shareError);
   connectTable().catch(shareError);
   assets=await window.claude.use('assets');
+  $('keeplabel').hidden=!assets||!!window.may&&!window.may('images');
   renderGrid();
 }
 
@@ -1110,16 +1121,16 @@ function colourName(r,g,b){
   return h<12||h>=345?'Red':h<42?'Orange':h<68?'Yellow':h<170?'Green':h<255?'Blue':h<295?'Purple':'Pink';
 }
 /* ---------- how the table looks and behaves: each person's own ---------- */
-const prefs={peek:false,size:24,ghost:false,fade:20,table:'dark',sound:true,lock:false,px:null,py:null};
+const prefs={peek:false,size:24,ghost:false,fade:20,table:'dark',quiet:false,sound:true,fanfare:true,px:null,py:null};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem('jig:puzzle')||'{}'))}catch(e){}
 const keepPrefs=()=>{try{localStorage.setItem('jig:puzzle',JSON.stringify(prefs))}catch(e){}};
 const TABLES={dark:['#17211f','255,255,255'],black:['#060707','255,255,255'],grey:['#5c6163','255,255,255'],felt:['#1d5a3b','255,255,255'],light:['#d8dbd5','0,0,0']};
 const tableOf=()=>TABLES[prefs.table]||TABLES.dark;
-// a group lying exactly where it belongs; locked ones are left alone by clicking, boxing and tidying
-const placed=g=>g.rot===0&&g.x===0&&g.y===0,locked=g=>prefs.lock&&placed(g);
+// a group lying exactly where it belongs; with an edge in it, it is fixed there for good
+const placed=g=>g.rot===0&&g.x===0&&g.y===0,locked=g=>placed(g)&&hasEdge(g);
 let audio=null;
 function clickSound(){
-  if(!prefs.sound)return;
+  if(prefs.quiet||!prefs.sound)return;
   try{audio||=new AudioContext();if(audio.state==='suspended')audio.resume();
     const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(240,t+.07);
     v.gain.setValueAtTime(.16,t);v.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.12)}catch(e){}
@@ -1135,11 +1146,13 @@ function applyPrefs(){
   if(G)img.style.width=big?`min(94vw,${88*G.p.W/G.p.H}vh)`:`min(${prefs.size}vw,${70*G.p.W/G.p.H}vh)`;
   if(big){box.style.left=box.style.top=box.style.right=box.style.bottom=''}else placePeek();
   $('pv').ariaPressed=String(prefs.peek);
-  $('opeek').checked=prefs.peek;$('osize').value=prefs.size;$('oghost').checked=prefs.ghost;$('ofade').value=prefs.fade;$('otable').value=prefs.table;$('osound').checked=prefs.sound;$('olock').checked=prefs.lock;
+  $('opeek').checked=prefs.peek;$('osize').value=prefs.size;$('oghost').checked=prefs.ghost;$('ofade').value=prefs.fade;$('otable').value=prefs.table;$('oaudio').checked=!prefs.quiet;$('osound').checked=prefs.sound;$('ofanfare').checked=prefs.fanfare;$('osound').disabled=$('ofanfare').disabled=prefs.quiet;
   $('game').style.background=tableOf()[0];$('hint').style.color=prefs.table==='light'?'#333':prefs.table==='dark'?'':'#e8ece8';
   if(G){tools();draw()}
 }
 function setPref(k,v){prefs[k]=v;keepPrefs();applyPrefs()}
+// the lobby's join and chat pings stay quiet too while you are at a silenced puzzle
+window.puzzleQuiet=()=>!!G&&prefs.quiet;
 /* ---------- choosing the piece design ---------- */
 let design='classic';
 try{design=designOf(localStorage.getItem('jig:pieces'))}catch(e){}
@@ -1180,7 +1193,7 @@ function scatter(rand){
 function owners(){G.owner=[];G.groups.forEach(g=>g.ids.forEach(i=>G.owner[i]=g))}
 // A piece that lies under other pieces cannot be joined to: otherwise a heap solves itself.
 function buried(h,pc,g){
-  const P=G.p,above=G.groups.slice(G.groups.indexOf(h)+1).filter(o=>o!==g&&!hidden(o));
+  const P=G.p,above=G.groups.slice(G.groups.indexOf(h)+1).filter(o=>o!==g&&!hidden(o)&&!locked(o));
   if(!above.length)return false;
   cx.save();cx.setTransform(1,0,0,1,0,0);
   let seen=0;
@@ -1192,23 +1205,44 @@ function buried(h,pc,g){
 }
 function snap(g){
   const P=G.p,tol=P.t*.22,near=h=>Math.hypot(g.x-h.x,g.y-h.y)<tol;
-  let again=true,joined=false;
+  let joined=false,landed=false;
   const mine=[...g.ids],added=[];
-  while(again){again=false;
+  // only an edge or corner (or something holding one) may be set straight into the frame; inner pieces join on to those
+  const intoFrame=()=>{if(g.rot||placed(g)||!near({x:0,y:0})||!hasEdge(g))return false;g.x=0;g.y=0;return landed=true};
+  const gather_=()=>{let again=true;while(again){again=false;
     for(const i of g.ids){const pc=P.pieces[i];
       for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
         const r=pc.row+dr,c=pc.col+dc;if(r<0||c<0||r>=P.rows||c>=P.cols)continue;
         const h=G.owner[r*P.cols+c];
-        if(h!==g&&h.rot===g.rot&&near(h)&&!buried(h,P.pieces[r*P.cols+c],g)){
-          if(G.co)G.co.made++;g.x=h.x;g.y=h.y;added.push(...h.ids);g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=joined=true;break}
+        if(h!==g&&h.rot===g.rot&&near(h)&&(placed(h)||placed(g)||!buried(h,P.pieces[r*P.cols+c],g))){
+          if(G.co)G.co.made++;if(!placed(g)){g.x=h.x;g.y=h.y}added.push(...h.ids);g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=joined=true;break}
+      }
+      if(again)break;
+    }
+  }};
+  intoFrame();gather_();if(intoFrame())gather_();
+  if(joined)G.groups.sort((a,b)=>b.ids.length-a.ids.length||0);
+  if(joined||landed){G.flash={ids:!joined||mine.length<=added.length?mine:added,at:performance.now()};clickSound()}
+}
+// neighbours that both lie in their place belong together, however they got there
+function weld(){
+  const P=G.p;let any=false,again=true;
+  while(again){again=false;
+    for(const g of G.groups){if(!placed(g))continue;
+      for(const i of g.ids){const pc=P.pieces[i];
+        for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
+          const r=pc.row+dr,c=pc.col+dc;if(r<0||c<0||r>=P.rows||c>=P.cols)continue;
+          const h=G.owner[r*P.cols+c];
+          if(h!==g&&placed(h)){g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=any=true;break}
+        }
+        if(again)break;
       }
       if(again)break;
     }
   }
-  if(!g.rot&&near({x:0,y:0})){g.x=0;g.y=0}
-  if(joined){G.groups.sort((a,b)=>b.ids.length-a.ids.length||0);
-    G.flash={ids:mine.length<=added.length?mine:added,at:performance.now()};clickSound()}
+  return any;
 }
+const hasEdge=g=>g.ids.some(i=>G.p.pieces[i].border);
 const corner=pc=>(!pc.row||pc.row===G.p.rows-1)&&(!pc.col||pc.col===G.p.cols-1);
 const matches=pc=>{const f=G.filter;return f==='edges'?pc.border:f==='corners'?corner(pc):f==='middle'?!pc.border:f.startsWith('c:')?pc.colour===f.slice(2):true};
 // the filter hides single pieces only: what you have already joined stays on the table
@@ -1241,7 +1275,7 @@ function winView(){
 }
 function refit(){const w=G.win;w.free=false;w.from={...G.view};w.moved=performance.now();draw()}
 function fanfare(){
-  if(!prefs.sound)return;
+  if(prefs.quiet||!prefs.fanfare)return;
   try{audio||=new AudioContext();if(audio.state==='suspended')audio.resume();
     [523,659,784,1047].forEach((f,k)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+k*.13;o.type='triangle';o.frequency.value=f;
       v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.14,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+(k===3?.9:.3));o.connect(v).connect(audio.destination);o.start(t);o.stop(t+1)})}catch(e){}
@@ -1291,7 +1325,8 @@ function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=f
   const glow=G.flash?1-(performance.now()-G.flash.at)/600:0;if(G.flash&&glow<=0)G.flash=null;
   const P=G.p;
   const now=performance.now();
-  for(const g of G.groups){if(hidden(g))continue;
+  // fixed parts are drawn first, so a loose piece can never end up underneath them
+  for(const g of [...G.groups.filter(locked),...G.groups.filter(g=>!locked(g))]){if(hidden(g))continue;
     const off=flight(g,now);
     cx.save();cx.translate(g.x+off.x,g.y+off.y);cx.rotate(g.rot*Math.PI/2);
     if(off.lift&&g.ids.length<40){ // a little hop on the way
@@ -1394,7 +1429,9 @@ let carry=null; // the stack in your hand while C is held
 function gather(follow){
   const list=chosen();if(!list)return;
   const v=G.view,[x,y]=follow&&pointerAt?[(pointerAt[0]-v.x)/v.s,(pointerAt[1]-v.y)/v.s]:centreOf(list),before=places(list);
-  for(const g of list){centreOn(g,x,y);raise(g)}
+  // a little apart, so a stack does not look like one piece
+  const n=list.length,step=Math.min(G.p.t*.16,G.p.t*1.8/Math.max(1,n-1));
+  list.forEach((g,k)=>{centreOn(g,x+(k-(n-1)/2)*step,y+(k-(n-1)/2)*step*.8);raise(g)});
   fly(before);moved_(list);
   if(follow&&!drag)carry={list,x,y};
 }
@@ -1476,10 +1513,17 @@ function tidy(){
   if(G.co&&!picked().length&&!(tidyArmed>Date.now())){tidyArmed=Date.now()+4000;tools();setTimeout(tools,4100);return}
   tidyArmed=0;
   const before=places(list);
-  const cols=Math.ceil(Math.sqrt(list.length*1.6));let left,top;
-  if(picked().length){left=Math.min(...list.map(g=>middleOf(g,g.ids[0])[0]));top=Math.min(...list.map(g=>middleOf(g,g.ids[0])[1]))}
-  else{left=cell/2;top=P.H+cell} // a block of its own under the frame
-  list.forEach((g,k)=>{const pc=P.pieces[g.ids[0]],[rx,ry]=turn(pc.cx,pc.cy,g.rot);g.x=left+k%cols*cell-rx;g.y=top+(k/cols|0)*cell-ry;raise(g);touch(g)});
+  const spots=[];
+  if(picked().length){
+    const cols=Math.ceil(Math.sqrt(list.length*1.6)),left=Math.min(...list.map(g=>middleOf(g,g.ids[0])[0])),top=Math.min(...list.map(g=>middleOf(g,g.ids[0])[1]));
+    list.forEach((g,k)=>spots.push([left+k%cols*cell,top+(k/cols|0)*cell]));
+  }else{ // a block to the right of the frame, column by column, stepping over clusters already there
+    const rows=Math.max(Math.floor(P.H/cell)+1,Math.ceil(Math.sqrt(list.length/1.3))),mine=new Set(list);
+    const there=[];for(const g of G.groups)if(!mine.has(g))for(const i of g.ids)there.push(middleOf(g,i));
+    for(let c=0;spots.length<list.length;c++)for(let r=0;r<rows&&spots.length<list.length;r++){
+      const x=P.W+cell*(c+.8),y=cell*(r+.4);if(!there.some(([a,b])=>Math.abs(a-x)<cell*.9&&Math.abs(b-y)<cell*.9))spots.push([x,y])}
+  }
+  list.forEach((g,k)=>{const pc=P.pieces[g.ids[0]],[rx,ry]=turn(pc.cx,pc.cy,g.rot);g.x=spots[k][0]-rx;g.y=spots[k][1]-ry;raise(g);touch(g)});
   G.untidy=before.map(b=>({id:b.g.ids[0],x:b.x,y:b.y,tx:b.g.x,ty:b.g.y}));tools();
   status();save();if(!G.sel.size)fit();else draw();
   fly(before);
@@ -1597,7 +1641,8 @@ function merge(e){
   const hit=[...new Set(e.ids.map(i=>G.owner[i]))];if(!hit.length)return;
   const held=drag&&hit.includes(drag.g)?drag.g:null,keep=held||hit[0];
   let best=e;for(const g of hit)if(g.at>best.at||(g.at===best.at&&g.x>best.x))best=g;
-  const {x,y,rot,at}=best;
+  const fixed=hit.some(locked)||e.x===0&&e.y===0&&!(e.rot&3)&&hasEdge(e);
+  const {x,y,rot,at}=fixed?{x:0,y:0,rot:0,at:best.at}:best;
   for(const g of hit)if(g!==keep){keep.ids.push(...g.ids);g.ids.forEach(i=>G.owner[i]=keep);G.groups.splice(G.groups.indexOf(g),1)}
   if(!held){const before=places([keep]);keep.x=x;keep.y=y;keep.rot=rot&3;
     if(G.co.ready&&Math.hypot(keep.x-before[0].x,keep.y-before[0].y)>G.p.t*.8)fly(before)}
@@ -1655,6 +1700,7 @@ function watch(){
     const own=q.docs.find(d=>d.id===me)?.data();if(own&&own.table===G.co.id&&own.made>G.co.made)G.co.made=own.made;
     G.co.scores=q.docs.filter(d=>d.data().table===G.co.id).map(d=>({id:d.id,n:String(d.data().n||'Friend').slice(0,20),made:+d.data().made||0}));
     for(const d of docs){if(Array.isArray(d.groups))d.groups.forEach(merge);if(Number.isFinite(d.done))G.co.done=G.co.done==null?d.done:Math.min(G.co.done,d.done)}
+    if(weld()){for(const g of G.groups)if(placed(g))touch(g);queueWrite()}
     if(!G.co.ready&&!(q.metadata&&q.metadata.fromCache)){G.co.ready=true;note(mayMove()?'':WATCHING);tools()}
     status();draw();
   },e=>note('The shared puzzle cannot be reached: '+e.message));
@@ -1695,8 +1741,11 @@ $('together').onclick=async()=>{
 };
 $('join').onclick=joinTable;
 async function connectTable(){
+  let before=null;
   shared.doc('tables/current').onSnapshot(s=>{
     const t=s.exists?s.data():null;
+    if(before&&s.exists&&t.pic!==before.pic)dropOneGame(before.pic);
+    before=s.exists&&typeof t.pic==='string'?t:null;
     table=t&&typeof t.pic==='string'&&[24,48,96,150,300,500,1000].includes(t.count)?t:null;
     if(G&&G.co&&table&&table.id!==G.co.id){leave();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false;$('msg').textContent='A new shared puzzle was started. Join it below.'}
     else if(G&&G.co&&!table){leave();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false;$('msg').textContent='The shared puzzle was closed.'}
@@ -1727,6 +1776,7 @@ $('pv').onclick=()=>setPref('peek',!prefs.peek);
 $('show').onchange=()=>setFilter($('show').value);
 $('pick').onclick=()=>{G.selecting=!G.selecting;$('pick').ariaPressed=String(G.selecting)};
 $('tidy').onclick=tidy;$('untidy').onclick=untidy;
+addEventListener('jig:people',()=>{if(assets)renderGrid();$('keeplabel').hidden=!assets||!!window.may&&!window.may('images')});
 addEventListener('jig:people',()=>{if(!G||!G.co||!G.co.ready)return;tools();if(!mayMove())note(WATCHING);else if($('note').textContent===WATCHING)note('')});
 $('unpick').onclick=()=>{G.sel.clear();tools();draw()};
 let playersWanted=true;
@@ -1769,6 +1819,7 @@ $('winsave').onclick=async()=>{
   }catch(e){b.textContent='Could not save it'}
   setTimeout(()=>b.textContent='Save picture',3000);
 };
+$('uncover').onclick=()=>{if(!G)return;G.groups.sort((a,b)=>b.ids.length-a.ids.length);draw();$('uncover').blur();note('Small pieces and clusters are on top now.');setTimeout(()=>note(''),2500)};
 $('winclean').onclick=()=>{clean(true);$('winclean').blur()};
 $('winseams').onclick=()=>{G.win.seams=!G.win.seams;tidyWin();draw();$('winseams').blur()};
 addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')letGo();if(e.key===' '&&spaced){e.preventDefault();spaced=false;cv.style.cursor=''}});
@@ -1792,7 +1843,7 @@ $('opts').onclick=()=>showOptions($('popts').hidden);
 $('opeek').onchange=()=>setPref('peek',$('opeek').checked);$('osize').oninput=()=>{prefs.peek=true;setPref('size',+$('osize').value)};
 $('oghost').onchange=()=>setPref('ghost',$('oghost').checked);$('ofade').oninput=()=>{prefs.ghost=true;setPref('fade',+$('ofade').value)};
 $('otable').onchange=()=>{setPref('table',$('otable').value);$('otable').blur()};$('osound').onchange=()=>{setPref('sound',$('osound').checked);clickSound()};
-$('olock').onchange=()=>setPref('lock',$('olock').checked);
+$('oaudio').onchange=()=>{setPref('quiet',!$('oaudio').checked);clickSound()};$('ofanfare').onchange=()=>{setPref('fanfare',$('ofanfare').checked);fanfare()};
 $('ofull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>note('This browser would not go full screen.'))};
 function big(on){$('peek').classList.toggle('big',on);applyPrefs()}
 $('peekbig').onclick=()=>big(true);$('peekimg').ondblclick=()=>big(true);$('peekimg').onload=placePeek;
@@ -1825,7 +1876,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='915e5fc094'; // replaced when the page is built
+const BUILD='dedce3a226'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -2121,6 +2172,31 @@ let username='';try{username=localStorage.getItem('jig:user')||''}catch(e){}
 $('gname').value=username||nick;$('gcolor').value=ncolor;
 try{const back=sessionStorage.getItem('jig:back');if(back){$('addr').value=back;sessionStorage.removeItem('jig:back')}}catch(e){}
 try{const why=sessionStorage.getItem('jig:why');if(why){$('loginmsg').textContent=why;sessionStorage.removeItem('jig:why')}}catch(e){}
+/* ---- the room password, remembered for next time: locked with your own password ---- */
+const roomSlot=(address,name)=>'jig:room:'+address+'|'+name.normalize().toLowerCase();
+async function roomLock(own,salt){
+  const material=await crypto.subtle.importKey('raw',enc.encode(own.normalize()),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+const savedRoom=(address,name)=>{try{return JSON.parse(localStorage.getItem(roomSlot(address,name)))}catch(e){return null}};
+const forgetRoom=(address,name)=>{try{localStorage.removeItem(roomSlot(address,name))}catch(e){}};
+async function rememberRoom(address,name,own,password){
+  try{
+    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+    const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await roomLock(own,salt),enc.encode(password)));
+    localStorage.setItem(roomSlot(address,name),JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data)}));
+  }catch(e){}
+}
+async function recallRoom(saved,own){
+  return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(saved.iv)},await roomLock(own,unb64(saved.salt)),unb64(saved.data)));
+}
+// say so when nothing needs typing
+function roomHint(){
+  let address=$('addr').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//.test(address))address='https://'+address;
+  $('pass').placeholder=savedRoom(address,$('gname').value.trim())?'Saved here. Leave empty to use it.':'';
+}
+for(const id of ['addr','gname'])$(id).addEventListener('input',roomHint);
+roomHint();
 /* ---- your account: the same person, settings and money on any browser ---- */
 let userKey='';
 async function accountKeys(name,password){
@@ -2131,7 +2207,7 @@ async function accountKeys(name,password){
   return{user,secret};
 }
 // what belongs to the person, as opposed to this browser
-const personal=k=>k.startsWith('jig:')&&!/^jig:(device|server|owner|user|me)$|^jig:(tidied|turn):|:\d+:[01](:[a-z]+)?$/.test(k);
+const personal=k=>k.startsWith('jig:')&&!/^jig:(device|server|owner|user|me)$|^jig:(tidied|turn):|:\d+:[01](:[a-z]+)?$|^jig:room:/.test(k);
 const readSettings=()=>{try{return Object.fromEntries(Object.keys(localStorage).filter(personal).sort().map(k=>[k,localStorage.getItem(k)]))}catch(e){return{}}};
 let savedSettings='';
 async function keepSettings(){
@@ -2169,7 +2245,8 @@ async function doorstep(you){
 $('giveup').onclick=()=>location.reload();
 $('login').onsubmit=async e=>{
   e.preventDefault();
-  const say=t=>$('loginmsg').textContent=t,password=$('pass').value,button=$('go');
+  const say=t=>$('loginmsg').textContent=t,button=$('go');
+  let password=$('pass').value,recalled=false;
   let address=$('addr').value.trim().replace(/\/+$/,'');
   if(!/^https?:\/\//.test(address))address='https://'+address;
   if(address.startsWith('http://')&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(address))return say('The address must start with https://');
@@ -2188,6 +2265,11 @@ $('login').onsubmit=async e=>{
       if(password.length<16){$('again').hidden=false;throw new Error('First time: choose a password of at least 16 characters (several random words work well).')}
       if($('again').hidden||$('pass2').value!==password){$('again').hidden=false;throw new Error('Type the same password again to confirm it. It cannot be recovered if lost.')}
     }
+    if(info.ready&&!password){
+      const saved=savedRoom(base,name);
+      if(!saved)throw new Error('Type the room password this time. It is remembered after that.');
+      try{password=await recallRoom(saved,own);recalled=true}catch(x){throw new Error('That is not the password for this username. (If it is, type the room password as well.)')}
+    }
     await derive(password,info.salt,info.wrapped);
     if(!info.ready)await api('POST','/setup',JSON.stringify({token}));
     say('Checking your account…');
@@ -2202,12 +2284,15 @@ $('login').onsubmit=async e=>{
     }
     if(answer.carried)try{localStorage.removeItem('jig:device')}catch(x){}
     device=keys.secret;userKey=keys.user;username=name;
+    if(!$('remember').checked)forgetRoom(base,name);else if(!recalled)await rememberRoom(base,name,own,password);
     try{localStorage.setItem('jig:user',name)}catch(x){}
     // a new account keeps the colour picked here; an existing one has its own
     const fresh=answer.created||made;
     if(await takeSettings(false))return;
     await comeIn(fresh?colour:'');
-  }catch(x){say(x&&x.code==='invalid_argument'?'Wrong room password.':(x&&x.message)||'Could not connect.')}
+  }catch(x){
+    if(x&&x.code==='invalid_argument'&&recalled){forgetRoom(base,name);roomHint();say('The room password has changed. Ask the host and type the new one.')}
+    else say(x&&x.code==='invalid_argument'?'Wrong room password.':(x&&x.message)||'Could not connect.')}
   button.disabled=false;
 };
 async function comeIn(colour){
@@ -2219,7 +2304,7 @@ async function comeIn(colour){
     $('pass').value=$('pass2').value=$('apass').value=$('apass2').value='';
     $('gate').hidden=true;$('home').hidden=false;
     window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='assets'?assets:null};
-    window.canDelete=owner;
+    Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
     window.net={
       member:(id,act,can)=>api('POST','/member',JSON.stringify({id,do:act,can})),
       settings:(open,fresh)=>api('POST','/settings',JSON.stringify({open,fresh})),
@@ -7525,6 +7610,7 @@ let audio=null,lastBeep=0;
 try{$('sound').checked=localStorage.getItem('jig:sound')!=='0'}catch(e){$('sound').checked=true}
 $('sound').onchange=()=>{try{localStorage.setItem('jig:sound',$('sound').checked?'1':'0')}catch(e){}};
 function beep(high){
+  if(window.puzzleQuiet?.())return;
   if(!$('sound').checked||Date.now()-lastBeep<800)return;lastBeep=Date.now();
   try{audio||=new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
     o.frequency.value=high?880:620;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.26)}catch(e){}
@@ -7558,7 +7644,7 @@ function announce(list){
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
 /* the player list: the same one on the main menu and in the window on the boards */
-const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['manage','Let people in, remove them, set what they may do'],['history','See everyone’s history']];
+const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['manage','Let people in, remove them, set what they may do'],['history','See everyone’s history'],['remove','Delete pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
 const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';
   for(const [r,c] of Object.entries(ROLES))if(c.length===m.can.length&&c.every(p=>m.can.includes(p)))return r[0].toUpperCase()+r.slice(1);return'Custom'};
