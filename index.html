@@ -31,6 +31,11 @@ h1{margin:0 0 4px;font-size:30px}
 .card span{display:block;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card>button.share{margin:0 10px 10px;width:auto;padding:4px 10px;border:1px solid var(--accent);border-radius:8px;color:var(--accent)}
 .card>button.del{position:absolute;top:6px;right:6px;width:auto;padding:2px 9px;border-radius:20px;background:#000a}
+#uploads{list-style:none;margin:10px 0 0;padding:0}#uploads li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid #3b4d48;border-radius:8px;padding:6px 10px;margin-bottom:6px}
+#uploads .un{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#uploads progress{width:min(200px,30vw);accent-color:var(--accent)}
+#uploads li.done{border-color:#7be08a}#uploads li.done .us{color:#7be08a}#uploads li.bad{border-color:#e06a5a}#uploads li.bad .us{color:#ff9d8f}#uploads button{padding:1px 9px}
+#designs{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#designs>b{flex-basis:100%;font-weight:600}
+#designs button{padding:6px 6px 4px;text-align:center;font-size:13px}#designs canvas{display:block;width:132px;height:104px}#designs button[aria-checked=true]{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 #drop{border:2px dashed #4a605a;border-radius:12px;padding:22px;text-align:center;color:var(--dim);margin-top:14px}
 #drop.over{border-color:var(--accent);color:var(--accent)}
 </style>
@@ -70,6 +75,8 @@ h1{margin:0 0 4px;font-size:30px}
     <button id="start" class="primary">Play alone</button>
     <button id="together" hidden>Start for everyone</button>
   </div>
+  <ul id="uploads" role="status" aria-live="polite"></ul>
+  <div id="designs" role="radiogroup" aria-label="Piece design"></div>
   <div id="live" hidden><span id="livetext"></span> <button id="join" class="primary">Join shared puzzle</button></div>
   <div id="who" class="row" style="margin-top:14px" hidden>
     <label>Your name <input id="nick" maxlength="20" placeholder="Name" style="font:inherit;color:var(--ink);background:var(--panel);border:1px solid #3b4d48;border-radius:8px;padding:8px 12px"></label>
@@ -85,7 +92,13 @@ h1{margin:0 0 4px;font-size:30px}
 #bar{position:absolute;left:8px;right:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;pointer-events:none}
 #bar>*{pointer-events:auto}
 #stat{background:#000a;padding:8px 12px;border-radius:8px;font-variant-numeric:tabular-nums}
-#peek{position:absolute;right:8px;bottom:8px;max-width:min(40vw,340px);max-height:40vh;border:3px solid var(--panel);border-radius:8px}
+#peek{position:absolute;right:8px;bottom:8px;line-height:0;border:3px solid var(--panel);border-radius:8px;overflow:hidden;background:var(--panel);z-index:3;touch-action:none;cursor:move}
+#peek img{display:block;height:auto;-webkit-user-drag:none;user-select:none}
+#peek button{position:absolute;right:4px;top:4px;padding:4px 9px;line-height:1.2;background:#000a}
+#game #peek.big{left:50%!important;top:50%!important;right:auto;bottom:auto;transform:translate(-50%,-50%);z-index:8;cursor:zoom-out;box-shadow:0 0 0 100vmax #000b}
+#popts{position:absolute;left:8px;top:56px;z-index:6;width:min(300px,calc(100vw - 16px));overflow:auto;background:var(--panel);border:1px solid #3b4d48;border-radius:10px;padding:8px 12px;box-shadow:0 8px 24px #0008}
+#popts label{display:flex;gap:8px;align-items:center;margin:7px 0}#popts input[type=range]{flex:1;accent-color:var(--accent)}#popts label.sub{padding-left:24px;color:var(--dim)}
+#popts p{margin:10px 0 2px;color:var(--dim);font-size:13px}
 #hint{position:absolute;left:8px;bottom:8px;color:var(--dim);font-size:13px;max-width:50vw;pointer-events:none}
 #players{position:absolute;right:8px;top:110px;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;background:var(--panel);border:1px solid #3b4d48;border-radius:10px;padding:4px 10px}
 #show{padding:8px}
@@ -94,7 +107,11 @@ h1{margin:0 0 4px;font-size:30px}
 #pscore div{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
 #players .roster small{white-space:normal;text-align:right;line-height:1.2}
 #picked:not(:empty){background:#000a;padding:8px 10px;border-radius:8px}
-#win{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:#231a05;padding:14px 22px;border-radius:12px;font-weight:700;text-align:center}
+#win{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;width:max-content;max-width:calc(100% - 16px);text-align:center;padding:14px 22px;border-radius:16px;background:linear-gradient(160deg,#2b3d39,#1a2624);border:2px solid var(--accent);box-shadow:0 10px 40px #000a,0 0 34px #f2b84b55;animation:winpop .7s cubic-bezier(.2,1.5,.4,1) 1.2s backwards}
+#win b{display:block;font-size:26px;color:var(--accent);letter-spacing:.02em}#wintext{display:block;margin:2px 0 10px}
+#win div{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@keyframes winpop{from{opacity:0;transform:translateX(-50%) translateY(40px) scale(.6)}}
+#game.clean>:not(canvas){display:none!important}body.puzzleclean #chatfab,body.puzzleclean #chatfloat{display:none!important}
 </style>
 <style>
 .win{position:fixed;z-index:8;background:#2b2b2e;border:1px solid #47474d;border-radius:8px;box-shadow:0 8px 28px #0009;color:#eee;font:13px/1.3 system-ui,sans-serif;user-select:none;touch-action:none}
@@ -891,22 +908,36 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
   <div id="bar">
     <button id="back">← Pictures</button>
     <span id="stat"></span>
-    <button id="pv" aria-pressed="false">Preview</button>
+    <button id="pv" aria-pressed="false" title="The finished picture in a little window (P)">Preview</button>
+    <button id="opts" aria-expanded="false">Options</button>
     <select id="show" aria-label="Which pieces to show"></select>
     <button id="pick" aria-pressed="false" title="Drag a box around pieces. Shift-click or Shift-drag does the same without this button.">Select</button>
     <button id="tidy">Tidy loose pieces</button>
     <button id="untidy" hidden>Undo tidy</button>
     <span id="picked"></span>
+    <button id="gather" hidden title="Stack the selected pieces (hold C to carry the stack)">Stack (C)</button>
+    <button id="spread" hidden title="Spread the selected pieces out where there is room (S)">Spread (S)</button>
     <button id="unpick" hidden>Clear selection</button>
     <button id="fit">Fit view</button>
     <button id="redo">Restart</button>
     <button id="pwho" aria-pressed="true" hidden>Players</button>
   </div>
   <div id="players" hidden><ul class="roster"></ul><div id="pscore" hidden></div></div>
-  <img id="peek" alt="Finished picture" hidden>
+  <div id="peek" hidden><img id="peekimg" alt="Finished picture" draggable="false"><button id="peekbig" type="button" title="Show it big">⤢</button></div>
+  <div id="popts" role="group" aria-label="Puzzle options" hidden>
+    <label><input type="checkbox" id="opeek"> Picture in a window</label>
+    <label class="sub">Size <input type="range" id="osize" min="10" max="60"></label>
+    <label><input type="checkbox" id="oghost"> Faint picture in the frame</label>
+    <label class="sub">Strength <input type="range" id="ofade" min="5" max="70"></label>
+    <label>Table <select id="otable"><option value="dark">Dark</option><option value="black">Black</option><option value="grey">Grey</option><option value="felt">Green felt</option><option value="light">Light</option></select></label>
+    <label><input type="checkbox" id="osound"> Click when pieces join</label>
+    <label><input type="checkbox" id="olock"> Lock pieces that are in their place</label>
+    <button id="ofull" type="button">Full screen</button>
+    <p>Space or middle button: drag the table. Arrows: move. + and −: zoom. F: fit. P: preview. R: rotate (in rotated puzzles). Shift-drag selects; hold C to stack the selection and carry it, S to spread it out. Drag the preview window to put it anywhere.</p>
+  </div>
   <div id="hint"></div>
   <div id="note" role="status" style="position:absolute;left:8px;top:62px;background:#000c;padding:8px 12px;border-radius:8px;max-width:80vw" hidden></div>
-  <div id="win" hidden></div>
+  <div id="win" role="status" hidden><b>★ Puzzle complete! ★</b><span id="wintext"></span><div><button id="winseams" type="button">Show the pieces</button><button id="winclean" type="button" class="primary">Just the picture</button></div></div>
 </section>
 <script>
 const $=id=>document.getElementById(id);
@@ -928,23 +959,44 @@ function sample(){
 function openDB(){return new Promise(res=>{try{const q=indexedDB.open('jigsaw',1);q.onupgradeneeded=()=>q.result.createObjectStore('img',{keyPath:'id'});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch(e){res(null)}})}
 const store=mode=>db.transaction('img',mode).objectStore('img');
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+// one line per picture being added, so it is clear whether it arrived
+function uploadRow(name){
+  const li=document.createElement('li'),n=document.createElement('span'),bar=document.createElement('progress'),t=document.createElement('span');
+  n.className='un';n.textContent=name;bar.max=100;bar.value=0;t.className='us';t.textContent='Waiting…';li.append(n,bar,t);$('uploads').append(li);
+  return{
+    step(text,at){t.textContent=text;if(at==null)bar.removeAttribute('value');else bar.value=at},
+    done(text){li.className='done';bar.remove();t.textContent=text;setTimeout(()=>li.remove(),8000)},
+    fail(text){li.className='bad';bar.remove();t.textContent=text;const x=document.createElement('button');x.type='button';x.textContent='✕';x.title='Dismiss';x.onclick=()=>li.remove();li.append(x)}
+  };
+}
+const why=e=>(e&&e.message)||'unknown error';
+// the picture is only really there once the list everyone reads has it
+async function arrived(id){for(let k=0;k<150;k++){if(images.some(i=>i.id===id))return true;await new Promise(r=>setTimeout(r,100))}return false}
+async function upload(rec,row){
+  await publish(rec,part=>row.step(part<1?`Uploading ${Math.round(part*100)}%`:'Saving…',part<1?part*100:null));
+  row.step('Saving…');
+  const there=await arrived(rec.id);
+  if(there){selected=rec.id;renderGrid();row.done('✓ Added. Everyone can see it.')}else row.done('✓ Uploaded. It will show up in a moment.');
+}
 async function addFiles(files){
-  let failed=0,unsaved=0;
-  for(const f of files){
-    if(!/^image\/(png|jpeg)$/.test(f.type)){failed++;continue}
+  $('msg').textContent='';
+  for(const [f,row] of files.map(f=>[f,uploadRow(f.name)])){
+    if(!/^image\/(png|jpeg)$/.test(f.type)){row.fail('Not added: only PNG or JPG pictures work.');continue}
     const url=URL.createObjectURL(f);
     try{
+      row.step('Preparing…');
       const im=await loadImg(url),s=Math.min(1,1800/Math.max(im.width,im.height));
       const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
       const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
       const rec={id:'i'+Date.now()+Math.random().toString(36).slice(2,7),name:f.name.replace(/\.\w+$/,''),data:c.toDataURL('image/jpeg',.9)};
-      if(assets){try{await publish(rec);URL.revokeObjectURL(url);continue}catch(e){shareError(e)}}
-      images.push(rec);selected=rec.id;
-      try{await new Promise((res,rej)=>{const q=store('readwrite').put(rec);q.onsuccess=res;q.onerror=rej})}catch(e){unsaved++}
-    }catch(e){failed++}
+      if(assets){row.step('Uploading…');try{await upload(rec,row)}catch(e){row.fail('Not added: '+why(e))}}
+      else{
+        images.push(rec);selected=rec.id;renderGrid();
+        try{await new Promise((res,rej)=>{const q=store('readwrite').put(rec);q.onsuccess=res;q.onerror=rej});row.done('✓ Added.')}catch(e){row.done('✓ Added until you close the page.')}
+      }
+    }catch(e){row.fail('Not added: the file could not be read as a picture.')}
     URL.revokeObjectURL(url);
   }
-  if(failed||unsaved)$('msg').textContent=(failed?`${failed} file(s) were not readable PNG or JPG. `:'')+(unsaved?'This browser would not save the picture, so it lasts until you close the page.':'');
   renderGrid();
 }
 function renderGrid(){
@@ -954,13 +1006,14 @@ function renderGrid(){
     const b=document.createElement('button'),i=document.createElement('img'),s=document.createElement('span');
     i.src=im.data;i.alt='';s.textContent=im.shared?im.name+' · shared':im.name;b.append(i,s);b.onclick=()=>{selected=im.id;renderGrid()};card.append(b);
     if(assets&&!im.fixed&&!im.shared){const u=document.createElement('button');u.className='share';u.textContent='Share with friends';
-      u.onclick=async()=>{u.disabled=true;u.textContent='Uploading…';try{await publish(im);images=images.filter(o=>o!==im);try{store('readwrite').delete(im.id)}catch(e){}}catch(e){shareError(e)}renderGrid()};card.append(u)}
+      u.onclick=async()=>{u.disabled=true;u.textContent='Uploading…';const row=uploadRow(im.name);try{images=images.filter(o=>o!==im);await upload(im,row);try{store('readwrite').delete(im.id)}catch(e){}}catch(e){images.push(im);row.fail('Not shared: '+why(e))}renderGrid()};card.append(u)}
     if(!im.fixed&&(!im.shared||(assets&&window.canDelete!==false))){const d=document.createElement('button');d.className='del';d.textContent='✕';d.title='Remove';
       d.onclick=()=>{if(table&&table.pic===im.id){d.textContent='✕';$('msg').textContent='That picture is on the shared puzzle. Abandon the puzzle first, then remove the picture.';$('msg').scrollIntoView({block:'nearest'});return}if(d.textContent==='✕'){d.textContent='Remove?';return}if(selected===im.id)selected='sample';
         if(im.shared){shared.doc('pictures/'+im.id).delete().then(()=>assets.delete(im.asset)).catch(shareError)}
         else{images=images.filter(o=>o!==im);try{store('readwrite').delete(im.id)}catch(e){}renderGrid()}};card.append(d)}
     $('grid').append(card);
   }
+  previews();
 }
 $('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
@@ -969,8 +1022,8 @@ addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over'
 
 /* ---------- shared library (only on the hosted page) ---------- */
 function shareError(e){$('msg').textContent='Sharing did not work: '+((e&&e.message)||'unknown error')}
-async function publish(rec){
-  const blob=await (await fetch(rec.data)).blob(),a=await assets.upload(blob);
+async function publish(rec,progress){
+  const blob=await (await fetch(rec.data)).blob(),a=await assets.upload(blob,progress);
   await shared.doc('pictures/'+rec.id).set({name:rec.name,asset:a.id,added:Date.now()});
   selected=rec.id;$('msg').textContent='Shared. Everyone with the password can now see it.';
 }
@@ -991,9 +1044,21 @@ async function connect(){
 
 /* ---------- cutting ---------- */
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function makeEdge(r){
-  const s=r()<.5?-1:1,j=(r()-.5)*.1,h=.9+r()*.2;
-  const p=[[0,0],[.34,0],[.46+j,.02],[.40+j,.10],[.32+j,.21],[.40+j,.27],[.50+j,.27],[.60+j,.27],[.68+j,.21],[.60+j,.10],[.54+j,.02],[.66,0],[1,0]];
+// Each design is one edge from (0,0) to (1,0): a start point, then curves of three points each.
+// The second number is how far it sticks out, as a share of the piece's smaller side.
+const DESIGNS={classic:'Classic',round:'Round knobs',blocks:'Square tabs',dove:'Dovetail',points:'Pointed',waves:'Waves',plain:'No tabs'};
+const designOf=k=>Object.hasOwn(DESIGNS,k)?k:'classic';
+const straight=pts=>pts.slice(1).reduce((out,[x,y],i)=>{const [a,b]=pts[i];return out.concat([[a+(x-a)/3,b+(y-b)/3],[a+2*(x-a)/3,b+2*(y-b)/3],[x,y]])},[pts[0]]);
+function makeEdge(r,style){
+  const s=r()<.5?-1:1,j=(r()-.5)*.1,n=r(),h=.9+n*.2;
+  let p;
+  if(style==='plain')return null;
+  if(style==='round'){const g=j*.6;p=[[0,0],[.14,0],[.3+g,0],[.44+g,0],[.47+g,.03],[.385+g,.09],[.385+g,.17],[.385+g,.234],[.436+g,.283],[.5+g,.283],[.564+g,.283],[.615+g,.234],[.615+g,.17],[.615+g,.09],[.53+g,.03],[.56+g,0],[.7+g,0],[.86,0],[1,0]]}
+  else if(style==='blocks')p=straight([[0,0],[.36+j,0],[.36+j,.23],[.64+j,.23],[.64+j,0],[1,0]]);
+  else if(style==='dove')p=straight([[0,0],[.41+j,0],[.31+j,.24],[.69+j,.24],[.59+j,0],[1,0]]);
+  else if(style==='points')p=straight([[0,0],[.34+j,0],[.5+j,.27],[.66+j,0],[1,0]]);
+  else if(style==='waves')p=[[0,0],[.17,.15],[.33+j,.15],[.5+j,0],[.67+j,-.15],[.83,-.15],[1,0]];
+  else p=[[0,0],[.34,0],[.46+j,.02],[.40+j,.10],[.32+j,.21],[.40+j,.27],[.50+j,.27],[.60+j,.27],[.68+j,.21],[.60+j,.10],[.54+j,.02],[.66,0],[1,0]];
   return p.map(([u,v])=>[u,v*s*h]);
 }
 // draw an edge from (x,y); axis 0 = horizontal, 1 = vertical
@@ -1002,12 +1067,13 @@ function trace(path,e,x,y,len,t,axis,reverse){
   const pts=(reverse?[...e].reverse():e).map(([u,v])=>axis?[x+v*t,y+u*len]:[x+u*len,y+v*t]);
   for(let i=1;i<pts.length;i+=3)path.bezierCurveTo(...pts[i],...pts[i+1],...pts[i+2]);
 }
-function cut(img,n,seed){
+function cut(img,n,seed,style){
+  style=designOf(style);
   const W=img.width,H=img.height,cols=Math.max(2,Math.round(Math.sqrt(n*W/H))),rows=Math.max(2,Math.round(n/cols));
   const pw=W/cols,ph=H/rows,t=Math.min(pw,ph),m=Math.ceil(t*.34),r=rng(seed);
   const hz=[],vt=[];
-  for(let y=0;y<=rows;y++)hz.push(Array.from({length:cols},()=>y&&y<rows?makeEdge(r):null));
-  for(let y=0;y<rows;y++)vt.push(Array.from({length:cols+1},(_,x)=>x&&x<cols?makeEdge(r):null));
+  for(let y=0;y<=rows;y++)hz.push(Array.from({length:cols},()=>y&&y<rows?makeEdge(r,style):null));
+  for(let y=0;y<rows;y++)vt.push(Array.from({length:cols+1},(_,x)=>x&&x<cols?makeEdge(r,style):null));
   const pieces=[];
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
     const path=new Path2D(),x=col*pw,y=row*ph;
@@ -1043,6 +1109,62 @@ function colourName(r,g,b){
   if(h>=12&&h<45&&v<.6)return'Brown';
   return h<12||h>=345?'Red':h<42?'Orange':h<68?'Yellow':h<170?'Green':h<255?'Blue':h<295?'Purple':'Pink';
 }
+/* ---------- how the table looks and behaves: each person's own ---------- */
+const prefs={peek:false,size:24,ghost:false,fade:20,table:'dark',sound:true,lock:false,px:null,py:null};
+try{Object.assign(prefs,JSON.parse(localStorage.getItem('jig:puzzle')||'{}'))}catch(e){}
+const keepPrefs=()=>{try{localStorage.setItem('jig:puzzle',JSON.stringify(prefs))}catch(e){}};
+const TABLES={dark:['#17211f','255,255,255'],black:['#060707','255,255,255'],grey:['#5c6163','255,255,255'],felt:['#1d5a3b','255,255,255'],light:['#d8dbd5','0,0,0']};
+const tableOf=()=>TABLES[prefs.table]||TABLES.dark;
+// a group lying exactly where it belongs; locked ones are left alone by clicking, boxing and tidying
+const placed=g=>g.rot===0&&g.x===0&&g.y===0,locked=g=>prefs.lock&&placed(g);
+let audio=null;
+function clickSound(){
+  if(!prefs.sound)return;
+  try{audio||=new AudioContext();if(audio.state==='suspended')audio.resume();
+    const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(240,t+.07);
+    v.gain.setValueAtTime(.16,t);v.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.12)}catch(e){}
+}
+function placePeek(){
+  const box=$('peek');if(box.hidden||box.classList.contains('big'))return;
+  if(prefs.px==null){box.style.left=box.style.top='';return}
+  box.style.left=Math.max(0,prefs.px*(innerWidth-box.offsetWidth))+'px';box.style.top=Math.max(0,prefs.py*(innerHeight-box.offsetHeight))+'px';box.style.right=box.style.bottom='auto';
+}
+function applyPrefs(){
+  const box=$('peek'),img=$('peekimg'),big=box.classList.contains('big');
+  box.hidden=!prefs.peek&&!big||!!G?.win; // no need for a preview of a finished picture$('peekbig').hidden=big;
+  if(G)img.style.width=big?`min(94vw,${88*G.p.W/G.p.H}vh)`:`min(${prefs.size}vw,${70*G.p.W/G.p.H}vh)`;
+  if(big){box.style.left=box.style.top=box.style.right=box.style.bottom=''}else placePeek();
+  $('pv').ariaPressed=String(prefs.peek);
+  $('opeek').checked=prefs.peek;$('osize').value=prefs.size;$('oghost').checked=prefs.ghost;$('ofade').value=prefs.fade;$('otable').value=prefs.table;$('osound').checked=prefs.sound;$('olock').checked=prefs.lock;
+  $('game').style.background=tableOf()[0];$('hint').style.color=prefs.table==='light'?'#333':prefs.table==='dark'?'':'#e8ece8';
+  if(G){tools();draw()}
+}
+function setPref(k,v){prefs[k]=v;keepPrefs();applyPrefs()}
+/* ---------- choosing the piece design ---------- */
+let design='classic';
+try{design=designOf(localStorage.getItem('jig:pieces'))}catch(e){}
+let previewOf='';
+// every design cut out of the chosen picture, four pieces lying slightly apart
+async function previews(){
+  const rec=images.find(i=>i.id===selected)||images[0],box=$('designs');if(!rec)return;
+  if(!box.firstChild){
+    box.append(Object.assign(document.createElement('b'),{textContent:'Piece design'}));
+    for(const [k,name] of Object.entries(DESIGNS)){
+      const b=document.createElement('button'),c=document.createElement('canvas');b.type='button';b.setAttribute('role','radio');b.dataset.design=k;c.width=264;c.height=208;b.append(c,name);
+      b.onclick=()=>{design=k;try{localStorage.setItem('jig:pieces',k)}catch(e){}marked()};box.append(b)}
+  }
+  marked();
+  if(previewOf===rec.id)return;previewOf=rec.id;
+  let img;try{img=await loadImg(rec.data)}catch(e){previewOf='';return}
+  if(previewOf!==rec.id)return;
+  const small=document.createElement('canvas');small.width=200;small.height=150;
+  const s=Math.max(200/img.width,150/img.height);small.getContext('2d').drawImage(img,(200-img.width*s)/2,(150-img.height*s)/2,img.width*s,img.height*s);
+  for(const b of box.querySelectorAll('button')){
+    const P=cut(small,4,11,b.dataset.design),c=b.firstChild,g=c.getContext('2d');g.clearRect(0,0,264,208);
+    for(const layer of ['shadow','body'])for(const pc of P.pieces)g.drawImage(pc[layer],32+pc.col*(P.pw+12)-P.m-6,29+pc.row*(P.ph+12)-P.m-6);
+  }
+}
+function marked(){for(const b of $('designs').querySelectorAll('button'))b.setAttribute('aria-checked',String(b.dataset.design===design))}
 /* ---------- groups: world = (x,y) + rotate(rot*90°) applied to picture coords ---------- */
 const turn=(x,y,k)=>k===1?[-y,x]:k===2?[-x,-y]:k===3?[y,-x]:[x,y];
 function scatter(rand){
@@ -1071,45 +1193,122 @@ function buried(h,pc,g){
 function snap(g){
   const P=G.p,tol=P.t*.22,near=h=>Math.hypot(g.x-h.x,g.y-h.y)<tol;
   let again=true,joined=false;
+  const mine=[...g.ids],added=[];
   while(again){again=false;
     for(const i of g.ids){const pc=P.pieces[i];
       for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
         const r=pc.row+dr,c=pc.col+dc;if(r<0||c<0||r>=P.rows||c>=P.cols)continue;
         const h=G.owner[r*P.cols+c];
         if(h!==g&&h.rot===g.rot&&near(h)&&!buried(h,P.pieces[r*P.cols+c],g)){
-          if(G.co)G.co.made++;g.x=h.x;g.y=h.y;g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=joined=true;break}
+          if(G.co)G.co.made++;g.x=h.x;g.y=h.y;added.push(...h.ids);g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=joined=true;break}
       }
       if(again)break;
     }
   }
   if(!g.rot&&near({x:0,y:0})){g.x=0;g.y=0}
-  if(joined)G.groups.sort((a,b)=>b.ids.length-a.ids.length||0);
+  if(joined){G.groups.sort((a,b)=>b.ids.length-a.ids.length||0);
+    G.flash={ids:mine.length<=added.length?mine:added,at:performance.now()};clickSound()}
 }
 const corner=pc=>(!pc.row||pc.row===G.p.rows-1)&&(!pc.col||pc.col===G.p.cols-1);
 const matches=pc=>{const f=G.filter;return f==='edges'?pc.border:f==='corners'?corner(pc):f==='middle'?!pc.border:f.startsWith('c:')?pc.colour===f.slice(2):true};
 // the filter hides single pieces only: what you have already joined stays on the table
 const hidden=g=>g.ids.length===1&&!matches(G.p.pieces[g.ids[0]]);
 
+/* ---------- the finished picture ---------- */
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+// called with every status update: only a puzzle completed while you watch gets the show
+function celebrate(won){
+  if(!won){if(!G.co||G.co.ready)G.open=true;if(G.win){G.win=null;tidyWin()}return}
+  if(G.win)return;
+  const live=!!G.open&&!calm(),g=G.groups[0],[cx0,cy0]=turn(G.p.W/2,G.p.H/2,g.rot);
+  let angle=g.rot*Math.PI/2;if(angle>Math.PI)angle-=2*Math.PI; // turn upright the short way
+  G.win={at:performance.now()-(live?0:60000),x:g.x+cx0,y:g.y+cy0,angle,from:{...G.view},free:false,seams:false,bits:null};
+  drag=null;G.sel.clear();$('peek').classList.remove('big');showOptions(false);$('peek').hidden=true;tools();tidyWin();
+  if(live)fanfare();
+  draw();
+}
+function tidyWin(){
+  const w=G&&G.win,clean=!!(w&&w.clean);
+  $('game').classList.toggle('clean',clean);document.body.classList.toggle('puzzleclean',clean);
+  $('win').hidden=!w;$('hint').hidden=!!w;if(w){$('winseams').textContent=w.seams?'Show the picture':'Show the pieces';$('win').style.animationDelay=performance.now()-w.at>5000?'0s':''}
+}
+// where the view should end up: the whole picture, with room for the bar and the card
+function winView(){
+  const w=G.win,top=w.clean?12:$('bar').offsetHeight+22,bottom=w.clean?12:($('win').offsetHeight||130)+34,cw=cv.clientWidth,ch=cv.clientHeight;
+  const s=Math.min((cw-24)/G.p.W,Math.max(80,ch-top-bottom)/G.p.H);
+  return{s,x:cw/2-w.x*s,y:top+(ch-top-bottom)/2-w.y*s};
+}
+function refit(){const w=G.win;w.free=false;w.from={...G.view};w.moved=performance.now();draw()}
+function fanfare(){
+  if(!prefs.sound)return;
+  try{audio||=new AudioContext();if(audio.state==='suspended')audio.resume();
+    [523,659,784,1047].forEach((f,k)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+k*.13;o.type='triangle';o.frequency.value=f;
+      v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.14,t+.02);v.gain.exponentialRampToValueAtTime(.001,t+(k===3?.9:.3));o.connect(v).connect(audio.destination);o.start(t);o.stop(t+1)})}catch(e){}
+}
+function drawWin(d){
+  const w=G.win,P=G.p,now=performance.now(),t=(now-w.at)/1000;
+  if(!w.free){const goal=winView();if(!w.from.s)w.from=goal;const k=ease((now-(w.moved??w.at))/(w.moved!=null?400:1300));
+    G.view={s:w.from.s+(goal.s-w.from.s)*k,x:w.from.x+(goal.x-w.from.x)*k,y:w.from.y+(goal.y-w.from.y)*k}}
+  const v=G.view,whole=ease((t-.35)/1.3); // how far the pieces have melted into one picture
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
+  cx.setTransform(d*v.s,0,0,d*v.s,d*v.x,d*v.y);cx.translate(w.x,w.y);cx.rotate(w.angle*(1-whole));cx.translate(-P.W/2,-P.H/2);
+  cx.save();cx.shadowColor=`rgba(242,184,75,${.75*ease(t/.6)*(1-.55*ease((t-3)/2))})`;cx.shadowBlur=44*d;cx.fillStyle='#000';cx.fillRect(0,0,P.W,P.H);cx.restore();
+  if(w.seams||whole<1)for(const layer of ['shadow','body'])for(const pc of P.pieces)cx.drawImage(pc[layer],pc.col*P.pw-P.m,pc.row*P.ph-P.m);
+  if(!w.seams&&whole>0){cx.globalAlpha=whole;cx.drawImage(G.img,0,0,P.W,P.H);cx.globalAlpha=1}
+  cx.strokeStyle='#f2c96b';cx.lineWidth=Math.max(2,4*ease(t/.5))/v.s;cx.strokeRect(0,0,P.W,P.H);
+  // a flash as the last piece lands, then light sweeping across twice
+  if(t<.45){cx.fillStyle=`rgba(255,246,214,${.6*(1-t/.45)})`;cx.fillRect(0,0,P.W,P.H)}
+  for(const start of [1.6,3.1]){const k=(t-start)/1.1;if(k<=0||k>=1)continue;
+    const span=P.W+P.H,at=-span*.2+span*1.4*k,band=span*.12,c=Math.SQRT1_2;
+    const light=cx.createLinearGradient((at-band)*c*c*2,0,(at-band)*c*c*2+band*2*c*c,band*2*c*c);
+    light.addColorStop(0,'rgba(255,255,255,0)');light.addColorStop(.5,'rgba(255,255,255,.55)');light.addColorStop(1,'rgba(255,255,255,0)');
+    cx.fillStyle=light;cx.fillRect(0,0,P.W,P.H)}
+  // confetti, in screen pixels
+  const cw=cv.clientWidth,ch=cv.clientHeight;
+  if(t<6&&!w.bits)w.bits=Array.from({length:220},(_,i)=>{const side=i%2;return{x:side?cw+10:-10,y:ch*.72,vx:(side?-1:1)*(120+Math.random()*cw*.55),vy:-(260+Math.random()*ch*.9),
+    w:6+Math.random()*7,spin:Math.random()*12-6,turn:Math.random()*7,c:['#f2b84b','#5ec8f2','#f27ba5','#7be08a','#b99cff','#ff8a5c','#ffffff'][i%7],late:Math.random()*.5}});
+  if(w.bits&&t<6){cx.setTransform(d,0,0,d,0,0);
+    for(const b of w.bits){const a=t-.3-b.late;if(a<=0)continue;
+      const drag_=(1-Math.exp(-1.6*a))/1.6,x=b.x+b.vx*drag_,y=b.y+b.vy*drag_+170*(a-drag_);
+      if(y>ch+20)continue;cx.save();cx.translate(x,y);cx.rotate(b.turn+b.spin*a);cx.globalAlpha=1-ease((a-3.8)/1.4);cx.fillStyle=b.c;cx.fillRect(-b.w/2,-b.w/4*Math.abs(Math.cos(a*7+b.turn)),b.w,b.w/2*Math.abs(Math.cos(a*7+b.turn))+1);cx.restore()}
+  }
+  if(G.co){cx.setTransform(1,0,0,1,0,0);pointersOfOthers(d)}
+  if(t<6||!w.free&&w.moved!=null&&now-w.moved<450)draw();
+}
 /* ---------- drawing ---------- */
 const cv=$('table'),cx=cv.getContext('2d');
 let queued=false;
 function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(!G)return;
   const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
   if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+  if(G.win){drawWin(d);return}
+  if(G.glide){const k=ease((performance.now()-G.glide.at)/380),{from:a,to:b}=G.glide;G.view={s:a.s+(b.s-a.s)*k,x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k};if(k>=1)G.glide=null}
   cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);
   const v=G.view;cx.setTransform(d*v.s,0,0,d*v.s,d*v.x,d*v.y);
-  cx.strokeStyle='rgba(255,255,255,.18)';cx.lineWidth=2/v.s;cx.strokeRect(0,0,G.p.W,G.p.H);
+  if(prefs.ghost&&G.img){cx.globalAlpha=prefs.fade/100;cx.drawImage(G.img,0,0,G.p.W,G.p.H);cx.globalAlpha=1}
+  cx.strokeStyle=`rgba(${tableOf()[1]},.22)`;cx.lineWidth=2/v.s;cx.strokeRect(0,0,G.p.W,G.p.H);
+  const glow=G.flash?1-(performance.now()-G.flash.at)/600:0;if(G.flash&&glow<=0)G.flash=null;
   const P=G.p;
+  const now=performance.now();
   for(const g of G.groups){if(hidden(g))continue;
-    cx.save();cx.translate(g.x,g.y);cx.rotate(g.rot*Math.PI/2);
+    const off=flight(g,now);
+    cx.save();cx.translate(g.x+off.x,g.y+off.y);cx.rotate(g.rot*Math.PI/2);
+    if(off.lift&&g.ids.length<40){ // a little hop on the way
+      let mx=0,my=0;for(const i of g.ids){mx+=P.pieces[i].cx;my+=P.pieces[i].cy}mx/=g.ids.length;my/=g.ids.length;
+      cx.translate(mx,my);cx.scale(1+off.lift*.09,1+off.lift*.09);cx.translate(-mx,-my)}
     for(const layer of ['shadow','body'])for(const i of g.ids){const pc=P.pieces[i];cx.drawImage(pc[layer],pc.col*P.pw-P.m,pc.row*P.ph-P.m)}
     if(isPicked(g)){cx.strokeStyle='#5ec8f2';cx.lineWidth=3/v.s;for(const i of g.ids)cx.stroke(P.pieces[i].path)}
+    if(G.flash&&G.owner[G.flash.ids[0]]===g){cx.strokeStyle=`rgba(255,226,120,${glow})`;cx.lineWidth=5/v.s;for(const i of G.flash.ids)cx.stroke(P.pieces[i].path)}
     cx.restore();
   }
   if(drag&&drag.box){const [a,b,c,e]=drag.box;cx.fillStyle='rgba(94,200,242,.15)';cx.strokeStyle='#5ec8f2';cx.lineWidth=1.5/v.s;cx.fillRect(a,b,c-a,e-b);cx.strokeRect(a,b,c-a,e-b)}
   if(G.co)pointersOfOthers(d);
+  if(G.flash||G.anim?.size||G.glide)draw();
 })}
 function fit(){
+  G.glide=null;
+  if(G.win){refit();return}
   const P=G.p;let a=0,b=0,c=P.W,d=P.H;
   for(const g of G.groups)for(const i of g.ids){const pc=P.pieces[i],[x,y]=turn(pc.cx,pc.cy,g.rot),q=P.t;a=Math.min(a,g.x+x-q);b=Math.min(b,g.y+y-q);c=Math.max(c,g.x+x+q);d=Math.max(d,g.y+y+q)}
   const w=cv.clientWidth,h=cv.clientHeight,top=60,s=Math.min(w/(c-a),(h-top)/(d-b));
@@ -1121,7 +1320,7 @@ function status(){
   $('stat').textContent=`${P.pieces.length} pieces · ${Math.round(100*done/(P.pieces.length-1))}% · ${mm}:${ss}`;
   const won=G.groups.length===1,ranked=scoreBoard();
   if(G.co){const n=peers.filter(p=>p.presence.t===G.co.id).length;if(n>1)$('stat').textContent+=` · ${n} here`;
-    if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}$('win').hidden=!won;if(won)$('win').textContent=`Puzzle complete in ${mm}:${ss} 🎉`+(ranked[0]?.[1]?` Most pieces joined: ${ranked[0][0]} (${ranked[0][1]})`:'');
+    if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}$('win').hidden=!won;celebrate(won);if(won)$('wintext').textContent=`${P.pieces.length} pieces in ${mm}:${ss}`+(ranked[0]?.[1]?` · most joined: ${ranked[0][0]} (${ranked[0][1]})`:'');
 }
 // who joined how many pieces, shown above the player list
 function scoreBoard(){
@@ -1140,14 +1339,22 @@ function save(){if(!G)return;if(G.co){queueWrite();return}try{localStorage.setIt
 /* ---------- input ---------- */
 const pointers=new Map();let drag=null,lastTap={t:0},pinch=null;
 const local=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+// A piece is grabbed by its shape or by the notches cut into it; failing that, by a small margin around it.
 function hit(sx,sy){
+  if(G.win)return null;
   const v=G.view,wx=(sx-v.x)/v.s,wy=(sy-v.y)/v.s,P=G.p;
+  const margin=Math.min(P.t*.45,Math.max(P.t*.12,12/v.s));
   cx.save();cx.setTransform(1,0,0,1,0,0);
-  let found=null;
-  for(let k=G.groups.length-1;k>=0&&!found;k--){const g=G.groups[k];if(hidden(g))continue;
-    const [lx,ly]=turn(wx-g.x,wy-g.y,(4-g.rot)%4);
-    if(g.ids.some(i=>{const pc=P.pieces[i];return Math.abs(lx-pc.cx)<P.pw/2+P.m&&Math.abs(ly-pc.cy)<P.ph/2+P.m&&cx.isPointInPath(pc.path,lx,ly)}))found=g;
-  }
+  const top=touches=>{
+    for(let k=G.groups.length-1;k>=0;k--){const g=G.groups[k];if(hidden(g)||locked(g))continue;
+      const [lx,ly]=turn(wx-g.x,wy-g.y,(4-g.rot)%4);
+      if(g.ids.some(i=>{const pc=P.pieces[i],dx=Math.abs(lx-pc.cx),dy=Math.abs(ly-pc.cy);return dx<P.pw/2+P.m+margin&&dy<P.ph/2+P.m+margin&&touches(pc,lx,ly,dx,dy)}))return g;
+    }
+    return null;
+  };
+  // the square under a piece covers its notches, the path covers its knobs
+  let found=top((pc,x,y,dx,dy)=>(dx<=P.pw/2&&dy<=P.ph/2)||cx.isPointInPath(pc.path,x,y));
+  for(const reach of [margin/2,margin])if(!found){cx.lineWidth=reach*2;found=top((pc,x,y,dx,dy)=>(dx<=P.pw/2+reach&&dy<=P.ph/2+reach)||cx.isPointInStroke(pc.path,x,y))}
   cx.restore();return found&&{g:found,wx,wy};
 }
 function rotate(h){
@@ -1155,13 +1362,99 @@ function rotate(h){
   const g=h.g,[x,y]=turn(g.x-h.wx,g.y-h.wy,1);
   g.x=h.wx+x;g.y=h.wy+y;g.rot=(g.rot+1)%4;snap(g);touch(g);status();save();draw();
 }
+/* ---------- flying pieces: the move is made at once, the drawing catches up ---------- */
+function places(groups){return groups.map(g=>({g,x:g.x,y:g.y,rot:g.rot}))}
+function fly(before){
+  if(calm())return;const moved=before.filter(b=>b.g.rot===b.rot&&Math.hypot(b.g.x-b.x,b.g.y-b.y)>1),now=performance.now(),gap=Math.min(16,220/Math.max(1,moved.length));
+  G.anim||=new Map();
+  moved.forEach((b,k)=>{const old=flight(b.g,now);G.anim.set(b.g,{x:b.x+old.x-b.g.x,y:b.y+old.y-b.g.y,at:now+k*gap,dur:320})});
+  if(moved.length)draw();
+}
+// how far from its real place a group is drawn at this moment, and how high it is lifted
+function flight(g,now){
+  const a=G.anim?.get(g);if(!a)return{x:0,y:0,lift:0};
+  const k=Math.min(1,Math.max(0,(now-a.at)/a.dur)),left=(1-k)**3;if(k>=1){G.anim.delete(g);return{x:0,y:0,lift:0}}
+  return{x:a.x*left,y:a.y*left,lift:Math.sin(Math.PI*k)};
+}
+// the box a group covers on the table
+function extent(g){
+  const P=G.p,side=g.rot%2,hw=(side?P.ph:P.pw)/2,hh=(side?P.pw:P.ph)/2;let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+  for(const i of g.ids){const [x,y]=middleOf(g,i);a=Math.min(a,x-hw);b=Math.min(b,y-hh);c=Math.max(c,x+hw);d=Math.max(d,y+hh)}
+  return[a,b,c,d];
+}
+function centreOf(list){const boxes=list.map(extent);return[(Math.min(...boxes.map(b=>b[0]))+Math.max(...boxes.map(b=>b[2])))/2,(Math.min(...boxes.map(b=>b[1]))+Math.max(...boxes.map(b=>b[3])))/2]}
+const centreOn=(g,x,y)=>{const [a,b,c,d]=extent(g);g.x+=x-(a+c)/2;g.y+=y-(b+d)/2};
+function chosen(){
+  if(!G||G.win||frozen())return null;
+  const list=picked();if(!list.length){note('Select some pieces first: Shift-drag a box around them, or Shift-click.');setTimeout(()=>note(''),3500);return null}
+  return list;
+}
+const moved_=list=>{list.forEach(touch);status();save();draw()};
+let carry=null; // the stack in your hand while C is held
+function gather(follow){
+  const list=chosen();if(!list)return;
+  const v=G.view,[x,y]=follow&&pointerAt?[(pointerAt[0]-v.x)/v.s,(pointerAt[1]-v.y)/v.s]:centreOf(list),before=places(list);
+  for(const g of list){centreOn(g,x,y);raise(g)}
+  fly(before);moved_(list);
+  if(follow&&!drag)carry={list,x,y};
+}
+function carryTo(sx,sy){
+  const v=G.view,x=(sx-v.x)/v.s,y=(sy-v.y)/v.s;
+  for(const g of carry.list){if(!G.groups.includes(g))continue;g.x+=x-carry.x;g.y+=y-carry.y}
+  carry.x=x;carry.y=y;draw();
+}
+function letGo(){if(!carry)return;const list=carry.list.filter(g=>G&&G.groups.includes(g));carry=null;if(G)moved_(list)}
+// lays the selection out in a grid around where it is now, stepping over everything already lying there
+function spread(){
+  const list=chosen();if(!list)return;letGo();
+  const P=G.p,cell=Math.max(P.pw,P.ph)+P.m*1.5,[mx,my]=centreOf(list),taken=new Set(),mine=new Set(list);
+  const mark=(a,b,c,d)=>{for(let i=Math.floor((a-mx)/cell+.5);i<=Math.floor((c-mx)/cell+.5);i++)for(let j=Math.floor((b-my)/cell+.5);j<=Math.floor((d-my)/cell+.5);j++)taken.add(i+','+j)};
+  const edge=P.t*.12;
+  mark(-edge,-edge,P.W+edge,P.H+edge); // the frame stays clear for building in
+  for(const g of G.groups){if(mine.has(g))continue;const side=g.rot%2,hw=(side?P.ph:P.pw)/2+edge,hh=(side?P.pw:P.ph)/2+edge;
+    for(const i of g.ids){const [x,y]=middleOf(g,i);mark(x-hw,y-hh,x+hw,y+hh)}}
+  // nearest places first, a little wider than tall like a screen
+  const spots=[];let reach=0;
+  const grow=()=>{const from=reach;reach+=8;const more=[];
+    for(let i=-reach*2;i<=reach*2;i++)for(let j=-reach;j<=reach;j++){const r=Math.max(Math.abs(i)/1.6,Math.abs(j));if(r<=reach&&(from===0||r>from))more.push([i,j,(i/1.6)**2+j*j])}
+    spots.push(...more.sort((a,b)=>a[2]-b[2]||a[1]-b[1]||a[0]-b[0]))};
+  const size=g=>{const [a,b,c,d]=extent(g);return[Math.max(1,Math.ceil((c-a+P.m*1.4)/cell-.01)),Math.max(1,Math.ceil((d-b+P.m*1.4)/cell-.01))]};
+  const colour=g=>COLOURS.indexOf(P.pieces[g.ids[0]].colour);
+  const items=list.map(g=>({g,size:size(g)})).sort((a,b)=>b.size[0]*b.size[1]-a.size[0]*a.size[1]||colour(a.g)-colour(b.g)||a.g.ids[0]*7919%101-b.g.ids[0]*7919%101);
+  const fits=([i,j],[w,h])=>{for(let x=0;x<w;x++)for(let y=0;y<h;y++)if(taken.has((i+x-(w>>1))+','+(j+y-(h>>1))))return false;return true};
+  const found=[];
+  for(const it of items){
+    const [w,h]=it.size;let k=0;
+    for(;;k++){while(k>=spots.length)grow();if(fits(spots[k],it.size))break}
+    const [i,j]=spots[k];for(let x=0;x<w;x++)for(let y=0;y<h;y++)taken.add((i+x-(w>>1))+','+(j+y-(h>>1)));
+    found.push({...it,i:i-(w>>1),j:j-(h>>1)});
+  }
+  // single pieces take the chosen places row by row, so the colours lie together
+  const singles=found.filter(f=>f.size[0]===1&&f.size[1]===1),slots=singles.map(f=>[f.i,f.j]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+  singles.sort((a,b)=>colour(a.g)-colour(b.g)||a.g.ids[0]*7919%101-b.g.ids[0]*7919%101).forEach((f,k)=>[f.i,f.j]=slots[k]);
+  const before=places(list);
+  for(const f of found){centreOn(f.g,mx+(f.i+(f.size[0]-1)/2)*cell,my+(f.j+(f.size[1]-1)/2)*cell);raise(f.g)}
+  fly(before);moved_(list);
+  reveal(list);
+}
+// steps the view back just far enough to show where everything landed
+function reveal(list){
+  const v=G.view,h=cv.clientHeight,top=$('bar').offsetHeight+18,boxes=list.map(extent);
+  const w=cv.clientWidth-($('players').hidden?0:$('players').offsetWidth+16); // the player list covers that side
+  const seen=[(0-v.x)/v.s,(top-v.y)/v.s,(w-v.x)/v.s,(h-v.y)/v.s];
+  if(boxes.every(b=>b[0]>=seen[0]&&b[1]>=seen[1]&&b[2]<=seen[2]&&b[3]<=seen[3]))return;
+  const pad=G.p.t*.3,a=Math.min(seen[0],...boxes.map(b=>b[0]-pad)),b_=Math.min(seen[1],...boxes.map(b=>b[1]-pad)),c=Math.max(seen[2],...boxes.map(b=>b[2]+pad)),d=Math.max(seen[3],...boxes.map(b=>b[3]+pad));
+  const k=Math.max(.05,Math.min(v.s,w/(c-a),(h-top)/(d-b_))),to={s:k,x:(w-(a+c)*k)/2,y:top+(h-top-(b_+d)*k)/2};
+  if(calm())G.view=to;else G.glide={from:{...v},to,at:performance.now()};
+  draw();
+}
 /* ---------- selecting and sorting ---------- */
 const isPicked=g=>G.sel.size>0&&g.ids.some(i=>G.sel.has(i));
-const picked=()=>G.groups.filter(g=>isPicked(g)&&!hidden(g));
+const picked=()=>G.groups.filter(g=>isPicked(g)&&!hidden(g)&&!locked(g));
 function pick(groups,add){if(!add)G.sel.clear();for(const g of groups)for(const i of g.ids)G.sel.add(i);tools();draw()}
 function unpick(g){for(const i of g.ids)G.sel.delete(i);tools();draw()}
 const middleOf=(g,i)=>{const pc=G.p.pieces[i],[x,y]=turn(pc.cx,pc.cy,g.rot);return[g.x+x,g.y+y]};
-function inBox([a,b,c,d]){return G.groups.filter(g=>!hidden(g)&&g.ids.some(i=>{const [x,y]=middleOf(g,i);return x>=a&&x<=c&&y>=b&&y<=d}))}
+function inBox([a,b,c,d]){return G.groups.filter(g=>!hidden(g)&&!locked(g)&&g.ids.some(i=>{const [x,y]=middleOf(g,i);return x>=a&&x<=c&&y>=b&&y<=d}))}
 // in the shared puzzle, only people with the right to draw and play may move pieces
 const mayMove=()=>!window.may||window.may('draw');
 const frozen=()=>!!G.co&&(!G.co.ready||G.co.readonly||!mayMove());
@@ -1170,31 +1463,33 @@ let tidyArmed=0;
 function tools(){
   const n=G?picked().length:0;
   if(G){const off=!!G.co&&!mayMove();$('tidy').disabled=off;$('tidy').title=off?WATCHING:'';$('untidy').hidden=!G.untidy}
-  $('picked').textContent=n?`${n} selected`:'';$('unpick').hidden=!n;
+  $('picked').textContent=n?`${n} selected`:'';$('unpick').hidden=!n;$('gather').hidden=$('spread').hidden=!n;
   $('tidy').textContent=n?'Tidy selected':tidyArmed>Date.now()?'Move everyone’s pieces?':'Tidy loose pieces';
 }
 // lays loose pieces out side by side, sorted by colour, so nothing is hidden under anything else
 function tidy(){
   if(frozen())return;
-  const P=G.p,cell=Math.max(P.pw,P.ph)+P.m*1.7,list=(picked().length?picked():G.groups.filter(g=>!hidden(g))).filter(g=>g.ids.length===1);
+  const P=G.p,cell=Math.max(P.pw,P.ph)+P.m*1.7,list=(picked().length?picked():G.groups.filter(g=>!hidden(g))).filter(g=>g.ids.length===1&&!locked(g));
   if(!list.length){note('There are no loose pieces to tidy.');setTimeout(()=>note(''),2500);return}
   list.sort((a,b)=>COLOURS.indexOf(P.pieces[a.ids[0]].colour)-COLOURS.indexOf(P.pieces[b.ids[0]].colour)||a.ids[0]*7919%101-b.ids[0]*7919%101);
   // the whole shared table belongs to everyone, so ask once before rearranging it
   if(G.co&&!picked().length&&!(tidyArmed>Date.now())){tidyArmed=Date.now()+4000;tools();setTimeout(tools,4100);return}
   tidyArmed=0;
-  const before=list.map(g=>({g,x:g.x,y:g.y}));
+  const before=places(list);
   const cols=Math.ceil(Math.sqrt(list.length*1.6));let left,top;
   if(picked().length){left=Math.min(...list.map(g=>middleOf(g,g.ids[0])[0]));top=Math.min(...list.map(g=>middleOf(g,g.ids[0])[1]))}
   else{left=cell/2;top=P.H+cell} // a block of its own under the frame
   list.forEach((g,k)=>{const pc=P.pieces[g.ids[0]],[rx,ry]=turn(pc.cx,pc.cy,g.rot);g.x=left+k%cols*cell-rx;g.y=top+(k/cols|0)*cell-ry;raise(g);touch(g)});
   G.untidy=before.map(b=>({id:b.g.ids[0],x:b.x,y:b.y,tx:b.g.x,ty:b.g.y}));tools();
   status();save();if(!G.sel.size)fit();else draw();
+  fly(before);
 }
 // puts back the pieces that nobody has moved or joined since the tidy
 function untidy(){
   if(!G.untidy||frozen())return;
+  const before=places(G.groups);
   for(const u of G.untidy){const g=G.owner[u.id];if(g.ids.length===1&&Math.abs(g.x-u.tx)<1&&Math.abs(g.y-u.ty)<1&&!(drag&&drag.g===g)){g.x=u.x;g.y=u.y;touch(g)}}
-  G.untidy=null;tools();status();save();fit();
+  G.untidy=null;tools();status();save();fit();fly(before);
 }
 function setFilter(f){G.filter=f;tools();draw()}
 function filterMenu(){
@@ -1204,12 +1499,16 @@ function filterMenu(){
 }
 function raise(g){G.groups.splice(G.groups.indexOf(g),1);G.groups.push(g)}
 cv.addEventListener('contextmenu',e=>{e.preventDefault();const h=hit(...local(e));if(h&&!frozen())rotate(h)});
+let spaced=false,pointerAt=null;
 cv.addEventListener('pointerdown',e=>{
   if(e.button===2)return;
+  letGo();G.glide=null;if(!$('popts').hidden)showOptions(false);
   try{cv.setPointerCapture(e.pointerId)}catch(x){}
   pointers.set(e.pointerId,local(e));
   if(pointers.size===2){drag=null;const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2};return}
-  const [sx,sy]=local(e);let h=hit(sx,sy);
+  const [sx,sy]=local(e);
+  if(e.button===1||spaced){e.preventDefault();drag={g:null,sx,sy,x:sx,y:sy,moved:true};return}
+  let h=hit(sx,sy);
   if(h&&frozen())h=null;
   const more=e.shiftKey||e.ctrlKey||e.metaKey;
   if(h&&more){isPicked(h.g)?unpick(h.g):pick([h.g],true);return}
@@ -1224,6 +1523,8 @@ cv.addEventListener('pointerdown',e=>{
 });
 cv.addEventListener('pointermove',e=>{
   if(G&&G.co)tell(e);
+  pointerAt=local(e);
+  if(carry&&G)carryTo(...pointerAt);
   if(!pointers.has(e.pointerId))return;
   const p=local(e);pointers.set(e.pointerId,p);
   if(pinch&&pointers.size===2){
@@ -1231,6 +1532,7 @@ cv.addEventListener('pointermove',e=>{
     G.view.x+=mx-pinch.mx;G.view.y+=my-pinch.my;zoom(mx,my,d/pinch.d);pinch={d,mx,my};return}
   if(!drag)return;
   const dx=p[0]-drag.x,dy=p[1]-drag.y;drag.x=p[0];drag.y=p[1];
+  if(G.win&&drag.moved)G.win.free=true;
   if(Math.hypot(p[0]-drag.sx,p[1]-drag.sy)>5)drag.moved=true;
   if(drag.from){const x=(p[0]-G.view.x)/G.view.s,y=(p[1]-G.view.y)/G.view.s,[a,b]=drag.from;drag.box=[Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y)]}
   else if(drag.g)for(const g of drag.many||[drag.g]){g.x+=dx/G.view.s;g.y+=dy/G.view.s}else{G.view.x+=dx;G.view.y+=dy}
@@ -1239,6 +1541,7 @@ cv.addEventListener('pointermove',e=>{
 function up(e){
   if(!pointers.delete(e.pointerId))return;
   if(pointers.size<2)pinch=null;
+  if(G&&G.win&&G.win.clean&&drag&&!drag.moved)clean(false);
   if(drag&&drag.from)pick(drag.box?inBox(drag.box):[],drag.add);
   else if(drag&&!drag.g&&!drag.moved&&G.sel.size){G.sel.clear();tools()} // a click on the bare table lets go
   if(drag&&drag.g){
@@ -1250,9 +1553,23 @@ function up(e){
   drag=null;if(G&&G.co&&room)room.presence({h:null}).catch(()=>{});if(G){tools();draw()}
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function zoom(x,y,f){const v=G.view,s=Math.min(6,Math.max(.05,v.s*f));f=s/v.s;v.x=x-(x-v.x)*f;v.y=y-(y-v.y)*f;v.s=s;draw()}
-cv.addEventListener('wheel',e=>{e.preventDefault();zoom(...local(e),Math.exp(-e.deltaY*.0015))},{passive:false});
-addEventListener('resize',()=>G&&draw());
+function zoom(x,y,f){G.glide=null;if(G.win)G.win.free=true;const v=G.view,s=Math.min(6,Math.max(.05,v.s*f));f=s/v.s;v.x=x-(x-v.x)*f;v.y=y-(y-v.y)*f;v.s=s;draw()}
+// a mouse wheel zooms; a touchpad moves the table and pinches to zoom, like on the whiteboard
+let wheelKind=null,wheelAt=0;
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();if(!G)return;
+  G.glide=null;
+  let own={};try{own=JSON.parse(localStorage.getItem('jig:view')||'{}')}catch(x){}
+  const unit=e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1,dx=e.deltaX*unit,dy=e.deltaY*unit,way=own.reverse?-1:1;
+  if(e.ctrlKey||e.metaKey){zoom(...local(e),Math.exp(-dy*(Math.abs(dy)<50?.01:.0015)));return}
+  if(G.win)G.win.free=true;
+  if(e.shiftKey){G.view.x-=(dx||dy)*way;draw();return}
+  const now=performance.now();if(now-wheelAt>300)wheelKind=null;wheelAt=now;
+  if(!e.deltaMode&&(dx||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom';
+  if((!own.wheel||own.wheel==='auto'?wheelKind:own.wheel)==='zoom'){zoom(...local(e),Math.exp(-dy*.0015));return}
+  G.view.x-=dx*way;G.view.y-=dy*way;draw();
+},{passive:false});
+addEventListener('resize',()=>{if(G){placePeek();draw()}});
 
 /* ---------- playing together ---------- */
 let room=null,peers=[],table=null,tableSub=null,me='';
@@ -1282,7 +1599,8 @@ function merge(e){
   let best=e;for(const g of hit)if(g.at>best.at||(g.at===best.at&&g.x>best.x))best=g;
   const {x,y,rot,at}=best;
   for(const g of hit)if(g!==keep){keep.ids.push(...g.ids);g.ids.forEach(i=>G.owner[i]=keep);G.groups.splice(G.groups.indexOf(g),1)}
-  if(!held){keep.x=x;keep.y=y;keep.rot=rot&3}
+  if(!held){const before=places([keep]);keep.x=x;keep.y=y;keep.rot=rot&3;
+    if(G.co.ready&&Math.hypot(keep.x-before[0].x,keep.y-before[0].y)>G.p.t*.8)fly(before)}
   keep.at=at;
 }
 /* ---------- who is who ---------- */
@@ -1346,22 +1664,24 @@ function showLive(){
   $('live').hidden=!table;
   if(!table)return;
   const pic=images.find(i=>i.id===table.pic);
-  $('livetext').textContent=pic?`A shared puzzle is on the table: ${pic.name}, ${table.count} pieces.`:'The picture for the shared puzzle is not available.';
+  $('livetext').textContent=pic?`A shared puzzle is on the table: ${pic.name}, ${table.count} pieces, ${DESIGNS[designOf(table.style)].toLowerCase()}.`:'The picture for the shared puzzle is not available.';
   $('join').hidden=!pic;
 }
 async function joinTable(){
   const t=table,rec=t&&images.find(i=>i.id===t.pic);if(!rec)return;
   let img;try{img=await loadImg(rec.data)}catch(e){$('msg').textContent='That picture could not be loaded. Try again.';return}
   $('home').hidden=true;$('game').hidden=false;
-  G={rotate:!!t.rotate,filter:'all',sel:new Set(),selecting:false,time:0,p:cut(img,t.count,t.seed),co:{id:t.id,at:t.at,clock:0,ready:false,readonly:false,done:null,made:0,scores:[]}};
+  G={rotate:!!t.rotate,filter:'all',sel:new Set(),selecting:false,time:0,img,p:cut(img,t.count,t.seed,t.style),co:{id:t.id,at:t.at,clock:0,ready:false,readonly:false,done:null,made:0,scores:[]}};
   scatter(rng(t.seed+1));owners();
   setup(rec);note('Loading the shared puzzle…');status();fit();watch();
   if(room)room.presence({t:t.id,n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
 }
 function setup(rec){
-  $('peek').src=rec.data;$('peek').hidden=true;$('pv').ariaPressed=$('pick').ariaPressed='false';filterMenu();tools();showPlayers();
+  carry=null;
+  $('game').classList.remove('clean');document.body.classList.remove('puzzleclean');$('win').hidden=true;$('hint').hidden=false;
+  $('peekimg').src=rec.data;$('peek').classList.remove('big');$('pick').ariaPressed='false';showOptions(false);filterMenu();applyPrefs();showPlayers();
   $('redo').hidden=!!G.co;
-  $('hint').textContent='Drag pieces to join them. Drag the table to pan, scroll or pinch to zoom.'+(G.rotate?' Right-click or double-tap to rotate.':'');
+  $('hint').textContent='Drag pieces to join them. Drag the table to move, scroll or pinch to zoom.'+(G.rotate?' Right-click or double-tap to rotate.':'');
 }
 let armed=0;
 $('together').onclick=async()=>{
@@ -1369,7 +1689,7 @@ $('together').onclick=async()=>{
   if(!rec.shared&&!rec.fixed){$('msg').textContent='Press “Share with friends” on that picture first, so everyone can see it.';return}
   if(table&&Date.now()-armed>4000){armed=Date.now();b.textContent='Replace the shared puzzle?';setTimeout(()=>b.textContent='Start for everyone',4000);return}
   b.textContent='Start for everyone';armed=0;
-  const t={id:'t'+Date.now().toString(36),pic:rec.id,count:+$('count').value,rotate:$('rot').checked,seed:Math.random()*1e9|0,at:Date.now()};
+  const t={id:'t'+Date.now().toString(36),pic:rec.id,count:+$('count').value,rotate:$('rot').checked,seed:Math.random()*1e9|0,at:Date.now(),style:design};
   try{await shared.doc('tables/current').set(t)}catch(e){$('msg').textContent='Could not start a shared puzzle. Your access may be view-only.';return}
   table=t;showLive();joinTable();
 };
@@ -1378,8 +1698,8 @@ async function connectTable(){
   shared.doc('tables/current').onSnapshot(s=>{
     const t=s.exists?s.data():null;
     table=t&&typeof t.pic==='string'&&[24,48,96,150,300,500,1000].includes(t.count)?t:null;
-    if(G&&G.co&&table&&table.id!==G.co.id){leave();G=null;$('game').hidden=true;$('home').hidden=false;$('msg').textContent='A new shared puzzle was started. Join it below.'}
-    else if(G&&G.co&&!table){leave();G=null;$('game').hidden=true;$('home').hidden=false;$('msg').textContent='The shared puzzle was closed.'}
+    if(G&&G.co&&table&&table.id!==G.co.id){leave();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false;$('msg').textContent='A new shared puzzle was started. Join it below.'}
+    else if(G&&G.co&&!table){leave();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false;$('msg').textContent='The shared puzzle was closed.'}
     showLive();
   },shareError);
   $('together').hidden=false;$('who').hidden=false;
@@ -1391,19 +1711,19 @@ async function connectTable(){
 async function start(fresh){
   const rec=images.find(i=>i.id===selected),n=+$('count').value,rotateOn=$('rot').checked;
   let img;try{img=await loadImg(rec.data)}catch(e){$('msg').textContent='That picture could not be loaded. Try again.';return}
-  const key=`jig:${rec.id}:${n}:${+rotateOn}`;
+  const style=design,key=`jig:${rec.id}:${n}:${+rotateOn}`+(style==='classic'?'':':'+style);
   let saved=null;if(!fresh)try{saved=JSON.parse(localStorage.getItem(key))}catch(e){}
   const seed=saved?saved.seed:Math.random()*1e9|0;
   $('home').hidden=true;$('game').hidden=false;
-  G={key,seed,rotate:rotateOn,filter:'all',sel:new Set(),selecting:false,time:saved?saved.time:0,p:cut(img,n,seed)};
+  G={key,seed,rotate:rotateOn,filter:'all',sel:new Set(),selecting:false,time:saved?saved.time:0,img,p:cut(img,n,seed,style)};
   if(saved)G.groups=saved.groups;else scatter(Math.random);
   owners();
   setup(rec);status();fit();save();
 }
 $('start').onclick=()=>start(false);
 $('redo').onclick=()=>{const b=$('redo');if(b.textContent==='Restart'){b.textContent='Sure? Restart';setTimeout(()=>b.textContent='Restart',3000);return}b.textContent='Restart';start(true)};
-$('back').onclick=()=>{if(G.co){clearTimeout(writeTimer);flush();leave()}else save();G=null;$('game').hidden=true;$('home').hidden=false};
-$('pv').onclick=()=>{const on=$('peek').hidden;$('peek').hidden=!on;$('pv').ariaPressed=String(on)};
+$('back').onclick=()=>{if(G.co){clearTimeout(writeTimer);flush();leave()}else save();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false};
+$('pv').onclick=()=>setPref('peek',!prefs.peek);
 $('show').onchange=()=>setFilter($('show').value);
 $('pick').onclick=()=>{G.selecting=!G.selecting;$('pick').ariaPressed=String(G.selecting)};
 $('tidy').onclick=tidy;$('untidy').onclick=untidy;
@@ -1417,10 +1737,64 @@ function showPlayers(){
 $('pwho').onclick=()=>{playersWanted=!playersWanted;showPlayers()};
 addEventListener('keydown',e=>{
   if(!G||$('game').hidden||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
-  if(e.key==='Escape'&&G.sel.size){G.sel.clear();tools();draw()}
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();pick(G.groups.filter(g=>!hidden(g)&&g.ids.length===1),false)}
+  if(e.key==='Escape'){
+    if(G.win&&G.win.clean){clean(false);return}
+    if($('peek').classList.contains('big'))big(false);else if(!$('popts').hidden)showOptions(false);else if(G.sel.size){G.sel.clear();tools();draw()}}
+  if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
+    const step=e.shiftKey?240:80,move={ArrowLeft:[step,0],ArrowRight:[-step,0],ArrowUp:[0,step],ArrowDown:[0,-step]}[e.key],key=e.key.toLowerCase();
+    if(e.key===' '){e.preventDefault();spaced=true;cv.style.cursor='move'}
+    else if(move){e.preventDefault();G.glide=null;if(G.win)G.win.free=true;G.view.x+=move[0];G.view.y+=move[1];draw()}
+    else if(e.key==='+'||e.key==='=')zoom(cv.clientWidth/2,cv.clientHeight/2,1.25);
+    else if(e.key==='-'||e.key==='_')zoom(cv.clientWidth/2,cv.clientHeight/2,.8);
+    else if(key==='f')fit();
+    else if(key==='p')setPref('peek',!prefs.peek);
+    else if(key==='r'&&!e.repeat)turnKey();
+    else if(key==='c'){e.preventDefault();if(!e.repeat)gather(true)}
+    else if(key==='s'){e.preventDefault();if(!e.repeat)spread()}
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();pick(G.groups.filter(g=>!hidden(g)&&!locked(g)&&g.ids.length===1),false)}
 });
 $('fit').onclick=fit;
+function clean(on){if(!G||!G.win)return;G.win.clean=on;tidyWin();refit()}
+$('gather').onclick=()=>{gather(false);$('gather').blur()};$('spread').onclick=()=>{spread();$('spread').blur()};
+$('winclean').onclick=()=>{clean(true);$('winclean').blur()};
+$('winseams').onclick=()=>{G.win.seams=!G.win.seams;tidyWin();draw();$('winseams').blur()};
+addEventListener('keyup',e=>{if(e.key.toLowerCase()==='c')letGo();if(e.key===' '&&spaced){e.preventDefault();spaced=false;cv.style.cursor=''}});
+addEventListener('blur',()=>{letGo();spaced=false;cv.style.cursor=''});
+// R turns the piece in your hand, or else the one under the pointer
+function turnKey(){
+  if(!G.rotate||frozen()||!pointerAt)return;
+  if(drag&&drag.g&&!drag.many){
+    const g=drag.g,v=G.view,wx=(pointerAt[0]-v.x)/v.s,wy=(pointerAt[1]-v.y)/v.s,[x,y]=turn(g.x-wx,g.y-wy,1);
+    g.x=wx+x;g.y=wy+y;g.rot=(g.rot+1)%4;drag.moved=true;touch(g);draw();return}
+  const h=hit(...pointerAt);if(h)rotate(h);
+}
+function showOptions(on){
+  const box=$('popts');box.hidden=!on;$('opts').ariaExpanded=String(on);
+  if(on){const top=$('bar').offsetTop+$('bar').offsetHeight+6;box.style.top=top+'px';box.style.maxHeight=`calc(100% - ${top+8}px)`}
+}
+// a control that keeps the focus would swallow the keys
+$('popts').addEventListener('change',e=>e.target.blur());
+addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&!$('popts').hidden&&$('popts').contains(e.target)){showOptions(false);e.target.blur()}});
+$('opts').onclick=()=>showOptions($('popts').hidden);
+$('opeek').onchange=()=>setPref('peek',$('opeek').checked);$('osize').oninput=()=>{prefs.peek=true;setPref('size',+$('osize').value)};
+$('oghost').onchange=()=>setPref('ghost',$('oghost').checked);$('ofade').oninput=()=>{prefs.ghost=true;setPref('fade',+$('ofade').value)};
+$('otable').onchange=()=>{setPref('table',$('otable').value);$('otable').blur()};$('osound').onchange=()=>{setPref('sound',$('osound').checked);clickSound()};
+$('olock').onchange=()=>setPref('lock',$('olock').checked);
+$('ofull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>note('This browser would not go full screen.'))};
+function big(on){$('peek').classList.toggle('big',on);applyPrefs()}
+$('peekbig').onclick=()=>big(true);$('peekimg').ondblclick=()=>big(true);$('peekimg').onload=placePeek;
+let held=null;
+$('peek').onpointerdown=e=>{
+  if(e.target===$('peekbig'))return;e.preventDefault();
+  if($('peek').classList.contains('big')){big(false);return}
+  const r=$('peek').getBoundingClientRect();held={dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};try{$('peek').setPointerCapture(e.pointerId)}catch(x){}
+};
+$('peek').onpointermove=e=>{
+  if(!held||!held.moved&&Math.hypot(e.clientX-held.x,e.clientY-held.y)<4)return;held.moved=true;
+  const box=$('peek');prefs.px=Math.min(1,Math.max(0,(e.clientX-held.dx)/Math.max(1,innerWidth-box.offsetWidth)));prefs.py=Math.min(1,Math.max(0,(e.clientY-held.dy)/Math.max(1,innerHeight-box.offsetHeight)));placePeek();
+};
+$('peek').onpointerup=$('peek').onpointercancel=()=>{if(held?.moved)keepPrefs();held=null};
 setInterval(()=>{if(!G)return;showPlayers();
   if(G.co){G.time=Math.max(0,(Date.now()-G.co.at)/1000);status()}
   else if(!document.hidden&&G.groups.length>1){G.time+=1;status();if(G.time%5===0)save()}},1000);
@@ -1439,7 +1813,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2eb56f1237'; // replaced when the page is built
+const BUILD='98ca90022c'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -1574,7 +1948,18 @@ const db={
   })
 };
 const assets={
-  upload:async blob=>(await api('POST','/blob',await seal(new Uint8Array(await blob.arrayBuffer()),'picture'))).json(),
+  // fetch cannot tell how much has been sent, so pictures go up the older way
+  upload:async(blob,progress)=>{
+    const body=await seal(new Uint8Array(await blob.arrayBuffer()),'picture');
+    return new Promise((ok,no)=>{
+      const x=new XMLHttpRequest(),failed=message=>no({code:'unavailable',message});
+      x.open('POST',base+'/blob');x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('X-Device',device);
+      if(progress)x.upload.onprogress=e=>{if(e.lengthComputable)progress(e.loaded/e.total)};
+      x.onload=()=>{if(x.status<200||x.status>299)return failed(x.responseText.trim()||'the server said no ('+x.status+')');try{ok(JSON.parse(x.responseText))}catch(e){failed('the server gave an odd answer')}};
+      x.onerror=x.onabort=()=>failed('the server cannot be reached');
+      x.send(body);
+    });
+  },
   delete:id=>api('DELETE','/blob/'+id)
 };
 
@@ -1734,7 +2119,7 @@ async function accountKeys(name,password){
   return{user,secret};
 }
 // what belongs to the person, as opposed to this browser
-const personal=k=>k.startsWith('jig:')&&!/^jig:(device|server|owner|user|me)$|^jig:(tidied|turn):|:\d+:[01]$/.test(k);
+const personal=k=>k.startsWith('jig:')&&!/^jig:(device|server|owner|user|me)$|^jig:(tidied|turn):|:\d+:[01](:[a-z]+)?$/.test(k);
 const readSettings=()=>{try{return Object.fromEntries(Object.keys(localStorage).filter(personal).sort().map(k=>[k,localStorage.getItem(k)]))}catch(e){return{}}};
 let savedSettings='';
 async function keepSettings(){
@@ -5145,16 +5530,17 @@ addEventListener('keyup',e=>{if(e.key==='Alt'&&altScrolled){e.preventDefault();a
 cv.addEventListener('wheel',e=>{
   e.preventDefault();if(!st.view)return;
   const unit=e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1;let dx=e.deltaX*unit,dy=e.deltaY*unit;
+  const way=view.reverse?-1:1; // for moving the board only, never for zooming
   // pinching a touchpad arrives as scrolling with Ctrl held
   if(e.ctrlKey||e.metaKey){zoom(...screenPos(e),Math.exp(-dy*(Math.abs(dy)<50?.01:.0015)));return}
   // Shift scrolls left and right, Alt scrolls up and down, with a wheel or a touchpad
-  if(e.shiftKey){slideSeen(-(dx||dy),0);return}
-  if(e.altKey){altScrolled=true;slideSeen(0,-(dy||dx));return}
+  if(e.shiftKey){slideSeen(-(dx||dy)*way,0);return}
+  if(e.altKey){altScrolled=true;slideSeen(0,-(dy||dx)*way);return}
   const now=performance.now();if(now-wheelAt>300)wheelKind=null;wheelAt=now;
   // a wheel clicks in big straight steps; a touchpad sends small ones, often sideways too
   if(!e.deltaMode&&(dx||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom';
   if((view.wheel==='auto'?wheelKind:view.wheel)==='zoom'){zoom(...screenPos(e),Math.exp(-dy*.0015));return}
-  slideSeen(-dx,-dy);
+  slideSeen(-dx*way,-dy*way);
 },{passive:false});
 // Safari on a Mac reports pinching its own way
 let pinched=1;
@@ -5557,7 +5943,7 @@ window.liveBlobs=async()=>{
 
 /* ---------- menus, status bar, rulers and whole-picture changes (part of boards.js) ---------- */
 const PX={px:1,in:96,cm:96/2.54};
-const view={wheel:'auto',right:'erase',units:'px',rulers:false,grid:{pixels:true,wall:false}};
+const view={wheel:'auto',reverse:false,right:'erase',units:'px',rulers:false,grid:{pixels:true,wall:false}};
 try{Object.assign(view,JSON.parse(localStorage.getItem('jig:view')||'{}'))}catch(e){}
 const keepView=()=>{try{localStorage.setItem('jig:view',JSON.stringify(view))}catch(e){}};
 const amount=v=>view.units==='px'?String(Math.round(v)):(v/PX[view.units]).toFixed(2);
@@ -5852,7 +6238,8 @@ const MENUS=[
       {note:'Drag from a ruler to pull out a guide. Move it with the Move tool.'}]}),
     entry('History window','',()=>$('shistory').click(),{check:()=>!$('hwin').hidden}),
     entry('Mouse and touchpad','',null,{sub:()=>[
-      ...[['auto','Scrolling: automatic'],['zoom','Scrolling zooms (mouse wheel)'],['move','Scrolling moves (touchpad)']].map(([v,t])=>entry(t,'',()=>{view.wheel=v;keepView()},{check:()=>view.wheel===v})),'-',
+      ...[['auto','Scrolling: automatic'],['zoom','Scrolling zooms (mouse wheel)'],['move','Scrolling moves (touchpad)']].map(([v,t])=>entry(t,'',()=>{view.wheel=v;keepView()},{check:()=>view.wheel===v})),
+      entry('Reverse scroll direction','',()=>{view.reverse=!view.reverse;keepView()},{check:()=>view.reverse}),'-',
       ...[['erase','Right-drag erases'],['move','Right-drag moves the board']].map(([v,t])=>entry(t,'',()=>{view.right=v;keepView()},{check:()=>view.right===v})),'-',
       {note:'Space + drag, Alt (Option) + drag and the arrow keys always move'},{note:'Shift + scroll: left and right. Alt + scroll: up and down'}]}),
     entry('Mirror My View',keyOf('mirror'),flipView,{check:()=>turnOf().flip}),entry('Turn My View Left',keyOf('turnleft'),()=>turnBy(-15)),entry('Turn My View Right',keyOf('turnright'),()=>turnBy(15)),
@@ -6785,6 +7172,16 @@ function warped(){
   gx.putImageData(out,0,0);
   return f.cache={key,img,x:bx0,y:by0,w:W/k,h:H/k};
 }
+// the box around everything a shape, line or text actually paints: its outline reaches past its frame
+function inkBox(o){
+  const f=bounds(frameOf(o));if(!['h','c','x'].includes(o.t))return f;
+  const pad=(o.t==='x'?o.fs||32:lineWidth(o))*4+16,x=f[0]-pad,y=f[1]-pad,W=f[2]-f[0]+2*pad,H=f[3]-f[1]+2*pad,k=Math.min(2,2000/Math.max(W,H));
+  const c=canvas(Math.ceil(W*k),Math.ceil(H*k)),g=c.getContext('2d',{willReadFrequently:true});g.setTransform(k,0,0,k,-x*k,-y*k);item(g,{...o,at:false},k);
+  const d=g.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,r=-1,u=-1;
+  for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++)if(d[(j*c.width+i)*4+3]){if(i<a)a=i;if(i>r)r=i;if(j<b)b=j;u=j}
+  if(r<0)return f;
+  return[Math.min(f[0],Math.floor(x+a/k)-1),Math.min(f[1],Math.floor(y+b/k)-1),Math.max(f[2],Math.ceil(x+(r+1)/k)+1),Math.max(f[3],Math.ceil(y+(u+1)/k)+1)];
+}
 let warpStarting=false;
 async function startWarp(kind){
   if(mode!=='wall'||warpStarting)return;
@@ -6794,7 +7191,7 @@ async function startWarp(kind){
   const o=current();
   if(o&&!float){
     if(o.t==='i'&&!o.ink)return say('This picture is protected. Unlock it first, then '+WARPS[kind].toLowerCase()+' it.');
-    const [a,b,c,d]=bounds(frameOf(o));finishEdit();sel=rectPoly(a,b,c-a,d-b);
+    const [a,b,c,d]=inkBox(o);finishEdit();sel=rectPoly(a,b,c-a,d-b);
   }
   if(!sel&&!float)return say('Select an area first.');
   warpStarting=true;
@@ -7010,6 +7407,7 @@ const escapeHtml=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':
 const SETTINGS=[
   ['Mouse and keyboard',[
     ['Scrolling',[['auto','Automatic'],['zoom','Zooms (mouse wheel)'],['move','Moves (touchpad)']],()=>view.wheel,v=>view.wheel=v],
+    ['Scroll direction',[['0','Normal'],['1','Reversed']],()=>view.reverse?'1':'0',v=>view.reverse=v==='1'],
     ['Right-drag',[['erase','Erases'],['move','Moves the board']],()=>view.right,v=>view.right=v]]],
   ['Drawing',[
     ['Pen pressure',[['1','On'],['0','Off']],()=>opt.pressure?'1':'0',v=>{opt.pressure=v==='1';store('jig:pressure',v)}],
