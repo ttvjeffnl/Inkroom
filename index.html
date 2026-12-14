@@ -936,6 +936,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
     <label><input type="checkbox" id="oaudio"> Sounds</label>
     <label class="sub"><input type="checkbox" id="osound"> Click when pieces join</label>
     <label class="sub"><input type="checkbox" id="ofanfare"> Fanfare when finished</label>
+    <label>Scrolling <select id="owheel"><option value="auto">Automatic</option><option value="zoom">Zooms (mouse wheel)</option><option value="move">Moves (touchpad)</option></select></label>
     <button id="ofull" type="button">Full screen</button>
     <p>Space or middle button: drag the table. Arrows: move. + and −: zoom. F: fit. P: preview. R: rotate (in rotated puzzles). Shift-drag selects; hold C to stack the selection and carry it, S to spread it out. Drag the preview window to put it anywhere.</p>
   </div>
@@ -1221,7 +1222,7 @@ function snap(g){
     }
   }};
   intoFrame();gather_();if(intoFrame())gather_();
-  if(joined)G.groups.sort((a,b)=>b.ids.length-a.ids.length||0);
+  if(joined){g.ids.sort((a,b)=>a-b);G.groups.sort((a,b)=>b.ids.length-a.ids.length||0)}
   if(joined||landed){G.flash={ids:!joined||mine.length<=added.length?mine:added,at:performance.now()};clickSound()}
 }
 // neighbours that both lie in their place belong together, however they got there
@@ -1233,7 +1234,7 @@ function weld(){
         for(const [dr,dc] of [[0,1],[1,0],[0,-1],[-1,0]]){
           const r=pc.row+dr,c=pc.col+dc;if(r<0||c<0||r>=P.rows||c>=P.cols)continue;
           const h=G.owner[r*P.cols+c];
-          if(h!==g&&placed(h)){g.ids.push(...h.ids);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=any=true;break}
+          if(h!==g&&placed(h)){g.ids.push(...h.ids);g.ids.sort((a,b)=>a-b);h.ids.forEach(k=>G.owner[k]=g);G.groups.splice(G.groups.indexOf(h),1);again=any=true;break}
         }
         if(again)break;
       }
@@ -1598,19 +1599,37 @@ function up(e){
 }
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function zoom(x,y,f){G.glide=null;if(G.win)G.win.free=true;const v=G.view,s=Math.min(6,Math.max(.05,v.s*f));f=s/v.s;v.x=x-(x-v.x)*f;v.y=y-(y-v.y)*f;v.s=s;draw()}
-// a mouse wheel zooms; a touchpad moves the table and pinches to zoom, like on the whiteboard
+// A mouse wheel zooms; a touchpad moves the table and pinches to zoom, here and on the whiteboard.
+// Is this a notch of a real mouse wheel? A Mac reports one as a tiny scroll, so the size alone cannot tell.
+window.mouseNotch=(e,mac=/Mac/.test(navigator.platform))=>{
+  if(!mac||e.deltaX)return false; // other systems are told apart by size, as before
+  if(e.deltaMode)return true;
+  const w=e.wheelDeltaY,dy=e.deltaY;
+  if(w&&w%120===0&&Math.abs(w+3*dy)>3)return true;
+  const ticks=Math.abs(dy)/4.000244140625;
+  return ticks>=1&&Math.abs(ticks-Math.round(ticks))<1e-6;
+};
+// every notch zooms by a clear step, however small the system says it was
+window.notchSize=dy=>Math.sign(dy)*Math.min(400,Math.max(100,Math.abs(dy)));
 let wheelKind=null,wheelAt=0;
+// how much to zoom by, or null when this scroll should move instead
+window.wheelZoom=(e,dx,dy,setting)=>{
+  const now=performance.now();if(now-wheelAt>300)wheelKind=null;wheelAt=now;
+  if(mouseNotch(e)&&wheelKind!=='move')wheelKind='mouse';
+  else if(wheelKind!=='mouse'){if(!e.deltaMode&&(dx||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom'}
+  if((!setting||setting==='auto'?(wheelKind==='move'?'move':'zoom'):setting)!=='zoom')return null;
+  return wheelKind==='mouse'||(setting==='zoom'&&!dx)?notchSize(dy):dy;
+};
 cv.addEventListener('wheel',e=>{
   e.preventDefault();if(!G)return;
   G.glide=null;
   let own={};try{own=JSON.parse(localStorage.getItem('jig:view')||'{}')}catch(x){}
   const unit=e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1,dx=e.deltaX*unit,dy=e.deltaY*unit,way=own.reverse?-1:1;
-  if(e.ctrlKey||e.metaKey){zoom(...local(e),Math.exp(-dy*(Math.abs(dy)<50?.01:.0015)));return}
+  if(e.ctrlKey||e.metaKey){const d=!e.ctrlKey&&mouseNotch(e)?notchSize(dy):dy;zoom(...local(e),Math.exp(-d*(Math.abs(d)<50?.01:.0015)));return}
   if(G.win)G.win.free=true;
   if(e.shiftKey){G.view.x-=(dx||dy)*way;draw();return}
-  const now=performance.now();if(now-wheelAt>300)wheelKind=null;wheelAt=now;
-  if(!e.deltaMode&&(dx||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom';
-  if((!own.wheel||own.wheel==='auto'?wheelKind:own.wheel)==='zoom'){zoom(...local(e),Math.exp(-dy*.0015));return}
+  const z=wheelZoom(e,dx,dy,own.wheel);
+  if(z!==null){zoom(...local(e),Math.exp(-z*.0015));return}
   G.view.x-=dx*way;G.view.y-=dy*way;draw();
 },{passive:false});
 addEventListener('resize',()=>{if(G){placePeek();draw()}});
@@ -1629,7 +1648,7 @@ function onPeers(){
   peers=[...room.peers()];
   if(!G||!G.co)return;
   for(const p of peers){const h=p.presence.h;if(p.sameTab||p.presence.t!==G.co.id||!Array.isArray(h))continue;
-    const g=G.owner[h[0]];if(!g||(drag&&drag.g===g)||![h[1],h[2]].every(Number.isFinite))continue;
+    const g=G.owner[h[0]];if(!g||locked(g)||(drag&&drag.g===g)||![h[1],h[2]].every(Number.isFinite))continue;
     g.x=h[1];g.y=h[2];g.rot=h[3]&3;raise(g)}
   status();draw();
 }
@@ -1639,11 +1658,12 @@ function merge(e){
   if(!e||!Array.isArray(e.ids)||![e.x,e.y,e.at].every(Number.isFinite)||!e.ids.every(i=>Number.isInteger(i)&&i>=0&&i<n))return;
   G.co.clock=Math.max(G.co.clock,e.at);
   const hit=[...new Set(e.ids.map(i=>G.owner[i]))];if(!hit.length)return;
-  const held=drag&&hit.includes(drag.g)?drag.g:null,keep=held||hit[0];
+  const held=drag&&hit.includes(drag.g)?drag.g:null,keep=held||hit.reduce((a,g)=>(locked(g)-locked(a)||placed(g)-placed(a)||g.ids.length-a.ids.length)>0?g:a);
   let best=e;for(const g of hit)if(g.at>best.at||(g.at===best.at&&g.x>best.x))best=g;
   const fixed=hit.some(locked)||e.x===0&&e.y===0&&!(e.rot&3)&&hasEdge(e);
   const {x,y,rot,at}=fixed?{x:0,y:0,rot:0,at:best.at}:best;
   for(const g of hit)if(g!==keep){keep.ids.push(...g.ids);g.ids.forEach(i=>G.owner[i]=keep);G.groups.splice(G.groups.indexOf(g),1)}
+  if(hit.length>1)keep.ids.sort((a,b)=>a-b); // drawn in the same order on every screen
   if(!held){const before=places([keep]);keep.x=x;keep.y=y;keep.rot=rot&3;
     if(G.co.ready&&Math.hypot(keep.x-before[0].x,keep.y-before[0].y)>G.p.t*.8)fly(before)}
   keep.at=at;
@@ -1833,6 +1853,7 @@ function turnKey(){
   const h=hit(...pointerAt);if(h)rotate(h);
 }
 function showOptions(on){
+  if(on)$('owheel').value=scrolling();
   const box=$('popts');box.hidden=!on;$('opts').ariaExpanded=String(on);
   if(on){const top=$('bar').offsetTop+$('bar').offsetHeight+6;box.style.top=top+'px';box.style.maxHeight=`calc(100% - ${top+8}px)`}
 }
@@ -1844,6 +1865,11 @@ $('opeek').onchange=()=>setPref('peek',$('opeek').checked);$('osize').oninput=()
 $('oghost').onchange=()=>setPref('ghost',$('oghost').checked);$('ofade').oninput=()=>{prefs.ghost=true;setPref('fade',+$('ofade').value)};
 $('otable').onchange=()=>{setPref('table',$('otable').value);$('otable').blur()};$('osound').onchange=()=>{setPref('sound',$('osound').checked);clickSound()};
 $('oaudio').onchange=()=>{setPref('quiet',!$('oaudio').checked);clickSound()};$('ofanfare').onchange=()=>{setPref('fanfare',$('ofanfare').checked);fanfare()};
+// the same setting the whiteboard uses
+const scrolling=()=>{try{return JSON.parse(localStorage.getItem('jig:view')||'{}').wheel||'auto'}catch(e){return 'auto'}};
+$('owheel').onchange=()=>{const v=$('owheel').value;
+  if(window.setBoardView)setBoardView('wheel',v);else try{localStorage.setItem('jig:view',JSON.stringify({...JSON.parse(localStorage.getItem('jig:view')||'{}'),wheel:v}))}catch(e){}
+  $('owheel').blur()};
 $('ofull').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>note('This browser would not go full screen.'))};
 function big(on){$('peek').classList.toggle('big',on);applyPrefs()}
 $('peekbig').onclick=()=>big(true);$('peekimg').ondblclick=()=>big(true);$('peekimg').onload=placePeek;
@@ -1876,7 +1902,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='dedce3a226'; // replaced when the page is built
+const BUILD='5fd5ea34d7'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -5618,7 +5644,6 @@ function finish(){
 }
 for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(!pointers.delete(e.pointerId))return;if(pointers.size<2)pinch=null;finish()});
 cv.addEventListener('pointerleave',()=>{hover=null;drawTop()});
-let wheelKind=null,wheelAt=0;
 const slide=(dx,dy)=>{st.view.x+=dx;st.view.y+=dy;draw()};
 const slideSeen=(dx,dy)=>slide(...unturned(dx,dy)); // by what you see on the screen
 // Firefox and Edge open their menu when Alt is let go, unless told that Alt was used for something
@@ -5629,14 +5654,12 @@ cv.addEventListener('wheel',e=>{
   const unit=e.deltaMode===1?16:e.deltaMode===2?cv.clientHeight:1;let dx=e.deltaX*unit,dy=e.deltaY*unit;
   const way=view.reverse?-1:1; // for moving the board only, never for zooming
   // pinching a touchpad arrives as scrolling with Ctrl held
-  if(e.ctrlKey||e.metaKey){zoom(...screenPos(e),Math.exp(-dy*(Math.abs(dy)<50?.01:.0015)));return}
+  if(e.ctrlKey||e.metaKey){const d=!e.ctrlKey&&mouseNotch(e)?notchSize(dy):dy;zoom(...screenPos(e),Math.exp(-d*(Math.abs(d)<50?.01:.0015)));return}
   // Shift scrolls left and right, Alt scrolls up and down, with a wheel or a touchpad
   if(e.shiftKey){slideSeen(-(dx||dy)*way,0);return}
   if(e.altKey){altScrolled=true;slideSeen(0,-(dy||dx)*way);return}
-  const now=performance.now();if(now-wheelAt>300)wheelKind=null;wheelAt=now;
-  // a wheel clicks in big straight steps; a touchpad sends small ones, often sideways too
-  if(!e.deltaMode&&(dx||Math.abs(dy)<40))wheelKind='move';else wheelKind||='zoom';
-  if((view.wheel==='auto'?wheelKind:view.wheel)==='zoom'){zoom(...screenPos(e),Math.exp(-dy*.0015));return}
+  const z=wheelZoom(e,dx,dy,view.wheel);
+  if(z!==null){zoom(...screenPos(e),Math.exp(-z*.0015));return}
   slideSeen(-dx*way,-dy*way);
 },{passive:false});
 // Safari on a Mac reports pinching its own way
@@ -6043,6 +6066,7 @@ const PX={px:1,in:96,cm:96/2.54};
 const view={wheel:'auto',reverse:false,right:'erase',units:'px',rulers:false,grid:{pixels:true,wall:false}};
 try{Object.assign(view,JSON.parse(localStorage.getItem('jig:view')||'{}'))}catch(e){}
 const keepView=()=>{try{localStorage.setItem('jig:view',JSON.stringify(view))}catch(e){}};
+window.setBoardView=(k,v)=>{view[k]=v;keepView()};
 const amount=v=>view.units==='px'?String(Math.round(v)):(v/PX[view.units]).toFixed(2);
 const most=()=>mode==='pixels'?60:12;
 const setZoom=s=>{if(st.view&&Number.isFinite(s)){zoom(cv.clientWidth/2,cv.clientHeight/2,s/st.view.s);drawTop()}};
