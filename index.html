@@ -1410,6 +1410,8 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
   </div>
 </section>
 <style>
+/* the old jigsaw page is rearranged into the lobby a moment after it appears: stay blank until that is done */
+html:not(.lobbyready) #home{visibility:hidden}
 #home{max-width:1280px;padding:18px 18px 24px}
 #home h1{margin:0 0 14px}
 #viewbar{float:right;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--dim);margin-top:8px;cursor:pointer}
@@ -3002,7 +3004,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='4e4bec52ba'; // replaced when the page is built
+const BUILD='7b8471e506'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11748,9 +11750,11 @@ function tick(){
   const who='Your account: '+window.net.username;if($('mename').textContent!==who)$('mename').textContent=who;
   const list=people();announce(list);roster($('people'),list);showGames(list);panels(list);window.drawGame.info();window.cardGame.info();
   $('herecount').textContent=`Players (${list.size} here)`;
+  document.documentElement.classList.add('lobbyready');
 }
 addEventListener('jig:people',()=>{if(started)tick()});
 setInterval(tick,400);
+setTimeout(()=>document.documentElement.classList.add('lobbyready'),7000); // never stay blank if something is slow
 addEventListener('jig:tick',tick); // keeps notices coming while this tab is in the background
 addEventListener('jig:chat',()=>{if(started)readChat()});
 for(const id of ['nick','ncolor'])$(id).addEventListener('input',()=>{if(started){saveWho();publish()}});
