@@ -2861,7 +2861,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='64f51c93bd'; // replaced when the page is built
+const BUILD='434b4d7eaf'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11129,7 +11129,7 @@ function adminDraw(force){
   if(tab!=='people')return;
   const key=JSON.stringify([[...window.folk.values()],window.account,picked,pfind,removing,banning,forgetting,[...banPick]]);
   if(!force&&key===adminKey)return;
-  if(!force&&$('pdetail').contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
+  if(!force&&document.activeElement?.dataset?.banlen)return;
   adminKey=key;
   const all=[...window.folk.values()].filter(m=>!pfind||String(m.n).toLowerCase().includes(pfind));
   const online=new Set([...people().values()].map(p=>p.member));
@@ -11161,12 +11161,19 @@ function detail(m){
   const rolebox=el('div',null,'card'),pick=el('label','Role '),sel=el('select');
   for(const [v,t] of [['friend','Friend'],['guest','Guest'],['watcher','Watcher'],['custom','Custom']])sel.add(new Option(t,v));
   sel.value=Object.keys(rolesNow()).find(r=>r===roleOf(m).toLowerCase())||'custom';sel.disabled=!edit;
-  sel.onchange=()=>{if(rolesNow()[sel.value])act(m.id,'can',core(rolesNow()[sel.value]).concat(m.can.filter(x=>x==='nsfw'||x==='moderate'||x==='manage')))};
+  const keys=()=>allKeys().filter(x=>{const c=box.querySelector(`input[data-perm="${x}"]`);return c?c.checked:m.can.includes(x)});
+  sel.onchange=()=>{
+    const set=rolesNow()[sel.value];if(!set)return;
+    // the role decides everything it lists, nsfw included; only staff ranks stay as they are
+    const next=allKeys().filter(x=>STAFF.includes(x)?m.can.includes(x):set.includes(x));
+    for(const c of box.querySelectorAll('input[data-perm]'))if(!STAFF.includes(c.dataset.perm))c.checked=next.includes(c.dataset.perm);
+    sel.blur();act(m.id,'can',next);
+  };
   pick.append(sel);rolebox.append(pick,el('p','Picking a role replaces the ticks below. Tick single things to make a custom set.'));
   const cols=el('div',null,'cols'),perm=(p,label)=>{
     if((STAFF.includes(p)||p==='nsfw')&&!host)return null;
     const l=el('label'),c=el('input');c.type='checkbox';c.checked=m.can.includes(p);c.dataset.perm=p;c.disabled=!edit;
-    c.onchange=()=>act(m.id,'can',allKeys().filter(x=>x===p?c.checked:m.can.includes(x)));l.append(c,document.createTextNode(label));return l};
+    c.onchange=()=>act(m.id,'can',keys());l.append(c,document.createTextNode(label));return l};
   const left=el('div'),right=el('div');left.append(el('h4','What they can do'));right.append(el('h4','What they can see and open'));
   for(const [p,label] of PERMS)if(!STAFF.includes(p)){const l=perm(p,label);if(l)left.append(l)}
   if(host){left.append(el('h4','Staff'));for(const [p,label] of PERMS)if(STAFF.includes(p))left.append(perm(p,label))}
