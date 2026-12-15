@@ -427,6 +427,7 @@ h1{margin:0 0 4px;font-size:30px}
   </div>
   <div id="pacts">
     <button id="psit" type="button" class="primary" hidden>Sit down</button>
+    <button id="pstart" type="button" class="primary" hidden>Start game</button>
     <button id="prebuy" type="button" class="primary" hidden>Take a new $250</button>
     <button id="pstay" type="button" hidden>Stay at the table</button>
     <button id="pfold" type="button" hidden>Fold</button>
@@ -2718,7 +2719,7 @@ function taken(g){
   for(const i of g.ids)G.sel.delete(i);tools();
 }
 function onPeers(){
-  peers=[...room.peers()];
+  peers=[...room.peers()];sweepSoon();
   if(!G||!G.co)return;
   const now=new Map(peers.filter(p=>!p.sameTab&&p.presence.t===G.co.id&&Array.isArray(p.presence.h)).map(p=>[p.peer,p.presence.h[0]]));
   for(const [peer,i] of holding)if(now.get(peer)!==i){const g=G.owner[i];if(g)g.cool=Date.now()+COOL}
@@ -2805,6 +2806,19 @@ function watch(){
     status();draw();
   },e=>note('The shared puzzle cannot be reached: '+e.message));
 }
+// A shared puzzle that has been finished closes by itself when the last person has left it, so nobody
+// has to clear the table. Everybody watches; whoever notices first removes it (the others find it gone).
+let doneTable='',donePlayers=[],sweepTimer=0;
+function sweepSoon(){if(!sweepTimer&&table&&doneTable===table.id)sweepTimer=setTimeout(()=>{sweepTimer=0;sweep()},7000)}
+function sweep(){
+  if(!table||doneTable!==table.id||(G&&G.co&&G.co.id===table.id))return;
+  if(room)peers=[...room.peers()];
+  if(peers.some(p=>p.presence&&p.presence.t===table.id))return;
+  const id=table.id;
+  shared.doc('tables/current').delete().catch(()=>{});
+  for(const d of donePlayers)shared.doc('tables/current/players/'+d).delete().catch(()=>{});
+  donePlayers=[];doneTable='';void id;
+}
 function leave(){if(tableSub){tableSub();tableSub=null}if(room)room.presence({t:null,c:null,h:null}).catch(()=>{});note('')}
 function showLive(){
   $('live').hidden=!table;
@@ -2849,8 +2863,12 @@ async function connectTable(){
     table=t&&typeof t.pic==='string'&&[24,48,96,150,300,500,1000].includes(t.count)?t:null;
     if(G&&G.co&&table&&table.id!==G.co.id){leave();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false;$('msg').textContent='A new shared puzzle was started. Join it below.'}
     else if(G&&G.co&&!table){leave();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false;$('msg').textContent='The shared puzzle was closed.'}
-    showLive();
+    showLive();sweepSoon();
   },shareError);
+  shared.collection('tables/current/players').onSnapshot(q=>{
+    const id=table&&table.id;donePlayers=q.docs.map(d=>d.id);
+    doneTable=id&&q.docs.some(d=>{const x=d.data();return x.table===id&&Number.isFinite(x.done)})?id:'';sweepSoon();
+  },()=>{});
   $('together').hidden=false;$('who').hidden=false;
   room=await window.claude.use('room');
   if(room)room.onPeers(onPeers,()=>{});
@@ -2872,7 +2890,7 @@ async function start(fresh){
 }
 $('start').onclick=()=>start(false);
 $('redo').onclick=()=>{const b=$('redo');if(b.textContent==='Restart'){b.textContent='Sure? Restart';setTimeout(()=>b.textContent='Restart',3000);return}b.textContent='Restart';start(true)};
-$('back').onclick=()=>{if(G.co){clearTimeout(writeTimer);flush();leave()}else save();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false};
+$('back').onclick=()=>{if(G.co){clearTimeout(writeTimer);flush();leave();sweepSoon()}else save();G=null;document.body.classList.remove('puzzleclean');$('game').hidden=true;$('home').hidden=false};
 $('pv').onclick=()=>setPref('peek',!prefs.peek);
 $('show').onchange=()=>setFilter($('show').value);
 $('pick').onclick=()=>{G.selecting=!G.selecting;$('pick').ariaPressed=String(G.selecting)};
@@ -2984,7 +3002,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='34f0248a21'; // replaced when the page is built
+const BUILD='4e4bec52ba'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4380,7 +4398,7 @@ function draw(before){
   // what is being said across the table
   const banner=thing('banner',()=>el('div','banner'));at(banner,lay.cx,lay.cy+(v.stage==='waiting'?0:lay.board*.71+38));
   let text='';
-  if(v.stage==='waiting')text=v.seats.length<2?'Waiting for another player to sit down…':v.seats.filter(s=>s.stack>0).length<2?'Waiting for someone to take a new stake…':'The next hand starts in a moment…';
+  if(v.stage==='waiting')text=v.seats.length<2?'Waiting for another player to sit down…':v.seats.filter(s=>s.stack>0).length<2?'Waiting for someone to take a new stake…':!v.started?(v.owner===v.me?'Press Start game when everyone is here.':'Waiting for '+person(v.owner).n+' to start the game…'):'The next hand starts in a moment…';
   else if(v.stage==='done')text=(v.wins||[]).map(w=>`${person(w.id).n} wins ${money(w.amount)}${w.hand?' · '+w.hand:''}`).join('\n');
   else if(v.running)text='All in!';
   set(banner,text);banner.style.whiteSpace='pre-line';banner.classList.toggle('quiet',v.stage!=='done');
@@ -4409,6 +4427,7 @@ function controls(){
   if(!live())asking=false;
   $('pask').hidden=!asking;
   $('psit').hidden=!!m||asking;$('psit').disabled=v.seats.length>=v.max;set($('psit'),v.seats.length>=v.max?'The table is full':'Sit down with '+money(v.money));
+  {const may=!!m&&(v.owner===v.me||window.account?.host||(window.account?.can||[]).includes('manage'));$('pstart').hidden=!(may&&!v.started&&v.stage==='waiting'&&v.seats.length>=2)}
   $('prebuy').hidden=!v.rebuy;
   $('pstay').hidden=!v.leaving;
   const owed=mine?v.high-m.bet:0;
@@ -4443,6 +4462,7 @@ $('pfold').onclick=()=>move('fold');
 $('pcall').onclick=()=>{const m=me();move(view.high<=m.bet?'check':view.high-m.bet>=m.stack?'allin':'call')};
 $('pbet').onclick=()=>{setAmount(+$('pnum').value);const {max}=raiseRange();amount>=max?move('allin'):move('raise',amount)};
 $('psit').onclick=()=>send({do:'sit'});
+$('pstart').onclick=()=>send({do:'start'});
 $('prebuy').onclick=()=>send({do:'rebuy'});
 $('pstay').onclick=()=>send({do:'stay'});
 $('pquitnow').onclick=async()=>{asking=false;if(await send({do:'leave',fold:true}))close()};
