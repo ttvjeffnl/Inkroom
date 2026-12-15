@@ -2984,7 +2984,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='36dd0032e3'; // replaced when the page is built
+const BUILD='a751376ef1'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11830,7 +11830,7 @@ window.xpTest={levelUp:(a,b)=>{queue.push({from:a,to:b});runQueue()}};
 window.faceOf=(m,size)=>{
   const f=el('span',null,'face');f.style.width=f.style.height=size+'px';f.style.fontSize=Math.round(size*.45)+'px';
   if(!m){return f}
-  f.style.background=m.col||'#888';f.textContent=(String(m.n||'?').trim()[0]||'?').toUpperCase();
+  f.style.backgroundColor=m.col||'#888';f.style.backgroundSize='cover';f.style.backgroundPosition='center';f.style.backgroundRepeat='no-repeat';f.textContent=(String(m.n||'?').trim()[0]||'?').toUpperCase();
   if(m.av){
     const u=window.avatarNow(m.id,m.av);
     const set=url=>{if(url){f.style.backgroundImage=`url(${url})`;f.textContent=''}};
