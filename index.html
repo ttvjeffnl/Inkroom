@@ -74,7 +74,7 @@ h1{margin:0 0 4px;font-size:30px}
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
-    <label class="btn">Add pictures<input id="file" type="file" accept="image/png,image/jpeg,image/gif" multiple hidden></label>
+    <label class="btn">Add pictures<input id="file" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif" multiple hidden></label>
     <label id="keeplabel" hidden>Keep new ones <select id="keepfor"><option value="all">for every game</option><option value="once">for one game only</option></select></label>
     <label id="nsfwlabel" hidden><input type="checkbox" id="asnsfw"> Mark new ones NSFW</label>
     <label>Pieces <select id="count"><option>24</option><option selected>48</option><option>96</option><option>150</option><option>300</option><option>500</option><option>1000</option></select></label>
@@ -1455,6 +1455,10 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .roster .sect{color:var(--dim);font-size:13px;margin-top:6px;cursor:pointer;background:none;border:0;padding:2px 0;color:var(--dim)}
 .roster .opts{display:grid;gap:4px;margin:6px 0 4px 20px;font-size:13px;padding:8px;border:1px solid #47554f;border-radius:8px}
 .roster .opts label{display:flex;gap:6px;align-items:center;white-space:normal}
+.roster .opts .seehead,#roleedit .seehead{display:block;margin-top:6px;font-size:12px;opacity:.8}
+.roster .opts .banrow{display:flex;gap:6px}
+#roleedit{display:grid;gap:3px;margin:6px 0;max-height:320px;overflow:auto}
+#roleedit label{display:flex;gap:6px;align-items:center}
 #hostbox summary,#mebox summary{cursor:pointer;margin-top:10px;font-weight:600;font-size:14px}
 #hostbox label,#mebox label{display:flex;gap:6px;align-items:center;font-size:13px;margin:8px 0}
 #hostbox input[type=password],#mebox input[type=password],#hostbox select,#mebox select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:6px;padding:4px 8px}
@@ -1546,6 +1550,15 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
           <summary>Host settings</summary>
           <label><input id="approve" type="checkbox"> Ask me before someone new gets in</label>
           <label>New people start as <select id="freshrole"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
+          <details id="roledetails">
+            <summary>What each role may do</summary>
+            <p><small>New people get the role above. Take away what they should not see: someone who can only see the chat sees nothing else.</small></p>
+            <label>Role <select id="rolepick"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
+            <div id="roleedit"></div>
+            <label><input id="roleapply" type="checkbox"> Also change the people who have this role now</label>
+            <button type="button" id="rolesave">Save this role</button>
+            <p id="rolemsg" role="status"></p>
+          </details>
           <form id="pwform">
             <label><input id="newpass" type="password" placeholder="New password (16 characters or more)" autocomplete="new-password"></label>
             <label><input id="newpass2" type="password" placeholder="The new password again" autocomplete="new-password"></label>
@@ -1664,7 +1677,7 @@ async function upload(rec,row){
 async function addFiles(files){
   $('msg').textContent='';
   for(const [f,row] of files.map(f=>[f,uploadRow(f.name)])){
-    if(!/^image\/(png|jpeg|gif)$/.test(f.type)){row.fail('Not added: only PNG, JPG or GIF pictures work.');continue}
+    if(!/^image\/(png|jpeg|gif|webp|avif)$/.test(f.type)){row.fail('Not added: only PNG, JPG, WebP, AVIF or GIF pictures work.');continue}
     if(f.type==='image/gif'&&f.size>11.5*1048576){row.fail('Not added: a GIF can be at most 11 MB.');continue}
     const url=URL.createObjectURL(f);
     try{
@@ -2784,7 +2797,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='0de09fa734'; // replaced when the page is built
+const BUILD='ffb702f983'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -3007,7 +3020,7 @@ const seen={e:'',d:0,p:0,c:0,m:0},stored={}; // encrypted copies, updated with o
 
 /* people and what they may do */
 window.account={id:'',can:[],host:false};
-window.folk=new Map();window.settings=null;
+window.folk=new Map();window.settings=null;window.roles={};
 // the same person after a reload, unlike `me`, which names this one visit
 window.uid=()=>window.account.id||me;
 window.may=p=>window.account.host||window.account.can.includes(p);
@@ -3046,7 +3059,7 @@ async function takeIn(m){
     if(m.members){
       const next=new Map();
       for(const x of m.members)next.set(x.id,{...x,...await profile(x.profile)});
-      window.folk=next;window.account=m.you;window.settings=m.settings||null;
+      window.folk=next;window.account=m.you;window.settings=m.settings||null;if(m.roles)window.roles=m.roles;
       dispatchEvent(new Event('jig:people'));
     }
     if(m.keys){
@@ -3218,7 +3231,8 @@ async function comeIn(colour){
     Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
     window.net={
       mark:(pic,file,on,table)=>api('POST','/nsfw',JSON.stringify({pic,file,on,table})),
-      member:(id,act,can)=>api('POST','/member',JSON.stringify({id,do:act,can})),
+      member:(id,act,can,hours)=>api('POST','/member',JSON.stringify({id,do:act,can,hours})),
+      roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
       settings:(open,fresh)=>api('POST','/settings',JSON.stringify({open,fresh})),
       password:changePassword,
       reset:id=>api('POST','/account',JSON.stringify({do:'reset',id})),
@@ -10957,28 +10971,44 @@ function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.te
 /* the player list: the same one on the main menu and in the window on the boards */
 const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['manage','Let people in, remove them, set what they may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
+const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave']];
+const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
+const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
+const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage');
 const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';
-  for(const [r,c] of Object.entries(ROLES))if(c.length===m.can.length&&c.every(p=>m.can.includes(p)))return r[0].toUpperCase()+r.slice(1);return'Custom'};
+  const mine=core(m.can);
+  for(const [r,c0] of Object.entries(rolesNow())){const c=core(c0);if(c.length===mine.length&&c.every(p=>mine.includes(p)))return r[0].toUpperCase()+r.slice(1)}return'Custom'};
 const mayManage=m=>window.may('manage')&&!m.host&&m.id!==window.account.id&&(window.account.host||!m.can.includes('manage'));
-const unfolded=new Set();let removing='',forgetting='';
+const unfolded=new Set();let removing='',forgetting='',banning='';const banPick=new Map();
+const banLengths=[['1','Ban for 1 hour'],['24','Ban for 1 day'],['168','Ban for 1 week'],['720','Ban for 30 days'],['0','Ban for good']];
+const allKeys=()=>ALLP.map(x=>x[0]).concat(['manage']);
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<90?m+' minutes ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
+const banNote=m=>!m.banned?'':m.until?'banned until '+new Date(m.until).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'banned for good';
 const failed=()=>toast('That did not work. Try again.');
-const act=(id,what,can)=>window.net.member(id,what,can).catch(failed);
+const act=(id,what,can,hours)=>window.net.member(id,what,can,hours).catch(failed);
 function dotted(col){const d=el('span',null,'dot');d.style.background=col;return d}
 function smallButton(label,fn,cls){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b}
 function options(m,redraw){
   const box=el('div',null,'opts'),pick=el('label','Role '),sel=el('select');
   for(const [v,t] of [['friend','Friend'],['guest','Guest'],['watcher','Watcher'],['custom','Custom']])sel.add(new Option(t,v));
-  sel.value=Object.keys(ROLES).find(r=>r===roleOf(m).toLowerCase())||'custom';
-  sel.onchange=()=>{if(ROLES[sel.value])act(m.id,'can',ROLES[sel.value].concat(m.can.filter(x=>x==='nsfw')))};pick.append(sel);box.append(pick);
-  for(const [p,label] of PERMS){
+  sel.value=Object.keys(rolesNow()).find(r=>r===roleOf(m).toLowerCase())||'custom';
+  sel.onchange=()=>{if(rolesNow()[sel.value])act(m.id,'can',core(rolesNow()[sel.value]).concat(m.can.filter(x=>x==='nsfw')))};pick.append(sel);box.append(pick);
+  if(m.joined)box.append(el('small','Joined '+ago(m.joined)));
+  for(const [p,label] of PERMS.concat([['','Can see and open:']],SEEP)){
+    if(!p){box.append(el('strong',label,'seehead'));continue}
     if((p==='manage'||p==='nsfw')&&!window.account.host)continue;
     const l=el('label'),c=el('input');c.type='checkbox';c.checked=m.can.includes(p);c.dataset.perm=p;
-    c.onchange=()=>act(m.id,'can',PERMS.map(x=>x[0]).filter(x=>x===p?c.checked:m.can.includes(x)));
+    c.onchange=()=>act(m.id,'can',allKeys().filter(x=>x===p?c.checked:m.can.includes(x)));
     l.append(c,document.createTextNode(label));box.append(l);
   }
   const kick=smallButton(removing===m.id?'Click again to remove':'Remove from the server',()=>{
     if(removing===m.id){removing='';act(m.id,'remove')}else{removing=m.id;setTimeout(()=>{if(removing===m.id){removing='';redraw()}},4000);redraw()}});
   kick.dataset.kick=m.id;box.append(kick);
+  const ban=el('div',null,'banrow'),len=el('select');len.dataset.banlen=m.id;
+  for(const [h,t] of banLengths)len.add(new Option(t,h));len.value=banPick.get(m.id)||'24';len.onchange=()=>banPick.set(m.id,len.value);
+  const go=smallButton(banning===m.id?'Click again to ban':'Ban',()=>{
+    if(banning===m.id){banning='';act(m.id,'ban',undefined,Number(len.value))}else{banning=m.id;setTimeout(()=>{if(banning===m.id){banning='';redraw()}},4000);redraw()}});
+  go.dataset.ban=m.id;ban.append(len,go);box.append(ban);
   if(window.account.host){
     const forgot=smallButton(forgetting===m.id?'Click again: their next password becomes the new one':'Forgot their password',()=>{
       if(forgetting===m.id){forgetting='';window.net.reset(m.id).then(()=>toast(m.n+' can now sign in with a new password'),x=>toast(x.message||'That did not work.'));redraw()}
@@ -10991,7 +11021,7 @@ const drawn=new WeakMap();
 function roster(ul,list){
   const online=new Set([...list.values()].map(p=>p.member));
   const all=[...window.folk.values()],waiting=all.filter(m=>m.status==='waiting'),away=all.filter(m=>m.status==='in'&&!online.has(m.id)),gone=all.filter(m=>m.status==='removed');
-  const key=JSON.stringify([[...list],all,window.account,[...unfolded],removing,forgetting]);if(drawn.get(ul)===key)return;
+  const key=JSON.stringify([[...list],all,window.account,[...unfolded],removing,forgetting,banning]);if(drawn.get(ul)===key)return;
   if(ul.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return; // a menu is open
   drawn.set(ul,key);
   const redraw=()=>{drawn.delete(ul);roster(ul,people())};
@@ -11007,7 +11037,7 @@ function roster(ul,list){
   const rows=[];
   for(const m of waiting)if(window.may('manage')){
     const yes=smallButton('Let in',()=>act(m.id,'let'),'primary'),no=smallButton('No',()=>act(m.id,'remove'));
-    yes.dataset.let=m.id;rows.push(row(m.id,m.col,m.n,null,'wants to get in',[yes,no]));
+    yes.dataset.let=m.id;rows.push(row(m.id,m.col,m.n,null,'wants to get in'+(m.joined?' · asked '+ago(m.joined):''),[yes,no]));
   }
   for(const p of list.values())rows.push(row(p.member,p.col,p.n+(p.you?' (you)':''),window.folk.get(p.member),doing(p.w)));
   const section=(id,title,items,make)=>{
@@ -11015,7 +11045,7 @@ function roster(ul,list){
     if(unfolded.has(id))rows.push(...items.map(make));
   };
   section('away','Not here',away,m=>row(m.id,m.col,m.n,m,''));
-  if(window.may('manage'))section('gone','Removed',gone,m=>row(m.id,m.col,m.n,null,'',[smallButton('Let back in',()=>act(m.id,'restore'))]));
+  if(window.may('manage'))section('gone','Removed and banned',gone,m=>row(m.id,m.col,m.n,null,banNote(m),[smallButton(m.banned?'Lift the ban':'Let back in',()=>act(m.id,'restore'))]));
   ul.replaceChildren(...rows);
 }
 window.playerList=ul=>{if(started)roster(ul,people())};
@@ -11037,7 +11067,24 @@ function hostSettings(){
   if(!host||!window.settings)return;
   if(document.activeElement!==$('approve'))$('approve').checked=!window.settings.open;
   if(document.activeElement!==$('freshrole'))$('freshrole').value=window.settings.fresh;
+  roleEditor();
 }
+function roleEditor(){
+  const box=$('roleedit'),name=$('rolepick').value,key=name+JSON.stringify(rolesNow()[name]);
+  if(box.dataset.key===key||box.contains(document.activeElement)&&box.dataset.name===name)return;
+  box.dataset.key=key;box.dataset.name=name;
+  const have=rolesNow()[name]||[],checks=[];
+  const add=(p,label)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=have.includes(p);c.dataset.rolep=p;checks.push(l);l.append(c,document.createTextNode(label))};
+  for(const [p,label] of PERMS)if(p!=='manage')add(p,label);
+  checks.push(el('strong','Can see and open:','seehead'));
+  for(const [p,label] of SEEP)add(p,label);
+  box.replaceChildren(...checks);
+}
+$('rolepick').onchange=()=>{$('roleedit').dataset.key='';roleEditor()};
+$('rolesave').onclick=()=>{
+  const can=[...$('roleedit').querySelectorAll('input[data-rolep]')].filter(c=>c.checked).map(c=>c.dataset.rolep);
+  window.net.roles($('rolepick').value,can,$('roleapply').checked).then(()=>{$('rolemsg').textContent='Saved. '+($('roleapply').checked?'People with this role changed too.':'New people get this from now on.')},failed);
+};
 $('approve').onchange=()=>window.net.settings(!$('approve').checked).catch(failed);
 $('freshrole').onchange=()=>window.net.settings(undefined,$('freshrole').value).catch(failed);
 $('pwform').onsubmit=async e=>{
@@ -11075,6 +11122,11 @@ $('emptybin').onclick=async()=>{
 function mayUse(){
   $('file').closest('label').hidden=!window.may('images');
   for(const id of ['together']){$(id).disabled=!window.may('games');$(id).title=window.may('games')?'':'The host has turned this off for you'}
+  const seen=g=>window.may('see_'+(g==='puzzle'?'jigsaw':g));
+  for(const g of Object.keys(PANEL)){const c=$('card-'+g);if(c){c.hidden=!seen(g);if(!seen(g)&&opened===g)show(g)}}
+  for(const h of $('cards').querySelectorAll('h2')){let any=false;for(let n=h.nextElementSibling;n&&n.tagName!=='H2';n=n.nextElementSibling)if(!n.hidden)any=true;h.hidden=!any}
+  $('chat').hidden=!window.may('see_chat');
+  $('goingon').hidden=![...$('cards').querySelectorAll('button')].some(b=>!b.hidden);
   $('chattext').disabled=!window.may('chat');$('chattext').placeholder=window.may('chat')?'Say something':'The host has turned chat off for you';
 }
 let closing=0;
@@ -11085,8 +11137,8 @@ async function abandon(){
 function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
-  if(table){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
+  if(table&&window.may('see_jigsaw')){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
+  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
