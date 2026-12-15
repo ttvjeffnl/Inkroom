@@ -1707,24 +1707,23 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 @keyframes xpslide{to{background-position:28px 0}}@keyframes xpshine{to{transform:translateX(100%)}}@keyframes xprain{to{background-position:200% 0}}
 #xpplus{position:absolute;right:62px;bottom:46px;font-weight:900;font-size:18px;color:#fff3b0;text-shadow:0 2px 6px #000;opacity:0;pointer-events:none}
 #xpplus.go{animation:xpup 1.6s ease-out}@keyframes xpup{0%{opacity:0;transform:translateY(10px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
-#lvup{position:fixed;inset:0;z-index:100002;display:grid;place-items:center;background:radial-gradient(circle,#000a,#000d);cursor:pointer;overflow:hidden;--a:#19b5a0;--b:#7ff0d8;--c:#0b6a5d;animation:lvfade .35s ease-out}
+#lvup{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(560px,96vw);height:250px;z-index:99991;display:grid;place-items:center;pointer-events:none;overflow:visible;--a:#19b5a0;--b:#7ff0d8;--c:#0b6a5d;animation:lvfade .35s ease-out}
 #lvup[hidden]{display:none}#lvup.bye{animation:lvbye .5s ease-in forwards}
-@keyframes lvfade{from{opacity:0}}@keyframes lvbye{to{opacity:0;transform:scale(1.08)}}
+@keyframes lvfade{from{opacity:0;transform:translateX(-50%) translateY(16px)}}@keyframes lvbye{to{opacity:0;transform:translateX(-50%) translateY(-10px)}}
 #lvfx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.lvcard{position:relative;display:grid;justify-items:center;gap:14px;text-align:center}
-.lvrays{position:absolute;width:560px;height:560px;left:50%;top:50%;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffffff30 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 68%);mask:radial-gradient(circle,#000 0,#0000 68%);animation:lvspin 12s linear infinite,lvpop .8s ease-out both}
+.lvcard{position:relative;display:grid;justify-items:center;gap:12px;text-align:center;pointer-events:none}
+.lvrays{position:absolute;width:300px;height:300px;left:50%;top:50%;margin:-170px 0 0 -150px;border-radius:50%;background:repeating-conic-gradient(from 0deg,#ffffff30 0 6deg,#0000 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 68%);mask:radial-gradient(circle,#000 0,#0000 68%);animation:lvspin 12s linear infinite,lvpop .8s ease-out both}
 @keyframes lvspin{to{transform:rotate(360deg)}}@keyframes lvpop{from{opacity:0;scale:.2}}
-.lvtitle{position:relative;font-size:clamp(28px,6vw,54px);font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 18px var(--b),0 0 42px var(--a),0 4px 0 #0008;animation:lvtitle .9s cubic-bezier(.2,1.6,.3,1) both}
-@keyframes lvtitle{from{opacity:0;transform:translateY(-40px) scale(.4);letter-spacing:.5em}}
-.lvstage{position:relative;width:200px;height:200px;display:grid;place-items:center}
-.lvstage .lvb{position:absolute;width:176px;height:176px;--fs:76px}
+.lvtitle{position:relative;font-size:clamp(18px,3.4vw,26px);font-weight:900;letter-spacing:.12em;color:#fff;text-shadow:0 0 12px var(--b),0 0 26px var(--a),0 3px 0 #0008;animation:lvtitle .9s cubic-bezier(.2,1.6,.3,1) both}
+@keyframes lvtitle{from{opacity:0;transform:translateY(-24px) scale(.4);letter-spacing:.5em}}
+.lvstage{position:relative;width:110px;height:110px;display:grid;place-items:center}
+.lvstage .lvb{position:absolute;width:96px;height:96px;--fs:42px}
 .lvstage .lvold{animation:lvold 2.2s ease-in both}.lvstage .lvnew{animation:lvnew 2.2s cubic-bezier(.2,1.5,.3,1) both}
-@keyframes lvold{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1)}58%{opacity:1;transform:scale(1) rotateY(0)}78%{opacity:0;transform:scale(.4) rotateY(90deg);filter:blur(5px) brightness(2)}100%{opacity:0}}
-@keyframes lvnew{0%,62%{opacity:0;transform:scale(.2) rotateY(-90deg);filter:brightness(4)}80%{opacity:1;transform:scale(1.28) rotateY(0);filter:brightness(1.9)}92%{transform:scale(.94);filter:brightness(1)}100%{opacity:1;transform:scale(1)}}
-.lvring{position:absolute;inset:0;border-radius:50%;border:4px solid var(--b);opacity:0;animation:lvring 1.1s ease-out 1.55s both}.lvring+.lvring{animation-delay:1.75s;border-color:#fff}
-@keyframes lvring{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(3.2)}}
-.lvsub{position:relative;font-size:18px;color:#ffeab3;text-shadow:0 2px 6px #000;animation:lvtitle .9s ease-out 1.9s both}
-.lvsub small{display:block;font-size:13px;color:#cfe;opacity:.85;margin-top:4px}
+@keyframes lvold{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:scale(1)}58%{opacity:1;transform:scale(1) rotateY(0)}78%{opacity:0;transform:scale(.4) rotateY(90deg);filter:blur(4px) brightness(2)}100%{opacity:0}}
+@keyframes lvnew{0%,62%{opacity:0;transform:scale(.2) rotateY(-90deg);filter:brightness(4)}80%{opacity:1;transform:scale(1.25) rotateY(0);filter:brightness(1.9)}92%{transform:scale(.94);filter:brightness(1)}100%{opacity:1;transform:scale(1)}}
+.lvring{position:absolute;inset:0;border-radius:50%;border:3px solid var(--b);opacity:0;animation:lvring 1.1s ease-out 1.55s both}.lvring+.lvring{animation-delay:1.75s;border-color:#fff}
+@keyframes lvring{0%{opacity:.9;transform:scale(.5)}100%{opacity:0;transform:scale(2.6)}}
+.lvsub{position:relative;font-size:14px;color:#ffeab3;text-shadow:0 2px 6px #000;animation:lvtitle .9s ease-out 1.9s both}
 @media (prefers-reduced-motion:reduce){.lvrays,#xpbar .xpfill,.lvring{animation:none!important}}
 #prof{position:fixed;inset:0;z-index:100000;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
 #prof[hidden]{display:none}
@@ -2985,7 +2984,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='556034960b'; // replaced when the page is built
+const BUILD='34f0248a21'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11804,26 +11803,27 @@ function runQueue(){
   showing=true;const box=$('lvup');paint(box,to);
   const oldB=box.querySelector('.lvold'),newB=box.querySelector('.lvnew');
   badge(from,oldB);badge(to,newB);oldB.classList.add('lvb');newB.classList.add('lvb');
-  box.querySelector('.lvsub').replaceChildren(document.createTextNode(to-from>1?`Level ${from} → ${to}`:`You reached level ${to}`),Object.assign(el('small','Click anywhere to carry on'),{}));
+  box.querySelector('.lvsub').replaceChildren(document.createTextNode(to-from>1?`Level ${from} → ${to}`:`You reached level ${to}`));
+  {const bar=$('xpbar');bar.hidden=false;bar.classList.remove('off');clearTimeout(hideTimer)}
   box.classList.remove('bye');box.hidden=false;
   for(const n of box.querySelectorAll('.lvold,.lvnew,.lvring,.lvtitle,.lvsub,.lvrays')){n.style.animation='none';void n.offsetWidth;n.style.animation=''}
   confetti(box);
   let done=false;const close=()=>{if(done)return;done=true;box.classList.add('bye');stopFx();setTimeout(()=>{box.hidden=true;showing=false;wake(true);runQueue()},480)};
-  box.onclick=close;setTimeout(close,reduce?3500:6500);
+  setTimeout(close,reduce?3500:5200);
 }
 let raf=0;
 function stopFx(){cancelAnimationFrame(raf)}
 function confetti(box){
-  const cv=$('lvfx'),dpr=Math.min(2,devicePixelRatio||1),W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,g=cv.getContext('2d');
+  const cv=$('lvfx'),dpr=Math.min(2,devicePixelRatio||1),bw=box.getBoundingClientRect(),W=cv.width=Math.round(bw.width*dpr),H=cv.height=Math.round(bw.height*dpr),g=cv.getContext('2d');
   if(reduce){g.clearRect(0,0,W,H);return}
   const cs=getComputedStyle(box),cols=[cs.getPropertyValue('--a'),cs.getPropertyValue('--b'),'#fff','#ffd86b'];
   const P=[];const cx=W/2,cy=H/2;
-  const burst=(n,t0)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(4+Math.random()*13)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4*dpr,r:(3+Math.random()*5)*dpr,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,t:t0,sq:Math.random()<.6})}};
-  burst(90,0);let t=0,bursted=false;
+  const burst=(n,t0)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(4+Math.random()*13)*dpr;P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-2.5*dpr,r:(2+Math.random()*3.5)*dpr,c:cols[i%cols.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,t:t0,sq:Math.random()<.6})}};
+  burst(60,0);let t=0,bursted=false;
   const step=()=>{
-    t++;if(t===95&&!bursted){bursted=true;burst(160,95)}
+    t++;if(t===95&&!bursted){bursted=true;burst(90,95)}
     g.clearRect(0,0,W,H);
-    for(const p of P){if(t<p.t)continue;p.x+=p.vx;p.y+=p.vy;p.vy+=.28*dpr;p.vx*=.992;p.rot+=p.vr;
+    for(const p of P){if(t<p.t)continue;p.x+=p.vx;p.y+=p.vy;p.vy+=.2*dpr;p.vx*=.992;p.rot+=p.vr;
       g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.globalAlpha=Math.max(0,1-(t-p.t)/200);g.fillStyle=p.c;
       if(p.sq)g.fillRect(-p.r,-p.r/2,p.r*2,p.r);else{g.beginPath();g.arc(0,0,p.r/1.6,0,6.283);g.fill()}g.restore()}
     raf=requestAnimationFrame(step);
