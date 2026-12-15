@@ -23,7 +23,11 @@ h1{margin:0 0 4px;font-size:30px}
 #home p{color:var(--dim);margin:0 0 20px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 #live{margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--accent);border-radius:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:20px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:10px}
+.pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:14px}.pager[hidden]{display:none}
+.pager button{padding:5px 11px;min-width:38px}.pager button[aria-current=page]{background:var(--accent);color:#1b1405;border-color:var(--accent);font-weight:800}
+.pager .count{color:var(--dim);font-size:13px;margin:0 8px}.pager label{font-size:13px;color:var(--dim)}
+.pager select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:4px 6px}
 .card{position:relative;background:var(--panel);border-radius:12px;overflow:hidden;border:2px solid transparent}
 .card.sel{border-color:var(--accent)}
 .card>button{display:block;width:100%;padding:0;border:0;border-radius:0;text-align:left}
@@ -66,7 +70,7 @@ h1{margin:0 0 4px;font-size:30px}
 </main>
 <main id="home" hidden>
   <h1>Inkroom</h1>
-  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
+  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
@@ -809,6 +813,147 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
     <div class="btns"><button id="wrhprev" type="button">Back</button><span id="wrhpage"></span><button id="wrhnext" type="button" class="primary">Next</button><button id="wrhx" type="button">Close</button></div></div></div>
 </section>
 <style>
+#mosaic_game{padding:8px 10px 70px;box-sizing:border-box}
+#pmbar{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px;max-width:2400px;margin:0 auto}
+#pmbar .gap{flex:1}#pmbar .info{color:#c9b79a}
+#pmtable{--c:30px;--me:34px;--ring:520px;position:relative;margin:8px auto 0;max-width:2400px;padding:14px;border-radius:26px;display:grid;gap:14px;
+  grid-template-columns:auto auto auto;grid-template-areas:"left mid right";justify-content:space-evenly;align-items:center;
+  background:radial-gradient(ellipse at 50% 45%,#1f4a63,#132f45 55%,#0a1a2a);border:10px solid #6b4423;
+  box-shadow:inset 0 0 0 2px #e3bd73,inset 0 0 70px #000a,0 0 0 2px #2b1808,0 18px 50px #000b}
+#pmtable:not(.stacked){min-height:calc(100vh - 140px);align-content:center}
+#pmtable::before{content:"";position:absolute;inset:6px;border-radius:14px;pointer-events:none;border:2px solid #e3bd7344;box-shadow:inset 0 0 0 5px #0000,inset 0 0 0 6px #e3bd7322}
+#pmleft,#pmright{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;position:relative}
+#pmleft{grid-area:left}#pmright{grid-area:right}#pmmid{grid-area:mid;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+#pmtable.stacked{grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "mid" "right";padding:8px 4px;border-width:6px}
+#pmtable.stacked #pmleft{flex-direction:row;flex-wrap:wrap;gap:8px}
+#pmtable:not(.stacked) #pmleft:empty,#pmtable:not(.stacked) #pmright:empty{display:none}
+
+/* a player's board */
+.pmboard{--t:var(--c);position:relative;padding:calc(var(--t)*.3);border-radius:calc(var(--t)*.45);color:#3a2b1a;
+  background:radial-gradient(circle at 20% 15%,#fffaf0,#efe1c2 55%,#dcc595);border:calc(var(--t)*.14) solid #1c5577;
+  box-shadow:0 0 0 2px #d9ae5e,0 10px 26px #000a,inset 0 0 22px #a9833f55;transition:box-shadow .3s}
+.pmboard.mine{--t:var(--me)}
+.pmboard.act{box-shadow:0 0 0 4px #ffd25a,0 0 34px #ffb02e,inset 0 0 22px #a9833f55}
+.pmhead{display:flex;align-items:center;gap:calc(var(--t)*.2);margin-bottom:calc(var(--t)*.2);font-weight:800;font-size:max(11px,calc(var(--t)*.42));min-width:0}
+.pmhead .av{width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;color:#14100c;font-weight:900;flex:none;box-shadow:inset 0 -3px 0 #0003}
+.pmhead .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pmhead .tag{font-size:.72em;color:#8a6a34;white-space:nowrap}
+.pmscore{min-width:2.3em;text-align:center;padding:.1em .45em;border-radius:999px;background:linear-gradient(#26688e,#133f5b);color:#ffe7a8;border:2px solid #d9ae5e;font-size:1.12em;font-weight:900}
+.pmscore.bump{animation:pmbump .5s}
+.pmbody{display:flex;align-items:flex-start;gap:calc(var(--t)*.14)}
+.pmlines,.pmarrows,.pmwall{display:flex;flex-direction:column;gap:calc(var(--t)*.09)}
+.pmline{display:flex;gap:calc(var(--t)*.09);justify-content:flex-end;padding:0;border:0;background:none;font:inherit;border-radius:calc(var(--t)*.18);height:var(--t);position:relative;cursor:default}
+.pmline:disabled{opacity:1}
+.pmslot{width:var(--t);height:var(--t);border-radius:14%;flex:none;position:relative}
+.pmline .pmslot{background:#b7975f26;box-shadow:inset 0 2px 5px #7b5a2455,inset 0 0 0 1px #9b7a3f66}
+.pmslot.no{visibility:hidden}
+.pmarrows span{width:calc(var(--t)*.4);height:var(--t);display:grid;place-items:center;color:#1c5577;font-size:calc(var(--t)*.5);font-weight:900}
+.pmrow{display:flex;gap:calc(var(--t)*.09)}
+.pmcell{width:var(--t);height:var(--t);border-radius:14%;position:relative;padding:0;border:0;background:#0000;flex:none;cursor:default}
+.pmcell:disabled{opacity:1}
+.pmcell.ghost .pt{opacity:.24;box-shadow:inset 0 0 0 1px #0004;filter:saturate(.7)}
+.pmcell.blank{background:linear-gradient(150deg,#cfc9bd,#aaa397);box-shadow:inset 0 2px 5px #0005}
+.pmfloor{display:flex;gap:calc(var(--t)*.09);margin-top:calc(var(--t)*.28);padding:calc(var(--t)*.12);border:0;font:inherit;background:linear-gradient(#1f6086,#164a69);border-radius:calc(var(--t)*.22);position:relative;cursor:default;width:100%;justify-content:center}
+.pmfloor:disabled{opacity:1}
+.pmfloor .pmslot{background:#fff5da;box-shadow:inset 0 2px 5px #7b5a2455}
+.pmfloor .pmslot i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;color:#9a7232;font-size:calc(var(--t)*.34)}
+.pmfloor .pmslot .pt{position:absolute;inset:0}
+/* what may be chosen */
+.pmline.can,.pmfloor.can{cursor:pointer;animation:pmglow .8s ease-in-out infinite alternate}
+.pmline.can:hover,.pmfloor.can:hover{filter:brightness(1.18)}
+.pmline .hint{position:absolute;left:2px;z-index:1;top:50%;transform:translateY(-50%);font-size:max(10px,calc(var(--t)*.34));font-weight:900;background:#14100cdd;color:#fff;border-radius:999px;padding:1px 6px;white-space:nowrap;pointer-events:none}
+.pmfloor .hint{position:absolute;left:50%;top:-.9em;transform:translateX(-50%);font-size:max(10px,calc(var(--t)*.34));font-weight:900;background:#8d1f2c;color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pmslot.preview .pt{opacity:.45}
+.pmcell.can{cursor:pointer;box-shadow:0 0 0 3px #16c25f,0 0 14px #16c25f;animation:pmlift .6s ease-in-out infinite alternate}
+
+/* the tiles */
+.pt{display:block;width:100%;height:100%;border-radius:14%;background-size:100% 100%;box-shadow:0 2px 0 #0007,0 3px 6px #0006,inset 0 1px 1px #fff8;padding:0;border:0;flex:none}
+.pt.pmfirst{background:radial-gradient(circle at 35% 30%,#fff,#d8d3c6);display:grid;place-items:center;color:#1c4f7a;font-weight:900;font-style:normal;font-size:calc(var(--ft,var(--t))*.56)}
+
+/* the middle of the table */
+#pmbanner{font-weight:900;font-size:clamp(14px,1.3vw,22px);text-align:center;color:#fff3d4;text-shadow:0 2px 4px #000c;min-height:1.4em;max-width:var(--ring)}
+#pmring{--ft:calc(var(--ring)*.072);width:var(--ring);height:var(--ring);position:relative;flex:none;border-radius:50%;
+  background:radial-gradient(circle,#0000 62%,#e3bd7318 63%,#0000 64%,#0000 69%,#e3bd7310 70%,#0000 71%)}
+.pmplate{position:absolute;border-radius:50%;display:grid;grid-template-columns:repeat(2,var(--ft));grid-auto-rows:var(--ft);gap:calc(var(--ft)*.14);place-content:center;
+  background:radial-gradient(circle,#f8f1e0 0 34%,#1d5f86 35% 38%,#f8f1e0 39% 55%,#0000 56%),
+    repeating-conic-gradient(from 4deg,#1d5f86 0 9deg,#f4ead2 9deg 18deg);
+  box-shadow:0 0 0 calc(var(--ring)*.007) #b8612a,0 0 0 calc(var(--ring)*.011) #7d3d14,0 10px 22px #000b,inset 0 0 14px #0006;transition:filter .3s}
+.pmplate.none{filter:brightness(.5) saturate(.6)}
+#pmcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54%;height:54%;border-radius:50%;display:flex;flex-wrap:wrap;gap:calc(var(--ft)*.16);align-content:center;justify-content:center;
+  padding:2%;box-sizing:border-box;background:radial-gradient(circle,#ffe9b82e,#ffe9b80d 60%,#0000 72%)}
+#pmcenter .pt{width:var(--ft);height:var(--ft)}
+.pmgroup{display:contents}
+.pmpick{width:var(--ft);height:var(--ft);padding:0;border:0;background:none;border-radius:14%;cursor:default;transition:transform .15s}
+.pmpick:disabled{opacity:1}
+.pmpick.live{cursor:pointer}
+.pmpick.hot,.pmpick.sel{transform:translateY(calc(var(--ft)*-.14)) scale(1.1)}
+.pmpick.sel .pt{box-shadow:0 0 0 3px #7dffb0,0 0 16px #7dffb0}
+.pmpick.hot .pt{box-shadow:0 0 0 2px #ffd25a,0 6px 12px #000a}
+.pmcorner{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;color:#f1dfb4;pointer-events:none}
+#pmbag{left:0}#pmlid{right:0}
+.pmcorner svg{width:calc(var(--ring)*.1);height:calc(var(--ring)*.1)}
+#pmtime{width:min(320px,70%);height:4px;border-radius:2px;background:#0006;overflow:hidden}
+#pmtime i{display:block;height:100%;width:100%;background:#ffd25a}
+#pmmsg{margin:0;color:#ffd0c8;font-weight:700;text-align:center}#pmmsg:empty{display:none}
+#pmsetup,#pmend{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 20px;text-align:center;
+  background:#0c1c2cf2;border:2px solid #d9ae5e;border-radius:18px;box-shadow:0 14px 40px #000c;width:min(92%,380px);box-sizing:border-box}
+#pmsetup label,#pmend label{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px;text-align:left}
+#pmsetup[hidden],#pmend[hidden],#pmhelp[hidden],#pmtime[hidden]{display:none}
+.pmswitch{appearance:none;width:44px;height:24px;border-radius:999px;background:#5d554b;position:relative;cursor:pointer;margin:0;transition:background .2s;flex:none}
+.pmswitch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.pmswitch:checked{background:#e8952c}.pmswitch:checked::after{left:23px}
+#pmend table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}#pmend td,#pmend th{padding:3px 6px;text-align:right}#pmend td:first-child,#pmend th:first-child{text-align:left}
+#pmend tr.first{color:#ffd25a;font-weight:900}
+#pmlogbox{margin:10px auto 0;font-size:13px;color:#d9ccb5;max-width:2400px}#pmlog{list-style:none;margin:6px 0 0;padding:0;max-height:200px;overflow:auto}
+#pmfx{position:fixed;inset:0;pointer-events:none;z-index:13;overflow:hidden}
+#pmfx>*{position:fixed;margin:0}
+#pmfx .conf{width:9px;height:14px;border-radius:2px}
+#pmfx .float{font-weight:900;font-size:26px;color:#ffe28a;text-shadow:0 2px 3px #000,0 0 14px #000;white-space:nowrap}
+#pmfx .float.minus{color:#ff8f7f}
+.pmcell.linked .pt{animation:pmflash .7s ease-in-out}
+.pmfloor.lost{animation:pmshake .5s}
+#pmhelp{position:fixed;inset:0;z-index:14;background:#0a0402cc;display:flex;align-items:center;justify-content:center;padding:12px}
+#pmhelp .pmsheet{background:#12243a;border:2px solid #d9ae5e;border-radius:16px;padding:14px 18px;width:min(600px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+#pmhelp h3{margin:0;color:#ffdf9e}#pmhelpbody{overflow:auto;font-size:15px;line-height:1.5}#pmhelpbody p{margin:0 0 10px}
+#pmhelpbody .demo{display:flex;gap:5px;align-items:center;margin:0 0 10px;flex-wrap:wrap}#pmhelpbody .demo span{width:34px;height:34px}
+#pmhelp .btns{display:flex;gap:10px;justify-content:space-between;align-items:center}
+@keyframes pmglow{from{box-shadow:0 0 0 2px #16c25f88,0 0 4px #16c25f55}to{box-shadow:0 0 0 3px #16c25f,0 0 16px #16c25f}}
+@keyframes pmlift{to{transform:translateY(-4px)}}
+@keyframes pmbump{40%{transform:scale(1.5)}}
+@keyframes pmflash{40%{transform:scale(1.18);box-shadow:0 0 0 3px #fff,0 0 22px #ffd25a}}
+@keyframes pmshake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){#mosaic_game *{animation:none!important}}
+</style>
+<section id="mosaic_game" hidden>
+  <div id="pmbar"><button id="pmback" type="button">← Menu</button><strong>Palace Mosaic</strong><span class="info" id="pminfo"></span><span class="gap"></span><button id="pmhow" type="button">❓ How to play</button></div>
+  <div id="pmtable">
+    <div id="pmleft"></div>
+    <div id="pmmid">
+      <div id="pmbanner" role="status"></div>
+      <div id="pmtime" hidden><i></i></div>
+      <div id="pmring">
+        <div id="pmplates"></div>
+        <div id="pmcenter" aria-label="The middle of the table"></div>
+        <div class="pmcorner" id="pmbag"></div>
+        <div class="pmcorner" id="pmlid"></div>
+        <div id="pmsetup" hidden>
+          <strong id="pmseats"></strong>
+          <label><input type="checkbox" class="pmswitch" id="pmfree"> Free wall (the grey side): choose where in the row each tile goes</label>
+          <button id="pmstart" class="primary" type="button">Start the game</button>
+          <button id="pmsit" type="button">Sit down</button>
+        </div>
+        <div id="pmend" hidden></div>
+      </div>
+      <p id="pmmsg" role="alert"></p>
+    </div>
+    <div id="pmright"></div>
+  </div>
+  <details id="pmlogbox"><summary>What happened</summary><ul id="pmlog"></ul></details>
+  <div id="pmfx"></div>
+  <div id="pmhelp" hidden><div class="pmsheet" role="dialog" aria-modal="true" aria-labelledby="pmhelptitle"><h3 id="pmhelptitle"></h3><div id="pmhelpbody"></div>
+    <div class="btns"><button id="pmhprev" type="button">Back</button><span id="pmhpage"></span><button id="pmhnext" type="button" class="primary">Next</button><button id="pmhx" type="button">Close</button></div></div></div>
+</section>
+<style>
 #studio{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 #smenu,#sbar,#sopts{display:flex;align-items:center;padding:2px 8px;font-size:14px;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin}
 #smenu{height:34px;gap:6px}
@@ -1134,6 +1279,11 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
 <style>
 #home{max-width:1280px;padding:18px 18px 24px}
 #home h1{margin:0 0 14px}
+#viewbar{float:right;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--dim);margin-top:8px;cursor:pointer}
+html.wide #home{max-width:none;width:100%;box-sizing:border-box;padding:18px 28px 24px}
+html.wide #hub{grid-template-columns:minmax(0,1fr) 380px;gap:22px}
+@media(max-width:900px){html.wide #hub{grid-template-columns:minmax(0,1fr)}}
+html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #hub{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
 #hubmain{display:grid;gap:16px;min-width:0}
 #hubside{display:flex;flex-direction:column;gap:14px;position:sticky;top:12px;height:calc(100vh - 110px);min-height:520px}
@@ -1235,6 +1385,8 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
           <label><input type="checkbox" id="lrdlc"> Play with the expansion (DLC)</label>
           <label id="lrgoldrow">Golden die <select id="lrgold"><option value="dutch">Dutch: 1s and worms</option><option value="std">Standard</option></select></label>
         </div><div class="row" id="roastspot"></div></div>
+      <div class="box setup" id="mosaicpanel" hidden><h3>Palace Mosaic</h3><p id="mosaicinfo"></p>
+        <div class="row" id="mosaicsettings"><label><input type="checkbox" id="lpmfree"> Free wall (the grey side)</label></div><div class="row" id="mosaicspot"></div></div>
       <div class="box setup" id="pixelpanel" hidden><h3>Pixel wall</h3><p id="pixelinfo"></p><div class="row" id="pixelspot"></div></div>
       <div class="box setup" id="wallpanel" hidden><h3>Whiteboard</h3><p id="wallinfo"></p>
         <div class="row" id="wallsettings">
@@ -1406,9 +1558,44 @@ async function addFiles(files){
   }
   renderGrid();
 }
+/* the pictures come a page at a time: so many in a row, so many rows */
+const kept=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v||0}catch(e){return d}};
+let gpage=0,gseen=null,gshape=0,gcols=kept('jig:gcols',0),grows=kept('jig:grows',4)||4;
+const perRow=()=>gcols||Math.max(2,Math.min(8,Math.floor((($('grid').clientWidth||800)+14)/194)));
+const pagers=[0,1].map(i=>{const d=document.createElement('nav');d.className='pager';d.setAttribute('aria-label','Pages of pictures');$('grid')[i?'after':'before'](d);return d});
+function turnPage(to,below){gpage=to;renderGrid();if(below)pagers[0].scrollIntoView({block:'start'})}
+function drawPagers(pages){
+  pagers.forEach((nav,i)=>{
+    const out=[],button=(label,to,off)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=off;b.onclick=()=>turnPage(to,i===1);return b};
+    if(pages>1){
+      out.push(button('‹ Back',gpage-1,gpage===0));
+      let last=-1;
+      for(let p=0;p<pages;p++){
+        if(p!==0&&p!==pages-1&&Math.abs(p-gpage)>2)continue;
+        if(p>last+1)out.push(Object.assign(document.createElement('span'),{textContent:'…',className:'count'}));
+        const b=button(String(p+1),p,false);if(p===gpage)b.setAttribute('aria-current','page');out.push(b);last=p;
+      }
+      out.push(button('Next ›',gpage+1,gpage===pages-1));
+    }
+    if(!i){
+      out.push(Object.assign(document.createElement('span'),{textContent:images.length+(images.length===1?' picture':' pictures'),className:'count'}));
+      const pick=(label,value,choices,set)=>{const l=document.createElement('label'),s=document.createElement('select');for(const [v,t] of choices)s.append(new Option(t,v));s.value=value;s.onchange=()=>set(+s.value);l.append(label+' ',s);return l};
+      out.push(pick('Per row',gcols,[[0,'Auto'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],v=>{gcols=v;try{localStorage.setItem('jig:gcols',v)}catch(e){}gpage=0;gseen=null;renderGrid()}),
+        pick('Rows',grows,[[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']],v=>{grows=v;try{localStorage.setItem('jig:grows',v)}catch(e){}gpage=0;gseen=null;renderGrid()}));
+    }
+    nav.replaceChildren(...out);nav.hidden=!out.length;
+  });
+}
+new ResizeObserver(()=>{if($('grid').clientWidth&&perRow()!==gshape)renderGrid()}).observe($('grid'));
 function renderGrid(){
+  const across=perRow(),per=across*grows,pages=Math.max(1,Math.ceil(images.length/per));
+  // a picture that was just chosen or added is brought into view; otherwise you stay on your page
+  if(selected!==gseen){const at=images.findIndex(x=>x.id===selected);if(at>=0){if(selected!=='sample')gpage=Math.floor(at/per);gseen=selected}}
+  gpage=Math.max(0,Math.min(gpage,pages-1));gshape=across;
+  $('grid').style.gridTemplateColumns=`repeat(${across},minmax(0,1fr))`;
+  drawPagers(pages);
   $('grid').textContent='';
-  for(const im of images){
+  for(const im of images.slice(gpage*per,(gpage+1)*per)){
     const card=document.createElement('div');card.className='card'+(im.id===selected?' sel':'');
     const b=document.createElement('button'),i=document.createElement('img'),s=document.createElement('span');
     i.src=im.data;i.alt='';s.textContent=im.shared?im.name+(oneGame(im.id)?' · one game only':' · shared'):im.name;if(im.shared&&isNsfw(im.id))s.textContent+=' · NSFW';b.append(i,s);b.onclick=()=>{selected=im.id;renderGrid()};
@@ -2465,7 +2652,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='06bcf8c9db'; // replaced when the page is built
+const BUILD='63ad21c8b0'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -2946,6 +3133,7 @@ async function comeIn(colour){
     window.getCards=async()=>(await api('GET','/cards')).json();
     window.poker={get:async(v,signal)=>(await api('GET','/poker?v='+v,undefined,signal)).json(),send:data=>api('POST','/poker',JSON.stringify(data))};
     window.roast={get:async(v,signal)=>(await api('GET','/roast?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/roast?v=-1&peek=1')).json(),send:data=>api('POST','/roast',JSON.stringify(data))};
+    window.mosaic={get:async(v,signal)=>(await api('GET','/mosaic?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mosaic?v=-1&peek=1')).json(),send:data=>api('POST','/mosaic',JSON.stringify(data))};
     window.mystery={get:async(v,signal)=>(await api('GET','/mystery?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mystery?v=-1&peek=1')).json(),send:data=>api('POST','/mystery',JSON.stringify(data))};
     window.lastcard={get:async(v,signal)=>(await api('GET','/lastcard?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/lastcard?v=-1&peek=1')).json(),send:data=>api('POST','/lastcard',JSON.stringify(data))};
     link.open();loop();connect().catch(shareError);
@@ -5344,6 +5532,447 @@ $('wrback').onclick=async()=>{
   await send({do:'leave'});close();
 };
 $('playroast').onclick=()=>{if(!window.roast){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+})();
+</script>
+<script>
+/* ---------- Palace Mosaic: the server draws and checks; this lays the table, moves the tiles and sends your choices ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!==undefined)d.textContent=text;return d};
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let open_=false,view=null,poll=null,busy=false,lobby=null,looking=false,asked=0,leaving=0;
+let sel=null,lastPick=0,lastReport=0,lastRound=0,anim=null,deadline=0,frame=0,timers=[];
+const MARK=5,NAMES=['cobalt','saffron','rose','midnight','jade'],PENALTY=[1,1,2,2,2,3,3];
+const columnOf=(row,color)=>(row+color)%5,colourAt=(row,col)=>(col-row+5)%5;
+const person=id=>{
+  if(id===window.account.id)return{n:nick||'You',col:ncolor};
+  const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
+};
+const me=()=>view?.seats.find(s=>s.id===view.me);
+const myTurn=()=>view?.stage==='play'&&view.phase==='pick'&&view.turn===view.me&&!anim;
+
+/* ---- the five glazes, each with its own motif so that colour is never the only difference ---- */
+const GLAZE=[['#3b86d6','#154a94'],['#ffd04a','#d98a0b'],['#e8626a','#a82b3c'],['#4a4468','#1a172b'],['#45c2ab','#167565']];
+const MOTIF=[
+  '<g fill="#eaf4ff"><path d="M50 14l8 22 22-8-8 22 22 8-22 8 8 22-22-8-8 22-8-22-22 8 8-22-22-8 22-8-8-22 22 8z" opacity=".95"/></g><circle cx="50" cy="50" r="10" fill="#1d5aa6"/><circle cx="50" cy="50" r="4" fill="#fff"/>',
+  '<g fill="none" stroke="#7a3c05" stroke-width="6"><circle cx="50" cy="50" r="15"/><path d="M50 12v14M50 74v14M12 50h14M74 50h14M23 23l10 10M67 67l10 10M77 23L67 33M33 67L23 77" stroke-linecap="round"/></g><circle cx="50" cy="50" r="6" fill="#7a3c05"/>',
+  '<g fill="#ffe9d6"><path d="M50 46C36 34 40 14 50 12c10 2 14 22 0 34z"/><path d="M54 50C66 36 86 40 88 50c-2 10-22 14-34 0z"/><path d="M50 54c14 12 10 32 0 34-10-2-14-22 0-34z"/><path d="M46 50C34 64 14 60 12 50c2-10 22-14 34 0z"/></g><circle cx="50" cy="50" r="7" fill="#f2b53a"/>',
+  '<g fill="none" stroke="#e5c06a" stroke-width="5"><path d="M50 12L88 50 50 88 12 50z"/><path d="M50 30L70 50 50 70 30 50z"/><path d="M12 12l19 19M88 12L69 31M88 88L69 69M12 88l19-19"/></g><circle cx="50" cy="50" r="6" fill="#e5c06a"/>',
+  '<g stroke="#effffb" stroke-width="6" stroke-linecap="round" fill="none"><path d="M50 14v72M19 32l62 36M81 32L19 68"/><path d="M40 20l10 10 10-10M40 80l10-10 10 10M18 45l13 4 1-14M82 55l-13-4-1 14M82 45l-13 4-1-14M18 55l13-4 1 14"/></g>'];
+const tileUrl=c=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".35" cy=".28" r=".95"><stop offset="0" stop-color="${GLAZE[c][0]}"/><stop offset="1" stop-color="${GLAZE[c][1]}"/></radialGradient></defs><rect width="100" height="100" rx="12" fill="url(#g)"/><rect x="5" y="5" width="90" height="90" rx="9" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.5"/>${MOTIF[c]}<path d="M8 30C10 12 14 8 36 7" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/></svg>`)}")`;
+document.head.append(el('style','',GLAZE.map((g,c)=>`.pt${c}{background-image:${tileUrl(c)}}`).join('')));
+function tile(c){
+  if(c===MARK){const t=el('i','pt pmfirst','1');t.title='First-player marker';return t}
+  return el('span','pt pt'+c);
+}
+
+/* ---- sound ---- */
+let audio=null;
+function ready(){if($('sound')&&!$('sound').checked)return false;try{audio||=new AudioContext();audio.resume();return true}catch(e){return false}}
+function tone(freq,length,volume,when=0,type='triangle'){
+  if(!ready())return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+when;
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0005,t+length);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+length+.01);
+}
+const clack=(when=0)=>{tone(1500+Math.random()*500,.035,.07,when,'square');tone(420+Math.random()*120,.06,.08,when)};
+
+/* ---- things that move across the table ---- */
+const anchor=key=>document.querySelector(`#mosaic_game [data-a="${key}"]`);
+const rect=n=>n?.getBoundingClientRect();
+function fly(node,from,to,{delay=0,time=600,lift=50,spin=0,hide=null,done=null}={}){
+  if(!from||!to||still()){done&&done();return}
+  node.style.cssText+=`;left:${to.left}px;top:${to.top}px;width:${to.width}px;height:${to.height}px;--ft:${to.width}px;--t:${to.width}px;visibility:visible`;
+  $('pmfx').append(node);if(hide)hide.style.visibility='hidden';
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2,s=from.width/to.width||1;
+  const a=node.animate([{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(0deg)`},
+    {transform:`translate(${dx/2}px,${dy/2-lift}px) scale(${Math.max(1,s)*1.22}) rotate(${spin/2}deg)`,offset:.5},
+    {transform:`translate(0,0) scale(1) rotate(${spin}deg)`}],{duration:time,delay,easing:'cubic-bezier(.35,.1,.25,1)',fill:'both'});
+  a.onfinish=()=>{node.remove();if(hide)hide.style.visibility='';done&&done()};
+}
+function float(text,at,cls=''){
+  if(!at||still())return;const f=el('span','float '+cls,text);$('pmfx').append(f);
+  f.style.left=(at.left+at.width/2-f.offsetWidth/2)+'px';f.style.top=(at.top-6)+'px';
+  f.animate([{transform:'translateY(8px) scale(.6)',opacity:0},{transform:'translateY(-8px) scale(1.25)',opacity:1,offset:.25},{transform:'translateY(-42px) scale(1)',opacity:0}],{duration:1100,fill:'both'}).onfinish=()=>f.remove();
+}
+function confetti(){
+  if(still())return;
+  for(let i=0;i<110;i++){const p=el('i','conf');p.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${GLAZE[i%5][0]}`;$('pmfx').append(p);
+    p.animate([{transform:'translateY(0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*220}px,${innerHeight+60}px) rotate(${Math.random()*900}deg)`}],{duration:1900+Math.random()*2300,delay:Math.random()*900,fill:'both'}).onfinish=()=>p.remove()}
+}
+
+/* ---- sizes: the table is measured, so that it fills a big screen and still fits a small one ---- */
+function size(){
+  const t=$('pmtable'),n=Math.max(2,view?.seats.length||2),W=$('mosaic_game').clientWidth-24;
+  const H=Math.max(520,innerHeight-$('pmbar').offsetHeight-64);
+  const stacked=W<1000||W<H*1.2;t.classList.toggle('stacked',stacked);
+  // a board is about 12.4 tiles wide and 8.8 high
+  let c,mine,ring;
+  if(stacked){
+    ring=Math.min(W-28,640,Math.max(340,innerHeight*.8));
+    mine=Math.min((W-36)/12.4,46);c=Math.min(mine,Math.max((W-52)/2/12.4,12));
+  }else{
+    const inColumn=Math.min(2,Math.max(1,n-2));
+    c=Math.min((H-14*inColumn)/(inColumn>1?2*8.9:8.9),W*.29/12.4,62);
+    mine=n===2||n===3?Math.min(H/8.9,W*.31/12.4,70):c;
+    if(n===2)c=mine;
+    ring=Math.min(H-46,W-12.4*(c+mine)-100,1150);
+  }
+  t.style.setProperty('--c',Math.floor(c)+'px');t.style.setProperty('--me',Math.floor(mine)+'px');t.style.setProperty('--ring',Math.floor(Math.max(300,ring))+'px');
+}
+
+/* ---- the boards ---- */
+// what a board shows: while a round is being counted, the tiles go in one at a time
+function shown(s){
+  if(!anim)return s;
+  const r=anim.report,out={...s,lines:s.lines.map(l=>[...l]),wall:s.wall.map(w=>[...w])};
+  let score=r.before[s.id]??s.score;
+  r.steps.forEach((p,i)=>{
+    if(p.seat!==s.id)return;
+    if(i<anim.done)score+=p.points;else{out.wall[p.row][p.col]=0;out.lines[p.row]=[p.color,p.row+1]}
+  });
+  const loss=r.losses.find(l=>l.seat===s.id);
+  if(loss){if(anim.lost)score-=loss.lost;else out.floor=loss.tiles}
+  const b=r.bonuses.find(b=>b.seat===s.id);if(b&&anim.bonus)score+=2*b.rows+7*b.cols+10*b.kinds;
+  out.score=score;return out;
+}
+function picked(){
+  if(!sel||!view)return null;
+  const tiles=sel.f<0?null:view.factories[sel.f];
+  const count=sel.f<0?view.center[sel.c]:tiles?.filter(c=>c===sel.c).length||0;
+  return count?{...sel,count}:null;
+}
+const fits=(s,row,color)=>(s.lines[row][1]===0||s.lines[row][0]===color)&&s.lines[row][1]<row+1&&!s.wall[row].includes(color+1);
+function board(raw){
+  const v=view,s=shown(raw),p=person(s.id),mine=s.id===v.me,b=el('div','pmboard'+(mine?' mine':''));
+  b.dataset.id=s.id;b.dataset.a='board:'+s.id;
+  const choosing=mine&&myTurn()?picked():null,placing=mine&&v.phase==='place'&&s.row>=0;
+  const head=el('div','pmhead'),av=el('span','av',(p.n[0]||'?').toUpperCase());av.style.background=p.col;
+  const tags=[];if(v.first===s.id&&!v.marker)tags.push('starts next');if(s.away&&v.stage==='play')tags.push('away');
+  const score=el('span','pmscore',String(s.score));score.dataset.a='score:'+s.id;score.title='Points';
+  head.append(av,el('span','nm',mine?p.n+' (you)':p.n),el('span','tag',tags.join(' · ')),score);
+  const lines=el('div','pmlines'),arrows=el('div','pmarrows'),wall=el('div','pmwall');
+  for(let row=0;row<5;row++){
+    const [color,count]=s.lines[row],line=el('button','pmline');line.type='button';line.dataset.line=row;line.disabled=true;
+    const can=choosing&&fits(s,row,choosing.c),adds=can?Math.min(choosing.count,row+1-count):0;
+    line.setAttribute('aria-label',`Line ${row+1}: ${count} of ${row+1}${count?' '+NAMES[color]:''}`);
+    for(let i=0;i<5;i++){
+      const slot=el('span','pmslot'+(i<4-row?' no':'')),fromRight=4-i;slot.dataset.a=`p:${s.id}:${row}:${fromRight}`;
+      if(fromRight<count)slot.append(tile(color));
+      else if(can&&fromRight<count+adds){slot.classList.add('preview');slot.append(tile(choosing.c))}
+      line.append(slot);
+    }
+    if(can){line.classList.add('can');line.disabled=false;line.onclick=()=>take(row);
+      const falls=choosing.count-adds;if(falls)line.append(el('span','hint',falls+' to floor'))}
+    lines.append(line);arrows.append(el('span','','▸'));
+    const r=el('div','pmrow');
+    for(let col=0;col<5;col++){
+      const cell=el('button','pmcell');cell.type='button';cell.disabled=true;cell.dataset.a=`w:${s.id}:${row}:${col}`;
+      const got=s.wall[row][col];
+      if(got){cell.append(tile(got-1));cell.setAttribute('aria-label',NAMES[got-1]+' tile')}
+      else if(v.free){cell.classList.add('blank');cell.setAttribute('aria-label','Empty')}
+      else{cell.classList.add('ghost');cell.append(tile(colourAt(row,col)));cell.setAttribute('aria-label','Empty space for '+NAMES[colourAt(row,col)])}
+      if(placing&&row===s.row&&s.cols.includes(col)){cell.classList.add('can');cell.disabled=false;cell.onclick=()=>send({do:'place',col});cell.setAttribute('aria-label',`Put the tile in column ${col+1}`)}
+      r.append(cell);
+    }
+    wall.append(r);
+  }
+  const body=el('div','pmbody');body.append(lines,arrows,wall);
+  const floor=el('button','pmfloor');floor.type='button';floor.disabled=true;floor.dataset.a='floor:'+s.id;floor.setAttribute('aria-label',`Floor line: ${s.floor.length} of 7`);
+  for(let i=0;i<7;i++){const slot=el('span','pmslot');slot.dataset.a=`fl:${s.id}:${i}`;slot.append(el('i','','−'+PENALTY[i]));if(i<s.floor.length)slot.append(tile(s.floor[i]));floor.append(slot)}
+  if(choosing){floor.classList.add('can');floor.disabled=false;floor.onclick=()=>take(-1);floor.append(el('span','hint','Drop all '+choosing.count))}
+  b.append(head,body,floor);
+  b.classList.toggle('act',v.stage==='play'&&(v.phase==='pick'&&v.turn===s.id||v.phase==='place'&&s.row>=0));
+  return b;
+}
+function boards(){
+  const v=view,at=v.seats.findIndex(s=>s.id===v.me);
+  // clockwise from you: you sit at the bottom right, then bottom left, top left and top right
+  const order=at<0?v.seats:[...v.seats.slice(at),...v.seats.slice(0,at)];
+  let left=[],right=[];
+  if($('pmtable').classList.contains('stacked')){
+    left=at<0?order:order.slice(1);right=at<0?[]:[order[0]];
+  }else{
+    const [a,b,c,d]=order;
+    if(order.length<=1)right=a?[a]:[];
+    else if(order.length===2){left=[b];right=[a]}
+    else if(order.length===3){left=[c,b];right=[a]}
+    else{left=[c,b];right=[d,a]}
+  }
+  $('pmleft').replaceChildren(...left.map(board));
+  $('pmright').replaceChildren(...right.map(board));
+}
+
+/* ---- the workshops and the middle ---- */
+function mayTake(){return myTurn()}
+function light(f,c){for(const b of $('pmring').querySelectorAll('.pmpick'))b.classList.toggle('hot',f!==null&&+b.dataset.f===f&&+b.dataset.c===c)}
+function pickButton(f,c,key,rot){
+  const b=el('button','pmpick'),on=mayTake();b.type='button';b.dataset.f=f;b.dataset.c=c;b.dataset.a=key;b.disabled=!on;
+  b.setAttribute('aria-label',`${NAMES[c]} tile ${f<0?'in the middle':'on workshop '+(f+1)}`);b.title=NAMES[c];
+  const t=tile(c);if(rot)t.style.transform=`rotate(${rot}deg)`;b.append(t);
+  if(on){
+    b.classList.add('live');
+    if(sel&&sel.f===f&&sel.c===c)b.classList.add('sel');
+    b.onmouseenter=()=>light(f,c);b.onmouseleave=()=>light(null);b.onfocus=()=>light(f,c);b.onblur=()=>light(null);
+    b.onclick=e=>{e.stopPropagation();sel=sel&&sel.f===f&&sel.c===c?null:{f,c};clack();draw()};
+  }
+  return b;
+}
+function ring(){
+  const v=view,playing=v.stage==='play',n=playing||v.stage==='over'?v.factories.length:2*Math.max(2,v.seats.length)+1;
+  const S=parseFloat($('pmtable').style.getPropertyValue('--ring'))||520,d=S*(n>7?.205:n>5?.225:.245),R=S/2-d/2-S*.012;
+  const plates=[];
+  for(let f=0;f<n;f++){
+    const a=-Math.PI/2+f/n*Math.PI*2,tiles=playing?v.factories[f]||[]:[],p=el('div','pmplate'+(playing&&!tiles.length?' none':''));
+    p.dataset.a='plate:'+f;p.style.cssText=`width:${d}px;height:${d}px;left:${S/2+Math.cos(a)*R-d/2}px;top:${S/2+Math.sin(a)*R-d/2}px`;
+    tiles.forEach((c,i)=>p.append(pickButton(f,c,`f:${f}:${i}`,((v.round*31+f*7+i*13)%11)-5)));
+    plates.push(p);
+  }
+  $('pmplates').replaceChildren(...plates);
+  const mid=[];
+  if(playing&&v.marker){const m=el('span','pmpick');m.dataset.a='marker';m.style.setProperty('--t',(S*.072)+'px');m.append(tile(MARK));mid.push(m)}
+  if(playing)v.center.forEach((count,c)=>{for(let i=0;i<count;i++)mid.push(pickButton(-1,c,`c:${c}:${i}`,0))});
+  $('pmcenter').replaceChildren(...mid);
+}
+const BAG='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 14C6 24 3 36 10 43c6 4 22 4 28 0 7-7 4-19-6-29z" fill="#d9c49a" stroke="#6b4a20" stroke-width="2"/><path d="M15 14l-3-8q6 4 12 0q6 4 12 0l-3 8z" fill="#c7ac78" stroke="#6b4a20" stroke-width="2"/><path d="M15 15h18" stroke="#8d1f2c" stroke-width="4"/><path d="M24 25l3 7 7 2-7 2-3 7-3-7-7-2 7-2z" fill="#1d5f86"/></svg>';
+const BOX='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h36v22H6z" fill="#8a5a2c" stroke="#3d2408" stroke-width="2"/><path d="M4 12l8-4h30l-6 10H6z" fill="#b07a3e" stroke="#3d2408" stroke-width="2"/><path d="M16 26h16" stroke="#e3bd73" stroke-width="3"/></svg>';
+function corner(id,art,label,n){const c=$(id),key=String(n);if(c.dataset.n===key)return;c.dataset.n=key;c.innerHTML=art;c.append(el('span','',label+' '+n));c.dataset.a=id}
+
+function banner(v){
+  if(v.stage==='waiting')return v.seats.length<2?'Waiting for another tile layer to sit down…':me()?'Ready when you are.':'A table is being set.';
+  if(v.stage==='over')return anim?'The last wall is being counted…':v.winners.length>1?'A shared victory!':v.winners[0]===v.me?'Your wall wins!':`${person(v.winners[0]).n}’s wall wins!`;
+  if(anim||v.phase==='score')return`Round ${v.round}: counting the walls…`;
+  if(v.phase==='place'){const s=me();if(s&&s.row>=0)return`Choose where the ${NAMES[s.lines[s.row][0]]} tile goes in row ${s.row+1}.`;return'Waiting for the others to place their tiles…'}
+  if(v.turn===v.me){const p=picked();return p?`Now choose a line for ${p.count} ${NAMES[p.c]}.`:'Your turn: pick a colour from a workshop or the middle.'}
+  return`${person(v.turn).n} is choosing…`;
+}
+function draw(){
+  const v=view;if(!v||!open_)return;
+  const playing=v.stage==='play';
+  if(sel&&!(myTurn()&&picked()))sel=null;
+  size();
+  set($('pminfo'),`${v.free?'Free wall':'Coloured wall'}${playing?` · round ${v.round}`:''}${me()||!playing?'':' · you are watching'}`);
+  ring();boards();
+  corner('pmbag',BAG,'Bag',v.stage==='waiting'?100:v.bag);corner('pmlid',BOX,'Lid',v.stage==='waiting'?0:v.lid);
+  set($('pmbanner'),banner(v));
+  $('pmtime').hidden=!playing||v.phase==='score';
+  $('pmsetup').hidden=v.stage!=='waiting';
+  const host=window.may('games');
+  set($('pmseats'),`${v.seats.length} of ${v.max} seats taken`);
+  $('pmfree').checked=v.free;$('pmfree').disabled=!host;
+  $('pmstart').hidden=!(host&&me()&&v.seats.length>=2);$('pmsit').hidden=!!me();
+  over(v);
+  if($('pmlog').dataset.k!==v.log.join()){$('pmlog').dataset.k=v.log.join();$('pmlog').replaceChildren(...v.log.slice().reverse().map(l=>{const [id,what]=l.split('|');return el('li','',person(id).n+' '+what)}))}
+}
+const button=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
+function over(v){
+  const show=v.stage==='over'&&!anim;$('pmend').hidden=!show;
+  if(!show){$('pmend').dataset.k='';return}
+  const host=window.may('games'),key=JSON.stringify([v.game,v.winners,v.seats.map(s=>[s.id,s.score]),v.free]);
+  if($('pmend').dataset.k===key)return;$('pmend').dataset.k=key;
+  const table=el('table'),row=(cells,tag,cls)=>{const tr=el('tr',cls);for(const c of cells)tr.append(el(tag,'',String(c)));table.append(tr)};
+  row(['','Rows','Columns','Colours','Points'],'th');
+  for(const s of v.seats.slice().sort((a,b)=>b.score-a.score)){
+    const b=v.report?.bonuses.find(b=>b.seat===s.id)||{rows:0,cols:0,kinds:0},win=v.winners.includes(s.id);
+    row([(win?'👑 ':'')+person(s.id).n,b.rows,b.cols,b.kinds,s.score],'td',win?'first':'');
+  }
+  const nodes=[table];
+  if(host&&me()){
+    const lab=el('label'),sw=el('input','pmswitch');sw.type='checkbox';sw.checked=v.free;sw.onchange=()=>send({do:'rules',free:sw.checked});
+    lab.append(sw,document.createTextNode(' Free wall (the grey side)'));nodes.push(lab,button('Play again','primary',()=>send({do:'start'})));
+  }
+  if(!me())nodes.push(button('Sit down','',()=>send({do:'sit'})));
+  $('pmend').replaceChildren(...nodes);
+}
+
+/* ---- your moves ---- */
+async function send(data){
+  if(busy)return false;busy=true;set($('pmmsg'),'');let ok=true;
+  try{await window.mosaic.send(data)}
+  catch(e){ok=false;set($('pmmsg'),e.message||'That did not work. Try again.');setTimeout(()=>set($('pmmsg'),''),5000)}
+  busy=false;draw();return ok;
+}
+function take(line){
+  const p=picked();if(!p||!myTurn())return;
+  send({do:'take',turn:view.turnNo,factory:p.f,color:p.c,line});
+}
+$('pmsit').onclick=()=>send({do:'sit'});
+$('pmstart').onclick=()=>send({do:'start'});
+$('pmfree').onchange=()=>send({do:'rules',free:$('pmfree').checked});
+$('pmring').onclick=()=>{if(sel){sel=null;draw()}};
+
+/* ---- counting a round, one tile at a time ---- */
+const later=(fn,ms)=>timers.push(setTimeout(()=>{if(open_&&view)fn()},ms));
+function stop(){for(const t of timers)clearTimeout(t);timers=[];anim=null}
+function count(report){
+  stop();
+  if(still())return;
+  anim={report,done:0,lost:false,bonus:false};
+  let at=500;
+  report.steps.forEach((p,i)=>{
+    later(()=>{
+      const from=rect(anchor(`p:${p.seat}:${p.row}:0`)),cell=anchor(`w:${p.seat}:${p.row}:${p.col}`);
+      fly(tile(p.color),from,rect(cell),{time:480,lift:30,spin:360,done:()=>{
+        if(!anim)return;
+        anim.done=i+1;draw();clack();tone(520+p.points*70,.22,.1,.04);
+        float('+'+p.points,rect(anchor(`w:${p.seat}:${p.row}:${p.col}`)));
+        // light up the neighbours that were counted
+        const wall=shown(view.seats.find(s=>s.id===p.seat)||{id:p.seat,lines:[[0,0],[0,0],[0,0],[0,0],[0,0]],wall:[0,0,0,0,0].map(()=>[0,0,0,0,0]),floor:[],score:0}).wall;
+        const lit=(dr,dc)=>{for(const way of[1,-1])for(let r=p.row+(way>0?0:-dr),c=p.col+(way>0?0:-dc);r>=0&&r<5&&c>=0&&c<5&&wall[r][c];r+=way*dr,c+=way*dc)anchor(`w:${p.seat}:${r}:${c}`)?.classList.add('linked')};
+        if(p.across>1)lit(0,1);if(p.down>1)lit(1,0);
+        if(p.across<2&&p.down<2)anchor(`w:${p.seat}:${p.row}:${p.col}`)?.classList.add('linked');
+        anchor('score:'+p.seat)?.classList.add('bump');
+      }});
+    },at);
+    at+=750;
+  });
+  if(report.losses.length){
+    later(()=>{
+      anim.lost=true;const gone=report.losses.map(l=>({l,from:l.tiles.map((_,i)=>rect(anchor(`fl:${l.seat}:${i}`)))}));
+      draw();tone(140,.3,.16,0,'sawtooth');
+      for(const {l,from} of gone){
+        anchor('floor:'+l.seat)?.classList.add('lost');
+        if(l.lost)float('−'+l.lost,rect(anchor('floor:'+l.seat)),'minus');
+        l.tiles.forEach((c,i)=>{const to=rect($('pmlid'));if(to&&from[i])fly(tile(c),from[i],{left:to.left+to.width/2-12,top:to.top+to.height/2-12,width:24,height:24},{delay:i*50,time:650,spin:200})});
+      }
+    },at);
+    at+=1200;
+  }
+  if(report.bonuses.length){
+    later(()=>{
+      anim.bonus=true;draw();
+      for(const b of report.bonuses){float(`+${2*b.rows+7*b.cols+10*b.kinds} bonus`,rect(anchor('board:'+b.seat)));anchor('score:'+b.seat)?.classList.add('bump')}
+      [523,659,784,1046].forEach((f,i)=>tone(f,.3,.09,i*.1));
+    },at);
+    at+=1600;
+  }
+  later(()=>{anim=null;draw();if(view.stage==='over'){confetti();[523,659,784,1046,1318].forEach((f,i)=>tone(f,.4,.1,i*.13))}},at);
+}
+
+/* ---- staying up to date ---- */
+function take_(v){
+  const before=view;
+  // where everything stands now, to move it from there afterwards
+  const where={};if(before)for(const n of document.querySelectorAll('#mosaic_game [data-a]'))where[n.dataset.a]=n.getBoundingClientRect();
+  view=v;deadline=performance.now()+v.left;
+  if(before&&before.game!==v.game){stop();lastReport=0;lastRound=0;sel=null}
+  const counting=v.report&&(v.phase==='score'||v.stage==='over');
+  const newReport=counting&&v.report.n>lastReport;
+  if(newReport){lastReport=v.report.n;if(before)count(v.report)}
+  if(v.stage==='waiting'||anim&&v.stage==='play'&&v.phase!=='score')stop();
+  const newPick=v.pick&&v.pick.n>lastPick;if(v.pick)lastPick=v.pick.n;
+  draw();
+  if(before&&newPick&&before.game===v.game&&!still())travel(v.pick,before,where);
+  if(before&&v.stage==='play'&&v.round>lastRound&&v.phase==='pick')deal(v);
+  if(v.stage==='play'&&v.phase==='pick')lastRound=v.round;
+  if(before&&v.stage==='play'&&v.phase==='pick'&&v.turn===v.me&&before.turn!==v.me){tone(660,.14,.1);tone(880,.22,.08,.12)}
+}
+// the tiles of the last pick travel from where they lay to where they went
+function travel(p,before,where){
+  const from=[];
+  if(p.factory>=0){const tiles=before.factories[p.factory]||[];tiles.forEach((c,i)=>{if(c===p.color)from.push(where[`f:${p.factory}:${i}`])})}
+  else for(let i=0;i<p.count;i++)from.push(where[`c:${p.color}:${i}`]);
+  const old=before.seats.find(s=>s.id===p.seat),now=view.seats.find(s=>s.id===p.seat);if(!old||!now)return;
+  const to=[];
+  // if this pick ended the round the board no longer holds them as they were: send them to the line itself
+  const settled=view.phase!=='pick';
+  const had=p.line<0?0:old.lines[p.line][1],got=p.line<0?0:Math.min(p.count,p.line+1-had);
+  for(let i=0;i<got;i++)to.push(anchor(`p:${p.seat}:${p.line}:${had+i}`));
+  let floor=old.floor.length;
+  if(p.marker&&floor<7){const slot=anchor(`fl:${p.seat}:${floor}`);if(slot&&where.marker)fly(tile(MARK),where.marker,rect(slot),{hide:settled?null:slot.querySelector('.pt'),delay:60});floor++}
+  for(let i=got;i<p.count&&floor<7;i++,floor++)to.push(anchor(`fl:${p.seat}:${floor}`));
+  to.forEach((slot,i)=>{if(!slot)return;fly(tile(p.color),from[i]||from[0],rect(slot),{delay:i*90,spin:i%2?180:-180,hide:settled?null:slot.querySelector('.pt'),done:()=>clack()})});
+  // what was left on the workshop slides into the middle
+  if(p.factory>=0){
+    const tiles=before.factories[p.factory]||[],seen={};
+    let k=0;
+    tiles.forEach((c,i)=>{
+      if(c===p.color)return;
+      seen[c]=(seen[c]||0)+1;
+      const same=tiles.filter(x=>x===c).length,target=anchor(`c:${c}:${view.center[c]-same+seen[c]-1}`);
+      if(target)fly(tile(c),where[`f:${p.factory}:${i}`],rect(target),{delay:120+60*k++,time:700,lift:20,spin:90,hide:target});
+    });
+  }
+}
+function deal(v){
+  if(still())return;
+  const bag=rect($('pmbag'));let k=0;
+  v.factories.forEach((tiles,f)=>tiles.forEach((c,i)=>{const slot=anchor(`f:${f}:${i}`);if(!slot||!bag)return;const d=k*35;
+    fly(tile(c),{left:bag.left+bag.width/2-12,top:bag.top+bag.height/3,width:24,height:24},rect(slot),{delay:d,time:520,spin:360,lift:60,hide:slot});if(k%3===0)clack((d+500)/1000);k++}));
+}
+async function watch(stopper){
+  while(open_&&!stopper.signal.aborted){
+    try{
+      const v=await window.mosaic.get(view?view.v:-1,stopper.signal);
+      if(stopper.signal.aborted)return;
+      if(view&&v.v===view.v){view.left=v.left;view.seats.forEach((s,i)=>{if(v.seats[i])s.away=v.seats[i].away});deadline=performance.now()+v.left;continue}
+      take_(v);
+    }catch(e){if(stopper.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
+  }
+}
+function paint(now){
+  if(!open_)return;frame=requestAnimationFrame(paint);
+  if(view?.stage==='play')$('pmtime').firstElementChild.style.width=Math.max(0,Math.min(100,(deadline-now)/900))+'%';
+}
+addEventListener('resize',()=>{if(open_&&view)draw()});
+addEventListener('keydown',e=>{
+  if(!open_)return;
+  if(!$('pmhelp').hidden){if(e.key==='Escape')$('pmhelp').hidden=true;else if(e.key==='ArrowRight')help(page+1);else if(e.key==='ArrowLeft')help(page-1)}
+  else if(e.key==='Escape'&&sel){sel=null;draw()}
+});
+
+/* ---- how to play ---- */
+const P=(...t)=>{const p=el('p');p.append(...t);return p},B=t=>el('b','',t);
+const demo=(...items)=>{const d=el('div','demo');for(const it of items){if(typeof it==='string')d.append(el('b','',it));else{const s=el('span');s.style.setProperty('--ft','34px');s.style.setProperty('--t','34px');s.append(tile(it));d.append(s)}}return d};
+const PAGES=[
+  ['The goal',()=>[P('Lay tiles on your palace wall for the most points. The game ends after the round in which someone completes a ',B('row of five'),' on their wall.'),
+    demo(0,1,2,3,4),P('There are 100 tiles, 20 of each of these five glazes.')]],
+  ['Picking tiles',()=>[P('On your turn take ',B('all tiles of one colour'),' from one workshop. The rest of that workshop slides into the middle.'),
+    P('Or take all tiles of one colour from the middle. The first to do so in a round also gets the marker ',B('1'),': they start the next round, but it takes a place on their floor line.'),demo(MARK),
+    P('Click a tile, then click one of your lines.')]],
+  ['Your pattern lines',()=>[P('Lines hold 1 to 5 tiles. A line takes ',B('one colour'),' only, and never a colour that row of your wall already has.'),demo('Line 3:',1,1,'+ 1 more to complete'),
+    P('Tiles that do not fit fall to the ',B('floor line'),'. You may also drop a pick there on purpose. The floor costs 1, 1, 2, 2, 2, 3 and 3 points; your score never goes below 0.')]],
+  ['Scoring the wall',()=>[P('When the workshops and the middle are empty, each full line sends one tile to your wall, top row first. The rest of the line goes to the lid.'),
+    P('A tile with no neighbours scores ',B('1'),'. Otherwise it scores the length of the row of tiles it joins across, plus the length of the column it joins down.'),demo(0,1,2,'placed last = 3'),
+    P('Unfinished lines stay for the next round.')]],
+  ['End bonuses',()=>[P(B('+2'),' for each complete row across.'),P(B('+7'),' for each complete column down.'),P(B('+10'),' for each colour you have all five of.'),
+    P('Most points wins. A tie goes to the player with more complete rows, otherwise the win is shared.')]],
+  ['The free wall',()=>[P('With the grey side your wall has no printed colours. When a line is full, ',B('you choose'),' the space in that row.'),
+    P('No colour may appear twice in the same row or column. If a full line has no legal space, all its tiles fall to the floor.')]]];
+let page=0;
+function help(i){page=Math.max(0,Math.min(PAGES.length-1,i));$('pmhelp').hidden=false;set($('pmhelptitle'),PAGES[page][0]);$('pmhelpbody').replaceChildren(...PAGES[page][1]());$('pmhelpbody').scrollTop=0;
+  set($('pmhpage'),`${page+1} / ${PAGES.length}`);$('pmhprev').disabled=!page;$('pmhnext').disabled=page===PAGES.length-1}
+$('pmhow').onclick=()=>help(0);$('pmhx').onclick=()=>$('pmhelp').hidden=true;$('pmhprev').onclick=()=>help(page-1);$('pmhnext').onclick=()=>help(page+1);
+
+/* ---- in and out ---- */
+window.mosaicGame={
+  info(){
+    if(window.mosaic&&!looking&&Date.now()-asked>2000){looking=true;asked=Date.now();window.mosaic.peek().then(v=>lobby=v).catch(()=>{}).finally(()=>looking=false)}
+    return lobby;
+  },
+  rules(free){window.mosaic.send({do:'rules',free}).then(()=>asked=0).catch(()=>{});if(lobby)lobby.free=free}
+};
+async function enter(){
+  if(open_)return;open_=true;saveWho();view=null;sel=null;lastPick=0;lastReport=0;lastRound=0;leaving=0;stop();
+  for(const id of ['pmleft','pmright','pmplates','pmcenter','pmlog','pmfx'])$(id).replaceChildren();
+  set($('pmmsg'),'');set($('pmbanner'),'');set($('pmback'),'← Menu');$('pmhelp').hidden=true;$('pmend').hidden=true;$('pmsetup').hidden=true;
+  $('home').hidden=true;$('mosaic_game').hidden=false;
+  room.presence({t:'mosaic',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
+  poll=new AbortController();const stopper=poll;
+  await send({do:'sit'}); // if a game is running you watch
+  set($('pmmsg'),'');
+  frame=requestAnimationFrame(paint);
+  watch(stopper);
+}
+function close(){
+  open_=false;cancelAnimationFrame(frame);poll?.abort();poll=null;stop();view=null;lobby=null;asked=0;sel=null;
+  room.presence({t:null}).catch(()=>{});
+  $('mosaic_game').hidden=true;$('home').hidden=false;
+}
+$('pmback').onclick=async()=>{
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('pmback'),'Leave the game? Click again');setTimeout(()=>set($('pmback'),'← Menu'),4000);return}
+  await send({do:'leave'});close();
+};
+$('playmosaic').onclick=()=>{if(!window.mosaic){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
 })();
 </script>
 <script>
@@ -9566,8 +10195,8 @@ addEventListener('resize',draw);
 <script>
 /* ---------- the lobby: who is here, open games, chat and notices ---------- */
 (()=>{
-const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast'};
-const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
+const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic'};
+const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
 const title='Inkroom';document.title=title;
 let started=0,unread=0,missed=0,since=0,caughtUp=false,reading=false,again=false,shownGames='',published='';
 const known=new Map(),seenMessages=new Set(),history=[];
@@ -9592,14 +10221,14 @@ function beep(high){
 
 /* who is here and what they are doing */
 const clean=n=>String(n||'Friend').slice(0,20);
-const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
+const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
 const doing=w=>w==='lobby'?'in the lobby':w==='solo'?'doing a puzzle alone':w==='puzzle'?'doing the shared puzzle':'in '+GAMES[w];
 function publish(){
   const mine={pid:window.uid(),n:nick||'Friend',col:ncolor,solo:!!(G&&!G.co)},key=JSON.stringify(mine),now=room.peers()[0].presence;
   if(key!==published||now.n!==mine.n||now.col!==mine.col){published=key;room.presence(mine).catch(()=>{})}
 }
 function people(){
-  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':'lobby'),you:true,member:window.account.id}]]);
+  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':'lobby'),you:true,member:window.account.id}]]);
   for(const p of room.peers()){const q=p.presence;if(p.sameTab||typeof q.pid!=='string'||list.has(q.pid))continue;list.set(q.pid,{n:clean(q.n),col:HEX.test(q.col)?q.col:'#5ec8f2',w:where(q),member:p.member})}
   return list;
 }
@@ -9749,7 +10378,7 @@ function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
   if(table){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','cards','poker','last','mystery','roast','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
+  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
@@ -9820,12 +10449,18 @@ $('chatfab').onclick=()=>{$('chatfloat').hidden=!$('chatfloat').hidden;if(!$('ch
 function build(){
   // drawing together comes first; the games are extras
   const cards=[['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
-    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players']];
+    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players']];
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>show(g);return b}));
   $('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
   const home=$('home'),panel=$('puzzlepanel'),heading=[...home.querySelectorAll(':scope > h2')][0];
+  // on a big screen the middle can take all the room there is
+  const bar=el('label'),box=el('input');bar.id='viewbar';box.type='checkbox';box.id='widelobby';
+  try{box.checked=localStorage.getItem('jig:wide')==='1'}catch(e){}
+  const widen=()=>document.documentElement.classList.toggle('wide',box.checked);
+  box.onchange=()=>{try{localStorage.setItem('jig:wide',box.checked?'1':'0')}catch(e){}widen()};widen();
+  bar.append(box,document.createTextNode('Wide lobby'));home.prepend(bar);
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
@@ -9833,7 +10468,7 @@ function build(){
   for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns'],['lgoal','cgoal'],['lcsecs','csecs']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
 }
 /* the choices for one game at a time */
-const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',pixels:'pixelpanel',wall:'wallpanel'};
+const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',pixels:'pixelpanel',wall:'wallpanel'};
 let opened=null,wall=null,looking=false;
 function show(g){
   opened=opened===g?null:g;
@@ -9899,6 +10534,13 @@ function panels(list){
     if(d){$('lrdlc').checked=d.dlc;if(document.activeElement!==$('lrgold'))$('lrgold').value=d.dutch?'dutch':'std';$('lrgoldrow').hidden=!d.dlc}
     $('roastinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':d.dlc?'With the expansion. ':''}${n?who('roast'):'Two to seven players.'}`;
   }
+  if(opened==='mosaic'){
+    const d=window.mosaicGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
+    $('playmosaic').textContent=!d||idle&&n<d.max?'Join the table':'Watch';
+    $('mosaicsettings').hidden=!window.may('games')||!d||!idle;
+    if(d)$('lpmfree').checked=d.free;
+    $('mosaicinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':d.free?'Free wall. ':''}${n?who('mosaic'):'Two to four players.'}`;
+  }
   if(opened==='pixels')$('pixelinfo').textContent='One endless grid, saved on the host’s computer. '+who('pixels');
   if(opened==='wall'){
     const fresh=!!wall?.fresh;$('wallsettings').hidden=!fresh;$('wallchange').hidden=fresh||!wall?.maySize;$('playwall').disabled=!wall;
@@ -9910,6 +10552,7 @@ function panels(list){
 $('lblinds').onchange=()=>window.pokerGame.blinds(+$('lblinds').value);
 $('lclimit').onchange=()=>{window.lastGame.rules({limit:+$('lclimit').value});$('lclimit').blur()};
 $('lrdlc').onchange=$('lrgold').onchange=()=>{window.roastGame.rules($('lrdlc').checked,$('lrgold').value==='dutch');$('lrgold').blur()};
+$('lpmfree').onchange=()=>window.mosaicGame.rules($('lpmfree').checked);
 $('lcstack').onchange=()=>{window.lastGame.rules({stack:$('lcstack').checked});$('lcstack').blur()};
 $('wallchange').onclick=()=>{$('playwall').click();window.changeSize()};
 function tick(){
