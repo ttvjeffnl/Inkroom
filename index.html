@@ -1807,14 +1807,14 @@ function drawPagers(pages){
   pagers.forEach((nav,i)=>{
     const out=[],button=(label,to,off)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=off;b.onclick=()=>turnPage(to,i===1);return b};
     if(pages>1){
-      out.push(button('‹ Back',gpage-1,gpage===0));
+      if(gpage>0)out.push(button('‹ Back',gpage-1,false));
       let last=-1;
       for(let p=0;p<pages;p++){
         if(p!==0&&p!==pages-1&&Math.abs(p-gpage)>2)continue;
         if(p>last+1)out.push(Object.assign(document.createElement('span'),{textContent:'…',className:'count'}));
         const b=button(String(p+1),p,false);if(p===gpage)b.setAttribute('aria-current','page');out.push(b);last=p;
       }
-      out.push(button('Next ›',gpage+1,gpage===pages-1));
+      if(gpage<pages-1)out.push(button('Next ›',gpage+1,false));
     }
     if(!i){
       out.push(Object.assign(document.createElement('span'),{textContent:images.length+(images.length===1?' picture':' pictures'),className:'count'}));
@@ -2903,7 +2903,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f627e5546b'; // replaced when the page is built
+const BUILD='903d84051b'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
