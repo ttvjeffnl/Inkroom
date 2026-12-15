@@ -1539,6 +1539,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #lbtabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
 #lbbody{flex:1;min-height:0;overflow:auto;padding:14px 18px}
 #lbbody p{color:var(--dim);font-size:13px;margin:0 0 10px}
+#lbbody h3.lbtitle{margin:18px 0 4px;font-size:15px;color:var(--ink)}#lbbody h3.lbtitle:first-child{margin-top:0}
 #lbbody table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 #lbbody th{text-align:right;font-size:12px;color:var(--dim);font-weight:600;padding:6px 10px;border-bottom:1px solid #3b4d48;white-space:nowrap}
 #lbbody td{text-align:right;padding:8px 10px;border-bottom:1px solid #2c3b37;white-space:nowrap}
@@ -2119,7 +2120,7 @@ function onScreen(g){const [a,b,c,d]=extent(g),v=G.view,m=G.p.m;return (c+m)*v.s
 function fresh(pc){if(G.gif&&pc.stamp!==G.stamp){pc.paint();pc.stamp=G.stamp}}
 
 /* ---------- the leaderboard: time spent, pieces joined, puzzles finished ---------- */
-const lb={secs:0,pieces:0,done:0,key:''};
+const lb={secs:0,pieces:0,done:0,key:'',total:0,mine:0};
 // nobody earns a finished puzzle by watching: you need a fair part of the joins. How much depends on
 // how many people put pieces together (a fifth to a half of an even share, and at least three).
 function contributed(){
@@ -2128,10 +2129,10 @@ function contributed(){
   const share=G.p.pieces.length/Math.max(1,all);
   return mine>=Math.max(3,Math.ceil(share*.35));
 }
-function lbTell(x){lb.done+=x.done||0;lb.key=x.key||lb.key;flushLb(true)}
+function lbTell(x){lb.done+=x.done||0;flushLb(true)}
 function flushLb(now){
   if(!window.net?.stats||!lb.secs&&!lb.pieces&&!lb.done||!now&&lb.secs<30&&!lb.pieces&&!lb.done)return;
-  const send={secs:Math.min(lb.secs,600),pieces:Math.min(lb.pieces,5000),done:Math.min(lb.done,3),key:lb.done?lb.key:''};
+  const send={secs:Math.min(lb.secs,600),pieces:Math.min(lb.pieces,5000),done:Math.min(lb.done,3),key:lb.key,total:lb.total,mine:lb.mine};
   lb.secs-=send.secs;lb.pieces-=send.pieces;lb.done-=send.done;
   window.net.stats(send).catch(()=>{lb.secs+=send.secs;lb.pieces+=send.pieces;lb.done+=send.done});
 }
@@ -2151,7 +2152,7 @@ function record(pic,id,done){
   const key=playKey(pic),v=plays.get(key)||{pic,p:[],d:[]},list=done?v.d:v.p;
   if(list.includes(id))return;
   list.push(id);if(list.length>300)list.shift();plays.set(key,v);
-  if(done&&G&&contributed())lbTell({done:1,key:id});
+  if(done&&G&&contributed())lbTell({done:1});
   shared.doc('plays/'+key).set({pic,p:v.p,d:v.d}).catch(()=>{});
   if(!G)renderGrid();
 }
@@ -2402,7 +2403,7 @@ function status(){
   const won=G.groups.length===1,ranked=scoreBoard();
   if(G.co){const n=peers.filter(p=>p.presence.t===G.co.id).length;if(n>1)$('stat').textContent+=` · ${n} here`;
     if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}
-  {const now=G.co?G.co.made:done;if(G.lbLast==null)G.lbLast=now;if(now>G.lbLast){G.lbMade=(G.lbMade||0)+now-G.lbLast;lb.pieces+=now-G.lbLast}G.lbLast=now}
+  {const now=G.co?G.co.made:done;if(G.lbLast==null)G.lbLast=now;if(now>G.lbLast){G.lbMade=(G.lbMade||0)+now-G.lbLast;lb.pieces+=now-G.lbLast}G.lbLast=now;lb.total=P.pieces.length;lb.mine=G.co?Math.max(G.co.made,G.lbMade||0):(G.lbMade||0);lb.key=String(G.co?G.co.id:G.play||'')}
   if(won&&(!G.co||G.co.ready))record(G.pic,G.co?G.co.id:G.play,true);$('win').hidden=!won;celebrate(won);if(won)$('wintext').textContent=`${P.pieces.length} pieces in ${mm}:${ss}`+(ranked[0]?.[1]?` · most joined: ${ranked[0][0]} (${ranked[0][1]})`:'');
 }
 // who joined how many pieces, shown above the player list
@@ -2984,7 +2985,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a751376ef1'; // replaced when the page is built
+const BUILD='556034960b'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11391,15 +11392,17 @@ document.body.append($('lb'));
 const TIMEHEAD='Time played (Y:M:D:H:M:S)';
 const HANDS=['','High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
 const fmt={
-  n:v=>String(v||0),
+  // whole numbers in full with separators (12 digits fit); from a trillion up: 1.25T, 3.4Q
+  n:v=>{v=Math.floor(v||0);if(v<1e12)return v.toLocaleString('en-US');const u=v<1e15?[1e12,'T']:[1e15,'Q'];return (v/u[0]).toFixed(2).replace(/\.?0+$/,'')+u[1]},
   t:v=>{v=Math.max(0,Math.floor(v||0));const Y=Math.floor(v/31536000);v-=Y*31536000;const M=Math.floor(v/2592000);v-=M*2592000;const D=Math.floor(v/86400);v-=D*86400;
     const H=Math.floor(v/3600);v-=H*3600;const m=Math.floor(v/60);return [Y,M,D,H,m,v-m*60].map(x=>String(x).padStart(2,'0')).join(':')},
   $:v=>'$'+(v||0).toLocaleString(),
   h:v=>HANDS[v]||'–',
 };
 const BOARDS={
-  jigsaw:{name:'Jigsaw puzzle',area:'jigsaw',sort:['done'],about:'Ranked by puzzles completed. Time is the time spent in a puzzle; pieces are the ones you joined yourself.',
-    cols:[['done','Puzzles completed','n'],['secs',TIMEHEAD,'t'],['pieces','Pieces connected','n']]},
+  jigsaw:{name:'Jigsaw puzzle',area:'jigsaw',parts:[
+    {title:'Puzzles completed',sort:['done'],about:'Ranked by puzzles completed. Time is the time spent in a puzzle.',cols:[['done','Puzzles completed','n'],['secs',TIMEHEAD,'t']]},
+    {title:'Pieces connected',sort:['pieces'],about:'Ranked by pieces you joined yourself, over every puzzle.',cols:[['pieces','Pieces connected','n'],['done','Puzzles completed','n']]}]},
   poker:{name:"Texas Hold 'Em",area:'poker',sort:['wins','earned'],about:'Ranked by hands won (a hand counts as won when you finish it ahead). Time is the time spent in hands you were dealt into.',
     cols:[['wins','Hands won','n'],['earned','Money won','$'],['lost','Money lost','$'],['best','Highest hand','h'],['hands','Hands played','n'],['secs',TIMEHEAD,'t']]},
   last:{name:'Last Card',area:'last',sort:['wins','games'],about:'Ranked by games won (the lowest score wins).',
@@ -11423,22 +11426,24 @@ function lbTabs(){
 function lbDraw(){
   if($('lb').hidden)return;lbTabs();const cfg=BOARDS[lbTab];$('lbbody').dataset.board=lbTab;
   if(!cfg){$('lbbody').replaceChildren(el('p','There are no leaderboards you can see.'));return}
-  const rows=Object.entries(lbData[lbTab]||{}).filter(([id,s])=>cfg.cols.some(c=>s[c[0]]));
-  rows.sort((a,b)=>{for(const k of cfg.sort){const d=(b[1][k]||0)-(a[1][k]||0);if(d)return d}return(b[1].secs||0)-(a[1].secs||0)});
-  const out=[el('p',cfg.about)];
-  if(!rows.length)out.push(el('p','Nobody has played yet. The first game puts you on the board.'));
-  else{
+  const out=[],parts=cfg.parts||[{sort:cfg.sort,about:cfg.about,cols:cfg.cols}];
+  for(const part of parts){
+    if(part.title)out.push(el('h3',part.title,'lbtitle'));
+    out.push(el('p',part.about));
+    const rows=Object.entries(lbData[lbTab]||{}).filter(([id,s])=>part.cols.some(c=>s[c[0]]));
+    rows.sort((a,b)=>{for(const k of part.sort){const d=(b[1][k]||0)-(a[1][k]||0);if(d)return d}return(b[1].secs||0)-(a[1].secs||0)});
+    if(!rows.length){out.push(el('p','Nobody has played yet. The first game puts you on the board.'));continue}
     const t=el('table'),head=el('tr');
     head.append(el('th','#'),el('th','Player'));
-    for(const [k,label] of cfg.cols){const th=el('th',label);if(cfg.sort[0]===k)th.className='key';head.append(th)}
+    for(const [k,label] of part.cols){const th=el('th',label);if(part.sort[0]===k)th.className='key';head.append(th)}
     t.append(head);let rank=0,prev=null;
     rows.forEach(([id,s],i)=>{
-      const sig=cfg.sort.map(k=>s[k]||0).join();if(sig!==prev){rank=i+1;prev=sig}
+      const sig=part.sort.map(k=>s[k]||0).join();if(sig!==prev){rank=i+1;prev=sig}
       const m=window.folk.get(id),tr=el('tr');if(id===window.account.id)tr.className='me';
       const nm=el('td'),who=m?m.n:'Former player';
       if(m)nm.append(dotted(m.col,m));nm.append(document.createTextNode(who+(id===window.account.id?' (you)':'')));{const bg=badge(m);if(bg)nm.append(bg)}
       tr.append(el('td',String(rank),'rank'),nm);
-      for(const [k,,f] of cfg.cols)tr.append(el('td',fmt[f](s[k])));
+      for(const [k,,f] of part.cols)tr.append(el('td',fmt[f](s[k])));
       t.append(tr);
     });out.push(t);
   }
