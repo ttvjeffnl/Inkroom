@@ -26,7 +26,7 @@ h1{margin:0 0 4px;font-size:30px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-top:10px}
 .pager{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:14px}.pager[hidden]{display:none}
 .pager button{padding:5px 11px;min-width:38px}.pager button[aria-current=page]{background:var(--accent);color:#1b1405;border-color:var(--accent);font-weight:800}
-.pager .count{color:var(--dim);font-size:13px;margin:0 8px}.pager label{font-size:13px;color:var(--dim)}
+.pager .pgwrap{flex:0 0 100%;display:grid;grid-template-columns:90px 1fr 90px;align-items:center;max-width:640px}.pager .pgwrap>:first-child{justify-self:start}.pager .pgwrap>:last-child{justify-self:end}.pager .pgmid{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}.pager .count{color:var(--dim);font-size:13px;margin:0 8px}.pager label{font-size:13px;color:var(--dim)}
 .pager select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:4px 6px}
 .card{position:relative;background:var(--panel);border-radius:12px;overflow:hidden;border:2px solid transparent}
 .card.sel{border-color:var(--accent)}
@@ -1807,14 +1807,18 @@ function drawPagers(pages){
   pagers.forEach((nav,i)=>{
     const out=[],button=(label,to,off)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.disabled=off;b.onclick=()=>turnPage(to,i===1);return b};
     if(pages>1){
-      if(gpage>0)out.push(button('‹ Back',gpage-1,false));
+      // back on the left, next on the right and the numbers in the middle: nothing moves when a button is not needed
+      const wrap=document.createElement('div'),mid=document.createElement('div');wrap.className='pgwrap';mid.className='pgmid';
+      const back=button('‹ Back',gpage-1,false),next=button('Next ›',gpage+1,false);
+      back.style.visibility=gpage>0?'visible':'hidden';next.style.visibility=gpage<pages-1?'visible':'hidden';
+      if(gpage===0)back.tabIndex=-1;if(gpage>=pages-1)next.tabIndex=-1;
       let last=-1;
       for(let p=0;p<pages;p++){
         if(p!==0&&p!==pages-1&&Math.abs(p-gpage)>2)continue;
-        if(p>last+1)out.push(Object.assign(document.createElement('span'),{textContent:'…',className:'count'}));
-        const b=button(String(p+1),p,false);if(p===gpage)b.setAttribute('aria-current','page');out.push(b);last=p;
+        if(p>last+1)mid.append(Object.assign(document.createElement('span'),{textContent:'…',className:'count'}));
+        const b=button(String(p+1),p,false);if(p===gpage)b.setAttribute('aria-current','page');mid.append(b);last=p;
       }
-      if(gpage<pages-1)out.push(button('Next ›',gpage+1,false));
+      wrap.append(back,mid,next);out.push(wrap);
     }
     if(!i){
       out.push(Object.assign(document.createElement('span'),{textContent:images.length+(images.length===1?' picture':' pictures'),className:'count'}));
@@ -2903,7 +2907,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='903d84051b'; // replaced when the page is built
+const BUILD='b35dcbbfcb'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
