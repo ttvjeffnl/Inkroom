@@ -88,7 +88,7 @@ h1{margin:0 0 4px;font-size:30px}
     <label>Your name <input id="nick" maxlength="20" placeholder="Name" style="font:inherit;color:var(--ink);background:var(--panel);border:1px solid #3b4d48;border-radius:8px;padding:8px 12px"></label>
     <label>Pointer colour <input id="ncolor" type="color" style="width:52px;height:36px;vertical-align:middle;background:none;border:0;cursor:pointer"></label>
   </div>
-  <div id="drop">or drop PNG / JPG / GIF files here</div>
+  <div id="drop">or drop PNG, JPG, WebP, AVIF or GIF files here</div>
   <div id="msg" role="status"></div>
   <div id="grid"></div>
 </main>
@@ -1457,14 +1457,6 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .roster .opts label{display:flex;gap:6px;align-items:center;white-space:normal}
 .roster .opts .seehead,#roleedit .seehead{display:block;margin-top:6px;font-size:12px;opacity:.8}
 .roster .opts .banrow{display:flex;gap:6px}
-#roleedit{display:grid;gap:3px;margin:6px 0;max-height:320px;overflow:auto}
-#roleedit label{display:flex;gap:6px;align-items:center}
-#hostbox summary,#mebox summary{cursor:pointer;margin-top:10px;font-weight:600;font-size:14px}
-#hostbox label,#mebox label{display:flex;gap:6px;align-items:center;font-size:13px;margin:8px 0}
-#hostbox input[type=password],#mebox input[type=password],#hostbox select,#mebox select{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:6px;padding:4px 8px}
-#hostbox input[type=password],#mebox input[type=password]{width:100%}
-#hostbox button,#mebox button{font-size:13px;padding:4px 10px}
-#hostbox p,#mebox p{font-size:13px;margin:6px 0;color:var(--dim)}
 #games{list-style:none;margin:0;padding:0}
 #games small{color:var(--dim)}
 #games li>div{flex:1}
@@ -1488,6 +1480,52 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #knocks div{display:flex;gap:8px;align-items:center;background:var(--panel);border:2px solid var(--accent);border-radius:10px;padding:8px 12px;box-shadow:0 6px 24px #000a}
 #knocks span{flex:1;min-width:0;overflow-wrap:anywhere}
 #knocks button{padding:4px 12px}
+
+#adminopen{margin-top:10px;font-size:13px;padding:4px 10px}
+#admin{position:fixed;inset:0;z-index:100000;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
+#admin[hidden]{display:none}
+#adminwin{background:var(--panel);border:1px solid #47554f;border-radius:14px;width:min(1040px,100%);height:min(700px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
+#adminwin header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #3b4d48}
+#adminwin header h2{margin:0;font-size:18px}
+#adminbody{display:flex;flex:1;min-height:0}
+#adminnav{display:flex;flex-direction:column;gap:4px;padding:12px;border-right:1px solid #3b4d48;width:170px;flex:none}
+#adminnav button{text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;font-size:14px;color:var(--ink);cursor:pointer}
+#adminnav button[aria-selected=true]{background:var(--bg);color:var(--accent);font-weight:600}
+#adminnav button[hidden]{display:none}
+#adminpanes{flex:1;min-width:0;min-height:0;overflow:auto;padding:16px 20px}
+#adminpanes section{display:none;font-size:14px}
+#adminpanes section.on{display:block}
+#adminpanes section[data-pane=people].on{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;height:100%;overflow:hidden}
+#adminpanes h3{margin:0 0 6px;font-size:16px}
+#adminpanes h3:not(:first-child){margin-top:18px}
+#adminpanes p{color:var(--dim);font-size:13px;margin:6px 0}
+#adminpanes label{display:flex;gap:8px;align-items:center;margin:8px 0}
+#adminpanes select,#adminpanes input[type=password],#adminpanes input[type=search]{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:6px 8px}
+#adminpanes input[type=password]{width:100%;box-sizing:border-box}
+#adminpanes button{font-size:13px;padding:5px 12px}
+#plist{display:flex;flex-direction:column;min-height:0;gap:8px}
+#psearch{width:100%;box-sizing:border-box}
+#pitems{overflow:auto;min-height:0;flex:1}
+#pitems h4{margin:10px 0 4px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+#pitems .pp{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;color:var(--ink);cursor:pointer;font-size:14px}
+#pitems .pp:hover{background:var(--bg)}
+#pitems .pp[aria-current=true]{border-color:var(--accent);background:var(--bg)}
+#pitems .pp .dot{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid #000}
+#pitems .pp .nm{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pitems .pp small{color:var(--dim);font-size:11px}
+.tag{font-size:11px;border:1px solid #5d6f69;border-radius:6px;padding:0 5px;white-space:nowrap}
+#pdetail{overflow:auto;min-height:0;padding-right:4px}
+#pdetail .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+#pdetail .top strong{font-size:18px}
+#pdetail .cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+#pdetail .cols h4,#roleedit h4{margin:10px 0 2px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+#pdetail .cols label,#roleedit label{margin:3px 0;font-size:13px}
+#pdetail .card,#adminpanes .card{border:1px solid #3b4d48;border-radius:10px;padding:10px 12px;margin:12px 0}
+#pdetail .banrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#roleedit{display:grid;grid-template-columns:1fr 1fr;gap:2px 22px;margin:8px 0}
+#roleedit h4{grid-column:1/-1}
+@media(max-width:760px){#adminbody{flex-direction:column}#adminnav{flex-direction:row;width:auto;border-right:0;border-bottom:1px solid #3b4d48;overflow:auto}
+#adminpanes section[data-pane=people].on{grid-template-columns:1fr;overflow:auto;height:auto}#pdetail .cols,#roleedit{grid-template-columns:1fr}}
 </style>
 <div id="lobbyparts" hidden>
   <div id="hub">
@@ -1546,28 +1584,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
             <p id="mymsg" role="status"></p>
           </form>
         </details>
-        <details id="hostbox" hidden>
-          <summary>Host settings</summary>
-          <label><input id="approve" type="checkbox"> Ask me before someone new gets in</label>
-          <label>New people start as <select id="freshrole"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
-          <details id="roledetails">
-            <summary>What each role may do</summary>
-            <p><small>New people get the role above. Take away what they should not see: someone who can only see the chat sees nothing else.</small></p>
-            <label>Role <select id="rolepick"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
-            <div id="roleedit"></div>
-            <label><input id="roleapply" type="checkbox"> Also change the people who have this role now</label>
-            <button type="button" id="rolesave">Save this role</button>
-            <p id="rolemsg" role="status"></p>
-          </details>
-          <form id="pwform">
-            <label><input id="newpass" type="password" placeholder="New password (16 characters or more)" autocomplete="new-password"></label>
-            <label><input id="newpass2" type="password" placeholder="The new password again" autocomplete="new-password"></label>
-            <button>Change password</button>
-          </form>
-          <p id="pwmsg" role="status"></p>
-          <button type="button" id="cleandisk">Free up disk space</button> <button type="button" id="emptybin" hidden>Delete them now</button>
-          <p id="cleanmsg" role="status">Unused pictures are set aside automatically and deleted after 14 days.</p>
-        </details>
+        <button type="button" id="adminopen" hidden>Admin panel</button>
       </div>
       <div id="chatspot">
         <div id="chat" class="box">
@@ -1584,6 +1601,53 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 <div id="chatfloat" hidden></div>
 <div id="knocks" role="alert"></div>
 <div id="toasts" role="status"></div>
+
+<div id="admin" hidden role="dialog" aria-modal="true" aria-label="Admin panel">
+  <div id="adminwin">
+    <header><h2>Admin panel</h2><button type="button" id="adminclose" aria-label="Close">✕</button></header>
+    <div id="adminbody">
+      <nav id="adminnav">
+        <button type="button" data-tab="people">People</button>
+        <button type="button" data-tab="roles">Roles</button>
+        <button type="button" data-tab="access">Joining</button>
+        <button type="button" data-tab="server">Password and disk</button>
+      </nav>
+      <div id="adminpanes">
+        <section data-pane="people">
+          <div id="plist"><input id="psearch" type="search" placeholder="Find a person" maxlength="40"><div id="pitems"></div></div>
+          <div id="pdetail"></div>
+        </section>
+        <section data-pane="roles">
+          <h3>What each role may do</h3>
+          <p>Pick a role and tick what it may do and which parts it may see and open. Someone who can only see the chat sees nothing else.</p>
+          <label>Role <select id="rolepick"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
+          <div id="roleedit"></div>
+          <label><input id="roleapply" type="checkbox"> Also change the people who have this role now</label>
+          <button type="button" id="rolesave" class="primary">Save this role</button>
+          <p id="rolemsg" role="status"></p>
+        </section>
+        <section data-pane="access">
+          <h3>Who can join</h3>
+          <label><input id="approve" type="checkbox"> Ask me before someone new gets in</label>
+          <label>New people start as <select id="freshrole"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
+          <p>A newcomer with the room password still waits at the door until you let them in. They start with the role above, so pick the smallest one. What a role may do is set under Roles.</p>
+        </section>
+        <section data-pane="server">
+          <h3>Room password</h3>
+          <form id="pwform">
+            <label><input id="newpass" type="password" placeholder="New password (16 characters or more)" autocomplete="new-password"></label>
+            <label><input id="newpass2" type="password" placeholder="The new password again" autocomplete="new-password"></label>
+            <button>Change password</button>
+          </form>
+          <p id="pwmsg" role="status"></p>
+          <h3>Disk space</h3>
+          <button type="button" id="cleandisk">Free up disk space</button> <button type="button" id="emptybin" hidden>Delete them now</button>
+          <p id="cleanmsg" role="status">Unused pictures are set aside automatically and deleted after 14 days.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
 <section id="game" hidden>
   <canvas id="table"></canvas>
   <div id="bar">
@@ -2797,7 +2861,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='ffb702f983'; // replaced when the page is built
+const BUILD='64f51c93bd'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -10969,59 +11033,35 @@ function announce(list){
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
 /* the player list: the same one on the main menu and in the window on the boards */
-const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['manage','Let people in, remove them, set what they may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
+const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['moderate','Moderator: let people in, remove and ban people ranked below them'],['manage','Helper: all of that, and set what people may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
+const STAFF=['moderate','manage'];
 const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave']];
 const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
 const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
-const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage');
-const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';
+const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
+const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';if(m.can.includes('moderate'))return'Moderator';
   const mine=core(m.can);
   for(const [r,c0] of Object.entries(rolesNow())){const c=core(c0);if(c.length===mine.length&&c.every(p=>mine.includes(p)))return r[0].toUpperCase()+r.slice(1)}return'Custom'};
-const mayManage=m=>window.may('manage')&&!m.host&&m.id!==window.account.id&&(window.account.host||!m.can.includes('manage'));
+const rk=(can,host)=>host?3:can.includes('manage')?2:can.includes('moderate')?1:0;
+const mod=()=>window.may('manage')||window.may('moderate');
+const myRank=()=>rk(window.account.can||[],window.account.host);
+// you act only on people ranked below you; never on the host or yourself
+const mayManage=m=>mod()&&!m.host&&m.id!==window.account.id&&rk(m.can,false)<myRank();
 const unfolded=new Set();let removing='',forgetting='',banning='';const banPick=new Map();
 const banLengths=[['1','Ban for 1 hour'],['24','Ban for 1 day'],['168','Ban for 1 week'],['720','Ban for 30 days'],['0','Ban for good']];
-const allKeys=()=>ALLP.map(x=>x[0]).concat(['manage']);
+const allKeys=()=>ALLP.map(x=>x[0]);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<90?m+' minutes ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
 const banNote=m=>!m.banned?'':m.until?'banned until '+new Date(m.until).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'banned for good';
 const failed=()=>toast('That did not work. Try again.');
 const act=(id,what,can,hours)=>window.net.member(id,what,can,hours).catch(failed);
 function dotted(col){const d=el('span',null,'dot');d.style.background=col;return d}
 function smallButton(label,fn,cls){const b=el('button',label,cls);b.type='button';b.onclick=fn;return b}
-function options(m,redraw){
-  const box=el('div',null,'opts'),pick=el('label','Role '),sel=el('select');
-  for(const [v,t] of [['friend','Friend'],['guest','Guest'],['watcher','Watcher'],['custom','Custom']])sel.add(new Option(t,v));
-  sel.value=Object.keys(rolesNow()).find(r=>r===roleOf(m).toLowerCase())||'custom';
-  sel.onchange=()=>{if(rolesNow()[sel.value])act(m.id,'can',core(rolesNow()[sel.value]).concat(m.can.filter(x=>x==='nsfw')))};pick.append(sel);box.append(pick);
-  if(m.joined)box.append(el('small','Joined '+ago(m.joined)));
-  for(const [p,label] of PERMS.concat([['','Can see and open:']],SEEP)){
-    if(!p){box.append(el('strong',label,'seehead'));continue}
-    if((p==='manage'||p==='nsfw')&&!window.account.host)continue;
-    const l=el('label'),c=el('input');c.type='checkbox';c.checked=m.can.includes(p);c.dataset.perm=p;
-    c.onchange=()=>act(m.id,'can',allKeys().filter(x=>x===p?c.checked:m.can.includes(x)));
-    l.append(c,document.createTextNode(label));box.append(l);
-  }
-  const kick=smallButton(removing===m.id?'Click again to remove':'Remove from the server',()=>{
-    if(removing===m.id){removing='';act(m.id,'remove')}else{removing=m.id;setTimeout(()=>{if(removing===m.id){removing='';redraw()}},4000);redraw()}});
-  kick.dataset.kick=m.id;box.append(kick);
-  const ban=el('div',null,'banrow'),len=el('select');len.dataset.banlen=m.id;
-  for(const [h,t] of banLengths)len.add(new Option(t,h));len.value=banPick.get(m.id)||'24';len.onchange=()=>banPick.set(m.id,len.value);
-  const go=smallButton(banning===m.id?'Click again to ban':'Ban',()=>{
-    if(banning===m.id){banning='';act(m.id,'ban',undefined,Number(len.value))}else{banning=m.id;setTimeout(()=>{if(banning===m.id){banning='';redraw()}},4000);redraw()}});
-  go.dataset.ban=m.id;ban.append(len,go);box.append(ban);
-  if(window.account.host){
-    const forgot=smallButton(forgetting===m.id?'Click again: their next password becomes the new one':'Forgot their password',()=>{
-      if(forgetting===m.id){forgetting='';window.net.reset(m.id).then(()=>toast(m.n+' can now sign in with a new password'),x=>toast(x.message||'That did not work.'));redraw()}
-      else{forgetting=m.id;setTimeout(()=>{if(forgetting===m.id){forgetting='';redraw()}},5000);redraw()}});
-    forgot.dataset.forgot=m.id;box.append(forgot);
-  }
-  return box;
-}
 const drawn=new WeakMap();
 function roster(ul,list){
   const online=new Set([...list.values()].map(p=>p.member));
   const all=[...window.folk.values()],waiting=all.filter(m=>m.status==='waiting'),away=all.filter(m=>m.status==='in'&&!online.has(m.id)),gone=all.filter(m=>m.status==='removed');
-  const key=JSON.stringify([[...list],all,window.account,[...unfolded],removing,forgetting,banning]);if(drawn.get(ul)===key)return;
+  const key=JSON.stringify([[...list],all,window.account,[...unfolded]]);if(drawn.get(ul)===key)return;
   if(ul.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return; // a menu is open
   drawn.set(ul,key);
   const redraw=()=>{drawn.delete(ul);roster(ul,people())};
@@ -11030,12 +11070,12 @@ function roster(ul,list){
     const li=el('li'),line=el('div',null,'line'),nm=el('span',name,'nm');li.dataset.member=id||'';
     line.append(dotted(col),nm);if(m&&roleOf(m))line.append(el('span',roleOf(m),'tag'));
     line.append(el('span',null,'grow'));if(note)line.append(el('small',note));line.append(...buttons);
-    if(m&&mayManage(m)&&m.status==='in'){const b=smallButton('⚙',()=>fold(m.id));b.title='What '+name+' may do';b.ariaExpanded=String(unfolded.has(m.id));b.dataset.gear=m.id;line.append(b)}
-    li.append(line);if(m&&mayManage(m)&&unfolded.has(m.id)&&m.status==='in')li.append(options(m,redraw));
+    if(m&&mayManage(m)&&m.status==='in'){const b=smallButton('⚙',()=>openAdmin('people',m.id));b.title='Open '+name+' in the admin panel';b.dataset.gear=m.id;line.append(b)}
+    li.append(line);
     return li;
   };
   const rows=[];
-  for(const m of waiting)if(window.may('manage')){
+  for(const m of waiting)if(mod()){
     const yes=smallButton('Let in',()=>act(m.id,'let'),'primary'),no=smallButton('No',()=>act(m.id,'remove'));
     yes.dataset.let=m.id;rows.push(row(m.id,m.col,m.n,null,'wants to get in'+(m.joined?' · asked '+ago(m.joined):''),[yes,no]));
   }
@@ -11045,7 +11085,7 @@ function roster(ul,list){
     if(unfolded.has(id))rows.push(...items.map(make));
   };
   section('away','Not here',away,m=>row(m.id,m.col,m.n,m,''));
-  if(window.may('manage'))section('gone','Removed and banned',gone,m=>row(m.id,m.col,m.n,null,banNote(m),[smallButton(m.banned?'Lift the ban':'Let back in',()=>act(m.id,'restore'))]));
+  if(mod())section('gone','Removed and banned',gone,m=>row(m.id,m.col,m.n,null,banNote(m),[smallButton(m.banned?'Lift the ban':'Let back in',()=>act(m.id,'restore'))]));
   ul.replaceChildren(...rows);
 }
 window.playerList=ul=>{if(started)roster(ul,people())};
@@ -11053,17 +11093,107 @@ window.playerList=ul=>{if(started)roster(ul,people())};
 /* someone at the door */
 const knocked=new Set();let shownKnocks='';
 function knocks(){
-  const list=window.may('manage')?[...window.folk.values()].filter(m=>m.status==='waiting'):[];
+  const list=mod()?[...window.folk.values()].filter(m=>m.status==='waiting'):[];
   for(const m of list)if(!knocked.has(m.id)){knocked.add(m.id);beep(true);if(document.hidden){missed++;document.title=`(${missed}) ${title}`}}
   const key=JSON.stringify(list.map(m=>[m.id,m.n]));if(key===shownKnocks)return;shownKnocks=key;
   $('knocks').replaceChildren(...list.map(m=>{const d=el('div'),yes=smallButton('Let in',()=>act(m.id,'let'),'primary'),no=smallButton('No',()=>act(m.id,'remove'));
     yes.dataset.knock=m.id;d.append(dotted(m.col),el('span',m.n+' wants to get in'),yes,no);d.firstChild.style.cssText+=';width:12px;height:12px;border-radius:50%;flex:none';return d}));
 }
 
+
+/* the admin panel: its own window */
+document.body.append($('admin'));
+let tab='people',picked='',pfind='';
+const TABS=()=>mod()?(window.account.host?['people','roles','access','server']:['people']):[];
+function adminNav(){
+  const ok=TABS();for(const b of $('adminnav').querySelectorAll('button'))b.hidden=!ok.includes(b.dataset.tab);
+  if(!$('admin').hidden&&!ok.length)closeAdmin();
+}
+function openAdmin(t,id){
+  if(!mod())return;tab=TABS().includes(t)?t:'people';if(id)picked=id;
+  $('admin').hidden=false;adminDraw(true);
+}
+function closeAdmin(){$('admin').hidden=true;banning=removing=forgetting=''}
+$('adminopen').onclick=()=>openAdmin('people');
+$('adminclose').onclick=closeAdmin;
+$('admin').addEventListener('mousedown',e=>{if(e.target===$('admin'))closeAdmin()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('admin').hidden){e.stopPropagation();closeAdmin()}},true);
+for(const b of $('adminnav').querySelectorAll('button'))b.onclick=()=>{tab=b.dataset.tab;adminDraw(true)};
+$('psearch').oninput=()=>{pfind=$('psearch').value.trim().toLowerCase();adminDraw(true)};
+let adminKey='';
+function adminDraw(force){
+  if($('admin').hidden)return;
+  for(const b of $('adminnav').querySelectorAll('button'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));
+  for(const p of $('adminpanes').querySelectorAll('section'))p.classList.toggle('on',p.dataset.pane===tab);
+  if(tab==='roles')roleEditor();
+  if(tab!=='people')return;
+  const key=JSON.stringify([[...window.folk.values()],window.account,picked,pfind,removing,banning,forgetting,[...banPick]]);
+  if(!force&&key===adminKey)return;
+  if(!force&&$('pdetail').contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
+  adminKey=key;
+  const all=[...window.folk.values()].filter(m=>!pfind||String(m.n).toLowerCase().includes(pfind));
+  const online=new Set([...people().values()].map(p=>p.member));
+  const section=(title,items)=>{if(!items.length)return[];return[el('h4',title),...items.map(m=>{
+    const b=el('button',null,'pp');b.type='button';b.dataset.pick=m.id;b.setAttribute('aria-current',String(m.id===picked));
+    const tagText=m.status==='waiting'?'waiting':m.status==='removed'?(m.banned?'banned':'removed'):roleOf(m);
+    b.append(dotted(m.col),el('span',m.n,'nm'),el('small',m.status==='in'&&online.has(m.id)?'online':''),el('span',tagText,'tag'));
+    b.onclick=()=>{picked=m.id;adminDraw(true)};return b})]};
+  $('pitems').replaceChildren(...section('Waiting to get in',all.filter(m=>m.status==='waiting')),...section('Members',all.filter(m=>m.status==='in')),...section('Removed and banned',all.filter(m=>m.status==='removed')));
+  const m=window.folk.get(picked);
+  $('pdetail').replaceChildren(m?detail(m):el('p','Pick a person on the left.'));
+}
+function detail(m){
+  const box=el('div'),top=el('div',null,'top'),can=mayManage(m);
+  top.append(dotted(m.col),el('strong',m.n),el('span',roleOf(m)||(m.status==='waiting'?'Waiting':'Removed'),'tag'));box.append(top);
+  const info=[];if(m.joined)info.push('Joined '+ago(m.joined));if(m.banned)info.push(banNote(m));if(info.length)box.append(el('p',info.join(' · ')));
+  if(m.host)return box.appendChild(el('p','This is the host. Nobody can change or remove the host.')),box;
+  if(m.id===window.account.id)return box.appendChild(el('p','This is you.')),box;
+  if(!can){box.append(el('p','You can only change people ranked below you.'));}
+  if(m.status==='waiting'){
+    const yes=smallButton('Let in',()=>act(m.id,'let'),'primary'),no=smallButton('No',()=>act(m.id,'remove'));yes.dataset.let=m.id;
+    const c=el('div',null,'card');c.append(el('p','This person has the room password and an account, and is waiting for you.'),yes,document.createTextNode(' '),no);box.append(c);return box;
+  }
+  if(m.status==='removed'){
+    const c=el('div',null,'card');c.append(el('p',m.banned?'This person is banned. '+banNote(m)+'.':'This person was removed.'),smallButton(m.banned?'Lift the ban':'Let back in',()=>act(m.id,'restore'),'primary'));
+    if(can)box.append(c);return box;
+  }
+  const edit=can&&window.may('manage'),host=window.account.host;
+  const rolebox=el('div',null,'card'),pick=el('label','Role '),sel=el('select');
+  for(const [v,t] of [['friend','Friend'],['guest','Guest'],['watcher','Watcher'],['custom','Custom']])sel.add(new Option(t,v));
+  sel.value=Object.keys(rolesNow()).find(r=>r===roleOf(m).toLowerCase())||'custom';sel.disabled=!edit;
+  sel.onchange=()=>{if(rolesNow()[sel.value])act(m.id,'can',core(rolesNow()[sel.value]).concat(m.can.filter(x=>x==='nsfw'||x==='moderate'||x==='manage')))};
+  pick.append(sel);rolebox.append(pick,el('p','Picking a role replaces the ticks below. Tick single things to make a custom set.'));
+  const cols=el('div',null,'cols'),perm=(p,label)=>{
+    if((STAFF.includes(p)||p==='nsfw')&&!host)return null;
+    const l=el('label'),c=el('input');c.type='checkbox';c.checked=m.can.includes(p);c.dataset.perm=p;c.disabled=!edit;
+    c.onchange=()=>act(m.id,'can',allKeys().filter(x=>x===p?c.checked:m.can.includes(x)));l.append(c,document.createTextNode(label));return l};
+  const left=el('div'),right=el('div');left.append(el('h4','What they can do'));right.append(el('h4','What they can see and open'));
+  for(const [p,label] of PERMS)if(!STAFF.includes(p)){const l=perm(p,label);if(l)left.append(l)}
+  if(host){left.append(el('h4','Staff'));for(const [p,label] of PERMS)if(STAFF.includes(p))left.append(perm(p,label))}
+  for(const [p,label] of SEEP)right.append(perm(p,label));
+  cols.append(left,right);box.append(rolebox,cols);
+  if(can){
+    const mc=el('div',null,'card');mc.append(el('h4','Moderation'));
+    const kick=smallButton(removing===m.id?'Click again to remove':'Remove from the server',()=>{
+      if(removing===m.id){removing='';act(m.id,'remove')}else{removing=m.id;setTimeout(()=>{if(removing===m.id){removing='';adminDraw(true)}},4000);adminDraw(true)}});kick.dataset.kick=m.id;
+    const row=el('div',null,'banrow'),len=el('select');len.dataset.banlen=m.id;
+    for(const [h,t] of banLengths)len.add(new Option(t,h));len.value=banPick.get(m.id)||'24';len.onchange=()=>banPick.set(m.id,len.value);
+    const go=smallButton(banning===m.id?'Click again to ban':'Ban',()=>{
+      if(banning===m.id){banning='';act(m.id,'ban',undefined,Number(len.value))}else{banning=m.id;setTimeout(()=>{if(banning===m.id){banning='';adminDraw(true)}},4000);adminDraw(true)}});go.dataset.ban=m.id;
+    row.append(len,go,kick);mc.append(row);
+    if(host){const forgot=smallButton(forgetting===m.id?'Click again: their next password becomes the new one':'Forgot their password',()=>{
+      if(forgetting===m.id){forgetting='';window.net.reset(m.id).then(()=>toast(m.n+' can now sign in with a new password'),x=>toast(x.message||'That did not work.'));adminDraw(true)}
+      else{forgetting=m.id;setTimeout(()=>{if(forgetting===m.id){forgetting='';adminDraw(true)}},5000);adminDraw(true)}});forgot.dataset.forgot=m.id;mc.append(el('p',''),forgot)}
+    box.append(mc);
+  }
+  return box;
+}
+setInterval(()=>adminDraw(false),500);
+
 /* host settings */
 let tidiedDisk=false;
 function hostSettings(){
-  const host=window.account.host;$('hostbox').hidden=!host;
+  const host=window.account.host;$('adminopen').hidden=!mod();adminNav();
   if(!host||!window.settings)return;
   if(document.activeElement!==$('approve'))$('approve').checked=!window.settings.open;
   if(document.activeElement!==$('freshrole'))$('freshrole').value=window.settings.fresh;
@@ -11073,12 +11203,13 @@ function roleEditor(){
   const box=$('roleedit'),name=$('rolepick').value,key=name+JSON.stringify(rolesNow()[name]);
   if(box.dataset.key===key||box.contains(document.activeElement)&&box.dataset.name===name)return;
   box.dataset.key=key;box.dataset.name=name;
-  const have=rolesNow()[name]||[],checks=[];
-  const add=(p,label)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=have.includes(p);c.dataset.rolep=p;checks.push(l);l.append(c,document.createTextNode(label))};
-  for(const [p,label] of PERMS)if(p!=='manage')add(p,label);
-  checks.push(el('strong','Can see and open:','seehead'));
+  const have=rolesNow()[name]||[],out=[];
+  const add=(p,label)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=have.includes(p);c.dataset.rolep=p;out.push(l);l.append(c,document.createTextNode(label))};
+  out.push(el('h4','What they can do'));
+  for(const [p,label] of PERMS)if(!STAFF.includes(p))add(p,label);
+  out.push(el('h4','What they can see and open'));
   for(const [p,label] of SEEP)add(p,label);
-  box.replaceChildren(...checks);
+  box.replaceChildren(...out);
 }
 $('rolepick').onchange=()=>{$('roleedit').dataset.key='';roleEditor()};
 $('rolesave').onclick=()=>{
