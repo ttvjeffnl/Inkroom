@@ -1481,7 +1481,8 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #knocks span{flex:1;min-width:0;overflow-wrap:anywhere}
 #knocks button{padding:4px 12px}
 
-#adminopen{margin-top:10px;font-size:13px;padding:4px 10px}
+#sidebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#sidebtns button{font-size:13px;padding:4px 10px}
 #admin{position:fixed;inset:0;z-index:100000;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
 #admin[hidden]{display:none}
 #adminwin{background:var(--panel);border:1px solid #47554f;border-radius:14px;width:min(1040px,100%);height:min(700px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
@@ -1526,6 +1527,28 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #roleedit h4{grid-column:1/-1}
 @media(max-width:760px){#adminbody{flex-direction:column}#adminnav{flex-direction:row;width:auto;border-right:0;border-bottom:1px solid #3b4d48;overflow:auto}
 #adminpanes section[data-pane=people].on{grid-template-columns:1fr;overflow:auto;height:auto}#pdetail .cols,#roleedit{grid-template-columns:1fr}}
+
+#lb{position:fixed;inset:0;z-index:100000;background:#000a;display:flex;align-items:center;justify-content:center;padding:14px}
+#lb[hidden]{display:none}
+#lbwin{background:var(--panel);border:1px solid #47554f;border-radius:14px;width:min(1000px,100%);height:min(680px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
+#lbwin header{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid #3b4d48}
+#lbwin header h2{margin:0;font-size:18px}
+#lbtabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid #3b4d48;overflow:auto}
+#lbtabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;padding:8px 12px;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
+#lbtabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent);font-weight:600}
+#lbbody{flex:1;min-height:0;overflow:auto;padding:14px 18px}
+#lbbody p{color:var(--dim);font-size:13px;margin:0 0 10px}
+#lbbody table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+#lbbody th{text-align:right;font-size:12px;color:var(--dim);font-weight:600;padding:6px 10px;border-bottom:1px solid #3b4d48;white-space:nowrap}
+#lbbody td{text-align:right;padding:8px 10px;border-bottom:1px solid #2c3b37;white-space:nowrap}
+#lbbody th:nth-child(-n+2),#lbbody td:nth-child(-n+2){text-align:left}
+#lbbody th:first-child,#lbbody td:first-child{width:44px}
+#lbbody td.rank{font-weight:700;color:var(--accent)}
+#lbbody tr.me td{background:#ffffff0d}
+#lbbody td .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000;margin-right:8px;vertical-align:-1px}
+#lbbody th.key{color:var(--accent)}
+.rankicon{margin-left:6px;display:inline-block;vertical-align:-2px}
+.rankicon svg{width:19px;height:19px}
 </style>
 <div id="lobbyparts" hidden>
   <div id="hub">
@@ -1584,7 +1607,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
             <p id="mymsg" role="status"></p>
           </form>
         </details>
-        <button type="button" id="adminopen" hidden>Admin panel</button>
+        <div id="sidebtns"><button type="button" id="lbopen">🏆 Leaderboards</button><button type="button" id="adminopen" hidden>Admin panel</button></div>
       </div>
       <div id="chatspot">
         <div id="chat" class="box">
@@ -1646,6 +1669,13 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
         </section>
       </div>
     </div>
+  </div>
+</div>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Leaderboards">
+  <div id="lbwin">
+    <header><h2>🏆 Leaderboards</h2><button type="button" id="lbclose" aria-label="Close">✕</button></header>
+    <div id="lbtabs"></div>
+    <div id="lbbody"></div>
   </div>
 </div>
 <section id="game" hidden>
@@ -2015,6 +2045,16 @@ function animate(run=++animRun){
 function onScreen(g){const [a,b,c,d]=extent(g),v=G.view,m=G.p.m;return (c+m)*v.s+v.x>0&&(a-m)*v.s+v.x<cv.clientWidth&&(d+m)*v.s+v.y>0&&(b-m)*v.s+v.y<cv.clientHeight}
 function fresh(pc){if(G.gif&&pc.stamp!==G.stamp){pc.paint();pc.stamp=G.stamp}}
 
+/* ---------- the leaderboard: time spent, pieces joined, puzzles finished ---------- */
+const lb={secs:0,pieces:0,done:0};
+function lbTell(x){lb.done+=x.done||0;flushLb(true)}
+function flushLb(now){
+  if(!window.net?.stats||!lb.secs&&!lb.pieces&&!lb.done||!now&&lb.secs<30&&!lb.pieces&&!lb.done)return;
+  const send={secs:Math.min(lb.secs,600),pieces:Math.min(lb.pieces,5000),done:Math.min(lb.done,3)};
+  lb.secs-=send.secs;lb.pieces-=send.pieces;lb.done-=send.done;
+  window.net.stats(send).catch(()=>{lb.secs+=send.secs;lb.pieces+=send.pieces;lb.done+=send.done});
+}
+setInterval(()=>{if(G&&!document.hidden)lb.secs+=5;flushLb(!G)},5000);
 /* ---------- how often each picture has been played and finished ---------- */
 const plays=new Map();let playsIn=false;const toRecord=[];
 const playKey=pic=>pic.replace(/[^A-Za-z0-9]/g,'').slice(0,27)+'x'+me.replace(/[^A-Za-z0-9]/g,'').slice(0,12);
@@ -2030,6 +2070,7 @@ function record(pic,id,done){
   const key=playKey(pic),v=plays.get(key)||{pic,p:[],d:[]},list=done?v.d:v.p;
   if(list.includes(id))return;
   list.push(id);if(list.length>300)list.shift();plays.set(key,v);
+  if(done&&G&&(!G.co||G.co.made>0||G.lbMade>0))lbTell({done:1});
   shared.doc('plays/'+key).set({pic,p:v.p,d:v.d}).catch(()=>{});
   if(!G)renderGrid();
 }
@@ -2280,6 +2321,7 @@ function status(){
   const won=G.groups.length===1,ranked=scoreBoard();
   if(G.co){const n=peers.filter(p=>p.presence.t===G.co.id).length;if(n>1)$('stat').textContent+=` · ${n} here`;
     if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}
+  {const now=G.co?G.co.made:done;if(G.lbLast==null)G.lbLast=now;if(now>G.lbLast){G.lbMade=(G.lbMade||0)+now-G.lbLast;lb.pieces+=now-G.lbLast}G.lbLast=now}
   if(won&&(!G.co||G.co.ready))record(G.pic,G.co?G.co.id:G.play,true);$('win').hidden=!won;celebrate(won);if(won)$('wintext').textContent=`${P.pieces.length} pieces in ${mm}:${ss}`+(ranked[0]?.[1]?` · most joined: ${ranked[0][0]} (${ranked[0][1]})`:'');
 }
 // who joined how many pieces, shown above the player list
@@ -2674,7 +2716,7 @@ function watch(){
     if(!G||!G.co)return;
     const docs=q.docs.map(d=>d.data()).filter(d=>d.table===G.co.id);
     // my own count survives a reload
-    const own=q.docs.find(d=>d.id===me)?.data();if(own&&own.table===G.co.id&&own.made>G.co.made)G.co.made=own.made;
+    const own=q.docs.find(d=>d.id===me)?.data();if(own&&own.table===G.co.id&&own.made>G.co.made){G.co.made=own.made;G.lbLast=own.made}
     G.co.scores=q.docs.filter(d=>d.data().table===G.co.id).map(d=>({id:d.id,n:String(d.data().n||'Friend').slice(0,20),made:+d.data().made||0}));
     for(const d of docs){if(Array.isArray(d.groups))d.groups.forEach(merge);if(Number.isFinite(d.done))G.co.done=G.co.done==null?d.done:Math.min(G.co.done,d.done)}
     if(weld()){for(const g of G.groups)if(placed(g))touch(g);queueWrite()}
@@ -2861,7 +2903,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='434b4d7eaf'; // replaced when the page is built
+const BUILD='f627e5546b'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -3296,6 +3338,8 @@ async function comeIn(colour){
     window.net={
       mark:(pic,file,on,table)=>api('POST','/nsfw',JSON.stringify({pic,file,on,table})),
       member:(id,act,can,hours)=>api('POST','/member',JSON.stringify({id,do:act,can,hours})),
+      leaderboard:async()=>(await api('GET','/leaderboard')).json(),
+      stats:body=>api('POST','/stats',JSON.stringify(body)),
       roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
       settings:(open,fresh)=>api('POST','/settings',JSON.stringify({open,fresh})),
       password:changePassword,
@@ -11043,6 +11087,16 @@ const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
 const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';if(m.can.includes('moderate'))return'Moderator';
   const mine=core(m.can);
   for(const [r,c0] of Object.entries(rolesNow())){const c=core(c0);if(c.length===mine.length&&c.every(p=>mine.includes(p)))return r[0].toUpperCase()+r.slice(1)}return'Custom'};
+
+/* a small picture behind the name of the host and of those who help run the room */
+const SWORD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 12.8 12.6 3.4" stroke="#dfe6ea" stroke-width="2.2" stroke-linecap="round"/><path d="M12.6 3.4l1.6-1.6" stroke="#dfe6ea" stroke-width="1.4" stroke-linecap="round"/><path d="M3.4 9.2l3.4 3.4" stroke="#e8b43c" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 13.4l1.4-1.4" stroke="#a9742a" stroke-width="2" stroke-linecap="round"/><circle cx="2.3" cy="13.7" r="1.2" fill="#e8b43c"/></svg>';
+function badge(m){
+  if(!m)return null;
+  const kind=m.host?'host':m.can?.includes('manage')?'helper':m.can?.includes('moderate')?'moderator':'';if(!kind)return null;
+  const b=el('span',null,'rankicon');b.title={host:'Host',helper:'Helper',moderator:'Moderator'}[kind];b.dataset.rank=kind;
+  if(kind==='moderator')b.innerHTML=SWORD;else b.textContent=kind==='host'?'👑':'⚔️';
+  return b;
+}
 const rk=(can,host)=>host?3:can.includes('manage')?2:can.includes('moderate')?1:0;
 const mod=()=>window.may('manage')||window.may('moderate');
 const myRank=()=>rk(window.account.can||[],window.account.host);
@@ -11068,7 +11122,7 @@ function roster(ul,list){
   const fold=(id,what)=>{unfolded.has(id)?unfolded.delete(id):unfolded.add(id);redraw()};
   const row=(id,col,name,m,note,buttons=[])=>{
     const li=el('li'),line=el('div',null,'line'),nm=el('span',name,'nm');li.dataset.member=id||'';
-    line.append(dotted(col),nm);if(m&&roleOf(m))line.append(el('span',roleOf(m),'tag'));
+    line.append(dotted(col),nm);{const bg=badge(m);if(bg)line.append(bg)}if(m&&roleOf(m))line.append(el('span',roleOf(m),'tag'));
     line.append(el('span',null,'grow'));if(note)line.append(el('small',note));line.append(...buttons);
     if(m&&mayManage(m)&&m.status==='in'){const b=smallButton('⚙',()=>openAdmin('people',m.id));b.title='Open '+name+' in the admin panel';b.dataset.gear=m.id;line.append(b)}
     li.append(line);
@@ -11136,7 +11190,7 @@ function adminDraw(force){
   const section=(title,items)=>{if(!items.length)return[];return[el('h4',title),...items.map(m=>{
     const b=el('button',null,'pp');b.type='button';b.dataset.pick=m.id;b.setAttribute('aria-current',String(m.id===picked));
     const tagText=m.status==='waiting'?'waiting':m.status==='removed'?(m.banned?'banned':'removed'):roleOf(m);
-    b.append(dotted(m.col),el('span',m.n,'nm'),el('small',m.status==='in'&&online.has(m.id)?'online':''),el('span',tagText,'tag'));
+    b.append(dotted(m.col),el('span',m.n,'nm'),...[badge(m)].filter(Boolean),el('small',m.status==='in'&&online.has(m.id)?'online':''),el('span',tagText,'tag'));
     b.onclick=()=>{picked=m.id;adminDraw(true)};return b})]};
   $('pitems').replaceChildren(...section('Waiting to get in',all.filter(m=>m.status==='waiting')),...section('Members',all.filter(m=>m.status==='in')),...section('Removed and banned',all.filter(m=>m.status==='removed')));
   const m=window.folk.get(picked);
@@ -11144,7 +11198,7 @@ function adminDraw(force){
 }
 function detail(m){
   const box=el('div'),top=el('div',null,'top'),can=mayManage(m);
-  top.append(dotted(m.col),el('strong',m.n),el('span',roleOf(m)||(m.status==='waiting'?'Waiting':'Removed'),'tag'));box.append(top);
+  top.append(dotted(m.col),el('strong',m.n),...[badge(m)].filter(Boolean),el('span',roleOf(m)||(m.status==='waiting'?'Waiting':'Removed'),'tag'));box.append(top);
   const info=[];if(m.joined)info.push('Joined '+ago(m.joined));if(m.banned)info.push(banNote(m));if(info.length)box.append(el('p',info.join(' · ')));
   if(m.host)return box.appendChild(el('p','This is the host. Nobody can change or remove the host.')),box;
   if(m.id===window.account.id)return box.appendChild(el('p','This is you.')),box;
@@ -11196,6 +11250,72 @@ function detail(m){
   return box;
 }
 setInterval(()=>adminDraw(false),500);
+
+
+/* leaderboards */
+document.body.append($('lb'));
+const TIMEHEAD='Time played (Y:M:D:H:M:S)';
+const HANDS=['','High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
+const fmt={
+  n:v=>String(v||0),
+  t:v=>{v=Math.max(0,Math.floor(v||0));const Y=Math.floor(v/31536000);v-=Y*31536000;const M=Math.floor(v/2592000);v-=M*2592000;const D=Math.floor(v/86400);v-=D*86400;
+    const H=Math.floor(v/3600);v-=H*3600;const m=Math.floor(v/60);return [Y,M,D,H,m,v-m*60].map(x=>String(x).padStart(2,'0')).join(':')},
+  $:v=>'$'+(v||0).toLocaleString(),
+  h:v=>HANDS[v]||'–',
+};
+const BOARDS={
+  jigsaw:{name:'Jigsaw puzzle',area:'jigsaw',sort:['done'],about:'Ranked by puzzles completed. Time is the time spent in a puzzle; pieces are the ones you joined yourself.',
+    cols:[['done','Puzzles completed','n'],['secs',TIMEHEAD,'t'],['pieces','Pieces connected','n']]},
+  poker:{name:"Texas Hold 'Em",area:'poker',sort:['wins','earned'],about:'Ranked by hands won (a hand counts as won when you finish it ahead). Time is the time spent in hands you were dealt into.',
+    cols:[['wins','Hands won','n'],['earned','Money won','$'],['lost','Money lost','$'],['best','Highest hand','h'],['hands','Hands played','n'],['secs',TIMEHEAD,'t']]},
+  last:{name:'Last Card',area:'last',sort:['wins','games'],about:'Ranked by games won (the lowest score wins).',
+    cols:[['wins','Games won','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
+  mystery:{name:'Meridian Mystery',area:'mystery',sort:['wins','games'],about:'Ranked by correct accusations. Rooms and steps keep adding up over every case you play.',
+    cols:[['wins','Cases solved','n'],['games','Cases played','n'],['secs',TIMEHEAD,'t'],['rooms','Rooms visited','n'],['steps','Steps taken','n']]},
+  roast:{name:'Worm Roast',area:'roast',sort:['wins','worms'],about:'Ranked by matches won. Worms are the worms you held at the end of each match, added up.',
+    cols:[['wins','Matches won','n'],['worms','Worms won with','n'],['games','Matches played','n'],['secs',TIMEHEAD,'t']]},
+  mosaic:{name:'Palace Mosaic',area:'mosaic',sort:['wins','points'],about:'Ranked by games won; points add up over all your games.',
+    cols:[['wins','Games won','n'],['points','Total points','n'],['best','Best score','n'],['rows','Rows completed','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
+  weave:{name:'Word Weave',area:'weave',sort:['wins','words'],about:'Ranked by games won; words made breaks ties. Words made counts every new word you put on the table.',
+    cols:[['wins','Games won','n'],['words','Words made','n'],['longest','Longest word','n'],['best','Best score','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
+};
+let lbTab='jigsaw',lbData={},lbTimer=0;
+function lbTabs(){
+  const ok=Object.keys(BOARDS).filter(g=>window.may('see_'+BOARDS[g].area));
+  if(!ok.includes(lbTab))lbTab=ok[0]||'';
+  const key=ok.join()+lbTab;if($('lbtabs').dataset.key===key)return;$('lbtabs').dataset.key=key;
+  $('lbtabs').replaceChildren(...ok.map(g=>{const b=el('button',BOARDS[g].name);b.type='button';b.dataset.board=g;b.setAttribute('aria-selected',String(g===lbTab));b.onclick=()=>{lbTab=g;lbDraw()};return b}));
+}
+function lbDraw(){
+  if($('lb').hidden)return;lbTabs();const cfg=BOARDS[lbTab];$('lbbody').dataset.board=lbTab;
+  if(!cfg){$('lbbody').replaceChildren(el('p','There are no leaderboards you can see.'));return}
+  const rows=Object.entries(lbData[lbTab]||{}).filter(([id,s])=>cfg.cols.some(c=>s[c[0]]));
+  rows.sort((a,b)=>{for(const k of cfg.sort){const d=(b[1][k]||0)-(a[1][k]||0);if(d)return d}return(b[1].secs||0)-(a[1].secs||0)});
+  const out=[el('p',cfg.about)];
+  if(!rows.length)out.push(el('p','Nobody has played yet. The first game puts you on the board.'));
+  else{
+    const t=el('table'),head=el('tr');
+    head.append(el('th','#'),el('th','Player'));
+    for(const [k,label] of cfg.cols){const th=el('th',label);if(cfg.sort[0]===k)th.className='key';head.append(th)}
+    t.append(head);let rank=0,prev=null;
+    rows.forEach(([id,s],i)=>{
+      const sig=cfg.sort.map(k=>s[k]||0).join();if(sig!==prev){rank=i+1;prev=sig}
+      const m=window.folk.get(id),tr=el('tr');if(id===window.account.id)tr.className='me';
+      const nm=el('td'),who=m?m.n:'Former player';
+      if(m)nm.append(dotted(m.col));nm.append(document.createTextNode(who+(id===window.account.id?' (you)':'')));{const bg=badge(m);if(bg)nm.append(bg)}
+      tr.append(el('td',String(rank),'rank'),nm);
+      for(const [k,,f] of cfg.cols)tr.append(el('td',fmt[f](s[k])));
+      t.append(tr);
+    });out.push(t);
+  }
+  $('lbbody').replaceChildren(...out);
+}
+async function lbLoad(){try{lbData=(await window.net.leaderboard()).games||{};lbDraw()}catch(e){}}
+function openLb(){$('lb').hidden=false;lbLoad();clearInterval(lbTimer);lbTimer=setInterval(()=>{if($('lb').hidden)clearInterval(lbTimer);else lbLoad()},8000);lbDraw()}
+function closeLb(){$('lb').hidden=true;clearInterval(lbTimer)}
+$('lbopen').onclick=openLb;$('lbclose').onclick=closeLb;
+$('lb').addEventListener('mousedown',e=>{if(e.target===$('lb'))closeLb()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden){e.stopPropagation();closeLb()}},true);
 
 /* host settings */
 let tidiedDisk=false;
