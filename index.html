@@ -70,7 +70,7 @@ h1{margin:0 0 4px;font-size:30px}
 </main>
 <main id="home" hidden>
   <h1>Inkroom</h1>
-  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
+  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
@@ -954,6 +954,137 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
     <div class="btns"><button id="pmhprev" type="button">Back</button><span id="pmhpage"></span><button id="pmhnext" type="button" class="primary">Next</button><button id="pmhx" type="button">Close</button></div></div></div>
 </section>
 <style>
+#weave_game{padding:8px 10px 64px;box-sizing:border-box;--w:40px;--r:46px}
+#wwbar{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px;max-width:2500px;margin:0 auto}
+#wwbar .wwgap{flex:1}#wwbar .wwinfo{color:#c9b79a}
+#wwroom{max-width:2500px;margin:8px auto 0;display:grid;gap:10px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:". top ." "left felt right" "me me me";align-items:center}
+#wwtop{grid-area:top;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#wwleft{grid-area:left;display:flex;flex-direction:column-reverse;gap:14px;justify-content:center}
+#wwright{grid-area:right;display:flex;flex-direction:column;gap:14px;justify-content:center}
+#wwroom.wwnarrow{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "felt" "me"}
+#wwroom.wwnarrow #wwleft,#wwroom.wwnarrow #wwright{display:none}
+
+/* the players round the table */
+.wwseat{width:200px;box-sizing:border-box;padding:8px 10px;border-radius:14px;background:linear-gradient(#2a2233,#1a1522);border:2px solid #594a6b;box-shadow:0 8px 18px #0008;position:relative;transition:box-shadow .25s,border-color .25s}
+#wwtop .wwseat{width:190px}
+.wwnarrow .wwseat{width:auto;min-width:104px;max-width:150px;padding:5px 8px}
+.wwseat.wwturn{border-color:#ffd25a;box-shadow:0 0 0 3px #ffd25a55,0 0 26px #ffb02e88}
+.wwwho{display:flex;align-items:center;gap:7px;font-weight:800;min-width:0}
+.wwav{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#14100c;font-weight:900;flex:none;box-shadow:inset 0 -3px 0 #0003}
+.wwname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.wwpts{padding:1px 9px;border-radius:999px;background:#f3e3bd;color:#3a2a12;font-weight:900;flex:none}
+.wwpts.wwbump{animation:wwbump .6s}
+.wwbacks{display:flex;margin:7px 0 3px;height:22px;align-items:flex-end}
+.wwbacks i{width:14px;height:20px;border-radius:3px;background:linear-gradient(145deg,#7d5ba6,#4a2f6b);box-shadow:-1px 0 3px #0008,inset 0 0 0 1px #fff3;margin-left:-6px;flex:none}
+.wwbacks i:first-child{margin-left:0}
+.wwnarrow .wwbacks{display:none}
+.wwsub{font-size:12px;color:#c3b6d4;display:flex;gap:6px;justify-content:space-between;white-space:nowrap;overflow:hidden}
+
+/* the felt */
+#wwfeltbox{grid-area:felt;position:relative;border-radius:26px;border:10px solid #5d3a22;background:radial-gradient(ellipse at 50% 40%,#3b2a57,#251a3a 60%,#150f22);
+  box-shadow:inset 0 0 0 2px #d9b36a,inset 0 0 80px #000a,0 0 0 2px #2b1808,0 18px 46px #000b;min-width:0}
+#wwhead{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 8px 0;min-height:36px}
+#wwbanner{font-weight:900;font-size:clamp(14px,1.2vw,22px);text-align:center;color:#fff3d4;text-shadow:0 2px 4px #000c}
+#wwtime{width:min(340px,70%);height:5px;border-radius:3px;background:#0007;overflow:hidden}
+#wwtime i{display:block;height:100%;width:100%;background:#ffd25a}#wwtime.wwlow i{background:#ff6b5a}
+#wwfelt{position:relative;display:flex;flex-wrap:wrap;gap:calc(var(--w)*.34) calc(var(--w)*.55);align-content:center;justify-content:center;padding:14px;overflow:auto;box-sizing:border-box;height:400px;touch-action:pan-y}
+.wwword{display:flex;align-items:center;gap:2px;padding:3px;border-radius:calc(var(--w)*.2);background:#0000002e;border-bottom:3px solid #0000;position:relative}
+.wwword.wwok{border-bottom-color:#38d97a}
+.wwword.wwbad{border-bottom-color:#ff5f52;background:#ff5f5222}
+.wwword.wwshort{border-bottom-color:#ffb02e;background:#ffb02e1c}
+.wwgrip{width:calc(var(--w)*.36);height:var(--w);border:0;padding:0;background:#ffffff14;color:#e9dcc0;border-radius:6px;cursor:grab;font-size:calc(var(--w)*.4);line-height:1;touch-action:none}
+.wwplus{width:calc(var(--w)*.8);height:var(--w);border:2px dashed #7dffb0;border-radius:14%;background:#16c25f22;color:#7dffb0;font-weight:900;font-size:calc(var(--w)*.5);padding:0;cursor:pointer}
+#wwnew{height:var(--w);min-width:calc(var(--w)*3);align-self:center;border:2px dashed #d9b36a88;border-radius:10px;background:none;color:#e8cf9a;font-weight:800;font-size:max(12px,calc(var(--w)*.32));margin:3px;padding:0 12px;cursor:pointer}
+#wwempty{color:#b9aacb;text-align:center;width:100%;font-size:15px}
+
+/* tiles */
+.wwt{width:var(--w);height:calc(var(--w)*1.08);box-sizing:border-box;border-radius:16%;border:0;padding:0;display:grid;place-items:center;position:relative;flex:none;cursor:default;user-select:none;-webkit-user-select:none;
+  background:linear-gradient(160deg,#fffdf4,#f3e6c6 55%,#dcc797);color:#2c2038;font:900 calc(var(--w)*.62)/1 Georgia,"Times New Roman",serif;
+  box-shadow:0 calc(var(--w)*.09) 0 #9c8454,0 calc(var(--w)*.14) calc(var(--w)*.18) #0008,inset 0 1px 1px #fff}
+.wwt:disabled{color:#2c2038;opacity:1}
+.wwt.wwmine{cursor:grab;touch-action:none}
+.wwt.wwj{background:linear-gradient(160deg,#fff4fb,#f3cbe4 55%,#d99ac4);color:#8d1f6b}
+.wwt.wwj::after{content:"★";position:absolute;top:4%;right:8%;font-size:calc(var(--w)*.28);color:#c0338f}
+.wwt.wwfresh{box-shadow:0 0 0 2px #ffd25a,0 0 14px #ffb02e,0 calc(var(--w)*.09) 0 #9c8454}
+.wwt.wwlaid{background:linear-gradient(160deg,#fbfff4,#dff5c8 55%,#b9dd97)}
+.wwt.wwsel{outline:3px solid #7dffb0;outline-offset:2px;transform:translateY(-4px)}
+.wwt.wwmust{animation:wwmust .7s ease-in-out infinite alternate}
+.wwt.wwgone{visibility:hidden}
+
+/* my side */
+#wwme{grid-area:me;display:flex;flex-direction:column;align-items:center;gap:8px}
+#wwmyline{display:flex;gap:10px;align-items:center;font-weight:800;flex-wrap:wrap;justify-content:center}
+#wwrack{--w:var(--r);display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-content:center;min-height:calc(var(--r)*1.08 + 22px);max-width:min(100%,1300px);min-width:min(100%,calc(var(--r)*9));padding:10px 18px 14px;border-radius:14px;
+  background:linear-gradient(#a8713f,#7d4d27 70%,#5d3a22);box-shadow:inset 0 2px 0 #ffffff44,inset 0 -8px 0 #00000033,0 10px 24px #0009}
+#wwrack[hidden]{display:none}
+#wwactions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#wwplay{font-weight:900;min-width:180px}
+#wwmsg{margin:0;color:#ffb8ad;font-weight:700;text-align:center;min-height:1.3em}
+
+#wwsetup,#wwend{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;gap:10px;padding:16px 20px;background:#14101df4;border:2px solid #d9b36a;border-radius:18px;box-shadow:0 14px 40px #000c;width:min(94%,440px);max-height:96%;overflow:auto;box-sizing:border-box}
+#wwsetup[hidden],#wwend[hidden],#wwhelp[hidden],#wwtime[hidden],#wwjoker[hidden],#wwactions[hidden]{display:none}
+#wwsetup label,#wwend label{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:700;font-size:14px}
+#wwsetup .wwcheck{justify-content:flex-start}
+#wwend table{border-collapse:collapse;font-size:14px;width:100%}#wwend td,#wwend th{padding:3px 6px;text-align:right}#wwend td:first-child,#wwend th:first-child{text-align:left}
+#wwend tr.wwwin{color:#ffd25a;font-weight:900}
+#wwlogbox{margin:10px auto 0;font-size:13px;color:#d9ccb5;max-width:2500px}#wwlog{list-style:none;margin:6px 0 0;padding:0;max-height:200px;overflow:auto}
+#wwfx{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
+#wwfx>*{position:fixed;margin:0}
+.wwconf{width:9px;height:14px;border-radius:2px}
+.wwfloat{font-weight:900;font-size:24px;color:#ffe28a;text-shadow:0 2px 3px #000,0 0 14px #000;white-space:nowrap}
+.wwdrag{display:flex;gap:2px;filter:drop-shadow(0 12px 14px #000a);opacity:.96}
+.wwback{border-radius:16%;background:linear-gradient(145deg,#7d5ba6,#4a2f6b);box-shadow:0 3px 8px #000a,inset 0 0 0 2px #fff3}
+#wwjoker,#wwhelp{position:fixed;inset:0;z-index:16;background:#07040ccc;display:flex;align-items:center;justify-content:center;padding:12px}
+.wwsheet{background:#1d1830;border:2px solid #d9b36a;border-radius:16px;padding:14px 18px;width:min(600px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+.wwsheet h3{margin:0;color:#ffdf9e}
+#wwletters{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+#wwletters button{font:900 20px Georgia,serif;padding:8px 0}
+#wwhelpbody{overflow:auto;font-size:15px;line-height:1.5}#wwhelpbody p{margin:0 0 10px}
+#wwhelpbody .wwdemo{display:flex;gap:4px;align-items:center;margin:0 0 10px;flex-wrap:wrap;--w:30px}
+.wwbtns{display:flex;gap:10px;justify-content:space-between;align-items:center}
+@keyframes wwbump{40%{transform:scale(1.5)}}
+@keyframes wwmust{from{box-shadow:0 0 0 2px #ff5f52}to{box-shadow:0 0 0 4px #ff5f52,0 0 18px #ff5f52}}
+@media(prefers-reduced-motion:reduce){#weave_game *{animation:none!important}}
+</style>
+<section id="weave_game" hidden>
+  <div id="wwbar"><button id="wwleave" type="button">← Menu</button><strong>Word Weave</strong><span class="wwinfo" id="wwinfo"></span><span class="wwgap"></span><button id="wwhow" type="button">❓ How to play</button></div>
+  <div id="wwroom">
+    <div id="wwtop"></div><div id="wwleft"></div><div id="wwright"></div>
+    <div id="wwfeltbox">
+      <div id="wwhead"><div id="wwbanner" role="status"></div><div id="wwtime" hidden><i></i></div></div>
+      <div id="wwfelt" aria-label="The table"></div>
+      <div id="wwsetup" hidden>
+        <strong id="wwseats"></strong>
+        <label>Time for a turn <select id="wwtimer"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="0">no limit</option></select></label>
+        <label>Tiles to start with <select id="wwstartn"><option value="0">as usual (14, or 12 for 7–8)</option><option value="10">10</option><option value="12">12</option><option value="14">14</option></select></label>
+        <label class="wwcheck"><input type="checkbox" id="wwlive"> Show while building whether a word is on the list</label>
+        <label class="wwcheck"><input type="checkbox" id="wwleft1"> Also take 1 point for every tile left at the end</label>
+        <button id="wwstart" class="primary" type="button">Start the game</button>
+        <button id="wwsit" type="button">Sit down</button>
+      </div>
+      <div id="wwend" hidden></div>
+    </div>
+    <div id="wwme">
+      <div id="wwmyline"></div>
+      <div id="wwrack" aria-label="Your tiles"></div>
+      <div id="wwactions">
+        <button id="wwplay" class="primary" type="button">Play</button>
+        <button id="wwdraw" type="button">Draw a tile</button>
+        <button id="wwundo" type="button">Undo turn</button>
+        <button id="wwsort" type="button">Sort A–Z</button>
+        <button id="wwvowel" type="button">Vowels first</button>
+        <button id="wwmix" type="button">Shuffle</button>
+      </div>
+      <p id="wwmsg" role="alert"></p>
+    </div>
+  </div>
+  <details id="wwlogbox"><summary>What happened</summary><ul id="wwlog"></ul></details>
+  <div id="wwfx"></div>
+  <div id="wwjoker" hidden><div class="wwsheet" role="dialog" aria-modal="true" aria-label="Choose a letter"><h3>Which letter is the joker?</h3><div id="wwletters"></div></div></div>
+  <div id="wwhelp" hidden><div class="wwsheet" role="dialog" aria-modal="true" aria-labelledby="wwhelptitle"><h3 id="wwhelptitle"></h3><div id="wwhelpbody"></div>
+    <div class="wwbtns"><button id="wwhprev" type="button">Back</button><span id="wwhpage"></span><button id="wwhnext" type="button" class="primary">Next</button><button id="wwhx" type="button">Close</button></div></div></div>
+</section>
+<style>
 #studio{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 #smenu,#sbar,#sopts{display:flex;align-items:center;padding:2px 8px;font-size:14px;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin}
 #smenu{height:34px;gap:6px}
@@ -1387,6 +1518,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
         </div><div class="row" id="roastspot"></div></div>
       <div class="box setup" id="mosaicpanel" hidden><h3>Palace Mosaic</h3><p id="mosaicinfo"></p>
         <div class="row" id="mosaicsettings"><label><input type="checkbox" id="lpmfree"> Free wall (the grey side)</label></div><div class="row" id="mosaicspot"></div></div>
+      <div class="box setup" id="weavepanel" hidden><h3>Word Weave</h3><p id="weaveinfo"></p><div class="row" id="weavespot"></div></div>
       <div class="box setup" id="pixelpanel" hidden><h3>Pixel wall</h3><p id="pixelinfo"></p><div class="row" id="pixelspot"></div></div>
       <div class="box setup" id="wallpanel" hidden><h3>Whiteboard</h3><p id="wallinfo"></p>
         <div class="row" id="wallsettings">
@@ -2652,7 +2784,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='63ad21c8b0'; // replaced when the page is built
+const BUILD='0de09fa734'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -3133,6 +3265,7 @@ async function comeIn(colour){
     window.getCards=async()=>(await api('GET','/cards')).json();
     window.poker={get:async(v,signal)=>(await api('GET','/poker?v='+v,undefined,signal)).json(),send:data=>api('POST','/poker',JSON.stringify(data))};
     window.roast={get:async(v,signal)=>(await api('GET','/roast?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/roast?v=-1&peek=1')).json(),send:data=>api('POST','/roast',JSON.stringify(data))};
+    window.weave={get:async(v,signal)=>(await api('GET','/weave?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/weave?v=-1&peek=1')).json(),send:data=>api('POST','/weave',JSON.stringify(data))};
     window.mosaic={get:async(v,signal)=>(await api('GET','/mosaic?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mosaic?v=-1&peek=1')).json(),send:data=>api('POST','/mosaic',JSON.stringify(data))};
     window.mystery={get:async(v,signal)=>(await api('GET','/mystery?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mystery?v=-1&peek=1')).json(),send:data=>api('POST','/mystery',JSON.stringify(data))};
     window.lastcard={get:async(v,signal)=>(await api('GET','/lastcard?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/lastcard?v=-1&peek=1')).json(),send:data=>api('POST','/lastcard',JSON.stringify(data))};
@@ -5973,6 +6106,581 @@ $('pmback').onclick=async()=>{
   await send({do:'leave'});close();
 };
 $('playmosaic').onclick=()=>{if(!window.mosaic){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+})();
+</script>
+<script>
+/* ---------- Word Weave: the server deals and checks; this lays the table and lets you move the tiles ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!==undefined)d.textContent=text;return d};
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const person=id=>{
+  if(id===window.account.id)return{n:nick||'You',col:ncolor};
+  const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
+};
+
+let open_=false,view=null,poll=null,lobby=null,looking=false,asked=0,leaving=0,frame=0,deadline=0;
+// tiles: everything seen, by number. draft: your turn in the making. order: how you like your rack
+let tiles=new Map(),draft=null,order=[],sel=null,drag=null,bad=new Set(),active=null,typed=[],busy=false,queue=Promise.resolve(),sendTimer=0,lastReport=0,msgTimer=0;
+
+const me=()=>view?.seats.find(s=>s.id===view.me);
+const myTurn=()=>view?.stage==='play'&&view.turn===view.me&&!busy;
+const copy=words=>words.map(w=>[...w]);
+const info=t=>tiles.get(t)||{as:'?',j:false};
+const wordText=w=>w.map(t=>info(t).as).join('');
+const key=w=>w.map(t=>t+info(t).as).join(' ');
+
+/* ---- sound ---- */
+let audio=null;
+function ready(){if($('sound')&&!$('sound').checked)return false;try{audio||=new AudioContext();audio.resume();return true}catch(e){return false}}
+function tone(freq,length,volume,when=0,type='triangle'){
+  if(!ready())return;const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+when;
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0005,t+length);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+length+.01);
+}
+const clack=(when=0)=>{tone(1300+Math.random()*500,.03,.07,when,'square');tone(360+Math.random()*120,.07,.08,when)};
+function say(text){set($('wwmsg'),text);clearTimeout(msgTimer);if(text)msgTimer=setTimeout(()=>set($('wwmsg'),''),6000)}
+
+/* ---- your turn, on your side of the screen ---- */
+const committed=()=>new Set((view?.table||[]).flat().map(x=>x[0]));
+function fresh(resume){
+  draft={turnNo:view.turnNo,words:view.table.map(w=>w.map(x=>x[0])),hand:view.rack.map(x=>x[0]),swaps:[],freed:new Set()};
+  // a reload in the middle of a turn: carry on where you were
+  if(resume&&view.draft){
+    const on=view.draft.map(w=>w.map(x=>x[0])),used=new Set(on.flat());
+    if([...committed()].every(t=>used.has(t))){draft.words=on;draft.hand=draft.hand.filter(t=>!used.has(t));for(const w of view.draft)for(const [t,as,j] of w)tiles.set(t,{as,j})}
+  }
+  active=null;typed=[];sel=null;bad=new Set();
+}
+function changed(){
+  if(!draft)return false;
+  return draft.swaps.length>0||JSON.stringify(draft.words)!==JSON.stringify(view.table.map(w=>w.map(x=>x[0])));
+}
+const laid=()=>{const old=committed();return new Set((draft?draft.words.flat():[]).filter(t=>!old.has(t)))};
+const payload=()=>draft.words.filter(w=>w.length).map(w=>w.map(t=>({t,as:info(t).as})));
+function touched(){
+  draft.words=draft.words.filter(w=>w.length);
+  clearTimeout(sendTimer);const turn=draft.turnNo;
+  sendTimer=setTimeout(()=>{queue=queue.then(async()=>{
+    if(!draft||draft.turnNo!==turn||!myTurn()||Object.values(draft.words.flat()).some(t=>info(t).as==='*'))return;
+    try{const r=await(await window.weave.send({do:'draft',turn,table:payload()})).json();if(draft?.turnNo===turn){const now=new Set((r&&r.bad)||[]);if([...now].join()!==[...bad].join()){bad=now;draw()}}}catch(e){}
+  })},250);
+  draw();
+}
+
+/* ---- moving tiles ---- */
+// takes a tile out of wherever it is in your turn, and says where it was
+function lift(t){
+  let at=draft.hand.indexOf(t);if(at>=0){draft.hand.splice(at,1);return{w:-1,i:at}}
+  for(let w=0;w<draft.words.length;w++){at=draft.words[w].indexOf(t);if(at>=0){draft.words[w].splice(at,1);return{w,i:at}}}
+  return null;
+}
+function blankJoker(t){const x=info(t);if(x.j&&!committed().has(t))tiles.set(t,{as:'*',j:true})}
+function toHand(t,at){
+  if(committed().has(t)&&!draft.freed.has(t)){say('That tile was already on the table. It has to stay there.');return false}
+  lift(t);
+  if(info(t).j&&!draft.freed.has(t))tiles.set(t,{as:'*',j:true});
+  draft.hand.splice(at===undefined?draft.hand.length:at,0,t);
+  // taking back the letter that freed a joker undoes the swap
+  const i=draft.swaps.findIndex(s=>s.tile===t);
+  if(i>=0){const s=draft.swaps[i],w=draft.words.find(w=>w.includes(s.joker));
+    if(draft.freed.has(s.joker)&&!w){draft.freed.delete(s.joker);draft.swaps.splice(i,1);draft.hand=draft.hand.filter(x=>x!==s.joker);const home=draft.words[s.word]||(draft.words[s.word]=[]);home.splice(s.at,0,s.joker);tiles.set(s.joker,{as:s.as,j:true})}}
+  return true;
+}
+// puts a tile into word w before position i; w = draft.words.length starts a new word
+function place(t,w,i,ask=true){
+  if(!myTurn())return;
+  const target=draft.words[w],before=target&&target[i];
+  const from=lift(t);if(!from)return;
+  let dest=draft.words[w];
+  if(!dest){draft.words.push(dest=[])}
+  let at=before!==undefined&&before!==t?dest.indexOf(before):Math.min(i,dest.length);
+  if(at<0)at=dest.length;
+  dest.splice(at,0,t);active=dest;sel=null;clack();
+  touched();
+  if(ask&&info(t).j&&info(t).as==='*')chooseJoker(t);
+}
+// a real letter dropped on a joker that stands for it takes its place, and the joker comes free
+function canSwap(t,joker){
+  return myTurn()&&me()?.melded&&committed().has(joker)&&!draft.freed.has(joker)&&info(joker).j&&!info(t).j&&info(t).as===info(joker).as&&
+    !draft.words.some(w=>w.includes(joker)&&w.includes(t));
+}
+function swap(t,joker){
+  const as=info(joker).as;
+  lift(t);
+  const w=draft.words.findIndex(x=>x.includes(joker)),at=draft.words[w].indexOf(joker);
+  draft.words[w][at]=t;active=draft.words[w];
+  draft.swaps.push({joker,tile:t,word:w,at,as});draft.freed.add(joker);draft.hand.push(joker);tiles.set(joker,{as:'*',j:true});
+  sel=null;clack();tone(880,.2,.08,.05);
+  say(`The joker is yours. Use it in a word this turn.`);touched();
+}
+function split(t){
+  if(!myTurn())return;
+  const w=draft.words.findIndex(x=>x.includes(t));if(w<0)return;
+  const at=draft.words[w].indexOf(t);if(at<1)return;
+  const rest=draft.words[w].splice(at);draft.words.splice(w+1,0,rest);active=rest;sel=null;clack();touched();
+}
+function moveWord(from,to,i){
+  if(!myTurn()||!draft.words[from])return;
+  const [word]=draft.words.splice(from,1);
+  if(to===null){draft.words.splice(i>from?i-1:i,0,word);active=word}
+  else{const dest=draft.words[to>from?to-1:to];dest.splice(i,0,...word);active=dest}
+  clack();touched();
+}
+function undo(){for(const w of view.table)for(const [t,as,j] of w)tiles.set(t,{as,j});for(const [t,as] of view.rack)tiles.set(t,{as,j:as==='*'});fresh();say('');touched()}
+
+/* ---- the joker's letter ---- */
+let jokerTile=null;
+for(const c of 'abcdefghijklmnopqrstuvwxyz'){
+  const b=el('button','',c.toUpperCase());b.type='button';b.onclick=()=>{$('wwjoker').hidden=true;if(jokerTile!==null&&draft){tiles.set(jokerTile,{as:c,j:true});touched()}jokerTile=null};$('wwletters').append(b);
+}
+function chooseJoker(t){jokerTile=t;$('wwjoker').hidden=false;$('wwletters').firstElementChild.focus()}
+$('wwjoker').onclick=e=>{if(e.target===$('wwjoker'))$('wwjoker').hidden=true};
+
+/* ---- drawing the table ---- */
+function tile(t,cls){
+  const x=info(t),b=el('button','wwt'+(x.j?' wwj':'')+(cls?' '+cls:''),x.as==='*'?'':x.as.toUpperCase());
+  b.type='button';b.dataset.t=t;b.setAttribute('aria-label',x.j?(x.as==='*'?'Joker':'Joker as '+x.as.toUpperCase()):x.as.toUpperCase());return b;
+}
+function seat(s){
+  const p=person(s.id),v=view,d=el('div','wwseat'+(v.stage==='play'&&v.turn===s.id?' wwturn':''));d.dataset.id=s.id;
+  const who=el('div','wwwho'),av=el('span','wwav',(p.n[0]||'?').toUpperCase());av.style.background=p.col;
+  const pts=el('span','wwpts',String(s.score));pts.title='Points';
+  who.append(av,el('span','wwname',p.n),pts);
+  const backs=el('div','wwbacks');if(v.stage!=='waiting')for(let i=0;i<Math.min(s.count,22);i++)backs.append(el('i'));
+  const sub=el('div','wwsub');
+  sub.append(el('span','',v.stage==='waiting'?'ready':`${s.count} tile${s.count===1?'':'s'}`),el('span','',s.away&&v.stage==='play'?'away':s.last||(v.stage==='play'&&!s.melded?'not opened':'')));
+  d.append(who,backs,sub);return d;
+}
+function seats(){
+  const v=view,at=v.seats.findIndex(s=>s.id===v.me);
+  const others=at<0?v.seats:[...v.seats.slice(at+1),...v.seats.slice(0,at)];
+  // clockwise from you: up the left side, along the top, down the right
+  const n=others.length,narrow=$('wwroom').classList.contains('wwnarrow');
+  const side=narrow||n<2?0:n<=4?1:2,top=narrow?n:n-2*side;
+  $('wwleft').replaceChildren(...others.slice(0,side).map(seat));
+  $('wwtop').replaceChildren(...others.slice(side,side+top).map(seat));
+  $('wwright').replaceChildren(...others.slice(side+top).map(seat));
+}
+// what lies on the felt right now: your own turn, what the player is moving, or the table as it stands
+function shownWords(){
+  const v=view;
+  if(draft&&v.stage==='play'&&v.turn===v.me)return draft.words;
+  return(v.draft||v.table).map(w=>w.map(x=>x[0]));
+}
+function felt(){
+  const v=view,mine=v.stage==='play'&&v.turn===v.me&&!!draft,words=shownWords(),old=new Set(v.table.map(w=>key(w.map(x=>x[0])))),was=committed();
+  const last=v.report&&v.report.kind==='play'?new Set(v.report.tiles):new Set();
+  const counts={};for(const w of words){const t=wordText(w);counts[t]=(counts[t]||0)+1}
+  const nodes=words.map((w,wi)=>{
+    const d=el('div','wwword');d.dataset.w=wi;
+    if(mine){const g=el('button','wwgrip','⠿');g.type='button';g.title='Drag the whole word';g.setAttribute('aria-label','Move the word '+wordText(w).toUpperCase());g.onpointerdown=e=>press(e,{word:wi});d.append(g)}
+    for(const t of w){
+      const b=tile(t,(!was.has(t)?'wwlaid ':'')+(last.has(t)&&!mine?'wwfresh ':'')+(mine?'wwmine':'')+(sel===t?' wwsel':''));
+      if(mine){b.onpointerdown=e=>press(e,{tile:t});b.onclick=e=>clicked(e,t)}else b.disabled=true;
+      d.append(b);
+    }
+    if(mine&&sel!==null&&!w.includes(sel)){const p=el('button','wwplus','+');p.type='button';p.setAttribute('aria-label','Add to the end of '+wordText(w).toUpperCase());p.onclick=e=>{e.stopPropagation();place(sel,wi,w.length)};d.append(p)}
+    if(mine&&!old.has(key(w))){
+      const t=wordText(w);
+      d.classList.add(w.length<3?'wwshort':counts[t]>1||bad.has(t)?'wwbad':v.rules.live?'wwok':'wwshort');
+      if(!v.rules.live&&w.length>=3&&counts[t]<2)d.classList.remove('wwshort');
+      d.title=w.length<3?'Too short':counts[t]>1?'This word is on the table twice':bad.has(t)?'Not on the word list':'';
+    }
+    return d;
+  });
+  if(mine){const n=el('button','',sel!==null?'Put it here as a new word':'New word: drag a tile here');n.id='wwnew';n.type='button';n.onclick=e=>{e.stopPropagation();if(sel!==null)place(sel,draft.words.length,0)};nodes.push(n)}
+  else if(!nodes.length&&v.stage==='play'){const e=el('div','',`Nothing on the table yet. The first word needs six letters.`);e.id='wwempty';nodes.push(e)}
+  $('wwfelt').replaceChildren(...nodes);
+}
+function rack(){
+  const v=view,mine=v.stage==='play'&&v.turn===v.me&&!!draft;
+  const have=mine?draft.hand:v.rack.map(x=>x[0]);
+  // your own order first, anything new at the end
+  order=order.filter(t=>have.includes(t));for(const t of have)if(!order.includes(t))order.push(t);
+  if(mine)draft.hand=[...order];
+  const playing=v.stage==='play'&&!!me();
+  $('wwrack').hidden=!playing;$('wwactions').hidden=!playing;
+  $('wwrack').replaceChildren(...order.map(t=>{
+    const b=tile(t,'wwmine'+(sel===t?' wwsel':'')+(draft?.freed.has(t)&&mine?' wwmust':''));
+    b.onpointerdown=e=>press(e,{tile:t});b.onclick=e=>clicked(e,t);return b;
+  }));
+  const s=me(),line=$('wwmyline');
+  line.replaceChildren();
+  if(s&&v.stage!=='waiting'){
+    const pts=el('span','wwpts',String(s.score));pts.id='wwmypts';
+    line.append(el('span','',(nick||'You')+' (you)'),pts);
+    if(v.stage==='play')line.append(el('span','',`${s.count} tile${s.count===1?'':'s'}${s.melded?'':' · your first word needs 6 letters'}`));
+  }
+}
+function best(){
+  const l=laid();let b='';
+  for(const w of draft.words)if(w.length>b.length&&w.some(t=>l.has(t)))b=wordText(w);
+  return{word:b,tiles:l.size,points:b.length*(l.size&&!draft.hand.length?2:1)};
+}
+function buttons(){
+  const v=view,mine=myTurn()&&!!draft;
+  const b=mine?best():null;
+  $('wwplay').disabled=!mine||!b.tiles;
+  set($('wwplay'),mine&&b.tiles?`Play ${b.word.toUpperCase().replace('*','★')}: ${b.points} points`:'Play');
+  $('wwdraw').disabled=!mine;set($('wwdraw'),v.pool?'Draw a tile':'Pass');
+  $('wwundo').disabled=!mine||!changed();
+}
+function banner(v){
+  if(v.stage==='waiting')return v.seats.length<2?'Waiting for another word weaver to sit down…':me()?'Ready when you are.':'A table is being set.';
+  if(v.stage==='over')return v.winners.length>1?'A shared victory!':v.winners[0]===v.me?'You win!':`${person(v.winners[0]).n} wins!`;
+  if(v.turn===v.me)return sel!==null?'Now tap where it should go.':'Your turn: drag tiles to the table, or just type.';
+  return`${person(v.turn).n} is building…`;
+}
+// the tiles are made as large as still lets everything on the table fit
+function size(){
+  const root=$('weave_game'),room=$('wwroom'),W=root.clientWidth-20;
+  const narrow=W<900;room.classList.toggle('wwnarrow',narrow);
+  const count=view?.stage==='play'&&me()?view.rack.length:14;
+  const r=Math.max(30,Math.min(54,Math.floor(((narrow?W-40:Math.min(W,1300)-40))/Math.min(Math.max(count,14),narrow?8:24))-5));
+  root.style.setProperty('--r',r+'px');
+}
+function fit(){
+  const root=$('weave_game'),f=$('wwfelt');
+  f.style.height='230px';
+  const below=$('wwme').offsetHeight,top=$('wwfeltbox').getBoundingClientRect().top+window.scrollY;
+  const narrow=$('wwroom').classList.contains('wwnarrow');
+  const H=Math.max(narrow?innerHeight*.5:230,innerHeight-top-$('wwhead').offsetHeight-below-100);
+  f.style.height=Math.floor(H)+'px';
+  // never so small that it cannot be read or touched: past that the felt scrolls
+  let lo=narrow?26:22,hi=58;
+  while(lo<hi){const mid=Math.ceil((lo+hi)/2);root.style.setProperty('--w',mid+'px');if(f.scrollHeight<=f.clientHeight+1&&f.scrollWidth<=f.clientWidth+1)lo=mid;else hi=mid-1}
+  root.style.setProperty('--w',lo+'px');
+}
+
+// every tile glides from where it was to where it is now
+const spots=()=>{const m=new Map();for(const b of document.querySelectorAll('#weave_game .wwt[data-t]'))if(b.offsetParent)m.set(+b.dataset.t,b.getBoundingClientRect());return m};
+function glide(before,from){
+  if(still()||document.hidden||!before.size&&!from)return;
+  let k=0;
+  // a whole table turning up at once (after being away) is simply there
+  if([...document.querySelectorAll('#weave_game .wwt[data-t]')].filter(b=>!before.has(+b.dataset.t)).length>40)from=null;
+  for(const b of document.querySelectorAll('#weave_game .wwt[data-t]')){
+    const was=before.get(+b.dataset.t)||from;if(!was)continue;
+    const now=b.getBoundingClientRect();if(!now.width)continue;
+    const dx=was.left+was.width/2-now.left-now.width/2,dy=was.top+was.height/2-now.top-now.height/2;
+    if(Math.abs(dx)<2&&Math.abs(dy)<2)continue;
+    const fresh_=!before.has(+b.dataset.t);
+    b.animate([{transform:`translate(${dx}px,${dy}px) scale(${fresh_?.4:was.width/now.width})`,zIndex:5},{transform:`translate(${dx/2}px,${dy/2-30}px) scale(1.15)`,offset:.5,zIndex:5},{transform:'none',zIndex:5}],
+      {duration:fresh_?520:300,delay:fresh_?Math.min(k++,14)*45:0,easing:'cubic-bezier(.3,.1,.25,1)',fill:'backwards'});
+  }
+}
+const seatBox=id=>(id===view?.me?$('wwmyline'):document.querySelector(`#weave_game .wwseat[data-id="${CSS.escape(id)}"]`))?.getBoundingClientRect();
+
+function draw(from){
+  const v=view;if(!v||!open_)return;
+  if(drag){redraw=true;return} // nothing moves under your hand
+  redraw=false;
+  const before=spots(),scroll=$('wwfelt').scrollTop;
+  if(sel!==null&&!myTurn())sel=null;
+  set($('wwinfo'),`${v.sets===2?'two sets, 224 tiles':'one set, 112 tiles'}${v.stage==='play'?` · ${v.pool} left to draw`:''}${me()||v.stage!=='play'?'':' · you are watching'}`);
+  size();seats();rack();felt();buttons();
+  set($('wwbanner'),banner(v));
+  $('wwtime').hidden=!(v.stage==='play'&&v.rules.timer);
+  $('wwsetup').hidden=v.stage!=='waiting';
+  const host=window.may('games'),r=v.rules;
+  set($('wwseats'),`${v.seats.length} of ${v.max} seats taken${v.seats.length>4?' · two sets':''}`);
+  if(document.activeElement!==$('wwtimer'))$('wwtimer').value=String(r.timer);
+  if(document.activeElement!==$('wwstartn'))$('wwstartn').value=String(r.start);
+  $('wwlive').checked=r.live;$('wwleft1').checked=r.leftover;
+  for(const id of ['wwtimer','wwstartn','wwlive','wwleft1'])$(id).disabled=!host;
+  $('wwstart').hidden=!(host&&me()&&v.seats.length>=2);$('wwsit').hidden=!!me();
+  over(v);
+  fit();
+  $('wwfelt').scrollTop=scroll;
+  glide(before,from);
+  if($('wwlog').dataset.k!==v.log.join()){$('wwlog').dataset.k=v.log.join();$('wwlog').replaceChildren(...v.log.slice().reverse().map(l=>{const [id,what]=l.split('|');return el('li','',person(id).n+' '+what)}))}
+}
+const button=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;return b};
+function over(v){
+  const show=v.stage==='over';
+  if(!show){$('wwend').hidden=true;$('wwend').dataset.k='';return}
+  const host=window.may('games'),k=JSON.stringify([v.game,v.winners,v.seats.map(s=>[s.id,s.score]),host,!!me()]);
+  if($('wwend').dataset.k===k)return;$('wwend').dataset.k=k;$('wwend').hidden=false;
+  const table=el('table'),row=(cells,tag,cls)=>{const tr=el('tr',cls);for(const c of cells)tr.append(el(tag,'',String(c)));table.append(tr)};
+  row(['','Tiles left','Taken off','Points'],'th');
+  for(const s of v.seats.slice().sort((a,b)=>b.score-a.score)){
+    const x=(v.results||[]).find(x=>x.seat===s.id)||{tiles:0,lost:0,jokers:0},win=v.winners.includes(s.id);
+    row([(win?'👑 ':'')+person(s.id).n,x.tiles+(x.jokers?' (★)':''),x.lost?'−'+x.lost:'0',s.score],'td',win?'wwwin':'');
+  }
+  const nodes=[table];
+  if(host&&me())nodes.push(button('Play again','primary',()=>act({do:'start'})),button('Look at the table','',()=>$('wwend').hidden=true));
+  else nodes.push(button('Look at the table','',()=>$('wwend').hidden=true));
+  if(!me())nodes.push(button('Sit down','',()=>act({do:'sit'})));
+  $('wwend').replaceChildren(...nodes);
+}
+
+/* ---- dragging, tapping, typing ---- */
+let redraw=false,swallow=false,lastTap={t:null,at:0};
+function press(e,what){
+  if(e.button>0||drag)return;
+  swallow=false;
+  if(what.word!==undefined&&!myTurn())return;
+  drag={...what,x:e.clientX,y:e.clientY,id:e.pointerId,ghost:null,target:null,node:e.currentTarget};
+  addEventListener('pointermove',move);addEventListener('pointerup',drop);addEventListener('pointercancel',cancel);
+}
+function move(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.ghost){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+    const list=drag.word!==undefined?draft.words[drag.word]:[drag.tile];if(!list){cancel();return}
+    const g=el('div','wwdrag');for(const t of list)g.append(tile(t));
+    const w=drag.node.closest('#wwrack')?'--r':'--w';g.style.setProperty('--w',getComputedStyle($('weave_game')).getPropertyValue(w));
+    for(const b of g.children)b.removeAttribute('data-t');
+    $('wwfx').append(g);drag.ghost=g;sel=null;
+    for(const t of list)for(const b of document.querySelectorAll(`#weave_game #wwroom .wwt[data-t="${t}"]`))b.classList.add('wwgone');
+  }
+  e.preventDefault();
+  drag.ghost.style.left=(e.clientX-(drag.word!==undefined?14:drag.ghost.offsetWidth/2))+'px';drag.ghost.style.top=(e.clientY-drag.ghost.offsetHeight*.8)+'px';
+  aim(e.clientX,e.clientY);
+}
+// where would it go if you let go here?
+function aim(x,y){
+  document.querySelector('#weave_game .wwmarker')?.remove();
+  drag.target=null;
+  const under=document.elementFromPoint(x,y);if(!under)return;
+  const overRack=under.closest('#wwrack'),overFelt=under.closest('#wwfelt');
+  const mark=(parent,before)=>{const m=el('span','wwmarker');m.style.cssText='width:4px;align-self:stretch;border-radius:2px;background:#7dffb0;box-shadow:0 0 10px #7dffb0;min-height:30px';parent.insertBefore(m,before||null)};
+  if(overRack&&drag.word===undefined){
+    const kids=[...$('wwrack').querySelectorAll('.wwt:not(.wwgone)')];
+    let at=kids.findIndex(k=>{const r=k.getBoundingClientRect();return y<r.bottom&&x<r.left+r.width/2});if(at<0)at=kids.length;
+    drag.target={rack:kids[at]?+kids[at].dataset.t:null};mark($('wwrack'),kids[at]);return;
+  }
+  if(!overFelt||!myTurn())return;
+  let word=under.closest('.wwword');
+  if(word){
+    const w=+word.dataset.w;if(drag.word===w)return;
+    const hit=under.closest('.wwt');
+    if(drag.word===undefined&&hit){const j=+hit.dataset.t,r=hit.getBoundingClientRect(),mid=Math.abs(x-r.left-r.width/2)<r.width*.3;
+      if(mid&&canSwap(drag.tile,j)){drag.target={swap:j};hit.classList.add('wwsel');return}}
+    const kids=[...word.querySelectorAll('.wwt')],full=draft.words[w];
+    let at=kids.findIndex(k=>{const r=k.getBoundingClientRect();return x<r.left+r.width/2});
+    const before=at<0?null:kids[at];
+    drag.target={w,i:before?full.indexOf(+before.dataset.t):full.length};mark(word,before);return;
+  }
+  // empty felt: a word of its own, between the words round about
+  const all=[...$('wwfelt').querySelectorAll('.wwword')];
+  let i=all.findIndex(n=>{const r=n.getBoundingClientRect();return y<r.top||y<=r.bottom&&x<r.left+r.width/2});if(i<0)i=all.length;
+  drag.target={fresh:i};
+  const n=$('wwnew');if(n)n.style.borderColor='#7dffb0';
+}
+function finishDrag(){
+  removeEventListener('pointermove',move);removeEventListener('pointerup',drop);removeEventListener('pointercancel',cancel);
+  drag?.ghost?.remove();document.querySelector('#weave_game .wwmarker')?.remove();drag=null;
+}
+function cancel(){const had=drag?.ghost;finishDrag();if(had)draw()}
+function drop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.ghost){finishDrag();if(redraw)setTimeout(draw);return} // the click comes first
+  const d=drag,t=d.target;swallow=true;
+  const from=d.ghost.firstElementChild.getBoundingClientRect();
+  finishDrag();
+  // the tile carries on from where you let go of it
+  for(const b of document.querySelectorAll('#weave_game .wwt.wwgone'))b.classList.remove('wwgone');
+  const node=d.word===undefined?document.querySelector(`#weave_game #wwroom .wwt[data-t="${d.tile}"]`):null;
+  if(node){const r=node.getBoundingClientRect();node.style.transform=`translate(${from.left-r.left}px,${from.top-r.top}px)`}
+  if(!t||!view){if(node)node.style.transform='';draw();return}
+  if(d.word!==undefined){
+    if(t.w!==undefined)moveWord(d.word,t.w,t.i);
+    else if(t.fresh!==undefined)moveWord(d.word,null,t.fresh);
+    else draw();
+  }else if(t.swap!==undefined)swap(d.tile,t.swap);
+  else if(t.rack!==undefined){
+    if(myTurn()){const ok=toHand(d.tile);if(ok){order=order.filter(x=>x!==d.tile);const at=t.rack===null?order.length:order.indexOf(t.rack);order.splice(at<0?order.length:at,0,d.tile);clack();touched();return}draw()}
+    else{order=order.filter(x=>x!==d.tile);const at=t.rack===null?order.length:order.indexOf(t.rack);order.splice(at<0?order.length:at,0,d.tile);clack();draw()}
+  }else if(t.fresh!==undefined){
+    const word=[];draft.words.splice(t.fresh,0,word);place(d.tile,draft.words.indexOf(word),0);
+  }else place(d.tile,t.w,t.i);
+}
+function clicked(e,t){
+  e.stopPropagation();
+  if(swallow){swallow=false;return}
+  if(!myTurn()){return}
+  const inHand=draft.hand.includes(t),twice=lastTap.t===t&&performance.now()-lastTap.at<400;
+  lastTap={t,at:performance.now()};
+  if(twice&&!inHand){split(t);return}
+  if(sel===t){sel=null;draw();return}
+  if(sel!==null){
+    if(canSwap(sel,t)){swap(sel,t);return}
+    if(!inHand){const w=draft.words.findIndex(x=>x.includes(t));place(sel,w,draft.words[w].indexOf(t));return}
+  }
+  // a joker you laid this turn: tap it again to give it another letter
+  if(!inHand&&sel===null&&info(t).j&&(!committed().has(t)||draft.freed.has(t))){chooseJoker(t);return}
+  sel=t;draw();
+}
+$('wwfelt').addEventListener('click',e=>{if(e.target===$('wwfelt')&&sel!==null&&myTurn())place(sel,draft.words.length,0)});
+$('wwrack').addEventListener('click',e=>{if(e.target===$('wwrack')&&sel!==null&&myTurn()&&!draft.hand.includes(sel)){if(toHand(sel)){sel=null;touched()}else draw()}});
+addEventListener('keydown',e=>{
+  if(!open_||!view)return;
+  if(!$('wwhelp').hidden){if(e.key==='Escape')$('wwhelp').hidden=true;else if(e.key==='ArrowRight')help(page+1);else if(e.key==='ArrowLeft')help(page-1);return}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+  if(!$('wwjoker').hidden){
+    if(e.key==='Escape')$('wwjoker').hidden=true;else{const c=e.key.toLowerCase();if(c.length===1&&c>='a'&&c<='z'){e.preventDefault();$('wwletters').children[c.charCodeAt(0)-97].click()}}
+    return;
+  }
+  if(!myTurn())return;
+  const c=e.key.toLowerCase();
+  if(c.length===1&&c>='a'&&c<='z'){
+    e.preventDefault();
+    let t=draft.hand.find(x=>!info(x).j&&info(x).as===c);
+    if(t===undefined){t=draft.hand.find(x=>info(x).j);if(t===undefined)return say(`You have no ${c.toUpperCase()}.`);tiles.set(t,{as:c,j:true})}
+    let w=draft.words.indexOf(active);if(w<0||!typed.length)w=draft.words.length;
+    place(t,w,w<draft.words.length?draft.words[w].length:0,false);typed.push(t);
+  }else if(e.key===' '){e.preventDefault();typed=[];active=null}
+  else if(e.key==='Backspace'&&typed.length){e.preventDefault();const t=typed.pop();if(toHand(t)){clack();touched()}}
+  else if(e.key==='Enter'){e.preventDefault();$('wwplay').click()}
+  else if(e.key==='Escape'&&sel!==null){sel=null;draw()}
+});
+
+/* ---- talking to the server ---- */
+async function act(data){
+  say('');
+  try{await window.weave.send(data);return true}
+  catch(e){say(e.message||'That did not work. Try again.');tone(150,.25,.12,0,'sawtooth');return false}
+}
+$('wwplay').onclick=async()=>{
+  if(!myTurn()||!draft||!best().tiles)return;
+  if(draft.words.flat().some(t=>info(t).as==='*'))return say('Choose a letter for the joker first: tap it.');
+  if(draft.hand.some(t=>draft.freed.has(t)))return say('The joker you took has to be used in a word this turn.');
+  const data={do:'play',turn:draft.turnNo,table:payload(),swaps:draft.swaps.map(s=>({joker:s.joker,tile:s.tile}))};
+  clearTimeout(sendTimer);busy=true;buttons();
+  await queue;const ok=await act(data);
+  busy=false;if(!ok)draw();else buttons();
+};
+$('wwdraw').onclick=async()=>{
+  if(!myTurn()||!draft)return;
+  const turn=draft.turnNo;clearTimeout(sendTimer);busy=true;buttons();
+  await queue;const ok=await act({do:'draw',turn});busy=false;if(!ok)draw();else buttons();
+};
+$('wwundo').onclick=()=>{if(myTurn())undo()};
+function sortRack(f){order.sort((a,b)=>{const x=f(a),y=f(b);return x<y?-1:x>y?1:a-b});clack();if(draft&&myTurn())draft.hand=[...order];draw()}
+$('wwsort').onclick=()=>sortRack(t=>info(t).j?'~':info(t).as);
+$('wwvowel').onclick=()=>sortRack(t=>info(t).j?'~':('aeiou'.includes(info(t).as)?'0':'1')+info(t).as);
+$('wwmix').onclick=()=>{const r=new Map(order.map(t=>[t,Math.random()]));sortRack(t=>r.get(t))};
+$('wwsit').onclick=()=>act({do:'sit'});
+$('wwstart').onclick=()=>act({do:'start'});
+const sendRules=()=>act({do:'rules',rules:{timer:+$('wwtimer').value,start:+$('wwstartn').value,live:$('wwlive').checked,leftover:$('wwleft1').checked}});
+for(const id of ['wwtimer','wwstartn','wwlive','wwleft1'])$(id).onchange=()=>{$(id).blur();sendRules()};
+
+/* ---- little shows ---- */
+function float(text,at){
+  if(!at||still())return;const f=el('span','wwfloat',text);$('wwfx').append(f);
+  f.style.left=Math.max(4,Math.min(innerWidth-f.offsetWidth-4,at.left+at.width/2-f.offsetWidth/2))+'px';f.style.top=(at.top+6)+'px';
+  f.animate([{transform:'translateY(8px) scale(.6)',opacity:0},{transform:'translateY(-6px) scale(1.2)',opacity:1,offset:.15},{transform:'translateY(-18px)',opacity:1,offset:.75},{transform:'translateY(-44px)',opacity:0}],{duration:2200,fill:'both'}).onfinish=()=>f.remove();
+}
+// face-down tiles from the bag to a player
+function deal(id,n,delay=0){
+  const to=seatBox(id),from=$('wwhead').getBoundingClientRect();if(!to||still())return;
+  for(let i=0;i<Math.min(n,14);i++){
+    const d=el('i','wwback');d.style.cssText=`left:${from.left+from.width/2-12}px;top:${from.top}px;width:24px;height:28px`;$('wwfx').append(d);
+    d.animate([{transform:'none',opacity:1},{transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top}px) rotate(${200+i*30}deg)`,opacity:.9}],{duration:560,delay:delay+i*70,easing:'ease-in',fill:'both'}).onfinish=()=>d.remove();
+    if(i<6)clack((delay+i*70+500)/1000);
+  }
+}
+function confetti(){
+  if(still())return;const c=['#ffd25a','#7dffb0','#ff8fc8','#8fd0ff','#f3e6c6'];
+  for(let i=0;i<120;i++){const p=el('i','wwconf');p.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${c[i%5]}`;$('wwfx').append(p);
+    p.animate([{transform:'translateY(0) rotate(0)'},{transform:`translate(${(Math.random()-.5)*220}px,${innerHeight+60}px) rotate(${Math.random()*900}deg)`}],{duration:1900+Math.random()*2300,delay:Math.random()*900,fill:'both'}).onfinish=()=>p.remove()}
+}
+
+/* ---- staying up to date ---- */
+function arrive(v){
+  const before=view;view=v;deadline=performance.now()+v.left;
+  if(before&&before.game!==v.game){order=[];draft=null;sel=null;lastReport=0}
+  for(const [t,as] of v.rack)if(!draft||draft.turnNo!==v.turnNo||v.turn!==v.me)tiles.set(t,{as,j:as==='*'});
+  const mine=v.stage==='play'&&v.turn===v.me;
+  const newTurn=mine&&(!draft||draft.turnNo!==v.turnNo);
+  // the table as the server has it; your own unfinished jokers keep the letter you gave them
+  if(!mine||newTurn){for(const w of [...v.table,...(v.draft||[])])for(const [t,as,j] of w)tiles.set(t,{as,j})}
+  if(newTurn){finishDrag();$('wwjoker').hidden=true;fresh(true)}
+  else if(!mine){if(drag)finishDrag();draft=null;$('wwjoker').hidden=true}
+  const r=v.report,news=r&&r.n>lastReport;if(r)lastReport=r.n;
+  // your own moves coming back from the server change nothing: leave the tiles where they are
+  const sig=x=>JSON.stringify([x.stage,x.turn,x.turnNo,x.table,x.seats,x.rack,x.pool,x.rules,x.log]);
+  if(mine&&!newTurn&&before&&sig(before)===sig(v))return;
+  const started=before&&v.stage==='play'&&(before.stage!=='play'||before.game!==v.game);
+  // tiles that were not to be seen before come from the player who laid them
+  draw(before&&(v.draft||news)?seatBox((news?r.seat:v.turn)):null);
+  if(!before)return;
+  if(started){v.seats.forEach((s,i)=>deal(s.id,s.count,i*220))}
+  else if(news){
+    if(r.kind==='play'){float(`${r.word.toUpperCase()} +${r.points}${r.doubled?' ×2':''}`,seatBox(r.seat));[523,659,784].forEach((f,i)=>tone(f,.22,.09,i*.1))}
+    else if(r.kind==='time')float('⏳ time',seatBox(r.seat));
+    if(r.drew&&v.stage==='play')deal(r.seat,r.drew,r.kind==='play'?700:0);
+  }
+  if(v.stage==='over'&&before.stage==='play'){confetti();[523,659,784,1046,1318].forEach((f,i)=>tone(f,.4,.1,i*.13))}
+  if(mine&&before.turn!==v.me){tone(660,.14,.1);tone(880,.22,.08,.12)}
+}
+async function watch(stopper){
+  while(open_&&!stopper.signal.aborted){
+    try{
+      const v=await window.weave.get(view?view.v:-1,stopper.signal);
+      if(stopper.signal.aborted)return;
+      if(view&&v.v===view.v){view.left=v.left;deadline=performance.now()+v.left;view.seats.forEach((s,i)=>{if(v.seats[i])s.away=v.seats[i].away});continue}
+      arrive(v);
+    }catch(e){if(stopper.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
+  }
+}
+function paint(now){
+  if(!open_)return;frame=requestAnimationFrame(paint);
+  if(view?.stage==='play'&&view.rules.timer){const left=Math.max(0,deadline-now);$('wwtime').firstElementChild.style.width=Math.min(100,left/(view.rules.timer*10))+'%';$('wwtime').classList.toggle('wwlow',left<15000)}
+}
+addEventListener('resize',()=>{if(open_&&view){if(drag?.ghost)cancel();draw()}});
+
+/* ---- how to play ---- */
+const P=(...t)=>{const p=el('p');p.append(...t);return p},B=t=>el('b','',t);
+const demo=(...items)=>{const d=el('div','wwdemo');for(const it of items){if(typeof it!=='string'){d.append(el('b','',it[0]));continue}for(const c of it){const s=el('span','wwt'+(c==='*'?' wwj':''),c==='*'?'':c);d.append(s)}d.append(el('span','',' '))}return d};
+const PAGES=[
+  ['The goal',()=>[P('Build words on the shared table and score points for the ',B('longest word'),' of each of your turns. The most points wins.'),demo('WEAVE'),
+    P('2 to 4 players use one set of 112 tiles, 5 to 8 players use two sets.')]],
+  ['Your first word',()=>[P('Your first turn needs a word of ',B('at least six letters'),', made only from your own tiles. Until then you cannot change the words of others.'),demo('PLANET'),
+    P('Cannot, or do not want to yet? Draw a tile and your turn is over.')]],
+  ['After that',()=>[P('Words need ',B('three letters or more'),'. Add to any word, split words and move letters between them, as long as at the end everything on the table is a word, and you laid at least one tile of your own.'),
+    demo('DIS',['+'],'APPEAR',['='],'DISAPPEAR'),P('A tile that was already on the table stays on the table. The same word may not be there twice.')]],
+  ['Moving tiles',()=>[P('Drag a tile where you want it, or tap a tile and then tap where it goes. ',B('Double-click'),' a tile to split a word there. Drag ',B('⠿'),' to move or join a whole word.'),
+    P('You can also just type: letters build a new word, Space starts another, Backspace takes back and Enter plays.'),P('A green line means the word is on the list, red means it is not, orange means it is too short.')]],
+  ['The joker',()=>[P('A joker stands for any letter.'),demo('PLAN*T'),P('To free a joker that is on the table, put the real letter in its place (drag it right onto the joker). You must then use the joker again in the same turn. Not possible before your first word.'),
+    P('Still holding a joker when the game ends costs ',B('30 points'),'.')]],
+  ['Points and the end',()=>[P('You score one point per letter of the ',B('longest word that has a tile of yours in it'),'. Lay your whole rack in one turn and it counts double.'),
+    P('After your turn your rack is filled up to 7 tiles if it has fewer.'),P('The game ends when there is nothing left to draw and someone lays their last tile, or when nobody can move any more.')]]];
+let page=0;
+function help(i){page=Math.max(0,Math.min(PAGES.length-1,i));$('wwhelp').hidden=false;set($('wwhelptitle'),PAGES[page][0]);$('wwhelpbody').replaceChildren(...PAGES[page][1]());$('wwhelpbody').scrollTop=0;
+  set($('wwhpage'),`${page+1} / ${PAGES.length}`);$('wwhprev').disabled=!page;$('wwhnext').disabled=page===PAGES.length-1}
+$('wwhow').onclick=()=>help(0);$('wwhx').onclick=()=>$('wwhelp').hidden=true;$('wwhprev').onclick=()=>help(page-1);$('wwhnext').onclick=()=>help(page+1);
+
+/* ---- in and out ---- */
+window.weaveGame={
+  info(){
+    if(window.weave&&!looking&&Date.now()-asked>2000){looking=true;asked=Date.now();window.weave.peek().then(v=>lobby=v).catch(()=>{}).finally(()=>looking=false)}
+    return lobby;
+  }
+};
+async function enter(){
+  if(open_)return;open_=true;saveWho();view=null;draft=null;order=[];sel=null;lastReport=0;leaving=0;busy=false;tiles=new Map();finishDrag();
+  for(const id of ['wwtop','wwleft','wwright','wwfelt','wwrack','wwmyline','wwlog','wwfx'])$(id).replaceChildren();
+  say('');set($('wwbanner'),'');set($('wwleave'),'← Menu');for(const id of ['wwhelp','wwend','wwsetup','wwjoker','wwactions','wwrack'])$(id).hidden=true;
+  $('home').hidden=true;$('weave_game').hidden=false;
+  room.presence({t:'weave',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
+  poll=new AbortController();const stopper=poll;
+  try{await window.weave.send({do:'sit'})}catch(e){} // if a game is running you watch
+  frame=requestAnimationFrame(paint);
+  watch(stopper);
+}
+function close(){
+  open_=false;cancelAnimationFrame(frame);clearTimeout(sendTimer);poll?.abort();poll=null;finishDrag();view=null;draft=null;lobby=null;asked=0;sel=null;
+  room.presence({t:null}).catch(()=>{});
+  $('weave_game').hidden=true;$('home').hidden=false;
+}
+$('wwleave').onclick=async()=>{
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('wwleave'),'Leave the game? Click again');setTimeout(()=>set($('wwleave'),'← Menu'),4000);return}
+  try{await window.weave.send({do:'leave'})}catch(e){}close();
+};
+$('playweave').onclick=()=>{if(!window.weave){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
 })();
 </script>
 <script>
@@ -10195,8 +10903,8 @@ addEventListener('resize',draw);
 <script>
 /* ---------- the lobby: who is here, open games, chat and notices ---------- */
 (()=>{
-const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic'};
-const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
+const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave'};
+const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',weave:'playweave',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
 const title='Inkroom';document.title=title;
 let started=0,unread=0,missed=0,since=0,caughtUp=false,reading=false,again=false,shownGames='',published='';
 const known=new Map(),seenMessages=new Set(),history=[];
@@ -10221,14 +10929,14 @@ function beep(high){
 
 /* who is here and what they are doing */
 const clean=n=>String(n||'Friend').slice(0,20);
-const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
+const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='weave'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
 const doing=w=>w==='lobby'?'in the lobby':w==='solo'?'doing a puzzle alone':w==='puzzle'?'doing the shared puzzle':'in '+GAMES[w];
 function publish(){
   const mine={pid:window.uid(),n:nick||'Friend',col:ncolor,solo:!!(G&&!G.co)},key=JSON.stringify(mine),now=room.peers()[0].presence;
   if(key!==published||now.n!==mine.n||now.col!==mine.col){published=key;room.presence(mine).catch(()=>{})}
 }
 function people(){
-  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':'lobby'),you:true,member:window.account.id}]]);
+  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':'lobby'),you:true,member:window.account.id}]]);
   for(const p of room.peers()){const q=p.presence;if(p.sameTab||typeof q.pid!=='string'||list.has(q.pid))continue;list.set(q.pid,{n:clean(q.n),col:HEX.test(q.col)?q.col:'#5ec8f2',w:where(q),member:p.member})}
   return list;
 }
@@ -10378,7 +11086,7 @@ function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
   if(table){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
+  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','pixels','wall'])if(inside[g])rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
@@ -10449,7 +11157,7 @@ $('chatfab').onclick=()=>{$('chatfloat').hidden=!$('chatfloat').hidden;if(!$('ch
 function build(){
   // drawing together comes first; the games are extras
   const cards=[['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
-    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players']];
+    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players']];
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>show(g);return b}));
   $('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
   const home=$('home'),panel=$('puzzlepanel'),heading=[...home.querySelectorAll(':scope > h2')][0];
@@ -10460,7 +11168,7 @@ function build(){
   box.onchange=()=>{try{localStorage.setItem('jig:wide',box.checked?'1':'0')}catch(e){}widen()};widen();
   bar.append(box,document.createTextNode('Wide lobby'));home.prepend(bar);
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
@@ -10468,7 +11176,7 @@ function build(){
   for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns'],['lgoal','cgoal'],['lcsecs','csecs']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
 }
 /* the choices for one game at a time */
-const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',pixels:'pixelpanel',wall:'wallpanel'};
+const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',weave:'weavepanel',pixels:'pixelpanel',wall:'wallpanel'};
 let opened=null,wall=null,looking=false;
 function show(g){
   opened=opened===g?null:g;
@@ -10540,6 +11248,11 @@ function panels(list){
     $('mosaicsettings').hidden=!window.may('games')||!d||!idle;
     if(d)$('lpmfree').checked=d.free;
     $('mosaicinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':d.free?'Free wall. ':''}${n?who('mosaic'):'Two to four players.'}`;
+  }
+  if(opened==='weave'){
+    const d=window.weaveGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
+    $('playweave').textContent=!d||idle&&n<d.max?'Join the table':'Watch';
+    $('weaveinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':''}${n?who('weave'):'Two to eight players.'}`;
   }
   if(opened==='pixels')$('pixelinfo').textContent='One endless grid, saved on the host’s computer. '+who('pixels');
   if(opened==='wall'){
