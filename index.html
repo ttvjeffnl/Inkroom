@@ -1239,9 +1239,9 @@ button.lncard:disabled{cursor:default;opacity:1}
 #lnlegend{margin:0;text-align:center;font-size:14px;color:#d8cff0;background:#0004;border-radius:10px;padding:6px 10px}
 #lnlegend:empty{display:none}
 .lnp{min-width:min(100%,220px)}
-.lnp .lnhand{padding-bottom:92px;gap:8px}
+.lnp .lnhand{padding-bottom:var(--npad,40px);gap:8px}
 .lnp.mine .lncard{--cw:clamp(58px,6.4vw,96px)}
-.lnp.mine .lnhand{padding-bottom:92px;gap:12px}
+.lnp.mine .lnhand{padding-bottom:var(--npad,40px);gap:12px}
 .lnp.mine{border-width:3px}
 .lnname .tb{background:#ffd25a;color:#241d44;border-radius:8px;padding:1px 8px;font-weight:800;font-size:12px}
 .lnname .who{font-size:15px}
@@ -1780,6 +1780,16 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #chatlog time{color:var(--dim);font-size:12px;margin-right:6px}
 #chat label{font-size:13px;color:var(--dim)}
 #chatform{display:flex;gap:6px}
+#emojibtn{flex:none;padding:0 9px;font-size:18px;line-height:1;border-radius:10px;background:#0003;border:1px solid #ffffff2a;cursor:pointer}
+#emojibtn:hover{background:#ffffff1c}#emojibtn:disabled{opacity:.4;cursor:default}
+#emojipop{position:fixed;background:#16221e;border:1px solid #ffffff30;border-radius:14px;box-shadow:0 10px 30px #000b;display:flex;flex-direction:column;overflow:hidden}
+#emojipop[hidden]{display:none}
+#emojipop .etabs{display:flex;background:#0006;border-bottom:1px solid #ffffff1c}
+#emojipop .etabs button{flex:1;padding:6px 0;font-size:17px;background:none;border:0;border-bottom:3px solid #0000;cursor:pointer;border-radius:0}
+#emojipop .etabs button.on{border-bottom-color:#ffd25a;background:#ffffff14}
+#emojipop .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:2px;padding:6px;height:min(220px,40vh);overflow:auto;align-content:start}
+#emojipop .egrid button{font-size:21px;padding:3px 0;background:none;border:0;border-radius:8px;cursor:pointer;line-height:1.2}
+#emojipop .egrid button:hover,#emojipop .egrid button:focus-visible{background:#ffffff26}
 #chattext{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:8px 10px}
 #chatfab{position:fixed;right:8px;bottom:8px;z-index:6}
 #adminfloat{position:fixed;left:12px;bottom:12px;z-index:99960;background:#13241fee;color:#f3ecd8;border:1px solid #d9b36a99;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px #000a;opacity:.85}
@@ -3390,7 +3400,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5f9df068f6'; // replaced when the page is built
+const BUILD='e57d6a1850'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -7495,6 +7505,24 @@ function backCard(card,i){
   return d;
 }
 
+// make the whole table fit the window, whatever its size: shrink (or on big screens grow) everything together
+let fitZ=1,fitQ=0;
+function fit(){
+  if(fitQ)return;
+  fitQ=requestAnimationFrame(()=>{
+    fitQ=0;
+    const t=$('lntable');if(!t||!t.offsetParent)return;
+    const room=()=>Math.max(300,window.innerHeight-(t.getBoundingClientRect().top)-14);
+    let best=0.45;
+    for(let z=1.35;z>=0.45;z-=0.05){
+      t.style.zoom=z.toFixed(2);
+      const r=t.getBoundingClientRect();
+      if(r.height<=room()&&t.scrollWidth<=t.clientWidth+1){best=z;break}
+    }
+    t.style.zoom=best.toFixed(2);fitZ=best;
+  });
+}
+window.addEventListener('resize',fit);
 // show which lanterns a clue would point at, without redrawing the table under the pointer
 function light(panel,num,value){
   for(const c of panel.querySelectorAll('.lnhand .lncard'))c.classList.toggle('lit',value!==undefined&&Number(num?c.dataset.n:c.dataset.c)===value);
@@ -7518,6 +7546,9 @@ async function send(data){
 }
 
 function draw(){
+  drawAll();fit();
+}
+function drawAll(){
   const v=view;if(!v)return;
   const m=me(),playing=v.stage==='play',turnName=v.turn?(v.turn===v.me?'You':person(v.turn).n):'';
   // status
@@ -7577,6 +7608,13 @@ function draw(){
     }
     (mine?$('lnmine'):$('lnothers')).append(p);
   }
+  // room under the cards for what is known about them: only as much as the busiest hand needs
+  let rows=0;
+  for(const c of document.querySelectorAll('#lntable .lnhand .lncard')){
+    const yes=c.querySelectorAll('.know .yes i').length?1:0,m=c.querySelectorAll('.no s').length;
+    rows=Math.max(rows,yes+(m?1+Math.ceil(m/2):0));
+  }
+  $('lntable').style.setProperty('--npad',(12+Math.max(1,rows)*25)+'px');
   fresh=new Set();
   // my actions
   const act=$('lnactions');act.replaceChildren();
@@ -13330,6 +13368,59 @@ function init(){
 }
 window.openProfile=openProfile;
 init();
+})();
+</script>
+<script>
+/* ---------- Emoji picker for the chat: the standard emoji, in groups, inserted where the cursor is ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const G=[
+['😀','😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 😮‍💨 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 ☹️ 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 ☠️ 💩 🤡 👹 👺 👻 👽 🤖'],
+['👍','👍 👎 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 ☝️ ✋ 🤚 🖐️ 🖖 👋 🤝 🙏 ✍️ 💪 🦾 👏 🙌 👐 🤲 🫶 🫡 🫠 🫢 🫣 🫰 👀 👁️ 🧠 🫀 🦴 👅 👄'],
+['❤️','❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ✨ ⭐ 🌟 💫 ⚡ 🔥 💥 💯 💢 💤 💦 🎉 🎊 🎈 🎁 🏆 🥇 🥈 🥉 🎯 🎮 🎲 🧩 🃏 🎵 🎶'],
+['🐶','🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🐢 🐍 🦎 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐘 🦒 🦘 🐈‍⬛ 🐾 🌵 🎄 🌲 🌳 🌴 🍀 🍁 🍂 🌸 🌹 🌻 🌞 🌙 ⭐ ☁️ 🌈 ❄️ ☃️ ⛄ 🔥 💧 🌊'],
+['🍕','🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥕 🌽 🌶️ 🥔 🍞 🥐 🧀 🍳 🥞 🥓 🍔 🍟 🍕 🌭 🥪 🌮 🌯 🍝 🍜 🍣 🍱 🍤 🍙 🍚 🍦 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 ☕ 🍵 🥛 🍺 🍻 🥂 🍷 🥤 🧃'],
+['⚽','⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🎳 ⛳ 🎣 🎿 🏂 🚗 🚕 🚌 🏎️ 🚓 🚑 🚒 🚲 🛵 🏍️ ✈️ 🚀 🛸 🚁 ⛵ 🚢 🏠 🏰 🗼 🎡 🎢 🎪 📱 💻 🖥️ ⌨️ 🖱️ 💡 🔦 🕯️ 📷 🎥 📺 📚 ✏️ 📌 🔑 🔒 🔔 ⏰ 💰 💎 ⚙️ 🛠️ 🔧 💣 🔮 🪄'],
+['✅','✅ ❌ ❓ ❗ ‼️ ⚠️ 🚫 ⭕ 💬 💭 🗯️ ➕ ➖ ➡️ ⬅️ ⬆️ ⬇️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 ▶️ ⏸️ ⏹️ 🔁 🔀 🆗 🆒 🆕 🆓 🔝 ♻️ ☑️ ✔️ ➰ 🏁 🚩 🎌']
+].map(([icon,list])=>({icon,list:list.split(' ').filter(Boolean)}));
+const form=$('chatform'),input=$('chattext');if(!form||!input)return;
+const btn=document.createElement('button');btn.type='button';btn.id='emojibtn';btn.textContent='😊';btn.title='Emoji';btn.setAttribute('aria-label','Choose an emoji');btn.setAttribute('aria-expanded','false');
+input.after(btn);
+const pop=document.createElement('div');pop.id='emojipop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Emoji');
+const tabs=document.createElement('div');tabs.className='etabs';const grid=document.createElement('div');grid.className='egrid';
+pop.append(tabs,grid);document.body.append(pop);
+let cur=0;
+function show(i){
+  cur=i;grid.replaceChildren();grid.scrollTop=0;
+  [...tabs.children].forEach((t,k)=>t.classList.toggle('on',k===i));
+  for(const e of G[i].list){const b=document.createElement('button');b.type='button';b.textContent=e;b.title=e;b.onclick=()=>put(e);grid.append(b)}
+}
+G.forEach((g,i)=>{const t=document.createElement('button');t.type='button';t.textContent=g.icon;t.onclick=()=>show(i);tabs.append(t)});
+function put(e){
+  const a=input.selectionStart??input.value.length,b=input.selectionEnd??a;
+  const room=(input.maxLength>0?input.maxLength:1e9)-input.value.length+(b-a);
+  if(e.length>room)return;
+  input.value=input.value.slice(0,a)+e+input.value.slice(b);
+  const p=a+e.length;input.focus();input.setSelectionRange(p,p);
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function place(){
+  const r=btn.getBoundingClientRect(),w=Math.min(300,window.innerWidth-16);
+  pop.style.width=w+'px';
+  pop.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.right-w))+'px';
+  pop.style.bottom=(window.innerHeight-r.top+6)+'px';
+}
+function toggle(on){
+  on=on===undefined?pop.hidden:on;
+  pop.hidden=!on;btn.setAttribute('aria-expanded',String(on));
+  if(on){if(!grid.children.length)show(cur);place();pop.style.zIndex=String(2147483000)}
+}
+btn.onclick=e=>{e.stopPropagation();toggle()};
+document.addEventListener('click',e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==btn)toggle(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){toggle(false);input.focus()}});
+window.addEventListener('resize',()=>{if(!pop.hidden)place()});
+new MutationObserver(()=>{btn.disabled=input.disabled;if(input.disabled)toggle(false)}).observe(input,{attributes:true,attributeFilter:['disabled']});
+btn.disabled=input.disabled;
 })();
 </script>
 </body>
