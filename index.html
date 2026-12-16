@@ -1169,9 +1169,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
 .cloud.on{background:#8a93c9;box-shadow:0 0 10px #6f7bd6}
 .cloud.on::after{content:"⚡";position:absolute;left:3px;top:-4px;font-size:12px}
 #lnbanner{font-weight:900;font-size:clamp(14px,1.4vw,20px);text-align:center;color:#fff3d4;text-shadow:0 2px 4px #000c;min-height:1.4em}
-#lnstacks{display:flex;gap:clamp(8px,1.6vw,22px);justify-content:center;flex-wrap:wrap}
 .lnstack{text-align:center;font-size:12px;color:#cbbfe6}
-#lnplayers{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;position:relative}
 .lnp{background:#0005;border:2px solid #3b2f63;border-radius:16px;padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;transition:box-shadow .3s}
 .lnp.turn{border-color:#ffd25a;box-shadow:0 0 0 2px #ffd25a55,0 0 22px #ffb02e66}
 .lnp.mine{background:#1c1640cc}
@@ -1192,8 +1190,8 @@ button.lncard:disabled{cursor:default;opacity:1}
 .lncard.pop{animation:lnpop .6s}
 .lncard .know{position:absolute;bottom:-9px;left:0;right:0;display:flex;justify-content:center;gap:2px;font-size:10px;font-weight:700;color:#fff;text-shadow:none}
 .lncard .know i{font-style:normal;background:#0009;border-radius:6px;padding:0 4px}
-.lncard .no{position:absolute;top:2px;left:2px;right:2px;display:flex;gap:1px;flex-wrap:wrap;font-size:9px;opacity:.75;color:#fff;text-shadow:none;justify-content:center}
-.lncard .no s{text-decoration:line-through}
+.lncard .no{position:absolute;top:3px;left:2px;right:2px;display:flex;gap:2px;flex-wrap:wrap;font-size:max(9px,calc(var(--cw)*.2));opacity:.95;color:#fff;text-shadow:none;justify-content:center}
+.lncard .no s{text-decoration:none;background:#000a;color:#ffc2ba;border-radius:4px;padding:0 3px;font-weight:700}
 .lnclues{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .lnclues button{min-width:30px;padding:3px 7px;font-weight:800;border-radius:8px;border:2px solid #0006;font-size:13px;cursor:pointer;color:var(--fg,#fff);background:linear-gradient(160deg,var(--c1),var(--c2))}
 .lnclues button.nb{background:#e9e4f7;color:#241d44;--c1:#e9e4f7}
@@ -1201,11 +1199,10 @@ button.lncard:disabled{cursor:default;opacity:1}
 .lnclues .sep{width:6px}
 #lnactions{display:flex;gap:10px;justify-content:center}
 #lnactions button{font-size:15px;padding:8px 18px}
-#lnlower{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#cbbfe6;position:relative}
-#lndiscard{display:flex;flex-direction:column;gap:3px;min-width:200px}
+#lndiscard{display:flex;flex-direction:column;gap:3px}
 #lndiscard div{display:flex;gap:3px;align-items:center;min-height:20px}
 #lndiscard .mini{width:18px;height:22px;border-radius:4px;font-size:12px;display:grid;place-items:center;font-weight:900;color:var(--fg,#fff);background:linear-gradient(160deg,var(--c1),var(--c2))}
-#lnlog{list-style:none;margin:0;padding:0;max-width:560px;min-width:260px}
+#lnlog{list-style:none;margin:0;padding:0}
 #lnlog li{padding:2px 0;border-bottom:1px solid #ffffff10}
 #lnlog li.bad{color:#ff9e93}#lnlog li.good{color:#9be8b7}
 #lnmsg{margin:0;color:#ffd0c8;font-weight:700;text-align:center;min-height:1.3em}
@@ -1225,6 +1222,47 @@ button.lncard:disabled{cursor:default;opacity:1}
 .lnex .good,.lnex .bad{font-weight:800}.lnex .good{color:#9be8b7}.lnex .bad{color:#ff9e93}
 .lnbox{border-left:4px solid #ffd25a;background:#ffd25a14;padding:6px 10px;margin:0 0 10px;border-radius:0 8px 8px 0}
 .lnsmall{font-size:13px;color:#cbbfe6}
+
+/* ---- the table: friends on top, the lit lanterns in the middle, you at the bottom ---- */
+#lnothers,#lnmine{display:flex;gap:14px 18px;flex-wrap:wrap;justify-content:center;position:relative}
+#lnothers:empty,#lnmine:empty{display:none}
+#lncenter{display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(220px,1.4fr);gap:14px;align-items:stretch}
+.lnpanel{background:#0004;border:1px solid #ffffff1c;border-radius:14px;padding:8px 12px 10px;font-size:13px;color:#cbbfe6}
+.lnpanel h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#ffe28a}
+.lnpanel h4 small{text-transform:none;letter-spacing:0;font-weight:500;color:#a79cc9;margin-left:6px}
+.lnfelt{background:radial-gradient(ellipse at 50% 30%,#1f5a4a,#103a31 70%);border:3px solid #6b4f2a;box-shadow:inset 0 0 30px #000a;text-align:center}
+.lnfelt h4{color:#f4e6b4}
+#lnstacks{display:flex;gap:clamp(8px,1.4vw,20px);justify-content:center;flex-wrap:wrap;padding:6px 4px 2px}
+#lnstacks .lncard{--cw:clamp(50px,5vw,74px)}
+.lnstack small{display:block;color:#cfe6dc;font-size:12px}
+#lnlog{max-width:none;min-width:0;font-size:13px;line-height:1.4}
+#lnlegend{margin:0;text-align:center;font-size:14px;color:#d8cff0;background:#0004;border-radius:10px;padding:6px 10px}
+#lnlegend:empty{display:none}
+.lnp{min-width:min(100%,220px)}
+.lnp .lnhand{padding-bottom:92px;gap:8px}
+.lnp.mine .lncard{--cw:clamp(58px,6.4vw,96px)}
+.lnp.mine .lnhand{padding-bottom:92px;gap:12px}
+.lnp.mine{border-width:3px}
+.lnname .tb{background:#ffd25a;color:#241d44;border-radius:8px;padding:1px 8px;font-weight:800;font-size:12px}
+.lnname .who{font-size:15px}
+.lnp.mine .lnname .who{font-size:17px}
+.lnclues{align-items:center;margin-top:0}
+.lnclues em{font-style:normal;font-size:12px;color:#a79cc9;margin:0 2px}
+.lnclues button{min-width:34px;padding:5px 9px;font-size:14px}
+.lncluelbl{font-size:12px;color:#a79cc9;text-align:center}
+/* what you know about a lantern is written BELOW it, large enough to read without zooming */
+.lncard .no{top:calc(100% + 7px);left:50%;right:auto;transform:translateX(-50%);width:calc(var(--cw) + 10px);justify-content:center;font-size:13px;gap:3px;align-items:center}
+.lncard .no em{flex:0 0 100%;text-align:center}
+.lncard .no em{font-style:normal;font-weight:800;color:#ffb3a8;font-size:11px;letter-spacing:.05em}
+.lncard .no s{font-size:14px;padding:1px 5px;border:1px solid #ffffff55;background:#2b1530;color:#ffd6cf}
+.lncard .no s.col{border-color:var(--c1);background:linear-gradient(160deg,var(--c1),var(--c2));color:var(--fg,#fff)}
+.lncard .know{bottom:auto;top:calc(100% + 7px);left:50%;right:auto;transform:translateX(-50%);width:calc(var(--cw) + 10px);flex-direction:column;align-items:center;font-size:13px;gap:4px}
+.lncard .know .yes{display:flex;gap:3px;justify-content:center;align-items:center}
+.lncard .know .no.pub{position:static;transform:none;width:100%}
+.lncard .know i{padding:1px 6px;border:1px solid #ffffff44}
+.lncard .know .yes::before{content:"is";font-size:11px;font-weight:800;color:#bfe9cc;align-self:center;margin-right:2px}
+.lnex .row{padding-bottom:44px}
+@media(max-width:900px){#lncenter{grid-template-columns:1fr}}
 @keyframes lnpop{40%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){#lantern_game *{animation:none!important;transition:none!important}}
 </style>
@@ -1233,11 +1271,16 @@ button.lncard:disabled{cursor:default;opacity:1}
   <div id="lntable">
     <div class="lnrow" id="lnstatus"></div>
     <div id="lnbanner" role="status"></div>
-    <div id="lnstacks"></div>
-    <div id="lnplayers"></div>
+    <div id="lnothers" class="lnseats" aria-label="The other players"></div>
+    <div id="lncenter">
+      <div class="lnpanel" id="lndiscard"></div>
+      <div class="lnpanel lnfelt"><h4>Lit lanterns <small>build each colour up from 1 to 5</small></h4><div id="lnstacks"></div></div>
+      <div class="lnpanel"><h4>What happened</h4><ul id="lnlog"></ul></div>
+    </div>
+    <div id="lnmine" class="lnseats" aria-label="Your lanterns"></div>
     <div id="lnactions"></div>
+    <p id="lnlegend"></p>
     <p id="lnmsg" role="alert"></p>
-    <div id="lnlower"><div id="lndiscard"></div><ul id="lnlog"></ul></div>
     <div id="lnover" hidden></div>
   </div>
   <div id="lnhelp" hidden><div class="sheet" role="dialog" aria-labelledby="lnhelptitle"><h3 id="lnhelptitle"></h3><div id="lnhelpbody"></div>
@@ -3347,7 +3390,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='8aa20bd83d'; // replaced when the page is built
+const BUILD='5f9df068f6'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -7422,10 +7465,19 @@ function face(c,n,extra){
   d.dataset.c=c;d.dataset.n=n;tint(d,c);d.append(el('span','gl',GLYPH[c]),el('span','',String(n)),el('span','gl gl2',GLYPH[c]));
   return d;
 }
+// what a lantern is known NOT to be, as labelled chips
+function notes(card){
+  const no=el('span','no');if((card.hc<0&&card.nc)||(card.hn<0&&card.nn>>1))no.append(el('em','','NOT'));
+  for(let c=0;c<5;c++)if(card.hc<0&&card.nc&1<<c){const x=el('s','col','✕'+GLYPH[c]);tint(x,c);x.title='Not '+NAMES[c];no.append(x)}
+  for(let n=1;n<=5;n++)if(card.hn<0&&card.nn&1<<n){const x=el('s','','✕'+n);x.title='Not a '+n;no.append(x)}
+  return no;
+}
 function know(card){
-  const k=el('span','know');
-  if(card.hc>=0)k.append(el('i','',GLYPH[card.hc]));
-  if(card.hn>=0)k.append(el('i','',String(card.hn)));
+  const k=el('span','know'),yes=el('span','yes');
+  if(card.hc>=0)yes.append(el('i','',GLYPH[card.hc]));
+  if(card.hn>=0)yes.append(el('i','',String(card.hn)));
+  if(yes.childNodes.length)k.append(yes);
+  const no=notes(card);if(no.childNodes.length){no.classList.add('pub');k.append(no)}
   return k;
 }
 // a lantern of my own: only what the clues have told me
@@ -7435,9 +7487,7 @@ function backCard(card,i){
   const label=card.hn>=0?String(card.hn):'?';
   const main=el('span','',label);
   if(card.hc>=0)d.append(el('span','gl',GLYPH[card.hc]),main,el('span','gl gl2',GLYPH[card.hc]));else d.append(main);
-  const no=el('span','no');
-  for(let c=0;c<5;c++)if(card.hc<0&&card.nc&1<<c)no.append(el('s','',GLYPH[c]));
-  for(let n=1;n<=5;n++)if(card.hn<0&&card.nn&1<<n)no.append(el('s','',String(n)));
+  const no=notes(card);
   if(no.childNodes.length)d.append(no);
   if(i===undefined)return d;
   d.classList.toggle('sel',sel===i);
@@ -7453,8 +7503,8 @@ function describe(e){
   const who=e.who===view.me?'You':person(e.who).n;
   const card=`${NAMES[e.color]} ${e.num}`;
   if(e.kind==='clue'){
-    const to=e.to===view.me?'you':person(e.to).n;
-    return`${who} told ${to}: ${e.count} ${e.byNum?(e.num+(e.count>1?'s':'')):NAMES[e.color]} ${e.byNum?'':(e.count>1?'lanterns':'lantern')}`.replace(/\s+/g,' ').trim();
+    const to=e.to===view.me?'you':person(e.to).n,n=e.count;
+    return`${who} pointed out ${n} ${e.byNum?'lantern'+(n>1?'s':'')+' with the number '+e.num:NAMES[e.color]+' lantern'+(n>1?'s':'')} to ${to}`;
   }
   if(e.kind==='play')return e.ok?`${who} lit ${card}`:`${who} tried ${card}: a storm rolled in!`;
   return`${who} put away ${card}`;
@@ -7485,15 +7535,15 @@ function draw(){
     const box=el('div','lnstack');
     if(v.stacks[c]>0)box.append(face(c,v.stacks[c]));
     else{const e=el('div','lncard');tint(e,c);e.style.opacity='.25';e.append(el('span','',GLYPH[c]));box.append(e)}
-    box.append(el('div','',NAMES[c]));ss.append(box);
+    const cap=el('div','',NAMES[c]);cap.append(el('small','',v.stacks[c]>=5?'complete ✓':'next: '+(v.stacks[c]+1)));box.append(cap);ss.append(box);
   }
   // players: me first, then the others in turn order
   const order=[];const mi=v.seats.findIndex(s=>s.id===v.me);
   if(mi>=0){for(let k=0;k<v.seats.length;k++)order.push(v.seats[(mi+k)%v.seats.length])}else order.push(...v.seats);
-  const box=$('lnplayers');box.replaceChildren();
+  $('lnothers').replaceChildren();$('lnmine').replaceChildren();
   for(const s of order){
     const mine=s.id===v.me,p=el('div','lnp'+(mine?' mine':'')+(v.turn===s.id?' turn':''));
-    const nm=el('div','lnname');nm.append(el('span','',mine?'You':person(s.id).n));if(s.away)nm.append(el('small','','away'));
+    const nm=el('div','lnname');nm.append(el('span','who',mine?'You':person(s.id).n));if(v.turn===s.id&&playing)nm.append(el('span','tb',mine?'Your turn':'Their turn'));if(s.away)nm.append(el('small','','away'));p.dataset.id=s.id;
     p.append(nm);
     const hand=el('div','lnhand');
     s.hand.forEach((card,i)=>{
@@ -7505,6 +7555,7 @@ function draw(){
     });
     p.append(hand);
     if(!mine&&playing&&myTurn()){
+      p.append(el('div','lncluelbl',v.clues>0?'Give a clue: point out a colour or a number in their hand':'No sparks left: you cannot give a clue'));
       const row=el('div','lnclues');
       const can=v.clues>0;
       for(let c=0;c<5;c++){
@@ -7514,7 +7565,7 @@ function draw(){
         b.onmouseenter=b.onfocus=()=>light(p,false,c);b.onmouseleave=b.onblur=()=>light(p);
         row.append(b);
       }
-      row.append(el('span','sep'));
+      row.append(el('em','','or'));
       for(let n=1;n<=5;n++){
         const k=s.hand.filter(x=>x.n===n).length;
         const b=el('button','nb',String(n));b.title=n+' ('+k+')';b.disabled=!can||!k;
@@ -7524,7 +7575,7 @@ function draw(){
       }
       p.append(row);
     }
-    box.append(p);
+    (mine?$('lnmine'):$('lnothers')).append(p);
   }
   fresh=new Set();
   // my actions
@@ -7537,8 +7588,9 @@ function draw(){
     act.append(pl,di);
     if(sel<0)act.append(el('span','','Pick one of your lanterns to play or discard, or give a clue to a friend.'));
   }
+  set($('lnlegend'),v.stage==='play'&&me()?'Your own lanterns face away from you. A big number or colour is known for sure. Under a lantern, "NOT ✕3 ✕●" means it is NOT a 3 and NOT that colour.':'');
   // discard pile
-  const dp=$('lndiscard');dp.replaceChildren(el('b','','Put away'));
+  const dp=$('lndiscard');dp.replaceChildren(el('h4','','Put away'));
   for(let c=0;c<5;c++){
     const row=el('div');row.append(el('span','',GLYPH[c]));
     (v.discard||[]).filter(x=>x.c===c).sort((a,b)=>a.n-b.n).forEach(x=>{const mn=el('span','mini',String(x.n));tint(mn,c);row.append(mn)});
@@ -7658,8 +7710,8 @@ const HP=[
    TP('1st lantern: colour symbol ◆ (Jade) and a "?": you know it is ',TB('Jade'),' but not the number.'),
    TP('2nd lantern: a ',TB('1'),' but no colour: you know it is a 1 of some colour.'),
    TP('3rd lantern: ▲ and 3: you know it exactly, an ',TB('Ember 3'),'.'),
-   TP('4th lantern: small crossed-out marks ● ■: it is ',TB('not'),' Gold and not Sky. (A clue about a colour that did not point at it.)'),
-   TP('5th lantern: crossed out 4 and 5: it is ',TB('not a 4 or 5'),'. It is likely a lower number.'),
+   TP('4th lantern: a red "NOT ✕● ✕■" label under it: it is ',TB('NOT'),' Gold and NOT Sky. (A clue about a colour was given and did not point at it.) A small mark never means "this is a ●".'),
+   TP('5th lantern: "NOT ✕4 ✕5": it is ',TB('NOT a 4 or a 5'),'. It is likely a lower number.'),
    tip(TB('Think like a detective: '),'"Sam gave me a clue about 1 and pointed at my first two lanterns. Nothing is lit yet, so a 1 can be played anywhere. I can play them!"')]],
  ['8. The first turns: an example game',()=>[
    TP('Three players: Sam, Bo and Ana. Nothing is lit, 8 sparks.'),
@@ -7700,7 +7752,7 @@ window.lanternGame={
 };
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;sel=-1;hint=null;leaving=0;fresh=new Set();
-  for(const id of ['lnstatus','lnstacks','lnplayers','lnactions','lndiscard','lnlog','lnover'])$(id).replaceChildren();
+  for(const id of ['lnstatus','lnstacks','lnothers','lnmine','lnactions','lndiscard','lnlog','lnover'])$(id).replaceChildren();
   set($('lnmsg'),'');set($('lnbanner'),'');set($('lnback'),'← Menu');$('lnhelp').hidden=true;
   $('home').hidden=true;$('lantern_game').hidden=false;
   room.presence({t:'lantern',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
@@ -8086,108 +8138,116 @@ document.addEventListener('change',async e=>{
 })();
 </script>
 <script>
-/* ---------- How to play windows: keep one open beside the game, move it, resize it, or dock it to a side ---------- */
+/* ---------- Windows that can stay open beside the game: the How to play pages and the chat. Move them, resize them, or dock them to a side ---------- */
 (()=>{
-const HELPS=['pmhelp','lnhelp','blhelp','myhelp','phelp','wrhelp','wwhelp'];
-const KEY='ink:helpwin';
-let st={mode:'popup',w:{}};  // mode: popup, float, left, right; w[id]={x,y,w,h}
-try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-st.w=st.w||{};
+// kind help: an overlay whose first child is the window; kind chat: the floating chat window itself
+const WINS=[['pmhelp','help'],['lnhelp','help'],['blhelp','help'],['myhelp','help'],['phelp','help'],['wrhelp','help'],['wwhelp','help'],['chatfloat','chat']];
+const KEY='ink:helpwin2';
+let st={m:{},w:{}};  // m[id]: popup, float, left, right   w[id]: {x,y,w,h}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');st.m=s.m||{};st.w=s.w||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const wins=[];
 const css=document.createElement('style');
 css.textContent=`
 .dk-bar{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex:none;position:sticky;top:0;z-index:3;margin:-4px -6px 4px;padding:2px 4px;background:inherit;border-radius:8px;touch-action:none;user-select:none}
+#chatfloat>.dk-bar{margin:0;padding:4px 6px;background:#16231f;border-radius:12px 12px 0 0}
 .dk-bar .dk-grip{flex:1;font-size:11px;color:#9fb0a8;cursor:grab;padding:3px 4px;opacity:.9}
 .dk-bar button{font:inherit;font-size:13px;line-height:1;min-width:28px;height:26px;padding:0 6px;border-radius:7px;border:1px solid #ffffff33;background:#00000055;color:#eef2ea;cursor:pointer}
 .dk-bar button.on{background:#f2b84b;color:#1a1a1a;border-color:#f2b84b}
 .dk-bar button:hover{border-color:#fff9}
-.dk-float{background:none!important;pointer-events:none!important;inset:auto!important;padding:0!important;display:block!important;width:0;height:0}
-.dk-float[hidden]{display:none!important}
-.dk-float>.dk-panel{pointer-events:auto;position:fixed!important;z-index:60;overflow:auto!important;resize:both;min-width:240px;min-height:160px;max-width:96vw!important;max-height:96vh!important;margin:0!important;box-shadow:0 12px 40px #000c,0 0 0 1px #ffffff22!important}
-.dk-float.dk-left>.dk-panel,.dk-float.dk-right>.dk-panel{resize:horizontal;border-radius:0!important}
-.dk-float.dk-left>.dk-panel{left:0!important;top:0!important;height:100vh!important;max-height:100vh!important}
-.dk-float.dk-right>.dk-panel{right:0!important;left:auto!important;top:0!important;height:100vh!important;max-height:100vh!important}
-body.dk-pad-l section[id$="_game"]{margin-left:var(--dkw)}
-body.dk-pad-r section[id$="_game"]{margin-right:var(--dkw)}
+.dk-ov{background:none!important;pointer-events:none!important;inset:auto!important;padding:0!important;display:block!important;width:0;height:0}
+.dk-ov[hidden]{display:none!important}
+.dk-panel.dk-m-float,.dk-panel.dk-m-left,.dk-panel.dk-m-right{pointer-events:auto;position:fixed!important;z-index:60;overflow:auto!important;resize:both;min-width:240px;min-height:160px;max-width:96vw!important;max-height:96vh!important;margin:0!important;bottom:auto!important;box-shadow:0 12px 40px #000c,0 0 0 1px #ffffff22!important}
+.dk-panel.dk-m-left,.dk-panel.dk-m-right{resize:horizontal;border-radius:0!important;top:0!important;height:100vh!important;max-height:100vh!important}
+#chatfloat.dk-panel[hidden]{display:none!important}
+#chatfloat>#chat{flex:1;min-height:0}
+body.dk-pad-l section[id$="_game"]{margin-left:var(--dkl)}
+body.dk-pad-r section[id$="_game"]{margin-right:var(--dkr)}
+#chatfab{right:calc(8px + var(--dkr,0px))!important}
+#chatfloat:not(.dk-m-float):not(.dk-m-left):not(.dk-m-right){right:calc(8px + var(--dkr,0px))!important}
+#adminfloat{left:calc(12px + var(--dkl,0px))!important}
 `;
 document.head.append(css);
 
+const modeOf=id=>st.m[id]||'popup';
+const visible=w=>!w.o.hidden;
 function relayout(){
-  // leave room for a docked window so it does not cover the game
+  // docked windows stand side by side from the edge; the game and the loose buttons make room
   let l=0,r=0;
-  for(const id of HELPS){
-    const o=document.getElementById(id);
-    if(!o||o.hidden||!o.classList.contains('dk-float'))continue;
-    const p=o.querySelector('.dk-panel');if(!p)continue;
-    if(o.classList.contains('dk-left'))l=Math.max(l,p.offsetWidth);
-    if(o.classList.contains('dk-right'))r=Math.max(r,p.offsetWidth);
+  for(const w of wins){
+    const m=modeOf(w.id);
+    if(!visible(w)||(m!=='left'&&m!=='right')||!w.p.offsetWidth)continue;
+    if(m==='left'){w.p.style.setProperty('left',l+'px','important');w.p.style.setProperty('right','auto','important');l+=w.p.offsetWidth}
+    else{w.p.style.setProperty('right',r+'px','important');w.p.style.setProperty('left','auto','important');r+=w.p.offsetWidth}
   }
   document.body.classList.toggle('dk-pad-l',l>0);document.body.classList.toggle('dk-pad-r',r>0);
-  document.body.style.setProperty('--dkw',(l||r)+'px');
+  document.body.style.setProperty('--dkl',l+'px');document.body.style.setProperty('--dkr',r+'px');
 }
-function place(o,p){
-  const id=o.id,w=st.w[id]||{};
-  o.classList.remove('dk-left','dk-right','dk-float');
-  for(const k of ['left','top','width','height','right'])p.style[k]='';
-  if(st.mode==='popup'){relayout();return}
-  o.classList.add('dk-float');
-  const vw=innerWidth,vh=innerHeight;
-  const width=Math.min(w.w||Math.min(420,vw-24),vw-8),height=Math.min(w.h||Math.round(vh*.7),vh-8);
-  p.style.width=width+'px';
-  if(st.mode==='left'||st.mode==='right'){o.classList.add('dk-'+st.mode)}
-  else{
-    p.style.height=height+'px';
-    p.style.left=Math.max(0,Math.min(w.x??vw-width-16,vw-width))+'px';p.style.top=Math.max(0,Math.min(w.y??70,vh-60))+'px';
+function place(w){
+  const {o,p,id}=w,m=modeOf(id),sv=st.w[id]||{};
+  p.classList.remove('dk-m-float','dk-m-left','dk-m-right');o.classList.remove('dk-ov');
+  for(const k of ['left','top','width','height','right','bottom'])p.style.removeProperty(k);
+  if(m==='popup'){relayout();return}
+  if(o!==p)o.classList.add('dk-ov');
+  p.classList.add('dk-m-'+m);
+  const vw=innerWidth,vh=innerHeight,width=Math.min(sv.w||Math.min(420,vw-24),vw-8);
+  p.style.setProperty('width',width+'px','important');
+  if(m==='float'){
+    const height=Math.min(sv.h||Math.round(vh*.7),vh-8);
+    p.style.setProperty('height',height+'px','important');
+    p.style.setProperty('left',Math.max(0,Math.min(sv.x??vw-width-16,vw-width))+'px','important');
+    p.style.setProperty('top',Math.max(0,Math.min(sv.y??70,vh-60))+'px','important');
   }
   requestAnimationFrame(relayout);
 }
-function wire(id){
+function setMode(w,m){
+  if(modeOf(w.id)==='popup'&&m!=='popup'&&!w.o.hidden){ // start from where it is now, so nothing jumps
+    const r=w.p.getBoundingClientRect();
+    st.w[w.id]={...(st.w[w.id]||{}),x:r.left,y:r.top,w:(m==='float'?r.width:Math.min(r.width,400)),h:Math.min(r.height,innerHeight*.85)};
+  }
+  st.m[w.id]=m;save();syncAll();
+}
+function wire([id,kind]){
   const o=document.getElementById(id);if(!o)return;
-  const p=o.firstElementChild;if(!p||p.querySelector(':scope>.dk-bar'))return;
+  const p=kind==='chat'?o:o.firstElementChild;if(!p||p.querySelector(':scope>.dk-bar'))return;
+  const w={id,o,p,kind};wins.push(w);
   p.classList.add('dk-panel');
   const bar=document.createElement('div');bar.className='dk-bar';
   const grip=document.createElement('span');grip.className='dk-grip';grip.textContent='⠿ drag to move';
-  const mk=(txt,title,mode)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.dataset.mode=mode;b.onclick=()=>{st.mode=mode;save();syncAll()};return b};
+  const mk=(txt,title,mode)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.dataset.mode=mode;b.onclick=()=>setMode(w,mode);return b};
   bar.append(grip,mk('⧉','Keep open beside the game (movable, resizable)','float'),mk('◧','Dock on the left','left'),mk('◨','Dock on the right','right'),mk('⤢','Back to a pop-up','popup'));
   p.prepend(bar);
-  const buttons=()=>bar.querySelectorAll('button');
-  o._dkSync=()=>{
-    grip.style.display=st.mode==='float'?'':'none';
-    buttons().forEach(b=>b.classList.toggle('on',b.dataset.mode===st.mode));
-    place(o,p);
-  };
-  // moving: drag the bar; docking turns into a free window again
+  w.sync=()=>{bar.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.mode===modeOf(id)));place(w)};
   let drag=null;
   bar.addEventListener('pointerdown',e=>{
-    if(e.target.closest('button')||st.mode==='popup')return;
+    if(e.target.closest('button'))return;
+    if(modeOf(id)!=='float'){setMode(w,'float')}
     const r=p.getBoundingClientRect();
-    if(st.mode!=='float'){st.mode='float';st.w[id]={...(st.w[id]||{}),x:r.left,y:r.top,w:r.width,h:Math.min(r.height,innerHeight*.8)};o._dkSync()}
-    const r2=p.getBoundingClientRect();
-    drag={dx:e.clientX-r2.left,dy:e.clientY-r2.top};bar.setPointerCapture(e.pointerId);grip.style.cursor='grabbing';e.preventDefault();
+    drag={dx:e.clientX-r.left,dy:e.clientY-r.top};bar.setPointerCapture(e.pointerId);grip.style.cursor='grabbing';e.preventDefault();
   });
   bar.addEventListener('pointermove',e=>{
     if(!drag)return;
-    p.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-drag.dx))+'px';p.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-drag.dy))+'px';
+    p.style.setProperty('left',Math.max(0,Math.min(innerWidth-80,e.clientX-drag.dx))+'px','important');
+    p.style.setProperty('top',Math.max(0,Math.min(innerHeight-40,e.clientY-drag.dy))+'px','important');
   });
   const end=()=>{if(!drag)return;drag=null;grip.style.cursor='';const r=p.getBoundingClientRect();st.w[id]={...(st.w[id]||{}),x:r.left,y:r.top};save()};
   bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
-  // remember the size the person gave it
   if(window.ResizeObserver){
     let t=0;new ResizeObserver(()=>{
-      if(o.hidden||!o.classList.contains('dk-float'))return;
+      const m=modeOf(id);if(o.hidden||m==='popup')return;
       clearTimeout(t);t=setTimeout(()=>{
         const r=p.getBoundingClientRect();if(!r.width)return;
-        st.w[id]={...(st.w[id]||{}),w:r.width};if(st.mode==='float')st.w[id].h=r.height;save();relayout();
+        st.w[id]={...(st.w[id]||{}),w:r.width};if(m==='float')st.w[id].h=r.height;save();relayout();
       },200);
     }).observe(p);
   }
-  new MutationObserver(()=>{o._dkSync();relayout()}).observe(o,{attributes:true,attributeFilter:['hidden']});
-  o._dkSync();
+  new MutationObserver(()=>{relayout()}).observe(o,{attributes:true,attributeFilter:['hidden']});
+  w.sync();
 }
-function syncAll(){for(const id of HELPS){const o=document.getElementById(id);if(o&&o._dkSync)o._dkSync()}relayout()}
-const start=()=>{HELPS.forEach(wire);syncAll()};
+function syncAll(){for(const w of wins)w.sync();relayout()}
+const start=()=>{WINS.forEach(wire);syncAll()};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-addEventListener('resize',()=>{if(st.mode!=='popup')syncAll()});
+addEventListener('resize',()=>syncAll());
 })();
 </script>
 <script>
