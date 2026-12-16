@@ -411,18 +411,18 @@ h1{margin:0 0 4px;font-size:30px}
 @keyframes pglow{to{filter:brightness(1.25)}}
 #phelp{position:fixed;inset:0;z-index:30;background:#05100dd9;display:flex;align-items:center;justify-content:center;padding:12px}
 #phelp[hidden]{display:none}
-#pranks{position:fixed;right:10px;top:64px;z-index:12;width:210px;max-height:calc(100vh - 130px);overflow:auto;background:#0b1713e6;border:2px solid #d9b36a88;border-radius:12px;padding:8px 10px;box-shadow:0 8px 28px #000a;color:#f3ecd8}
+#pranks{--u:clamp(12px,min(.62vw + 6px,1.55vh),24px);font-size:var(--u);position:fixed;right:10px;top:64px;z-index:12;width:max-content;min-width:13em;max-height:calc(100vh - 130px);overflow:auto;background:#0b1713e6;border:2px solid #d9b36a88;border-radius:.8em;padding:.6em .8em;box-shadow:0 8px 28px #000a;color:#f3ecd8}
 #pranks[hidden]{display:none}
-#pranks .rh{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.8;margin:2px 0 6px}
-#pranks .rrow{display:grid;grid-template-columns:22px 1fr;gap:2px 6px;align-items:center;padding:5px 4px;border-bottom:1px solid #2a3b36;border-radius:6px}
-#pranks .rrow .n{font-weight:900;color:#d9b36a;text-align:center}
-#pranks .rrow b{font-size:13px}
-#pranks .rrow .mini{grid-column:1/-1;display:flex;gap:2px}
-#pranks .mc{display:inline-grid;place-items:center;width:22px;height:30px;border-radius:4px;background:#fbf6e8;color:#1b1b1b;font:800 10px/1 Georgia,serif;border:1px solid #0006}
+#pranks .rh{font-weight:800;font-size:.85em;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin:.1em 0 .5em}
+#pranks .rrow{display:grid;grid-template-columns:1.6em 1fr;gap:.2em .5em;align-items:center;padding:.4em .3em;border-bottom:1px solid #2a3b36;border-radius:.4em}
+#pranks .rrow .n{font-weight:900;color:#d9b36a;text-align:center;font-size:1.1em}
+#pranks .rrow b{font-size:1.05em}
+#pranks .rrow .mini{grid-column:1/-1;display:flex;gap:.2em}
+#pranks .mc{display:inline-grid;place-items:center;width:1.9em;height:2.55em;border-radius:.3em;background:#fbf6e8;color:#1b1b1b;font:800 .85em/1 Georgia,serif;border:1px solid #0006}
 #pranks .mc.r{color:#c0283a}
 #pranks .rrow.mine{background:#d9b36a33;outline:2px solid #d9b36a}
 #pranksbtn.on{outline:2px solid #d9b36a}
-@media(max-width:900px){#pranks{width:150px;top:56px}#pranks .mc{width:16px;height:22px;font-size:8px}}
+@media(max-width:900px){#pranks{--u:12px;top:56px}}
 #pbank{position:fixed;inset:0;z-index:30;background:#05100dd9;display:flex;align-items:center;justify-content:center;padding:12px}
 #pbank[hidden]{display:none}
 #pbank .sheet{background:#13241f;border:2px solid #d9b36a;border-radius:16px;width:min(560px,100%);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #000b;color:#f3ecd8}
@@ -3083,7 +3083,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f691d8aa05'; // replaced when the page is built
+const BUILD='a5c0d7fd40'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
