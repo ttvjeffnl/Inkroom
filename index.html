@@ -1780,6 +1780,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #chatlog time{color:var(--dim);font-size:12px;margin-right:6px}
 #chat label{font-size:13px;color:var(--dim)}
 #chatform{display:flex;gap:6px}
+#chatlog li.clrnote{color:#ffd25a;font-style:italic}
 #emojibtn{flex:none;padding:0 9px;font-size:18px;line-height:1;border-radius:10px;background:#0003;border:1px solid #ffffff2a;cursor:pointer}
 #emojibtn:hover{background:#ffffff1c}#emojibtn:disabled{opacity:.4;cursor:default}
 #emojipop{position:fixed;background:#16221e;border:1px solid #ffffff30;border-radius:14px;box-shadow:0 10px 30px #000b;display:flex;flex-direction:column;overflow:hidden}
@@ -2013,6 +2014,10 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
             <button>Change password</button>
           </form>
           <p id="pwmsg" role="status"></p>
+          <h3>Chat history</h3>
+          <p>Deletes every message in the chat for everybody. A copy is kept in data/backups.</p>
+          <button type="button" id="chatclear">Clear chat history</button>
+          <p id="chatclearmsg" role="status"></p>
           <h3>Disk space</h3>
           <button type="button" id="cleandisk">Free up disk space</button> <button type="button" id="emptybin" hidden>Delete them now</button>
           <p id="cleanmsg" role="status">Unused pictures are set aside automatically and deleted after 14 days.</p>
@@ -3400,7 +3405,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e57d6a1850'; // replaced when the page is built
+const BUILD='7673ea6756'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -3886,6 +3891,7 @@ async function comeIn(colour){
         })};
       },
       get open(){return link.up},
+      async clear(name,before){await api('POST',`/log/${name}/clear?before=${before}`,'')},
       async tidy(name,upto,groups){
         const sealed=[];for(const ops of groups)sealed.push(await sealLog(ops,'log:'+name));
         await api('POST',`/log/${name}/compact?upto=${upto}`,JSON.stringify(sealed));
@@ -12982,13 +12988,14 @@ function showGames(list){
 }
 
 /* chat: saved and encrypted like the boards */
-function addMessage(m,fresh){
+function addMessage(m,fresh,byHost){
   if(!m||typeof m.id!=='string'||typeof m.text!=='string'||seenMessages.has(m.id))return;
+  if(m.clr&&byHost){seenMessages.clear();history.length=0;$('chatlog').replaceChildren()} // the host cleared the history
   seenMessages.add(m.id);history.push(m);if(history.length>200)history.shift();
   const li=el('li'),at=new Date(m.at||0),name=el('strong',clean(m.n)+': ');
   const t=el('time',at.toLocaleDateString()===new Date().toLocaleDateString()?at.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):at.toLocaleDateString([],{day:'numeric',month:'short'}));
   if(HEX.test(m.col))name.style.color=m.col;
-  li.append(t,name,document.createTextNode(m.text.slice(0,300)));
+  li.append(t,name,document.createTextNode(m.text.slice(0,300)));if(m.clr&&byHost)li.className='clrnote';
   const log=$('chatlog'),bottom=log.scrollHeight-log.scrollTop-log.clientHeight<40;
   log.append(li);while(log.children.length>200)log.firstChild.remove();
   if(bottom||m.pid===me||!fresh)log.scrollTop=log.scrollHeight;
@@ -13006,7 +13013,7 @@ async function readChat(){
       again=false;
       const r=await window.boards.read('chat',since,new AbortController().signal,true);
       if(r.seq<since){since=0;again=true;continue}
-      for(const e of r.list){e.ops.forEach(m=>addMessage(m,caughtUp));since=e.s}
+      for(const e of r.list){e.ops.forEach(m=>addMessage(m,caughtUp,e.h));since=e.s}
       if(since<r.seq)again=true;
       else{
         if(!caughtUp){caughtUp=true;$('chatlog').scrollTop=1e7}
@@ -13189,6 +13196,26 @@ setInterval(tick,400);
 addEventListener('jig:tick',tick); // keeps notices coming while this tab is in the background
 addEventListener('jig:chat',()=>{if(started)readChat()});
 for(const id of ['nick','ncolor'])$(id).addEventListener('input',()=>{if(started){saveWho();publish()}});
+})();
+
+/* host: clear the chat history for everybody */
+(()=>{
+  const b=$('chatclear');if(!b)return;let armed=0;
+  b.onclick=async()=>{
+    const msg=$('chatclearmsg');
+    if(!armed){armed=setTimeout(()=>{armed=0;b.textContent='Clear chat history'},5000);b.textContent='Click again to delete all chat messages';return}
+    clearTimeout(armed);armed=0;b.textContent='Clear chat history';b.disabled=true;
+    try{
+      const note={id:me+Date.now().toString(36)+'clr',pid:me,n:nick||'Host',col:ncolor,text:'The host cleared the chat history.',at:Date.now(),clr:1};
+      const sent=await window.boards.send('chat',[note]);if(sent?.later)await sent.later;
+      const r=await window.boards.read('chat',0,new AbortController().signal,true);
+      const mark=r.list.find(e=>e.ops.some(o=>o&&o.id===note.id));
+      if(!mark)throw new Error('notice not found');
+      await window.boards.clear('chat',mark.s);
+      msg.textContent='Chat history cleared. A copy of the old messages is kept in data/backups.';
+    }catch(e){msg.textContent='Could not clear the chat. Try again.'}
+    b.disabled=false;
+  };
 })();
 </script>
 <script>
