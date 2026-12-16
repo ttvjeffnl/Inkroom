@@ -1309,23 +1309,40 @@ button.lncard:disabled{cursor:default;opacity:1}
 .blcard.can{cursor:pointer}.blcard.can:hover{box-shadow:0 0 0 2px #ffd25a77,0 6px 16px #000b}
 .blcard.thief{box-shadow:0 0 0 4px #ff5c5c,0 0 26px #ff5c5c}
 #blboard{grid-column:2/6;grid-row:2/6;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);border-radius:calc(var(--u)*.25);overflow:hidden;position:relative;
-  background:#4b4f5c;box-shadow:0 0 0 3px #0008,0 6px 18px #000a}
+  background:repeating-linear-gradient(0deg,#4a4e5d 0 14px,#434756 14px 15px),#4a4e5d;box-shadow:0 0 0 3px #0008,0 6px 18px #000a}
 .bc{position:relative;display:grid;place-items:center;font-size:calc(var(--u)*.62);line-height:1}
-.bc.ring{background:linear-gradient(145deg,#8a8f9e,#636877);box-shadow:inset 0 0 0 1px #0003}
-.bc.ring.burn{background:linear-gradient(145deg,#c4614f,#7d2f2a)}
-.bc.g0{background:#6fb55a}.bc.g1{background:#79c062}
-.bc.path{background:linear-gradient(145deg,#e6d6ae,#cdb98a)}
-.bc.bldg{background:linear-gradient(160deg,#b9694f,#7c3e30);box-shadow:inset 0 0 0 2px #00000030,inset 0 calc(var(--u)*-.12) 0 #0003}
-.bc.pond{background:radial-gradient(circle at 30% 30%,#7cc8ff,#2d7bc4);box-shadow:inset 0 0 0 1px #ffffff40}
-.bc.pond::after{content:"≈";color:#ffffffaa;font-size:calc(var(--u)*.5)}
-.bc.feather::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#fff,#e6f6d8 55%,#9ad36f);box-shadow:0 0 0 2px #ffffffaa,0 0 10px #fff8}
-.bc.feather.used::before{filter:grayscale(1) brightness(.8);opacity:.7}
+.bc{z-index:2}
+.bc.ring{background:linear-gradient(145deg,#a7acba,#737988);margin:2px;border-radius:7px;box-shadow:inset 0 2px 0 #fff4,inset 0 -3px 0 #0003,0 1px 2px #0006}
+.bc.ring.burn{background:linear-gradient(145deg,#e0775f,#8c3330);box-shadow:inset 0 2px 0 #ffd3c466,inset 0 -3px 0 #0004,0 0 10px #ff6a4a88}
+/* the town under the game spaces is a picture (bellart.js); these squares only catch clicks and show where you can go */
+#blart,#blglow{position:absolute;left:calc(100%/11);top:calc(100%/11);width:calc(100%*9/11);height:calc(100%*9/11);pointer-events:none;z-index:0}
+#blart{transition:filter .6s}
+#blglow{display:none;mix-blend-mode:screen;z-index:1}
+#blwrap.night #blart{filter:brightness(.5) saturate(.8) hue-rotate(14deg)}
+#blwrap.night #blglow{display:block}
+.snowcap{display:none}html.xmas .snowcap{display:inline}
+.fp .aura{transform-box:fill-box;transform-origin:center;animation:blpulse 2.8s ease-in-out infinite}
+@keyframes blpulse{50%{opacity:.4;transform:scale(1.18)}}
+.sm{transform-box:fill-box;transform-origin:center;animation:blsmoke 4s ease-out infinite}
+@keyframes blsmoke{0%{transform:translate(0,0) scale(.5);opacity:0}20%{opacity:.7}100%{transform:translate(16px,-42px) scale(1.7);opacity:0}}
+.wv{animation:blwave 5s ease-in-out infinite alternate}
+@keyframes blwave{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+.flow{animation:blflow 3s linear infinite}
+@keyframes blflow{to{stroke-dashoffset:-56}}
+.sp{transform-box:fill-box;transform-origin:center;animation:blspray 1.6s ease-out infinite}
+@keyframes blspray{0%{transform:rotate(var(--a)) translateY(0);opacity:.95}100%{transform:rotate(var(--a)) translateY(-26px);opacity:0}}
+.rip{transform-box:fill-box;transform-origin:center;animation:blrip 3s ease-in-out infinite}
+@keyframes blrip{50%{transform:scale(1.2);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.fp .aura,.sm,.wv,.sp,.rip,.flow{animation:none}.pawn,#blthief{transition:none!important}}
+.bc.g0,.bc.g1,.bc.path,.bc.bldg,.bc.pond{background:none}
+.bc.feather{z-index:1}
 .bc .ico{position:relative;font-size:.78em}
 .bc.reach{cursor:pointer;box-shadow:inset 0 0 0 3px #ffd25a,inset 0 0 18px #ffd25a99}
-.bc.reach:hover{background-color:#ffe9a0}
-.pawn{position:relative;justify-self:center;align-self:center;z-index:3;width:46%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #000b;display:grid;place-items:center;font-size:.34em;font-weight:900;color:#10201b;pointer-events:none}
+.bc.reach{background:#ffd25a2e;border-radius:10px}.bc.reach:hover{background-color:#ffe9a099}
+.pawn{position:absolute;z-index:3;width:calc(100%*.46/11);aspect-ratio:1;transition:left .45s ease,top .45s ease,transform .3s;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #000b;display:grid;place-items:center;font-size:.34em;font-weight:900;color:#10201b;pointer-events:none}
 .pawn.turn{box-shadow:0 0 0 3px #ffd25a,0 0 12px #ffd25a}
-#blthief{position:relative;z-index:4;display:grid;place-items:center;font-size:calc(var(--u)*.62);pointer-events:none;filter:drop-shadow(0 3px 3px #000a)}
+#blpawns{position:absolute;inset:0;pointer-events:none;z-index:3}
+#blthief{position:absolute;z-index:4;width:calc(100%/11);aspect-ratio:1;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;display:grid;place-items:center;font-size:calc(var(--u)*.62);pointer-events:none;filter:drop-shadow(0 3px 3px #000a)}
 #blside{flex:0 1 380px;min-width:280px;display:flex;flex-direction:column;gap:12px}
 .blbox{background:#14192fcc;border:2px solid #3a4676;border-radius:14px;padding:10px 12px}
 .blbox h4{margin:0 0 6px;font-size:13px;color:#b7c4f5;text-transform:uppercase;letter-spacing:.06em}
@@ -1358,6 +1375,38 @@ button.lncard:disabled{cursor:default;opacity:1}
 #blhelp .sheet{background:#1a2040;border:2px solid #ffd25a;border-radius:16px;padding:14px 18px;width:min(660px,100%);max-height:92vh;overflow:auto;line-height:1.5;font-size:15px}
 #blhelp h3{margin:0 0 8px}#blhelp p{margin:0 0 9px}
 #blhelp[hidden]{display:none}
+#blhelp{--u:44px}
+#blhelp .sheet{width:min(720px,100%);display:flex;flex-direction:column;gap:8px}
+#blhelp h3{color:#ffe28a}
+.blhbtns{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;bottom:-14px;background:#1a2040;padding:8px 0 2px;margin-top:4px}.blhbtns span{color:#c8d0f0;font-size:13px}
+#blhelp .blcard{width:calc(var(--u)*2);height:calc(var(--u)*2.6);margin:0;flex:none}
+#blhelp .blcard.out{filter:grayscale(1) brightness(.6)}
+#blhelp .die{width:50px;height:50px;font-size:24px}
+#blhelp .ev{width:44px;aspect-ratio:1}
+.blex{background:#0007;border:1px solid #3a4676;border-radius:12px;padding:10px 12px 8px;margin:0 0 12px}
+.blex .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding-bottom:6px}
+.blex .who{font-weight:800;font-size:13px;color:#ffe28a;width:100%;margin-top:4px}
+.blex .cap{font-size:13px;color:#c8d0f0;margin-top:2px}
+.blex .grp{display:flex;flex-direction:column;gap:3px;align-items:center}
+.blex .grp small{font-size:12px;color:#c8d0f0;text-align:center;max-width:120px}
+.blex .arrow{font-size:24px;align-self:center;color:#ffd25a;padding:0 2px}
+.blex .good{color:#9be8b7;font-weight:800}.blex .bad{color:#ff9e93;font-weight:800}
+.blbox2{border-left:4px solid #ffd25a;background:#ffd25a14;padding:6px 10px;margin:0 0 10px;border-radius:0 8px 8px 0}
+.blmini{margin:4px 0 10px;position:relative;width:min(100%,300px);aspect-ratio:1;border-radius:10px;overflow:hidden;box-shadow:0 0 0 3px #0008;flex:none}
+.blmini #blart{position:absolute;left:0;top:0;width:100%;height:100%}
+.blmini .g{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr)}
+.blmini .g i{display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;color:#3a2b1a}
+.blmini .g i.reach{background:#ffd25a55;box-shadow:inset 0 0 0 2px #ffd25a;border-radius:6px}
+.blmini .g i.step b{width:22px;height:22px;border-radius:50%;background:#ffd25a;display:grid;place-items:center;box-shadow:0 2px 4px #0007}
+.blmini .g i.me b{width:26px;height:26px;border-radius:50%;background:#ff6b6b;border:2px solid #fff;color:#10201b;display:grid;place-items:center;box-shadow:0 2px 6px #000b}
+.blmini .tag{position:absolute;transform:translate(-50%,-50%);background:#10142ad9;color:#fff;border-radius:8px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid #fff5}
+.bltrack{display:flex;gap:2px;align-items:center;flex-wrap:nowrap;width:100%}
+.bltrack i{flex:1;height:16px;border-radius:3px;background:#636877;min-width:6px}
+.bltrack i.on{background:#e4573f}.bltrack i.next{background:#ffd25a}
+.blmock{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;font-size:12px;font-weight:700}
+.blmock>div{border:2px dashed #7886c8;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;justify-content:center;text-align:center;color:#dfe5ff}
+.blmock .mid{background:#2f7a3c55;min-height:120px}.blmock small{font-weight:500;color:#c8d0f0}
+
 @keyframes blroll{0%{transform:rotate(-25deg) translateY(-8px)}40%{transform:rotate(18deg) translateY(2px)}70%{transform:rotate(-8deg)}100%{transform:none}}
 @media(max-width:980px){
   #blwrap{--u:clamp(20px,calc((100vw - 52px)/11),50px);display:block;padding:8px}
@@ -1369,7 +1418,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 @media(prefers-reduced-motion:reduce){#bell_game *{animation:none!important;transition:none!important}}
 </style>
 <section id="bell_game" hidden>
-  <div id="blbar"><button id="blback" type="button">← Menu</button><strong>The Bell Thief</strong><span class="info" id="blinfo"></span><span class="gap"></span><button id="blhow" type="button">❓ How to play</button></div>
+  <div id="blbar"><button id="blback" type="button">← Menu</button><strong>The Bell Thief</strong><span class="info" id="blinfo"></span><span class="gap"></span><button id="blnight" type="button" title="Switch between day and night">🌙 Night</button><button id="blhow" type="button">❓ How to play</button></div>
   <div id="blmain">
     <div id="blwrap"><div id="blsus"></div><div id="blboard"></div></div>
     <div id="blside">
@@ -1381,16 +1430,8 @@ button.lncard:disabled{cursor:default;opacity:1}
       <div class="blbox"><h4>What happened</h4><ul id="bllog"></ul></div>
     </div>
   </div>
-  <div id="blhelp" hidden><div class="sheet"><h3>The Bell Thief</h3>
-    <p>The golden bell of the village is gone! One of <b>16 magpies</b> took it and is running over the rooftops toward its nest. Work together as detectives to find out which magpie it is, before it gets away.</p>
-    <p><b>Each magpie wears three of the twelve items.</b> The thief's items are secret. Evidence tells you whether the thief wears a certain item, and you rule out the magpies that do not fit.</p>
-    <p><b>On your turn</b> first say what you try: <b>search for clues</b> or <b>reveal suspects</b>. Then roll the three dice, up to three times. Dice that show what you need are kept, the rest are rolled again.</p>
-    <p>• <b>Search:</b> you need three footprints (1 or 2 each). Their total is how many steps your detective may walk (up and down, left and right). End on a feather space 🪶 to find a piece of evidence.</p>
-    <p>• <b>Reveal:</b> you need three eyes. Turn two face-down suspects face up.</p>
-    <p>• <b>Failed all three rolls?</b> The magpie runs along the rooftops (3 steps, or 4 or 5 on the harder levels). If it reaches the nest, everybody loses.</p>
-    <p><b>Evidence:</b> a green tick means the thief wears that item, a red cross means it does not. Face-up magpies that do not fit are ruled out for you automatically.</p>
-    <p><b>Naming the thief:</b> at the start of your turn you may name one of the face-up magpies. Right: everybody wins. Wrong: everybody loses.</p>
-    <button id="blhx" type="button">Close</button></div></div>
+  <div id="blhelp" hidden><div class="sheet" role="dialog" aria-labelledby="blhelptitle"><h3 id="blhelptitle"></h3><div id="blhelpbody"></div>
+    <div class="blhbtns"><button id="blhprev" type="button">← Back</button><span id="blhpage"></span><button id="blhnext" type="button" class="primary">Next →</button><button id="blhx" type="button">Close</button></div></div></div>
 </section>
 <style>
 #studio{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
@@ -3405,7 +3446,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='03bebae2eb'; // replaced when the page is built
+const BUILD='baf5f5703e'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -7818,6 +7859,261 @@ $('playlantern').onclick=()=>{if(!window.lantern){$('msg').textContent='Still co
 })();
 </script>
 <script>
+/* ---------- The Bell Thief: the illustrated town under the game spaces ----------
+   Pure decoration. The 9x9 rules grid (blMap on the server) is the only thing the game reads;
+   this file only paints a picture that lines up with it: one cell = 100 units, 900 x 900 in all.
+   Walkable squares stay flat and open (grass, cobbles, a feather plinth); only the squares the
+   rules block (houses, ponds) get tall things such as roofs. Everything here is drawn from code. */
+(()=>{
+const CELL=100;
+const STANDARD='###~F..F./###~..~~F/F.~~.F~~./=====...F/.F~.S====/~~~F.#=##/~~~~F#F##/~~~~~===F/~~~~~#F##';
+const rng=(a,b)=>{let t=(a*7919+b*104729+12345)>>>0;return()=>{t=(t+0x6D2B79F5)>>>0;let x=Math.imul(t^t>>>15,1|t);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+const f=n=>Math.round(n*10)/10;
+
+function defs(){return`<defs>
+<linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#82c866"/><stop offset="1" stop-color="#5ea64b"/></linearGradient>
+<filter id="bagn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .016" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .13  0 0 0 0 .38  0 0 0 0 .16  1.5 0 0 0 -.55"/></filter>
+<filter id="bagn2" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="21"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 1  0 0 0 0 .6  1.3 0 0 0 -.7"/></filter>
+<filter id="bash" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="5" dy="9" stdDeviation="6" flood-color="#0e3b24" flood-opacity=".5"/></filter>
+<filter id="bawob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="G"/></filter>
+<pattern id="bapave" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#cfd2d9"/><path d="M0 .5H50M.5 0V50" stroke="#b4b8c1" stroke-width="1.5"/></pattern>
+<filter id="bash2" x="-25%" y="-25%" width="150%" height="150%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#0e3b24" flood-opacity=".45"/></filter>
+<pattern id="bacob" width="60" height="60" patternUnits="userSpaceOnUse">
+  <rect width="60" height="60" fill="#bfae86"/>
+  <rect x="2" y="2" width="26" height="26" rx="7" fill="#e6d8b4"/><rect x="31" y="2" width="27" height="26" rx="7" fill="#dccca4"/>
+  <rect x="-13" y="31" width="26" height="27" rx="7" fill="#d9c9a1"/><rect x="16" y="31" width="27" height="27" rx="7" fill="#e8dbb9"/><rect x="46" y="31" width="26" height="27" rx="7" fill="#ddcea6"/>
+  <rect x="6" y="5" width="12" height="5" rx="2.5" fill="#fff" opacity=".28"/><rect x="35" y="34" width="12" height="5" rx="2.5" fill="#fff" opacity=".22"/>
+</pattern>
+<pattern id="bacob2" width="40" height="40" patternUnits="userSpaceOnUse">
+  <rect width="40" height="40" fill="#cdbd96"/><rect x="2" y="2" width="17" height="17" rx="5" fill="#ece0c0"/><rect x="22" y="2" width="16" height="17" rx="5" fill="#e0d2ac"/>
+  <rect x="-8" y="22" width="17" height="16" rx="5" fill="#e3d6b2"/><rect x="12" y="22" width="17" height="16" rx="5" fill="#eadfbf"/><rect x="32" y="22" width="16" height="16" rx="5" fill="#e0d2ac"/>
+</pattern>
+<pattern id="batile" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M0 14 Q6 4 12 14 Q18 4 24 14" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2"/></pattern>
+<pattern id="bastripe" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#fff3da"/><rect width="11" height="22" fill="#d9503f"/></pattern>
+<pattern id="bastripe2" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#fff3da"/><rect width="11" height="22" fill="#3f86c9"/></pattern>
+<radialGradient id="bawater" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#8fdcff"/><stop offset=".6" stop-color="#3a97d6"/><stop offset="1" stop-color="#2a6fb4"/></radialGradient>
+<radialGradient id="baaura" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff9c8" stop-opacity=".95"/><stop offset=".55" stop-color="#d6f5a0" stop-opacity=".45"/><stop offset="1" stop-color="#d6f5a0" stop-opacity="0"/></radialGradient>
+<linearGradient id="baroof1a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e2735a"/><stop offset="1" stop-color="#c8553f"/></linearGradient>
+<linearGradient id="baroof1b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b3402f"/><stop offset="1" stop-color="#8f2f24"/></linearGradient>
+</defs>`}
+
+/* small pieces */
+function tree(cx,cy,r,seed){
+  const g=rng(Math.round(cx),Math.round(cy)+seed),cols=['#3f9a4d','#49a857','#378a44'];
+  let s=`<g filter="url(#bash2)"><ellipse cx="${cx+r*.25}" cy="${cy+r*.9}" rx="${r*.95}" ry="${r*.4}" fill="#0e3b24" opacity=".25"/>`;
+  for(let i=0;i<4;i++){const a=i*1.57+g(),d=r*.38;s+=`<circle cx="${f(cx+Math.cos(a)*d)}" cy="${f(cy+Math.sin(a)*d)}" r="${f(r*.62)}" fill="${cols[i%3]}"/>`}
+  s+=`<circle cx="${cx}" cy="${cy}" r="${f(r*.55)}" fill="#58b865"/><circle cx="${f(cx-r*.2)}" cy="${f(cy-r*.22)}" r="${f(r*.24)}" fill="#8bd486" opacity=".7"/></g>`;
+  return s;
+}
+function bush(cx,cy,r){return`<g><circle cx="${cx}" cy="${cy}" r="${r}" fill="#3a8f47"/><circle cx="${cx-r*.4}" cy="${cy+r*.15}" r="${r*.7}" fill="#46a355"/><circle cx="${cx+r*.35}" cy="${cy-r*.1}" r="${r*.6}" fill="#52b05f"/></g>`}
+function smoke(x,y){return[0,1,2].map(i=>`<circle class="sm" cx="${x}" cy="${y}" r="6" fill="#fff" opacity="0" style="animation-delay:${i*1.3}s"/>`).join('')}
+function chimney(x,y){return`<g><rect x="${x}" y="${y}" width="20" height="20" rx="3" fill="#8a5a49"/><rect x="${x+4}" y="${y+4}" width="12" height="12" rx="2" fill="#2e1d18"/><rect x="${x}" y="${y}" width="20" height="5" rx="2" fill="#a97a66"/></g>${smoke(x+10,y+8)}`}
+function feather(cx,cy,sc,rot){
+  return`<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${sc})"><path d="M0 44 C-26 18 -30 -22 -6 -50 C2 -54 4 -50 6 -46 C28 -22 24 20 0 44Z" fill="#f4fbf6" stroke="#4f9486" stroke-width="3.5"/><path d="M0 46 L0 -44" stroke="#4f9486" stroke-width="3.5" stroke-linecap="round"/><path d="M0 -26 L-15 -14 M0 -10 L-17 2 M0 6 L-14 16 M0 -26 L14 -14 M0 -10 L16 2 M0 6 L13 16" stroke="#7fbfb1" stroke-width="3" stroke-linecap="round"/><path d="M-10 -34 C-4 -46 0 -48 2 -46" fill="none" stroke="#fff" stroke-width="3" opacity=".8" stroke-linecap="round"/></g>`;
+}
+
+/* buildings, seen from above. (x,y,w,h) is the room they get inside their garden. */
+function cottage(x,y,w,h){
+  const m=x+w/2;
+  return`<g filter="url(#bash)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="#f1e2c4"/>
+  <rect x="${x-3}" y="${y-3}" width="${w/2+3}" height="${h+6}" rx="8" fill="url(#baroof1a)"/><rect x="${m}" y="${y-3}" width="${w/2+3}" height="${h+6}" rx="8" fill="url(#baroof1b)"/>
+  <rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="9" fill="url(#batile)"/>
+  <path d="M${m} ${y-3} V${y+h+3}" stroke="#6c231b" stroke-width="5" stroke-linecap="round"/>
+  <rect x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="9" fill="none" stroke="#5c1f1a" stroke-width="3"/>
+  <g class="snowcap"><path d="M${x} ${y} H${m} V${y+9} Q${x+w*.38} ${y+16} ${x+w*.22} ${y+9} Q${x+w*.1} ${y+16} ${x} ${y+9}Z" fill="#fff"/><path d="M${m+4} ${y+h-6} Q${m+w*.2} ${y+h-16} ${x+w} ${y+h-6} V${y+h+3} H${m+4}Z" fill="#fff"/></g>
+  </g>${chimney(x+w*.62,y+h*.14)}
+  <g><rect x="${x+w*.16}" y="${y+h*.4}" width="${w*.24}" height="${h*.3}" rx="4" fill="#c95a45" stroke="#5c1f1a" stroke-width="2"/><path d="M${x+w*.16} ${y+h*.4} L${x+w*.28} ${y+h*.28} L${x+w*.4} ${y+h*.4}" fill="#ad4636" stroke="#5c1f1a" stroke-width="2"/><rect x="${x+w*.22}" y="${y+h*.46}" width="${w*.12}" height="${h*.16}" rx="2" fill="#ffe9a8" stroke="#5c1f1a" stroke-width="2"/></g>`;
+}
+function manor(x,y,w,h){
+  const t=[x,y],r=[x+w,y],b=[x+w,y+h],l=[x,y+h],a=[x+w*.28,y+h*.5],c=[x+w*.72,y+h*.5],P=(...p)=>p.map(q=>q.join(',')).join(' ');
+  return`<g filter="url(#bash)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#e8dfcd"/>
+  <polygon points="${P(t,r,c,a)}" fill="#6a8fc9"/><polygon points="${P(l,b,c,a)}" fill="#3c5c96"/><polygon points="${P(t,a,l)}" fill="#5075b0"/><polygon points="${P(r,c,b)}" fill="#7ea0d6"/>
+  <polygon points="${P(t,r,c,a)}" fill="url(#batile)"/><polygon points="${P(l,b,c,a)}" fill="url(#batile)"/>
+  <path d="M${t} L${a} L${l} M${r} L${c} L${b} M${a} L${c}" stroke="#223b66" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="#223b66" stroke-width="3"/>
+  <g class="snowcap"><path d="M${x} ${y} H${x+w} L${c[0]} ${c[1]-2} Q${x+w*.5} ${y+h*.4} ${a[0]} ${a[1]-2}Z" fill="#fff" opacity=".92"/></g>
+  <circle cx="${x+w/2}" cy="${y+h/2}" r="6" fill="#f2c94c" stroke="#223b66" stroke-width="2"/></g>${chimney(x+w*.12,y+h*.1)}`;
+}
+function greenhouse(x,y,w,h){
+  let s=`<g filter="url(#bash2)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#9fdcd4"/>`;
+  for(let i=0;i<5;i++)s+=`<circle cx="${x+w*(.14+i*.18)}" cy="${y+h*(i%2?.34:.66)}" r="${f(h*.14)}" fill="${['#4cae5f','#3b9a50','#e0668a','#f0b84a','#4cae5f'][i]}" opacity=".85"/>`;
+  s+=`<path d="M${x+w/3} ${y}V${y+h}M${x+2*w/3} ${y}V${y+h}M${x} ${y+h/2}H${x+w}" stroke="#f6fbfa" stroke-width="3.5"/><polygon points="${x+4},${y+4} ${x+w*.5},${y+4} ${x+4},${y+h*.7}" fill="#fff" opacity=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="none" stroke="#e6f1ef" stroke-width="4"/><g class="snowcap"><rect x="${x}" y="${y}" width="${w}" height="${h*.28}" rx="6" fill="#fff" opacity=".85"/></g></g>`;
+  return s;
+}
+function stall(x,y,w,h,blue){
+  return`<g filter="url(#bash2)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="url(#${blue?'bastripe2':'bastripe'})"/><path d="M${x} ${y+h-9} q${w/8} 12 ${w/4} 0 t${w/4} 0 t${w/4} 0 t${w/4} 0" fill="${blue?'#3f86c9':'#d9503f'}" stroke="#0003" stroke-width="1.5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="#0004" stroke-width="2"/><g class="snowcap"><rect x="${x}" y="${y}" width="${w}" height="${h*.4}" rx="6" fill="#fff" opacity=".88"/></g></g>`;
+}
+function well(cx,cy){return`<g filter="url(#bash2)"><circle cx="${cx}" cy="${cy}" r="14" fill="#a9a496" stroke="#6f6a5c" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="8" fill="#2a5d8a"/><circle cx="${cx-2}" cy="${cy-2}" r="3" fill="#8fdcff" opacity=".7"/></g>`}
+function crate(x,y,s){return`<g><rect x="${x}" y="${y}" width="${s}" height="${s}" rx="3" fill="#c8995a" stroke="#7c5a30" stroke-width="2"/><path d="M${x} ${y+s/2}H${x+s}M${x+s/2} ${y}V${y+s}" stroke="#7c5a30" stroke-width="1.5"/></g>`}
+
+function garden(x,y){ // the plot a building stands in
+  return`<rect x="${x+2}" y="${y+2}" width="196" height="196" rx="26" fill="#5da24a"/><rect x="${x+2}" y="${y+2}" width="196" height="196" rx="26" fill="#7fc268" opacity=".35"/>
+  <rect x="${x+6}" y="${y+6}" width="188" height="188" rx="24" fill="none" stroke="#fff6df" stroke-width="5" stroke-dasharray="2 8" stroke-linecap="round"/>
+  <rect x="${x+6}" y="${y+6}" width="188" height="188" rx="24" fill="none" stroke="#8a6b3f" stroke-width="2" opacity=".55"/>`;
+}
+
+function pondShape(x,y,pw,ph,k,g){
+  let base=`<rect x="${x-6}" y="${y-6}" width="${pw+12}" height="${ph+12}" rx="52" fill="#e8dbae"/><rect x="${x-6}" y="${y-6}" width="${pw+12}" height="${ph+12}" rx="52" fill="none" stroke="#b9a874" stroke-width="3"/>`;
+  base+=`<clipPath id="bapc${k}"><rect x="${x+2}" y="${y+2}" width="${pw-4}" height="${ph-4}" rx="44"/></clipPath><rect x="${x+2}" y="${y+2}" width="${pw-4}" height="${ph-4}" rx="44" fill="url(#bawater)"/><g clip-path="url(#bapc${k})">`;
+  for(let i=0;i<5;i++){const wy=y+26+i*(ph-40)/4;base+=`<path class="wv" d="M${x-20} ${f(wy)} q18 -9 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" style="animation-delay:${-i*.9}s"/>`}
+  base+=`<ellipse cx="${x+pw*.3}" cy="${y+ph*.25}" rx="34" ry="14" fill="#fff" opacity=".18" transform="rotate(-20 ${x+pw*.3} ${y+ph*.25})"/></g><rect x="${x+2}" y="${y+2}" width="${pw-4}" height="${ph-4}" rx="44" fill="none" stroke="#1f5f9a" stroke-opacity=".6" stroke-width="4"/>`;
+  for(let i=0;i<3;i++){const px=x+34+g()*(pw-68),py=y+34+g()*(ph-68);base+=`<g><circle cx="${f(px)}" cy="${f(py)}" r="14" fill="#3f9a4d"/><path d="M${f(px)} ${f(py)} L${f(px+14)} ${f(py-3)}" stroke="#2a7a3a" stroke-width="2.4"/><circle cx="${f(px+3)}" cy="${f(py-3)}" r="3.6" fill="#ffb7d0"/></g>`}
+  for(const [dx,dy] of [[-2,-2],[pw+2,-2],[-2,ph+2],[pw+2,ph+2]]){const rx=x+dx,ry=y+dy;base+=`<g stroke="#4c8a3c" stroke-width="3" stroke-linecap="round"><path d="M${rx} ${ry} l-4 -16 M${rx} ${ry} l3 -18 M${rx} ${ry} l8 -12"/></g><ellipse cx="${rx+7}" cy="${ry-17}" rx="3.5" ry="7" fill="#7a5230"/>`}
+  return base;
+}
+
+/* forest: tall dark trees packed close, with the odd stump and mushroom */
+function forestTree(cx,cy,r,g){
+  const cols=[['#256b38','#2f8044','#3d9650'],['#2a7340','#348a4b','#46a35a'],['#1f5f32','#287a3e','#389050']][Math.floor(g()*3)];
+  let s=`<ellipse cx="${f(cx+r*.3)}" cy="${f(cy+r*.8)}" rx="${f(r*.95)}" ry="${f(r*.42)}" fill="#0b2e1a" opacity=".38"/>`;
+  s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="${cols[0]}"/>`;
+  for(let i=0;i<5;i++){const a=i*1.2566+g()*.4;s+=`<circle cx="${f(cx+Math.cos(a)*r*.5)}" cy="${f(cy+Math.sin(a)*r*.5)}" r="${f(r*.5)}" fill="${cols[1]}"/>`}
+  s+=`<circle cx="${f(cx-r*.15)}" cy="${f(cy-r*.2)}" r="${f(r*.5)}" fill="${cols[2]}"/><circle cx="${f(cx-r*.3)}" cy="${f(cy-r*.35)}" r="${f(r*.2)}" fill="#8fd98d" opacity=".55"/>`;
+  return s;
+}
+function forest(x,y,w,h){
+  const g=rng(77,5);let s=`<rect x="${x-18}" y="${y-18}" width="${w+36}" height="${h+36}" rx="46" fill="#25683a"/><rect x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="40" fill="#2d7c43"/>`;
+  const items=[];
+  for(let j=0;j<6;j++)for(let i=0;i<9;i++){const cx=x+8+i*(w/8.6)+(g()-.5)*18,cy=y+4+j*(h/5.2)+(g()-.5)*18;items.push([cx,cy,20+g()*12])}
+  items.sort((a,b)=>a[1]-b[1]);
+  for(const [cx,cy,r] of items)s+=forestTree(cx,cy,r,g);
+  s+=`<g class="snowcap">${items.filter((_,i)=>i%3===0).map(([cx,cy,r])=>`<circle cx="${f(cx-r*.2)}" cy="${f(cy-r*.25)}" r="${f(r*.45)}" fill="#fff" opacity=".85"/>`).join('')}</g>`;
+  return s;
+}
+
+/* a block of flat-roofed city buildings seen from above */
+function tower(x,y,w,h,col,dark,k){
+  const g=rng(Math.round(x)+k,Math.round(y)+9);
+  let s=`<g filter="url(#bash)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${dark}"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="3" fill="${col}"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${h-8}" rx="3" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>`;
+  const n=Math.max(1,Math.floor(w*h/4200));
+  for(let i=0;i<n;i++){const kind=g(),px=x+14+g()*(w-40),py=y+14+g()*(h-40);
+    if(kind<.4)s+=`<rect x="${f(px)}" y="${f(py)}" width="18" height="14" rx="2" fill="#bfe6f5" stroke="#5a7a8a" stroke-width="2"/><path d="M${f(px+9)} ${f(py)}V${f(py+14)}" stroke="#5a7a8a" stroke-width="1.5"/>`;
+    else if(kind<.75)s+=`<rect x="${f(px)}" y="${f(py)}" width="18" height="18" rx="3" fill="#aab0ba" stroke="#6b717c" stroke-width="2"/><circle cx="${f(px+9)}" cy="${f(py+9)}" r="6" fill="#6b717c"/><path d="M${f(px+9)} ${f(py+3)}V${f(py+15)}M${f(px+3)} ${f(py+9)}H${f(px+15)}" stroke="#aab0ba" stroke-width="2"/>`;
+    else s+=`<circle cx="${f(px+8)}" cy="${f(py+8)}" r="7" fill="#d9d4c8" stroke="#8c867a" stroke-width="2"/><circle cx="${f(px+8)}" cy="${f(py+8)}" r="2.5" fill="#d9503f"/>`}
+  s+=`<g class="snowcap"><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${(h-8)*.45}" rx="3" fill="#fff" opacity=".85"/></g></g>`;
+  return s;
+}
+function awning(x,y,w,blue){return`<g filter="url(#bash2)"><rect x="${x}" y="${y}" width="${w}" height="18" rx="4" fill="url(#${blue?'bastripe2':'bastripe'})" stroke="#0004" stroke-width="2"/></g>`}
+
+function build(map){
+  const H=map.length,W=map[0].length,at=(r,c)=>map[r]?.[c]??' ';
+  const standard=map.join('/')===STANDARD;
+  let base=defs(),glow='',decor='',top='',under='';
+  base+=`<rect width="900" height="900" fill="url(#bag)"/><rect width="900" height="900" fill="#000" filter="url(#bagn)" opacity=".55"/><rect width="900" height="900" fill="#000" filter="url(#bagn2)" opacity=".16"/>`;
+
+  // grass on every open square: soft stripes, tufts, flowers; faint lines keep step counting easy
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+    const ch=at(r,c);if(ch==='S' || ch==='#' || ch==='~')continue;
+    if(standard&&r>=5&&c>=5)continue; // the city is paved
+    const x=c*CELL,y=r*CELL,g=rng(r+3,c+9);
+    if((r+c)%2)decor+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#fff" opacity=".045"/>`;
+    decor+=`<rect x="${x+.5}" y="${y+.5}" width="99" height="99" rx="6" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="1.5"/>`;
+    if(ch==='F')continue;
+    const tufts=1+Math.floor(g()*3);
+    for(let i=0;i<tufts;i++){const tx=x+14+g()*72,ty=y+22+g()*66;decor+=`<path d="M${f(tx)} ${f(ty)} q-3 -9 -7 -13 M${f(tx)} ${f(ty)} q0 -9 0 -15 M${f(tx)} ${f(ty)} q3 -9 7 -13" stroke="#2f7a3c" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".75"/>`}
+    if(g()<.55){const col=['#ffffff','#ffd84a','#ff8fb1','#c59bff'][Math.floor(g()*4)],fx=x+16+g()*68,fy=y+16+g()*68;
+      decor+=`<g>${[0,1,2,3,4].map(k=>`<circle cx="${f(fx+Math.cos(k*1.2566)*3.6)}" cy="${f(fy+Math.sin(k*1.2566)*3.6)}" r="2.7" fill="${col}"/>`).join('')}<circle cx="${f(fx)}" cy="${f(fy)}" r="2" fill="#f2a900"/></g>`}
+    if(g()<.22){const bx=x+(g()<.5?10:90),by=y+(g()<.5?12:88);decor+=bush(bx,by,7+g()*3)}
+    if(g()<.18)decor+=`<ellipse cx="${f(x+20+g()*60)}" cy="${f(y+70+g()*20)}" rx="4.5" ry="3" fill="#bdbdb0" stroke="#8c8c80" stroke-width="1"/>`;
+  }
+  base+=decor;
+
+  if(!standard){ // any other map: plain squares, nothing fancy
+    let kerb='',road2='';
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){const ch=at(r,c),x=c*CELL,y=r*CELL;
+      if(ch==='='||ch==='S')road2+=`<rect x="${x-1}" y="${y-1}" width="102" height="102"/>`;
+      if(ch==='#')base+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#9a5a45"/>`;
+      if(ch==='~')base+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#4a9ad8"/>`;
+      if(ch==='F'){const cx=x+50,cy=y+50;top+=`<circle cx="${cx}" cy="${cy}" r="31" fill="#f6f1e2" stroke="#7d7563" stroke-width="3.5"/>${feather(cx,cy,.4,28)}`}}
+    base+=`<g fill="url(#bacob)">${road2}</g>`;
+    return{base:`<svg id="blart" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true">${base+top}</svg>`,glow:`<svg id="blglow" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true"></svg>`};
+  }
+
+  /* ---- the standard town ---- */
+  // water: the lake in the bottom-left corner, and the river that winds up from it under the bridge
+  const lake='M-30,500 H270 Q300,500 300,530 V570 Q300,600 330,600 H370 Q400,600 400,630 V670 Q400,700 430,700 H470 Q500,700 500,730 V930 H-30Z';
+  const river='M250,530 C250,460 272,410 250,350 C228,290 236,262 272,252 C312,243 346,236 350,196 C354,146 338,96 350,-30';
+  const riverEnd='M250,505 C250,460 272,410 250,350 C228,290 236,262 272,252 C312,243 346,236 350,196 C354,146 338,96 350,-30';
+  base+=`<g filter="url(#bawob)"><path d="${lake}" fill="#e6d9ae" stroke="#e6d9ae" stroke-width="30" stroke-linejoin="round"/><path d="${river}" fill="none" stroke="#e6d9ae" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${lake}" fill="#2a7bc0" stroke="#2a7bc0" stroke-width="12" stroke-linejoin="round"/><path d="${river}" fill="none" stroke="#2a7bc0" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${lake}" fill="url(#bawater)"/><path d="${riverEnd}" fill="none" stroke="#4aa8e4" stroke-width="58" stroke-linecap="butt" stroke-linejoin="round"/></g>`;
+  base+=`<clipPath id="baclk"><path d="${lake}"/></clipPath><g clip-path="url(#baclk)">`;
+  for(let i=0;i<9;i++){const wy=520+i*44;base+=`<path class="wv" d="M-40 ${wy} q18 -9 36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0 t36 0" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="3.4" stroke-linecap="round" style="animation-delay:${-i*.7}s"/>`}
+  base+=`<ellipse cx="170" cy="620" rx="70" ry="22" fill="#fff" opacity=".14" transform="rotate(-16 170 620)"/></g>`;
+  base+=`<path class="flow" d="${river}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 26"/>`;
+  // lake life: boats, a pier, lily pads, reeds
+  const boat=(x,y,rot,col)=>`<g transform="translate(${x} ${y}) rotate(${rot})" filter="url(#bash2)"><path d="M-30 0 Q-24 -13 0 -13 Q24 -13 32 0 Q24 13 0 13 Q-24 13 -30 0Z" fill="${col}" stroke="#5a3a1c" stroke-width="3"/><path d="M-20 0H22" stroke="#5a3a1c" stroke-width="2.5" opacity=".6"/><path d="M-6 -12L-14 -24M-6 12L-14 24" stroke="#d8c08a" stroke-width="3" stroke-linecap="round"/></g>`;
+  base+=boat(150,640,-18,'#d9503f')+boat(310,790,12,'#3f86c9');
+  for(const [px,py] of [[60,560],[130,800],[400,760],[220,700],[300,650]])base+=`<g><circle cx="${px}" cy="${py}" r="14" fill="#3f9a4d"/><path d="M${px} ${py} L${px+14} ${py-3}" stroke="#2a7a3a" stroke-width="2.4"/><circle cx="${px+3}" cy="${py-3}" r="3.6" fill="#ffb7d0"/></g>`;
+  base+=`<g filter="url(#bash2)"><rect x="330" y="628" width="76" height="30" rx="3" fill="#b98a55"/>${[1,2,3,4,5,6].map(i=>`<path d="M${330+i*76/7} 628V658" stroke="#7c5a30" stroke-width="2"/>`).join('')}<rect x="330" y="628" width="76" height="30" rx="3" fill="none" stroke="#6a4a28" stroke-width="2.5"/></g>`;
+  for(const [rx,ry] of [[308,490],[240,494],[8,492],[404,612],[404,704],[508,730]])base+=`<g stroke="#4c8a3c" stroke-width="3" stroke-linecap="round"><path d="M${rx} ${ry} l-4 -16 M${rx} ${ry} l3 -18 M${rx} ${ry} l8 -12"/></g><ellipse cx="${rx+7}" cy="${ry-17}" rx="3.5" ry="7" fill="#7a5230"/>`;
+  base+=`<g>${[[96,596],[270,860]].map(([dx,dy])=>`<ellipse cx="${dx}" cy="${dy}" rx="8" ry="5.5" fill="#fff"/><circle cx="${dx+7}" cy="${dy-3}" r="3.2" fill="#fff"/><path d="M${dx+10} ${dy-3}l4 1.2-4 1.2z" fill="#f2a900"/>`).join('')}</g>`;
+  base+=pondShape(600,100,200,200,0,rng(41,5));
+
+  // the city in the bottom-right corner
+  base+=`<rect x="486" y="486" width="428" height="428" rx="22" fill="url(#bapave)"/><rect x="486" y="486" width="428" height="428" rx="22" fill="none" stroke="#a5a9b3" stroke-width="4"/>`;
+  const street=`<rect x="600" y="455" width="100" height="445" fill="#7c808a"/><rect x="486" y="700" width="428" height="100" fill="#7c808a"/>`;
+  base+=`<g>${street}</g><g stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-dasharray="16 14"><path d="M650 470V900M490 750H900"/></g>`;
+  base+=`<g fill="#fff" opacity=".85">${[0,1,2,3,4,5].map(i=>`<rect x="${608+i*14}" y="706" width="8" height="22"/><rect x="${608+i*14}" y="772" width="8" height="22"/><rect x="706" y="${708+i*14}" width="22" height="8"/><rect x="572" y="${708+i*14}" width="22" height="8"/>`).join('')}</g>`;
+  base+=`<g stroke="#5e626c" stroke-width="4"><path d="M600 455V900M700 455V900M486 700H914M486 800H914" fill="none"/></g>`;
+  top+=tower(506,506,88,188,'#c4614f','#7c3e30',1)+tower(706,506,90,188,'#4aa59a','#2c6a62',2)+tower(804,506,90,188,'#e0b45a','#8a6a2a',3)+tower(506,806,88,88,'#8f9bc4','#4f5a85',4)+tower(706,806,188,88,'#5f8ec9','#35557f',5);
+  top+=awning(506,694,88,false)+awning(706,694,188,true)+awning(506,782,88,true);
+  glow+=[[560,600],[750,560],[850,620],[550,850],[800,850]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="64" fill="url(#baaura)" opacity=".55"/>`).join('');
+  for(const [lx,ly] of [[606,606],[694,606],[606,890],[694,890],[494,708],[906,708]]){
+    top+=`<g filter="url(#bash2)"><circle cx="${lx}" cy="${ly}" r="5" fill="#3a4250"/><circle cx="${lx}" cy="${ly}" r="8" fill="#ffe08a" stroke="#3a4250" stroke-width="2.5"/></g>`;
+    glow+=`<circle cx="${lx}" cy="${ly}" r="48" fill="url(#baaura)"/>`}
+
+  // roads that wander (grass is walkable too, so they are decoration only)
+  const R=(d,w)=>({d,w});
+  const roads=[
+    R('M450,450 C450,400 440,362 400,354 C350,346 300,358 250,350 C190,342 100,362 -30,348',84),
+    R('M450,450 C520,458 560,426 640,442 C720,458 800,430 930,452',84),
+    R('M450,450 C470,380 430,300 455,230 C480,160 440,90 462,-30',84),
+    R('M450,450 C440,500 400,520 360,552',44),
+    R('M450,470 C458,540 446,600 450,648',44),
+    R('M640,442 C700,424 770,352 850,346',44),
+    R('M832,350 C874,300 862,230 850,150',44),
+    R('M462,60 C540,72 620,42 750,52',44),
+    R('M452,262 C490,252 520,258 550,250',44),
+    R('M130,352 C92,320 62,290 50,255',44),
+    R('M172,352 C150,390 148,420 150,450',44)
+  ];
+  const strokes=(col,extra)=>roads.map(r=>`<path d="${r.d}" fill="none" stroke="${col}" stroke-width="${r.w+extra}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  base+=`<g transform="translate(0 6)" opacity=".5">${strokes('#8c7a55',16)}</g>${strokes('#a99568',16)}${strokes('#dccda7',8)}${strokes('url(#bacob)',0)}`;
+  // the bridge over the river (the square at row 3, column 2 is walkable)
+  base+=`<g filter="url(#bash)"><rect x="186" y="306" width="128" height="88" rx="6" fill="#a99568"/><rect x="190" y="312" width="120" height="76" rx="4" fill="url(#bacob)"/><path d="M190 316H310M190 384H310" stroke="#8d8576" stroke-width="12" stroke-linecap="round"/><path d="M190 316H310M190 384H310" stroke="#c9c2b0" stroke-width="5" stroke-linecap="round"/>${[190,310].flatMap(x=>[316,384].map(y=>`<circle cx="${x}" cy="${y}" r="9" fill="#a39c8a" stroke="#6f6a5c" stroke-width="2.5"/>`)).join('')}</g>`;
+
+  // the fountain plaza
+  const cx=450,cy=450;
+  base+=`<circle cx="${cx}" cy="${cy}" r="86" fill="#9d8b62"/><circle cx="${cx}" cy="${cy}" r="82" fill="url(#bacob2)"/><circle cx="${cx}" cy="${cy}" r="82" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="62" fill="none" stroke="#8c7a55" stroke-opacity=".35" stroke-width="3"/>`;
+  base+=`<g filter="url(#bash2)"><circle cx="${cx}" cy="${cy}" r="46" fill="#aab2bb" stroke="#737c86" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="37" fill="url(#bawater)"/><circle cx="${cx}" cy="${cy}" r="24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2" class="rip"/><circle cx="${cx}" cy="${cy}" r="13" fill="#c7ced6" stroke="#8a929b" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="6" fill="#e4eef6"/>`+[0,1,2,3,4,5].map(i=>`<circle class="sp" cx="${cx}" cy="${cy}" r="4" fill="#fff" style="animation-delay:${i*.27}s;--a:${i*60}deg"/>`).join('')+`</g>`;
+  glow+=`<circle cx="${cx}" cy="${cy}" r="90" fill="url(#baaura)" opacity=".28"/>`;
+  for(const [dx,dy] of [[-70,-82],[70,-82],[-70,82],[70,82]]){const lx=cx+dx,ly=cy+dy;
+    top+=`<g filter="url(#bash2)"><circle cx="${lx}" cy="${ly}" r="7" fill="#3a4250"/><circle cx="${lx}" cy="${ly}" r="11" fill="#ffe08a" stroke="#3a4250" stroke-width="3"/></g>`;
+    glow+=`<circle cx="${lx}" cy="${ly}" r="62" fill="url(#baaura)"/>`}
+  for(const [lx,ly] of [[505,330],[520,180],[330,420],[620,390],[700,330],[560,60]]){
+    top+=`<g filter="url(#bash2)"><circle cx="${lx}" cy="${ly}" r="5.5" fill="#3a4250"/><circle cx="${lx}" cy="${ly}" r="8.5" fill="#ffe08a" stroke="#3a4250" stroke-width="2.5"/></g>`;
+    glow+=`<circle cx="${lx}" cy="${ly}" r="52" fill="url(#baaura)"/>`}
+
+  // the forest in the top-left corner (trees stand over everything that is not walkable there)
+  top+=forest(0,0,300,200);
+
+  // feather plinths: flat and glowing, so they never look like an obstacle
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(at(r,c)==='F'){
+    const px=c*CELL+50,py=r*CELL+50;
+    top+=`<g class="fp"><circle class="aura" cx="${px}" cy="${py}" r="46" fill="url(#baaura)"/><circle cx="${px}" cy="${py+3}" r="31" fill="#0e3b24" opacity=".28"/><circle cx="${px}" cy="${py}" r="31" fill="#cfc6b0" stroke="#7d7563" stroke-width="3.5"/><circle cx="${px}" cy="${py}" r="24" fill="#f6f1e2" stroke="#e0d6bc" stroke-width="2"/>${feather(px,py,.4,28)}</g>`;
+    glow+=`<circle cx="${px}" cy="${py}" r="72" fill="url(#baaura)"/>`;
+  }
+  const svg=(inner,id)=>`<svg id="${id}" viewBox="0 0 900 900" preserveAspectRatio="none" aria-hidden="true">${inner}</svg>`;
+  const glowDefs='<defs><radialGradient id="baaura2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".9"/><stop offset=".5" stop-color="#ffd25a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd25a" stop-opacity="0"/></radialGradient></defs>';
+  return{base:svg(base+top,'blart'),glow:svg(glowDefs+glow.replace(/url\(#baaura\)/g,'url(#baaura2)'),'blglow')};
+}
+const cache=new Map();
+window.bellMap=STANDARD.split('/');
+window.bellArt=map=>{const key=map.join('/');if(!cache.has(key))cache.set(key,build(map));return cache.get(key)};
+})();
+</script>
+<script>
 /* ---------- The Bell Thief: the server holds the secrets and checks every move; this draws the town and sends your choices ---------- */
 (()=>{
 const $=id=>document.getElementById(id);
@@ -7880,6 +8176,7 @@ function describe(e){
 
 function drawBoard(v){
   const b=$('blboard');b.replaceChildren();
+  const art=window.bellArt(v.map);b.insertAdjacentHTML('beforeend',art.base+art.glow);
   const reach=new Set((v.reach||[]).map(p=>p[0]+','+p[1])),ringList=ringCells(),at=ringAt(v.track);
   const used=new Set();
   const cells=[];
@@ -7895,25 +8192,27 @@ function drawBoard(v){
       const ch=v.map[r-1][c-1];
       d.classList.add(ch==='#'?'bldg':ch==='~'?'pond':ch==='='||ch==='S'?'path':((r+c)%2?'g0':'g1'));
       if(ch==='F')d.classList.add('feather');
-      if(ch==='#')d.append(el('span','ico',(r*3+c)%2?'🏠':'🏡'));
-      if(ch==='S')d.append(el('span','ico','⛲'));
       if(reach.has((r-1)+','+(c-1))){
         d.classList.add('reach');d.onclick=()=>send({do:'move',r:r-1,c:c-1});
       }
     }
     b.append(d);
   }
-  // pawns, a little apart when they share a space
-  const stack={};
+  // pawns and the thief stay in the page between draws, so they glide to their new space
+  let layer=$('blpawns');if(!layer){layer=el('div');layer.id='blpawns'}
+  b.append(layer);
+  const stack={},alive=new Set(),spot=(n,r,c,cells)=>{n.style.left=((c+.5)/cells*100)+'%';n.style.top=((r+.5)/cells*100)+'%'};
   v.seats.forEach((s,i)=>{
-    const key=s.r+','+s.c,k=stack[key]=(stack[key]||0)+1;
-    const p=el('div','pawn'+(v.turn===s.id?' turn':''),(person(s.id).n[0]||'?').toUpperCase());
-    p.style.background=PAWN[i%4];p.style.gridRow=s.r+2;p.style.gridColumn=s.c+2;
-    const off=[[0,0],[-45,-45],[45,-45],[0,45]][k-1];p.style.transform=`translate(${off[0]}%,${off[1]}%)`;
-    p.title=who(s.id);b.append(p);
+    const key=s.r+','+s.c,k=stack[key]=(stack[key]||0)+1,id='blp'+s.id;alive.add(id);
+    let p=document.getElementById(id);if(!p){p=el('div','pawn');p.id=id;layer.append(p)}
+    p.className='pawn'+(v.turn===s.id?' turn':'');p.textContent=(person(s.id).n[0]||'?').toUpperCase();
+    p.style.background=PAWN[i%4];spot(p,s.r+1,s.c+1,11);
+    const off=[[0,0],[-45,-45],[45,-45],[0,45]][k-1];p.style.transform=`translate(${-50+off[0]}%,${-50+off[1]}%)`;
+    p.title=who(s.id);
   });
-  const t=el('div','','🐦‍⬛');t.id='blthief';const rp=ringList[at];t.style.gridRow=rp[0]+1;t.style.gridColumn=rp[1]+1;
-  b.append(t);
+  for(const p of [...layer.querySelectorAll('.pawn')])if(!alive.has(p.id))p.remove();
+  let t=$('blthief');if(!t){t=el('div','','🐦‍⬛');t.id='blthief'}
+  const rp=ringList[at];spot(t,rp[0],rp[1],11);layer.append(t);
 }
 
 function drawSuspects(v){
@@ -8058,7 +8357,186 @@ function close(){
   room.presence({t:null}).catch(()=>{});
   $('bell_game').hidden=true;$('home').hidden=false;
 }
-$('blhow').onclick=()=>$('blhelp').hidden=false;$('blhx').onclick=()=>$('blhelp').hidden=true;
+{let night=false;try{night=localStorage.getItem('ink:bellnight')==='1'}catch(e){}
+  const apply=()=>{$('blwrap').classList.toggle('night',night);$('blnight').textContent=night?'☀️ Day':'🌙 Night'};
+  apply();$('blnight').onclick=()=>{night=!night;try{localStorage.setItem('ink:bellnight',night?'1':'0')}catch(e){}apply()}}
+/* ---- the tutorial: written with the real cards, dice and map, so what you read is what you will see ---- */
+const TP=(...t)=>{const p=el('p');p.append(...t);return p},TB=t=>el('b','',t);
+const tip=(...t)=>{const d=el('div','blbox2');d.append(...t);return d};
+const card=(id,items,cls)=>{const d=el('div','blcard '+(cls||''));d.innerHTML=`<span class="nm"></span>${magpie(id*22.5)}<span class="it"></span>`;d.querySelector('.nm').textContent=NAMES[id];for(const it of items)d.querySelector('.it').append(el('span','',ITEMS[it]));return d};
+const back=()=>{const d=el('div','blcard down');d.append(el('b','','?'));return d};
+const die=(f,keep)=>{const x=el('div','die'+(keep?' keep':''));if(f===0)x.textContent='👁';else{x.textContent='🐾'.repeat(f);x.style.fontSize=f>1?'18px':'24px'}return x};
+const evi=(it,state)=>{const d=el('div','ev '+state,ITEMS[it]);if(state!=='untested')d.append(el('em','',state==='yes'?'✔':'✖'));return d};
+const note=(t)=>el('small','',t);
+function ex(rows,caption){
+  const b=el('div','blex');
+  for(const r of rows){
+    if(typeof r==='string'){b.append(el('div','who',r));continue}
+    const row=el('div','row');
+    for(const x of r){
+      if(x&&x.nodeType)row.append(x);
+      else if(Array.isArray(x)){const g=el('div','grp');g.append(...x.filter(Boolean));row.append(g)}
+      else if(typeof x==='string')row.append(el('span','arrow',x));
+    }
+    b.append(row);
+  }
+  if(caption)b.append(el('div','cap',caption));
+  return b;
+}
+// a small picture of the real town with gold squares, numbered steps, tags and a detective
+function mini({reach=[],steps=[],me=null,tags=[]}={}){
+  const map=window.bellMap,art=window.bellArt(map),w=el('div','blmini');
+  w.insertAdjacentHTML('beforeend',art.base);
+  const g=el('div','g');
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+    const i=el('i');const key=r+','+c;
+    if(reach.some(p=>p[0]===r&&p[1]===c))i.className='reach';
+    const k=steps.findIndex(p=>p[0]===r&&p[1]===c);
+    if(k>=0){i.classList.add('step');i.append(el('b','',String(k+1)))}
+    if(me&&me[0]===r&&me[1]===c){i.classList.add('me');i.append(el('b','','S'))}
+    g.append(i);
+  }
+  w.append(g);
+  for(const [t,r,c] of tags){const x=el('span','tag',t);x.style.left=((c+.5)/9*100)+'%';x.style.top=((r+.5)/9*100)+'%';w.append(x)}
+  return w;
+}
+function reachCells(map,r,c,n){
+  const d={[r+','+c]:0},q=[[r,c]],out=[];
+  while(q.length){const [a,b]=q.shift(),k=d[a+','+b];out.push([a,b]);if(k===n)continue;
+    for(const [dr,dc] of [[-1,0],[1,0],[0,-1],[0,1]]){const x=a+dr,y=b+dc,ch=map[x]?.[y];if(ch===undefined||ch==='#'||ch==='~'||d[x+','+y]!==undefined)continue;d[x+','+y]=k+1;q.push([x,y])}}
+  return out;
+}
+const trackBar=(done,next)=>{const w=el('div','bltrack');for(let i=0;i<24;i++)w.append(el('i',i<done?'on':i<done+next?'next':''));return w};
+const HP=[
+ ['1. The story and the goal',()=>[
+   TP('Someone has stolen the ',TB('golden bell'),' of the village! The thief is one of ',TB('16 magpies'),'. It is running over the rooftops towards its nest with the bell.'),
+   TP('You and your friends are ',TB('detectives working together'),'. You do not play against each other. Either ',TB('everybody wins'),' (you name the right magpie in time) or ',TB('everybody loses'),' (the magpie reaches its nest, or you name the wrong magpie).'),
+   ex(['The race',[trackBar(0,0)]],'🔔 The magpie starts at the bell tower and must run 24 steps to the nest 🪺. Every time a detective fails, it runs a bit further.'),
+   TP('To win you must work out ',TB('which of the 16 magpies is the thief'),'. You do that by collecting ',TB('evidence'),' (clues about what the thief wears) and by turning magpies face up so you can compare them.'),
+   tip('You may talk and plan together as much as you like. Everyone sees the same board, the same evidence and the same magpies.')]],
+ ['2. Meet the magpies',()=>[
+   TP('There are ',TB('16 magpies'),' around the town. Each one has a name and wears ',TB('three of twelve items'),':'),
+   ex([[evi(0,'untested'),evi(1,'untested'),evi(2,'untested'),evi(3,'untested'),evi(4,'untested'),evi(5,'untested')],[evi(6,'untested'),evi(7,'untested'),evi(8,'untested'),evi(9,'untested'),evi(10,'untested'),evi(11,'untested')]],'Hat, scarf, spectacles, umbrella, bow, crown, gloves, satchel, flower, watch, cap, key.'),
+   TP('Two cards, face up, as you will see them:'),
+   ex([[card(0,[0,6,8]),card(3,[0,7,11])]],'Pip wears a hat, gloves and a flower. Bram wears a hat, a satchel and a key. Their outfits are different.'),
+   TP('• ',TB('No two magpies'),' wear the same three items.'),
+   TP('• Every item is worn by ',TB('exactly 4 magpies'),' (so a hat is worn by 4 of the 16).'),
+   TP('Most magpies start ',TB('face down'),' (a "?"). You only see their outfit after somebody turns them over. ',TB('Two magpies start face up'),'.'),
+   ex([[card(2,[2,3,4]),back(),back(),card(7,[1,5,9])]],'Two face up, the others hidden. Remember: the thief might be hidden among the face-down ones too.'),
+   tip('The thief is chosen by the game at the start and stays secret until the game ends.')]],
+ ['3. Evidence: ruling magpies out',()=>[
+   TP('Evidence is the heart of the game. Each piece tells you ',TB('one thing'),': does the thief wear this item, yes or no?'),
+   ex([[evi(0,'yes'),evi(1,'no'),evi(2,'untested')]],'✔ green: the thief wears the hat 🎩. ✖ red: the thief does NOT wear the scarf 🧣. Grey: not checked yet.'),
+   TP('Now compare the face-up magpies with the evidence. A magpie is ',TB('ruled out'),' when it does not fit. The game greys it out with a cross for you.'),
+   ex(['Evidence: the thief wears 🎩 and does not wear 🧣',[[card(0,[0,6,8]),note('wears 🎩, no 🧣: fits')],[card(1,[0,1,2],'out'),note('wears the scarf: ruled out')],[card(2,[2,3,4],'out'),note('no hat: ruled out')],[card(3,[0,7,11]),note('wears 🎩, no 🧣: fits')]]],'Two are still possible: Pip and Bram. More evidence will tell them apart, for instance a ✔ or ✖ for the satchel 🎒.'),
+   tip('Rule of thumb: a ✔ is a strong clue (only 4 of 16 magpies wear an item). A ✖ rules out those 4 magpies.')]],
+ ['4. What is on your screen',()=>[
+   TP('Everything you need is on one screen:'),
+   el('div','blmock'),
+   TP('• ',TB('The town'),' in the middle. Your detective is a coloured round pawn. All detectives start at the ',TB('fountain'),' in the middle.'),
+   TP('• ',TB('The magpie cards'),' all around the town: 16 of them, face down with a "?" or face up.'),
+   TP('• ',TB('The rooftop track'),' is the stone ring around the town. The 🐦‍⬛ magpie walks along it from 🔔 (top left) to 🪺 (just below it). Red squares are steps it has already run.'),
+   TP('• On the right: ',TB('the magpie progress bar'),', ',TB('your turn box'),' (dice and buttons), ',TB('the 12 evidence squares'),', ',TB('the detectives'),' and ',TB('what happened'),' (the log of recent actions).'),
+   tip('The ❓ How to play window can stay open next to the game: use the ⧉ button to dock it to the left or right.')]],
+ ['5. How a game begins',()=>[
+   TP(TB('Getting ready.')),
+   TP('• Each player clicks ',TB('Sit down'),'. You can play with ',TB('2 to 4 detectives'),'.'),
+   TP('• The host (or a game leader) picks the ',TB('difficulty'),': ',TB('Easy'),' (the magpie runs 3 steps when you fail), ',TB('Medium'),' (4 steps) or ',TB('Hard'),' (5 steps). Then they press ',TB('Start the case'),'.'),
+   TP(TB('What the game does when it starts:')),
+   TP('1. It secretly chooses ',TB('one magpie as the thief'),'.'),
+   TP('2. It turns ',TB('two magpies face up'),' (maybe one is the thief, maybe not).'),
+   TP('3. It shuffles the ',TB('12 evidence markers'),', one for every item. You will find them one by one.'),
+   TP('4. Every detective is put on the ',TB('fountain'),' in the middle. The magpie waits at the bell tower.'),
+   TP('5. A ',TB('random player goes first'),'. After that the turns go around the table.'),
+   ex(['At the very start',[card(2,[2,3,4]),card(7,[1,5,9]),back(),back()],[evi(0,'untested'),evi(1,'untested'),evi(2,'untested'),evi(3,'untested')]],'Two magpies face up, the others hidden. All evidence still unchecked. The magpie has not run yet.'),
+   tip('Good opening: the first few turns are about learning. Get some evidence (search) and turn a few more magpies over (reveal). Talk about which one you want to do. There is no rush yet.')]],
+ ['6. The map: where you can walk',()=>[
+   TP('Your detective walks around the town. You can ',TB('walk on'),': roads, the bridge, city streets, and grass. You ',TB('cannot walk through'),': the lake, the river, the pond, the forest and the city buildings.'),
+   mini({me:[4,4],tags:[['Fountain: start',4,4],['Forest',0.5,0.9],['River',0.5,3],['Bridge',3,2],['Lake',7,1.5],['City',6.6,7],['Pond',1.6,6.5]]}),
+   TP('The twelve round stone plates with a feather are the ',TB('feather spaces 🪶'),'. Ending your walk on one gives you a piece of evidence.'),
+   TP('You move ',TB('up, down, left and right'),' (not diagonally). Every square is one step.'),
+   tip('The river is crossed by the bridge, in the left of the map. Without the bridge, the left side of the town would be cut off.')]],
+ ['7. Your turn: step 1, choose what to try',()=>[
+   TP('When it is your turn, the buttons in the ',TB('turn box'),' say what you can do. First you choose ',TB('one of two things'),':'),
+   ex([[Object.assign(el('button','primary','🐾 Search for clues'),{type:'button',disabled:true}),Object.assign(el('button','','👁 Reveal suspects'),{type:'button',disabled:true})]],'These are the two buttons you will see at the start of your turn.'),
+   TP('• ',TB('Search for clues'),': walk to a feather space and get one piece of evidence.'),
+   TP('• ',TB('Reveal suspects'),': turn two magpies face up.'),
+   TP('You cannot search when all 12 evidence markers have been found. You cannot reveal when all magpies are already face up. (The button is greyed out then.)'),
+   TP('Or you can skip choosing and ',TB('name the thief'),' straight away (page 12). Only do that when you are sure!'),
+   tip('After choosing, you roll the dice. Which dice you need depends on what you chose. That is the next page.')]],
+ ['8. Rolling the dice',()=>[
+   TP('You have ',TB('three dice'),'. Each die shows one of three things:'),
+   ex([[die(1),die(2),die(0)]],'One footprint, two footprints, or an eye.'),
+   TP(TB('If you chose Search'),' you need ',TB('three footprint dice'),'. ',TB('If you chose Reveal'),' you need ',TB('three eyes'),'.'),
+   TP('You may roll up to ',TB('three times'),'. Dice that already show what you need are ',TB('kept automatically'),' (green frame) and only the other dice are rolled again. Example for Search:'),
+   ex(['First roll',[die(1,true),die(0),die(2,true)],'Second roll (the eye is rolled again)',[die(1,true),die(0),die(2,true)],'Third roll: success!',[die(1,true),die(1,true),die(2,true)]],'Three footprints: 1 + 1 + 2 = 4. You may walk up to 4 steps.'),
+   TP(TB('Ran out of rolls without three of a kind?'),' Then your attempt fails. Nothing is found and ',TB('the magpie runs'),' (page 11). Then it is the next player\'s turn.'),
+   tip('You do not decide which dice to keep. The game does it for you: good dice are locked, so you just press "Roll again".')]],
+ ['9. Searching: walking to a feather',()=>[
+   TP('If you rolled three footprints, add them up. That is the ',TB('number of steps'),' you may walk, from 3 to 6. The squares you can reach turn ',TB('gold'),'. Click one to walk there.'),
+   TP('Example: you are at the fountain and rolled 4 steps. These squares are gold:'),
+   mini({me:[4,4],reach:reachCells(window.bellMap,4,4,4)}),
+   TP('Now walk to a feather space. From the fountain, three steps takes you to the feather plate in the upper right of the fountain:'),
+   mini({me:[4,4],steps:[[3,4],[2,4],[2,5]]}),
+   TP('• ',TB('Landing on a feather space'),' (🪶): the game gives you ',TB('one piece of evidence'),' (the next marker). Every feather space works every time, as long as evidence is left.'),
+   TP('• If you do not end on a feather space you find nothing. Your turn still ends. You can also press ',TB('Stay here'),'.'),
+   ex(['A new piece of evidence appears',[evi(0,'yes'),evi(1,'untested'),evi(2,'untested')]],'The thief wears the hat 🎩!'),
+   tip('Plan your steps with your team: if two detectives are near different feather spaces, the one who is closer should search.')]],
+ ['10. Revealing suspects',()=>[
+   TP('If you rolled ',TB('three eyes'),', you may turn ',TB('two face-down magpies'),' face up. (If only one is left face down, you turn that one.)'),
+   TP('Click the face-down magpies you want, then press ',TB('Turn over'),'. Your turn ends.'),
+   ex(['Before',[back(),back(),back()],'After you click two of them and press the button',[card(5,[0,2,9]),card(9,[1,3,6]),back()]],'The two you picked now show their outfits. Compare them with your evidence. Anyone who does not fit is greyed out.'),
+   TP('You choose which ones to turn. Look at the magpies around the town: if you suspect a certain area, reveal it.'),
+   tip('Revealing is how you find out whether the thief is hiding among the face-down magpies. Before naming someone you want as few face-down magpies as possible.')]],
+ ['11. When the dice fail: the magpie runs',()=>[
+   TP('If you do not get three of a kind within your three rolls, ',TB('the magpie runs along the rooftops'),'. It moves 3 steps on Easy, 4 on Medium, 5 on Hard.'),
+   ex(['Before',[trackBar(6,0)],'The detective failed (Easy: 3 steps)',[trackBar(6,3)]],'The red squares are steps the magpie has already run. Yellow shows how far it runs now.'),
+   TP('The track has ',TB('24 steps'),'. If the magpie reaches the nest 🪺, everybody ',TB('loses'),'.'),
+   TP('Failing is normal. It happens to everyone. On Easy you can fail about 8 times before the magpie arrives, on Medium about 6 and on Hard about 5.'),
+   tip('Each failure is a step towards losing. So think about whether to Search (needs footprints) or Reveal (needs eyes). They are equally easy to roll. Choose the one your team needs most.')]],
+ ['12. Naming the thief: the end',()=>[
+   TP('At the ',TB('start of your turn'),' (before choosing Search or Reveal) you may ',TB('name the thief'),'. Click a ',TB('face-up magpie'),', then press the button ',TB('Name … as the thief'),'.'),
+   ex([[card(0,[0,6,8]),card(4,[1,4,10],'out'),card(2,[2,3,5],'out')]],'You can only name magpies that are face up. Ruled-out magpies (grey) are not worth naming.'),
+   TP('• ',TB('Right:'),' everybody wins! 🔔 The bell is back.'),
+   TP('• ',TB('Wrong:'),' everybody loses. The magpie gets away.'),
+   TP(TB('When is it safe?'),' When exactly one face-up magpie still fits the evidence ',TB('and'),' there are no (or very few) face-down magpies that could also fit. If many are still face down, reveal more first.'),
+   tip('Special case: if all 12 evidence markers have been found and all magpies are face up, you cannot search or reveal any more. Then the only thing left is to name the thief. Take the magpie that fits the evidence.')]],
+ ['13. A whole round, step by step',()=>[
+   TP('Three detectives: Sam, Bo and Cy. Sam goes first.'),
+   TP(TB('Sam: Search.'),' Rolls 🐾 👁 🐾🐾, keeps the footprints and rolls the eye again.'),
+   ex([[die(1,true),die(0),die(2,true)],'→',[die(1,true),die(1,true),die(2,true)]],'1 + 1 + 2 = 4 steps. Sam walks 3 steps to a feather space and finds evidence: the thief wears the hat ✔.'),
+   TP(TB('Bo: Reveal.'),' Rolls 👁 🐾 👁, keeps the two eyes, rolls again.'),
+   ex([[die(0,true),die(1),die(0,true)],'→',[die(0,true),die(0,true),die(0,true)]],'Three eyes: Bo turns two magpies face up. Two are greyed out because they wear no hat.'),
+   TP(TB('Cy: Search.'),' Rolls three times and never gets three footprints.'),
+   ex([[die(1,true),die(0),die(0)],'→',[die(1,true),die(0),die(0)],'→',[die(1,true),die(0),die(2,true)]],'Failed after three rolls. The magpie runs 3 steps.'),
+   TP('Next, Sam is up again. Now only 2 face-up magpies still fit. Sam asks the others: "reveal more or name one?" They decide to reveal first.'),
+   tip('That is a whole round! Roll, collect, reveal, and keep an eye on the magpie.')]],
+ ['14. Tips and questions',()=>[
+   TP(TB('Tips')),
+   TP('• Talk! Say what you need ("I need a ✔ or ✖ for the satchel").'),
+   TP('• Use feather spaces that are close. The nearest one from the fountain is only 2 steps away.'),
+   TP('• Alternate: some evidence, some reveals. Both matter.'),
+   TP('• Do not name the thief too early. A wrong guess ends the game.'),
+   TP(TB('Questions')),
+   TP(TB('Do we need to find all 12 pieces of evidence? '),'No. Often only some of them are needed to leave a single magpie that fits.'),
+   TP(TB('Can two detectives stand on the same square? '),'Yes. Their pawns just stand a bit apart.'),
+   TP(TB('Can I walk diagonally? '),'No, only up, down, left and right.'),
+   TP(TB('What if someone leaves? '),'If a detective leaves while playing, the game ends. Start a new one when everybody is back.'),
+   TP(TB('How hard is it? '),'Easy is for learning. Medium and Hard make the magpie run faster.'),
+   tip('Have fun, and catch that magpie! 🐦‍⬛🔔')]]
+];
+let hpage=0;
+function help(i){
+  hpage=Math.max(0,Math.min(HP.length-1,i));$('blhelp').hidden=false;
+  set($('blhelptitle'),HP[hpage][0]);
+  const body=HP[hpage][1]().filter(Boolean);
+  $('blhelpbody').replaceChildren(...body);
+  const mk=$('blhelpbody').querySelector('.blmock');
+  if(mk){mk.innerHTML='<div class="mid">The town<small>your detective and the 12 feather spaces</small></div><div>The rooftop track<small>the magpie runs along the stone ring</small></div><div>The 16 magpie cards<small>all around the town</small></div><div>Side panel<small>your turn, evidence, detectives, log</small></div>'}
+  set($('blhpage'),`${hpage+1} / ${HP.length}`);$('blhprev').disabled=!hpage;$('blhnext').disabled=hpage===HP.length-1;
+  const sheet=$('blhelp').querySelector('.dk-panel')||$('blhelp').firstElementChild;sheet.scrollTop=0;
+}
+$('blhow').onclick=()=>help(hpage);$('blhx').onclick=()=>$('blhelp').hidden=true;$('blhprev').onclick=()=>help(hpage-1);$('blhnext').onclick=()=>help(hpage+1);
 $('blback').onclick=async()=>{
   if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('blback'),'Leave the game? Click again');setTimeout(()=>set($('blback'),'← Menu'),4000);return}
   await send({do:'leave'});close();
