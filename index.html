@@ -1754,13 +1754,13 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .xptrack::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;background:linear-gradient(#fff6,#fff0 48%,#0004 52%,#0000);mix-blend-mode:overlay}
 .xpseg{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#000a calc(10% - 2px) calc(10% - 1px),#ffffff22 calc(10% - 1px) 10%)}
 .xptrack span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000a;letter-spacing:.03em}
-#xpbar[data-v="1"] .xpfill{background:repeating-linear-gradient(45deg,var(--a) 0 10px,var(--c) 10px 20px);animation:xpslide 1.2s linear infinite}
+#xpbar[data-v="1"] .xpfill{background:repeating-linear-gradient(45deg,var(--a) 0 10px,var(--c) 10px 20px);animation:xpslide 1.2s linear infinite;background-size:28.2843px 100%;background-repeat:repeat-x}
 #xpbar[data-v="2"] .xpfill{background:linear-gradient(#fff9,#fff0 45%),linear-gradient(90deg,var(--a),var(--b));}
 #xpbar[data-v="2"] .xpfill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#0000 30%,#fffb 50%,#0000 70%);transform:translateX(-100%);animation:xpshine 2.4s ease-in-out infinite}
 #xpbar[data-v="3"] .xpfill{background:radial-gradient(circle at 20% 30%,#fff9 0 1.5px,#0000 2px) 0 0/22px 14px,radial-gradient(circle at 70% 70%,#fff8 0 1px,#0000 2px) 0 0/17px 11px,linear-gradient(90deg,var(--c),var(--a),var(--b),var(--a))}
 #xpbar[data-v="4"] .xptrack{border-color:var(--b);box-shadow:0 0 14px var(--b),0 0 0 2px #000a,inset 0 0 10px #000c}#xpbar[data-v="4"] .xpfill{background:var(--a);box-shadow:0 0 16px var(--b)}
 #xpbar[data-v="5"] .xpfill{background:linear-gradient(90deg,#ff4d4d,#ffb84d,#f5ff4d,#4dff88,#4dd2ff,#9d4dff,#ff4de1,#ff4d4d);background-size:200% 100%;animation:xprain 3s linear infinite}
-@keyframes xpslide{to{background-position:28px 0}}@keyframes xpshine{to{transform:translateX(100%)}}@keyframes xprain{to{background-position:200% 0}}
+@keyframes xpslide{to{background-position:28.2843px 0}}@keyframes xpshine{to{transform:translateX(100%)}}@keyframes xprain{to{background-position:200% 0}}
 #xpplus{position:absolute;right:62px;bottom:46px;font-weight:900;font-size:18px;color:#fff3b0;text-shadow:0 2px 6px #000;opacity:0;pointer-events:none}
 #xpplus.go{animation:xpup 1.6s ease-out}@keyframes xpup{0%{opacity:0;transform:translateY(10px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
 #lvup{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);width:min(560px,96vw);height:250px;z-index:99991;display:grid;place-items:center;pointer-events:none;overflow:visible;--a:#19b5a0;--b:#7ff0d8;--c:#0b6a5d;animation:lvfade .35s ease-out}
@@ -3057,7 +3057,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='ba5f9a386f'; // replaced when the page is built
+const BUILD='a87c4b18a1'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
