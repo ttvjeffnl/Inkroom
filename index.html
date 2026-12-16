@@ -409,12 +409,31 @@ h1{margin:0 0 4px;font-size:30px}
 #plog{list-style:none;margin:4px 0 0;padding:8px 10px;background:#0b0d12e8;border-radius:10px;max-height:220px;overflow:auto}
 @media(max-width:700px){#poker_game{padding-bottom:64px}}
 @keyframes pglow{to{filter:brightness(1.25)}}
+#phelp{position:fixed;inset:0;z-index:30;background:#05100dd9;display:flex;align-items:center;justify-content:center;padding:12px}
+#phelp[hidden]{display:none}
+#phelp .sheet{background:#13241f;border:2px solid #d9b36a;border-radius:16px;width:min(760px,100%);max-height:94vh;display:flex;flex-direction:column;box-shadow:0 20px 60px #000b}
+#phelp header{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #3b4d48}
+#phelp h3{margin:0;color:#ffdf9e;font-size:20px}
+#phbody{overflow:auto;padding:6px 20px 18px;font-size:15px;line-height:1.55}
+#phbody h4{margin:20px 0 6px;color:#ffdf9e;font-size:16px;border-bottom:1px solid #3b4d48;padding-bottom:4px}
+#phbody p{margin:0 0 9px}#phbody ul,#phbody ol{margin:0 0 10px;padding-left:22px}#phbody li{margin:3px 0}
+#phbody .hand{display:grid;grid-template-columns:34px 170px 1fr;gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid #2a3b36}
+#phbody .hand .n{font-weight:900;color:#d9b36a;font-size:18px;text-align:center}
+#phbody .hand b{display:block}#phbody .hand small{color:#b8c9c2;display:block}
+#phbody .mini{display:inline-flex;gap:3px;flex-wrap:wrap}
+#phbody .mc{display:inline-grid;place-items:center;width:30px;height:40px;border-radius:5px;background:#fbf6e8;color:#1b1b1b;font:800 13px/1 Georgia,serif;border:1px solid #0006;box-shadow:0 1px 2px #0008}
+#phbody .mc.r{color:#c0283a}#phbody .mc.dim{opacity:.35}
+#phbody table{border-collapse:collapse;margin:6px 0 12px;font-size:14px}#phbody td,#phbody th{border:1px solid #3b4d48;padding:5px 10px;text-align:left}#phbody th{background:#0003}
+#phbody .tip{background:#0003;border-left:3px solid #d9b36a;padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0}
+@media(max-width:640px){#phbody .hand{grid-template-columns:28px 1fr}#phbody .hand .mini{grid-column:1/-1}}
 @keyframes pslam{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}}
 @media(prefers-reduced-motion:reduce){#poker_game *{animation:none!important;transition:none!important}}
 </style>
 <section id="poker_game" hidden>
+  <div id="phelp" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="phtitle"><header><h3 id="phtitle">How to play Texas Hold'em</h3><button id="phx" type="button" aria-label="Close">✕</button></header><div id="phbody"></div></div></div>
   <div id="pbar">
     <button id="pback" type="button">← Menu</button>
+    <button id="phow" type="button">❓ How to play</button>
     <span class="info" id="pinfo"></span>
     <span id="phand"></span>
     <span class="gap"></span>
@@ -1551,6 +1570,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #lbbody td{text-align:right;padding:8px 10px;border-bottom:1px solid #2c3b37;white-space:nowrap}
 #lbbody th:nth-child(-n+2),#lbbody td:nth-child(-n+2){text-align:left}
 #lbbody th:first-child,#lbbody td:first-child{width:44px}
+#lbbody td.gain{color:#4ade80;font-weight:700}#lbbody td.loss{color:#ff6b6b;font-weight:700}
 #lbbody td.rank{font-weight:700;color:var(--accent)}
 #lbbody tr.me td{background:#ffffff0d}
 #lbbody td .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000;margin-right:8px;vertical-align:-1px}
@@ -3016,7 +3036,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='911a07bd0f'; // replaced when the page is built
+const BUILD='9468038cdb'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4534,13 +4554,20 @@ function close(){
   open_=false;poll?.abort();poll=null;view=null;lobby=null;asked=0;
   for(const e of els.values())e.remove();els.clear();
   room.presence({t:null}).catch(()=>{});
-  $('poker_game').hidden=true;$('home').hidden=false;
+  $('phelp').hidden=true;$('poker_game').hidden=true;$('home').hidden=false;
 }
 $('pback').onclick=async()=>{
   if(live()&&!me().allin){asking=true;controls();return}
   await send({do:'leave'});close();
 };
 $('playpoker').onclick=()=>{if(!window.poker){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+
+/* ---- how to play ---- */
+{const HELP="\n<h4>The goal</h4>\n<p>Everyone gets two private cards (your <b>hole cards</b>). Five shared cards (the <b>board</b>) are turned up in the middle over the course of a hand. You make the best five-card hand you can from any of the seven cards: both of yours, one of yours, or none of yours (then you play the board). The best hand at the end wins the pot (all the money bet in the hand). You can also win without a showdown: if everyone else folds, the pot is yours and you never have to show your cards.</p>\n\n<h4>How a hand goes, step by step</h4>\n<ol>\n<li><b>The button and the blinds.</b> A round marker called the dealer button (D) moves one seat clockwise every hand. The player to its left puts in the <b>small blind</b>, the next one the <b>big blind</b>. These are forced bets that make sure there is always something to win. Which size is used (for example $1 / $2) is shown at the top and chosen by the host in the lobby.</li>\n<li><b>Hole cards.</b> Everybody gets two cards, face down. Only you see yours.</li>\n<li><b>Betting round 1 (pre-flop).</b> Starting with the player after the big blind, everyone in turn can fold, call or raise.</li>\n<li><b>The flop.</b> Three cards are turned up in the middle. A new betting round starts, beginning with the first player still in the hand to the left of the button.</li>\n<li><b>The turn.</b> A fourth board card, then another round of betting.</li>\n<li><b>The river.</b> The fifth and last board card, and the last round of betting.</li>\n<li><b>The showdown.</b> If two or more players are still in, they show their cards. The best five-card hand wins the pot. The game shows who won and with which hand, and the button moves on for the next hand.</li>\n</ol>\n<p>With only two players, the dealer posts the small blind and acts first before the flop, and the other player has the big blind.</p>\n\n<h4>What you can do on your turn</h4>\n<table>\n<tr><th>Choice</th><th>What it means</th></tr>\n<tr><td><b>Fold</b></td><td>Throw your cards away and sit out the rest of this hand. You lose what you have already put in.</td></tr>\n<tr><td><b>Check</b></td><td>Pass without betting. Only possible when nobody has bet in this round (or you already match the highest bet, for instance the big blind pre-flop when nobody raised).</td></tr>\n<tr><td><b>Call</b></td><td>Put in exactly as much as it takes to match the highest bet.</td></tr>\n<tr><td><b>Bet / Raise</b></td><td>Put in more than the highest bet, so that everybody else has to answer it again. The first bet in a round is a <b>bet</b>, a bigger one after it is a <b>raise</b>. Use the slider or number box, or the quick buttons <i>Min</i>, <i>\u00bd pot</i> and <i>Pot</i>.</td></tr>\n<tr><td><b>All in</b></td><td>Put in all your money. If you cannot cover a bet you can still call with what you have: you then play for the part of the pot you have paid for.</td></tr>\n</table>\n<p><b>The smallest raise.</b> A raise has to be at least as big as the previous bet or raise in the same round (and at least the big blind when you open). If someone raises by less than that because they went all in, it does not reopen the betting: players who already acted can then only call or fold.</p>\n<p><b>The timer.</b> You have 30 seconds for each turn (a ring around your picture shows what is left). If it runs out, the game checks for you when it can, and folds otherwise. Miss three turns in a row and you are stood up after that hand. If your page goes quiet, your turns pass faster (8 seconds).</p>\n\n<h4>The hands, from best to worst</h4>\n<p>Suits never rank higher than other suits. Only the five cards of a hand count, so with seven cards available you always play your best five.</p>\n<div class=\"hand\"><span class=\"n\">1</span><span><b>Royal flush</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc\">K\u2660</span><span class=\"mc\">Q\u2660</span><span class=\"mc\">J\u2660</span><span class=\"mc\">10\u2660</span></span><small style=\"grid-column:2/-1\">Ace, king, queen, jack and ten of the same suit. The best hand there is, and very rare.</small></div><div class=\"hand\"><span class=\"n\">2</span><span><b>Straight flush</b></span><span class=\"mini\"><span class=\"mc r\">9\u2665</span><span class=\"mc r\">8\u2665</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">6\u2665</span><span class=\"mc r\">5\u2665</span></span><small style=\"grid-column:2/-1\">Five cards in a row, all of the same suit. A higher top card wins.</small></div><div class=\"hand\"><span class=\"n\">3</span><span><b>Four of a kind</b></span><span class=\"mini\"><span class=\"mc\">Q\u2660</span><span class=\"mc r\">Q\u2665</span><span class=\"mc r\">Q\u2666</span><span class=\"mc\">Q\u2663</span><span class=\"mc\">4\u2660</span></span><small style=\"grid-column:2/-1\">Four cards of the same rank. The fifth card (the kicker) only matters if two players share the same four.</small></div><div class=\"hand\"><span class=\"n\">4</span><span><b>Full house</b></span><span class=\"mini\"><span class=\"mc\">K\u2660</span><span class=\"mc r\">K\u2665</span><span class=\"mc r\">K\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc\">8\u2660</span></span><small style=\"grid-column:2/-1\">Three of one rank and two of another. Compare the three first, then the two.</small></div><div class=\"hand\"><span class=\"n\">5</span><span><b>Flush</b></span><span class=\"mini\"><span class=\"mc r\">A\u2666</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">9\u2666</span><span class=\"mc r\">6\u2666</span><span class=\"mc r\">3\u2666</span></span><small style=\"grid-column:2/-1\">Any five cards of the same suit, not in a row. The highest card decides, then the next highest, and so on.</small></div><div class=\"hand\"><span class=\"n\">6</span><span><b>Straight</b></span><span class=\"mini\"><span class=\"mc\">9\u2663</span><span class=\"mc r\">8\u2666</span><span class=\"mc\">7\u2660</span><span class=\"mc r\">6\u2665</span><span class=\"mc\">5\u2663</span></span><small style=\"grid-column:2/-1\">Five cards in a row, any suits. The ace counts high (10 J Q K A) or low (A 2 3 4 5, the lowest straight). It cannot wrap round (Q K A 2 3 is nothing).</small></div><div class=\"hand\"><span class=\"n\">7</span><span><b>Three of a kind</b></span><span class=\"mini\"><span class=\"mc\">7\u2660</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">7\u2666</span><span class=\"mc\">K\u2663</span><span class=\"mc\">2\u2660</span></span><small style=\"grid-column:2/-1\">Three cards of the same rank, with two unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">8</span><span><b>Two pair</b></span><span class=\"mini\"><span class=\"mc\">J\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">4\u2665</span><span class=\"mc\">4\u2663</span><span class=\"mc\">A\u2660</span></span><small style=\"grid-column:2/-1\">Two different pairs and one other card. The higher pair is compared first, then the lower pair, then the kicker.</small></div><div class=\"hand\"><span class=\"n\">9</span><span><b>One pair</b></span><span class=\"mini\"><span class=\"mc\">10\u2660</span><span class=\"mc r\">10\u2665</span><span class=\"mc r\">A\u2666</span><span class=\"mc\">7\u2663</span><span class=\"mc\">3\u2660</span></span><small style=\"grid-column:2/-1\">Two cards of the same rank and three unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">10</span><span><b>High card</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc r\">5\u2665</span><span class=\"mc r\">2\u2666</span></span><small style=\"grid-column:2/-1\">None of the above. The highest card plays, then the next, and so on.</small></div>\n<div class=\"tip\"><b>Ties.</b> When two players have the same type of hand, the higher cards win, in the order given above. If every one of the five cards is equal in rank, the pot is <b>split</b>. Example: both have a pair of tens, one with A-7-3 next to it and the other K-Q-J: the ace beats the king, so the first wins. If the best five cards are all on the board, everyone who is still in splits the pot. A pot that does not divide evenly gives the odd chip to the winner who sits first from the dealer's left.</div>\n\n<h4>All in and side pots</h4>\n<p>If you go all in for less than the others have bet, you can only win as much from each player as you put in yourself. The extra money forms a <b>side pot</b> that only the players who paid into it can win. At the showdown the game works out each pot on its own, so a short stack can win the main pot while someone else wins the side pot. If everyone still in is all in, the remaining board cards are simply turned up one after the other.</p>\n\n<h4>This table</h4>\n<ul>\n<li>Everybody starts with <b>$250</b>. Your money is kept between visits (it is tied to you and the device you play on), so you carry on where you stopped.</li>\n<li>Up to <b>11</b> players can sit down. More people can watch from the side: you can see them in the \"Watching\" list.</li>\n<li>The first player to sit down sees the <b>Start game</b> button (the host and helpers too). Nothing is dealt until it is pressed. After that, hands follow each other by themselves until fewer than two players are left.</li>\n<li>If you run out of money (or have less than the big blind), a button offers you a new $250. Your next hand starts when you take it.</li>\n<li>You can stand up at any time. If you are in a hand, you can fold and leave straight away, or stay until the hand is over and leave after it. If you come straight back you keep your chips from that hand.</li>\n<li>A hand counts as <b>won</b> on the leaderboard when you finish it ahead. The leaderboard also tracks your total money won and lost and your best hand ever.</li>\n<li>XP: 50 XP for winning a hand (25 each when a pot is shared), 1000 XP for winning with a royal flush.</li>\n</ul>\n\n<h4>A few tips</h4>\n<ul>\n<li>Strong starting hands are pairs, an ace with a high card (A-K, A-Q), and two high cards of the same suit. Most other hands are worth folding when there is a big raise.</li>\n<li>Position matters: acting late (close to the button) lets you see what others do first.</li>\n<li>Do not call everything \"to see what happens\". The cheapest way to lose is to keep paying for hands that are rarely the best.</li>\n<li>You win by being the last player standing as often as by showing the best hand: a good bet can take a pot that your cards could not.</li>\n</ul>\n";
+ $('phow').onclick=()=>{const b=$('phbody');if(!b.dataset.ready){b.innerHTML=HELP;b.dataset.ready='1'}$('phelp').hidden=false;b.scrollTop=0};
+ $('phx').onclick=()=>{$('phelp').hidden=true};
+ $('phelp').addEventListener('pointerdown',e=>{if(e.target===$('phelp'))$('phelp').hidden=true});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('phelp').hidden){e.stopPropagation();$('phelp').hidden=true}},true)}
 })();
 </script>
 <script>
@@ -11480,6 +11507,8 @@ const fmt={
   t:v=>{v=Math.max(0,Math.floor(v||0));const Y=Math.floor(v/31536000);v-=Y*31536000;const M=Math.floor(v/2592000);v-=M*2592000;const D=Math.floor(v/86400);v-=D*86400;
     const H=Math.floor(v/3600);v-=H*3600;const m=Math.floor(v/60);return [Y,M,D,H,m,v-m*60].map(x=>String(x).padStart(2,'0')).join(':')},
   $:v=>'$'+(v||0).toLocaleString(),
+  '+$':v=>'+$'+Math.abs(v||0).toLocaleString(),
+  '-$':v=>'-$'+Math.abs(v||0).toLocaleString(),
   h:v=>HANDS[v]||'–',
 };
 const BOARDS={
@@ -11487,7 +11516,7 @@ const BOARDS={
     {title:'Puzzles completed',sort:['done'],about:'Ranked by puzzles completed. Time is the time spent in a puzzle.',cols:[['done','Puzzles completed','n'],['secs',TIMEHEAD,'t']]},
     {title:'Pieces connected',sort:['pieces'],about:'Ranked by pieces you joined yourself, over every puzzle.',cols:[['pieces','Pieces connected','n'],['done','Puzzles completed','n']]}]},
   poker:{name:"Texas Hold 'Em",area:'poker',sort:['wins','earned'],about:'Ranked by hands won (a hand counts as won when you finish it ahead). Time is the time spent in hands you were dealt into.',
-    cols:[['wins','Hands won','n'],['earned','Money won','$'],['lost','Money lost','$'],['best','Highest hand','h'],['hands','Hands played','n'],['secs',TIMEHEAD,'t']]},
+    cols:[['wins','Hands won','n'],['earned','Money won','+$'],['lost','Money lost','-$'],['best','Highest hand','h'],['hands','Hands played','n'],['secs',TIMEHEAD,'t']]},
   last:{name:'Last Card',area:'last',sort:['wins','games'],about:'Ranked by games won (the lowest score wins).',
     cols:[['wins','Games won','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
   mystery:{name:'Meridian Mystery',area:'mystery',sort:['wins','games'],about:'Ranked by correct accusations. Rooms and steps keep adding up over every case you play.',
@@ -11526,7 +11555,7 @@ function lbDraw(){
       const nm=el('td'),who=m?m.n:'Former player';
       if(m)nm.append(dotted(m.col,m));nm.append(document.createTextNode(who+(id===window.account.id?' (you)':'')));{const bg=badge(m);if(bg)nm.append(bg)}
       tr.append(el('td',String(rank),'rank'),nm);
-      for(const [k,,f] of part.cols)tr.append(el('td',fmt[f](s[k])));
+      for(const [k,,f] of part.cols){const td=el('td',fmt[f](s[k]));if(f==='+$')td.className='gain';else if(f==='-$')td.className='loss';tr.append(td)}
       t.append(tr);
     });out.push(t);
   }
