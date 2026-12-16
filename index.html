@@ -3097,7 +3097,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='00fc3750ab'; // replaced when the page is built
+const BUILD='1612383915'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12017,7 +12017,10 @@ $('lrdlc').onchange=$('lrgold').onchange=()=>{window.roastGame.rules($('lrdlc').
 $('lpmfree').onchange=()=>window.mosaicGame.rules($('lpmfree').checked);
 $('lcstack').onchange=()=>{window.lastGame.rules({stack:$('lcstack').checked});$('lcstack').blur()};
 $('wallchange').onclick=()=>{$('playwall').click();window.changeSize()};
+let homeSince=0;
 function tick(){
+  // the page stays hidden until the lobby is built; if that takes over 7 seconds after logging in, show it anyway
+  if(!$('home').hidden){if(!homeSince)homeSince=Date.now();else if(Date.now()-homeSince>7000)document.documentElement.classList.add('lobbyready')}
   if(!started){
     if(!window.boards||!room||!window.account.id)return;
     started=Date.now();
@@ -12033,7 +12036,6 @@ function tick(){
 }
 addEventListener('jig:people',()=>{if(started)tick()});
 setInterval(tick,400);
-setTimeout(()=>document.documentElement.classList.add('lobbyready'),7000); // never stay blank if something is slow
 addEventListener('jig:tick',tick); // keeps notices coming while this tab is in the background
 addEventListener('jig:chat',()=>{if(started)readChat()});
 for(const id of ['nick','ncolor'])$(id).addEventListener('input',()=>{if(started){saveWho();publish()}});
