@@ -1184,7 +1184,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
 .lncard .gl{position:absolute;left:5px;top:3px;font-size:calc(var(--cw)*.24);opacity:.85}
 .lncard .gl2{left:auto;right:5px;top:auto;bottom:3px}
 .lncard.back{background:linear-gradient(160deg,#4a3f78,#241d44);color:#cbbfe6;--fg:#cbbfe6;text-shadow:none}
-.lncard.back.kc{background:linear-gradient(160deg,var(--c1),var(--c2))}
+.lncard.back.kc{color:var(--fg);background:linear-gradient(160deg,var(--c1),var(--c2))}
 button.lncard{cursor:pointer}
 button.lncard:disabled{cursor:default;opacity:1}
 .lncard.sel{transform:translateY(-8px);box-shadow:0 0 0 3px #ffd25a,0 10px 18px #000a}
@@ -1212,8 +1212,19 @@ button.lncard:disabled{cursor:default;opacity:1}
 #lnover{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;background:#120d2ae8;border:2px solid #ffd25a;border-radius:18px;padding:16px 22px;text-align:center;width:min(92%,420px);display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px #000c}
 #lnover[hidden],#lnhelp[hidden]{display:none}
 #lnhelp{position:fixed;inset:0;z-index:14;background:#05030acc;display:flex;align-items:center;justify-content:center;padding:12px}
-#lnhelp .sheet{background:#1a1530;border:2px solid #ffd25a;border-radius:16px;padding:14px 18px;width:min(640px,100%);max-height:92vh;overflow:auto;line-height:1.5;font-size:15px}
-#lnhelp h3{margin:0 0 8px}#lnhelp p{margin:0 0 10px}
+#lnhelp .sheet{background:#1a1530;border:2px solid #ffd25a;border-radius:16px;padding:14px 18px;width:min(680px,100%);max-height:92vh;overflow:auto;line-height:1.55;font-size:15px;display:flex;flex-direction:column;gap:8px}
+#lnhelp h3{margin:0;color:#ffe28a}#lnhelp p{margin:0 0 10px}
+.lnhbtns{display:flex;gap:10px;align-items:center;justify-content:space-between;position:sticky;bottom:-14px;background:#1a1530;padding:8px 0 2px;margin-top:4px}.lnhbtns span{color:#cbbfe6;font-size:13px}
+.lnex{background:#0007;border:1px solid #3b2f63;border-radius:12px;padding:10px 12px 8px;margin:0 0 12px}
+.lnex .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;padding-bottom:10px}
+.lnex .lncard{--cw:46px}
+.lnex .cap{font-size:13px;color:#cbbfe6;margin-top:2px}
+.lnex .who{font-weight:800;font-size:13px;color:#ffe28a;width:100%}
+.lnex .grp{display:flex;flex-direction:column;gap:2px}
+.lnex .arrow{font-size:24px;align-self:center;color:#ffd25a;padding:0 2px}
+.lnex .good,.lnex .bad{font-weight:800}.lnex .good{color:#9be8b7}.lnex .bad{color:#ff9e93}
+.lnbox{border-left:4px solid #ffd25a;background:#ffd25a14;padding:6px 10px;margin:0 0 10px;border-radius:0 8px 8px 0}
+.lnsmall{font-size:13px;color:#cbbfe6}
 @keyframes lnpop{40%{transform:scale(1.25)}}
 @media(prefers-reduced-motion:reduce){#lantern_game *{animation:none!important;transition:none!important}}
 </style>
@@ -1229,18 +1240,8 @@ button.lncard:disabled{cursor:default;opacity:1}
     <div id="lnlower"><div id="lndiscard"></div><ul id="lnlog"></ul></div>
     <div id="lnover" hidden></div>
   </div>
-  <div id="lnhelp" hidden><div class="sheet"><h3>Lantern Night</h3>
-    <p><b>Goal:</b> work together to light five strings of lanterns, one per colour, in order from <b>1 to 5</b>. The best score is 25.</p>
-    <p><b>The catch:</b> you can see everybody's lanterns <b>except your own</b>. Hold them facing away from you and rely on your friends' clues.</p>
-    <p><b>On your turn do exactly one thing:</b></p>
-    <p>• <b>Give a clue</b> (uses a spark): choose another player and name a <b>colour</b> or a <b>number</b>. Every lantern of theirs that matches is marked. You may not name something they have none of.</p>
-    <p>• <b>Discard</b> a lantern (gives a spark back): not possible when all 8 sparks are there.</p>
-    <p>• <b>Play</b> a lantern: it must be the next number of its colour (a 1 starts a string). If it is not, a storm rolls in and the lantern is lost. Three storms end the game with 0 points.</p>
-    <p>After playing or discarding you draw a new lantern. Lighting a <b>5</b> gives a spark back.</p>
-    <p><b>No hints about cards</b> outside the clue: no pointing, faces or comments. The discard pile and the strings are open to everybody.</p>
-    <p><b>The end:</b> all five strings done is a perfect night. Or when the last lantern is drawn, everybody (the one who drew it too) gets one more turn. Your score is the sum of the highest lantern in each colour.</p>
-    <p>Each colour also has its own symbol, so colours are never the only difference.</p>
-    <button id="lnhx" type="button">Close</button></div></div>
+  <div id="lnhelp" hidden><div class="sheet" role="dialog" aria-labelledby="lnhelptitle"><h3 id="lnhelptitle"></h3><div id="lnhelpbody"></div>
+    <div class="lnhbtns"><button id="lnhprev" type="button">← Back</button><span id="lnhpage"></span><button id="lnhnext" type="button" class="primary">Next →</button><button id="lnhx" type="button">Close</button></div></div></div>
 </section>
 <style>
 #bell_game{padding:8px 10px 70px;box-sizing:border-box}
@@ -3346,7 +3347,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a31cd17025'; // replaced when the page is built
+const BUILD='8aa20bd83d'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -7429,7 +7430,7 @@ function know(card){
 }
 // a lantern of my own: only what the clues have told me
 function backCard(card,i){
-  const d=el('button','lncard back');d.type='button';
+  const d=el(i===undefined?'div':'button','lncard back');if(i!==undefined)d.type='button';
   if(card.hc>=0){d.classList.add('kc');tint(d,card.hc)}
   const label=card.hn>=0?String(card.hn):'?';
   const main=el('span','',label);
@@ -7438,6 +7439,7 @@ function backCard(card,i){
   for(let c=0;c<5;c++)if(card.hc<0&&card.nc&1<<c)no.append(el('s','',GLYPH[c]));
   for(let n=1;n<=5;n++)if(card.hn<0&&card.nn&1<<n)no.append(el('s','',String(n)));
   if(no.childNodes.length)d.append(no);
+  if(i===undefined)return d;
   d.classList.toggle('sel',sel===i);
   d.onclick=()=>{if(!myTurn())return;sel=sel===i?-1:i;draw()};
   return d;
@@ -7586,6 +7588,108 @@ async function watch(stopper){
     }catch(e){if(stopper.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
   }
 }
+
+/* ---- the tutorial: written with real cards, so what you read is what you will see ---- */
+const K=(c,n)=>{const d=face(c,n);return d};                                   // a lantern face up
+const Q=(k={})=>backCard({hc:-1,hn:-1,nc:0,nn:0,...k});                       // a lantern you cannot see, with what you know
+const LIT=(box,...nodes)=>{const g=el('div','grp');g.append(...nodes);box.append(g);return g};
+const col=c=>`${NAMES[c]} ${GLYPH[c]}`;
+function ex(rows,caption){
+  const b=el('div','lnex');
+  for(const r of rows){
+    if(typeof r==='string'){b.append(el('div','who',r));continue}
+    const row=el('div','row');
+    for(const x of r){
+      if(x&&x.nodeType)row.append(x);
+      else if(Array.isArray(x)){const g=el('div','grp');g.append(...x.filter(Boolean));row.append(g)}
+      else if(typeof x==='string')row.append(el('span','arrow',x));
+    }
+    b.append(row);
+  }
+  if(caption)b.append(el('div','cap',caption));
+  return b;
+}
+const lab=(t,cls)=>{const s=el('div','lnsmall',t);if(cls)s.className=cls;s.style.textAlign='center';s.style.maxWidth='52px';s.style.fontSize='11px';return s};
+const tip=(...t)=>{const d=el('div','lnbox');d.append(...t);return d};
+const TP=(...t)=>{const p=el('p');p.append(...t);return p},TB=t=>el('b','',t);
+const stack=(n)=>{const w=el('div');w.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  n.forEach((h,c)=>{const g=el('div','grp');g.style.alignItems='center';if(h>0)g.append(face(c,h));else{const e=el('div','lncard');tint(e,c);e.style.opacity='.25';e.append(el('span','',GLYPH[c]));g.append(e)}g.append(lab(NAMES[c]));w.append(g)});return w};
+const HP=[
+ ['1. What are we doing?',()=>[
+   TP('Lantern Night is a ',TB('team game'),'. You do not play against each other: either the whole table wins together, or everybody loses together.'),
+   TP('Your job: light ',TB('five strings of lanterns'),', one for each colour. Each string must be lit ',TB('in order: 1, then 2, then 3, then 4, then 5'),'. If all five strings are finished you score the perfect 25.'),
+   ex(['The table so far (example)',[stack([3,1,0,0,0])]],'Ember is lit up to 3, Gold up to 1, and the other three colours have not started. So the next useful lanterns are: Ember 4, Gold 2, and a 1 of Jade, Sky or Pearl.'),
+   TP('Here is the twist: ',TB('you cannot see your own lanterns'),'. You hold them facing away from you. Your friends can see them and must help you with clues. You do the same for them.'),
+   tip('Every colour also has its own symbol (▲ ● ◆ ■ ★) so you can tell colours apart without relying on colour.')]],
+ ['2. What is on your screen',()=>[
+   TP('Here is how the table looks for you (Sam). You can see ',TB('your friend Bo\'s lanterns'),' completely. Your own lanterns show only a ',TB('?'),'.'),
+   ex(['Bo\'s lanterns (you can see everything)',[K(1,1),K(0,3),K(1,4),K(2,2),K(3,1)],'Your lanterns (you see only what clues told you)',[Q(),Q(),Q(),Q(),Q()]],'You look at Bo\'s cards and think: "what does Bo need to know?" Bo looks at yours and thinks the same.'),
+   TP('At the top you see three things:'),
+   TP('• ',TB('Sparks'),': the clue tokens. There are 8. Giving a clue uses one. They come back when someone discards a lantern (or lights a 5).'),
+   TP('• ',TB('Storms'),': mistakes. There are 3. Playing a wrong lantern brings a storm. At 3 storms the game is over and you score 0.'),
+   TP('• ',TB('Lanterns left'),': the draw pile. When it runs out, the game is nearly over.')]],
+ ['3. On your turn: choose ONE thing',()=>[
+   TP('When it is your turn you do exactly one of these three things. The banner says "Your turn".'),
+   TP(TB('A. Give a clue'),' (costs 1 spark). Pick a friend and give them a ',TB('colour'),' or a ',TB('number'),'. Every lantern of theirs with that colour (or number) gets marked. You may not give a clue that matches nothing.'),
+   TP(TB('B. Discard a lantern'),' (gives 1 spark back). You throw away one of your own lanterns without knowing what it is, then draw a new one. Not possible when all 8 sparks are there.'),
+   TP(TB('C. Play a lantern'),' (risky!). You choose one of your lanterns and try to add it to a string. If it is the right next number, it lights up. If not, a storm comes in.'),
+   tip('Click one of your own lanterns first, then press "Play lantern" or "Discard". To give a clue, use the small colour and number buttons under a friend\'s lanterns.')]],
+ ['4. Giving a clue: an example',()=>[
+   TP('Bo\'s lanterns are: Gold 1, Ember 3, Gold 4, Jade 2, Sky 1 (you can see them, Bo cannot). It is your turn and you want Bo to know about the Gold lanterns.'),
+   TP('You click the ',TB('● Gold'),' button under Bo\'s hand. All Gold lanterns get marked, ',TB('both of them'),'. (You must point at every Gold one, you cannot choose.)'),
+   ex(['What you see: Bo\'s hand, with the Gold ones lit up',[K(1,1),K(0,3),K(1,4),K(2,2),K(3,1)],'What Bo sees afterwards: his own hand with the clue',[Q({hc:1}),Q({nc:2}),Q({hc:1}),Q({nc:2}),Q({nc:2})]],'Bo now knows: "my 1st and 3rd lantern are Gold" and (the small marks) "the other three are NOT Gold". Bo does not know the numbers yet.'),
+   TP('Now a second clue: someone tells Bo the number ',TB('1'),'. That marks Gold 1 and Sky 1.'),
+   ex(['Bo\'s hand after both clues',[Q({hc:1,hn:1}),Q({nc:2,nn:2}),Q({hc:1,nn:2}),Q({nc:2,nn:2}),Q({hn:1,nc:2})]],'The first lantern now shows ● and 1: Bo knows it is a Gold 1. If nothing is lit yet, Bo can safely play it!'),
+   tip(TB('Tip: '),'hover over a clue button before you click: the lanterns it would point at light up with a white outline.')]],
+ ['5. Playing a lantern',()=>[
+   TP('Lighting a lantern means adding it to the string of its colour. The rule is simple: ',TB('it must be the next number'),'. A 1 starts a string. After a Gold 1 comes a Gold 2. After a Gold 2 comes a Gold 3. And so on up to 5.'),
+   ex(['Good play: the table has Gold up to 1',[stack([0,1,0,0,0])],'Bo plays',[K(1,2)],'✔ It is the next number, so Gold is now lit up to 2.'],'The new lantern is added and nothing bad happens. Bo draws a replacement.'),
+   ex(['Mistake: the table still has Gold at 1, Bo plays a Gold 3',[stack([0,1,0,0,0])],'Bo plays',[K(1,3)],'✖ Gold 2 is missing!'],'A storm rolls in and the lantern is lost. 3 storms end the game, so be careful.'),
+   TP('Playing a ',TB('5'),' also gives you a spark back as a reward. And that colour is finished!'),
+   tip('Only play a lantern when you are fairly sure from the clues. If you are not sure, ask for another clue instead.')]],
+ ['6. Discarding and sparks',()=>[
+   TP('Sparks are your team\'s "talking budget". You have 8. Every clue costs one. When you are out of sparks, nobody can give clues, so you must discard or play.'),
+   TP(TB('Discarding'),' gives a spark back. You throw away a lantern ',TB('you do not know'),' (or know to be useless) and draw a new one. You can see the discard pile ("Put away") below the table.'),
+   ex(['How many of each are in the game?',[K(1,1),K(1,1),K(1,1),K(1,2),K(1,2),K(1,3),K(1,3),K(1,4),K(1,4),K(1,5)]],'Per colour: three 1s, two 2s, two 3s, two 4s and only ONE 5.'),
+   tip(TB('Careful with 5s! '),'There is only one 5 per colour. If a 5 is thrown away, that string can never be finished. Never discard a lantern that you know is a 5. Also, if both copies of a 3 are gone, that colour is stuck at 2.')]],
+ ['7. Reading your own hand',()=>[
+   TP('Your own lanterns show what the clues told you. Here is how to read them:'),
+   ex(['Your hand',[Q({hc:2}),Q({hn:1}),Q({hc:0,hn:3}),Q({nc:1<<1|1<<3}),Q({nn:1<<4|1<<5})]],''),
+   TP('1st lantern: colour symbol ◆ (Jade) and a "?": you know it is ',TB('Jade'),' but not the number.'),
+   TP('2nd lantern: a ',TB('1'),' but no colour: you know it is a 1 of some colour.'),
+   TP('3rd lantern: ▲ and 3: you know it exactly, an ',TB('Ember 3'),'.'),
+   TP('4th lantern: small crossed-out marks ● ■: it is ',TB('not'),' Gold and not Sky. (A clue about a colour that did not point at it.)'),
+   TP('5th lantern: crossed out 4 and 5: it is ',TB('not a 4 or 5'),'. It is likely a lower number.'),
+   tip(TB('Think like a detective: '),'"Sam gave me a clue about 1 and pointed at my first two lanterns. Nothing is lit yet, so a 1 can be played anywhere. I can play them!"')]],
+ ['8. The first turns: an example game',()=>[
+   TP('Three players: Sam, Bo and Ana. Nothing is lit, 8 sparks.'),
+   TP(TB('Sam: '),'sees that Bo holds two 1s. Gives the clue ',TB('"1"'),' to Bo (1 spark used: 7 left). The two 1s get marked.'),
+   TP(TB('Bo: '),'sees two lanterns marked with a 1. Nothing is lit, so every 1 is playable. Bo plays the first one: it lights up (Gold 1). 🎉'),
+   TP(TB('Ana: '),'has no idea what she holds, and there are 7 sparks. She gives Sam a clue: the Gold lantern in his hand is a ',TB('2'),'. The next Gold number: Sam can play it next turn.'),
+   TP(TB('Sam: '),'plays his Gold 2. Score: 2 points. And the game continues like this.'),
+   ex(['The table after these turns',[stack([0,2,0,0,0])]],'Nobody said what to do: every clue was something both players could understand.'),
+   tip(TB('Golden rule: '),'while the game is on you may only talk through clues. No hints like "you should play that one", no pointing, no faces. Talk about your strategy ',TB('before'),' the game, not during.')]],
+ ['9. The end, and some tips',()=>[
+   TP(TB('The game ends when:')),
+   TP('• ',TB('All five strings are finished'),': a perfect night, 25 points.'),
+   TP('• ',TB('3 storms'),': the lanterns go out, 0 points.'),
+   TP('• ',TB('The last lantern is drawn'),': every player (also the one who drew it) gets ',TB('one more turn'),'. Then the game ends. Your score is the highest lantern in each colour, added up.'),
+   TP(TB('Beginner tips')),
+   TP('1. Give clues about lanterns that can be ',TB('played right now'),' first. A clue about a 1 when nothing is lit is almost always good.'),
+   TP('2. Use a clue to warn about a lantern that must be ',TB('kept'),' (like a 5), so nobody throws it away.'),
+   TP('3. If you are not sure what a lantern is, it is often better to ',TB('discard'),' than to risk a storm, as long as it is not marked as something important.'),
+   TP('4. Watch the "Put away" pile and the lit strings: they tell you what is still useful.'),
+   TP('5. Decide with your team before starting: "a clue pointing at one new lantern means: play it". Simple agreements make the game much easier.'),
+   tip('Good luck! Your first game is for learning. Scoring 5 to 10 is already normal. The "How to play" window can be kept open next to the game with the ⧉ button.')]]
+];
+let hpage=0;
+function help(i){
+  hpage=Math.max(0,Math.min(HP.length-1,i));$('lnhelp').hidden=false;
+  set($('lnhelptitle'),HP[hpage][0]);$('lnhelpbody').replaceChildren(...HP[hpage][1]());
+  set($('lnhpage'),`${hpage+1} / ${HP.length}`);$('lnhprev').disabled=!hpage;$('lnhnext').disabled=hpage===HP.length-1;
+  const sheet=$('lnhelp').querySelector('.dk-panel')||$('lnhelp').firstElementChild;sheet.scrollTop=0;
+}
+$('lnhow').onclick=()=>help(hpage);$('lnhx').onclick=()=>$('lnhelp').hidden=true;$('lnhprev').onclick=()=>help(hpage-1);$('lnhnext').onclick=()=>help(hpage+1);
 addEventListener('keydown',e=>{if(open_&&e.key==='Escape'){$('lnhelp').hidden=true;if(sel>=0){sel=-1;draw()}}});
 
 window.lanternGame={
@@ -7610,7 +7714,6 @@ function close(){
   room.presence({t:null}).catch(()=>{});
   $('lantern_game').hidden=true;$('home').hidden=false;
 }
-$('lnhow').onclick=()=>$('lnhelp').hidden=false;$('lnhx').onclick=()=>$('lnhelp').hidden=true;
 $('lnback').onclick=async()=>{
   if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('lnback'),'Leave the game? Click again');setTimeout(()=>set($('lnback'),'← Menu'),4000);return}
   await send({do:'leave'});close();
@@ -7980,6 +8083,111 @@ document.addEventListener('change',async e=>{
   try{await db.doc(KEY).set({xmas:box.checked});if(m)m.textContent=box.checked?'Christmas theme is on for everybody.':'Christmas theme is off.';apply(box.checked)}
   catch(err){box.checked=!box.checked;if(m)m.textContent='That did not work: '+(err.message||'try again');}
 });
+})();
+</script>
+<script>
+/* ---------- How to play windows: keep one open beside the game, move it, resize it, or dock it to a side ---------- */
+(()=>{
+const HELPS=['pmhelp','lnhelp','blhelp','myhelp','phelp','wrhelp','wwhelp'];
+const KEY='ink:helpwin';
+let st={mode:'popup',w:{}};  // mode: popup, float, left, right; w[id]={x,y,w,h}
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+st.w=st.w||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const css=document.createElement('style');
+css.textContent=`
+.dk-bar{display:flex;gap:4px;align-items:center;justify-content:flex-end;flex:none;position:sticky;top:0;z-index:3;margin:-4px -6px 4px;padding:2px 4px;background:inherit;border-radius:8px;touch-action:none;user-select:none}
+.dk-bar .dk-grip{flex:1;font-size:11px;color:#9fb0a8;cursor:grab;padding:3px 4px;opacity:.9}
+.dk-bar button{font:inherit;font-size:13px;line-height:1;min-width:28px;height:26px;padding:0 6px;border-radius:7px;border:1px solid #ffffff33;background:#00000055;color:#eef2ea;cursor:pointer}
+.dk-bar button.on{background:#f2b84b;color:#1a1a1a;border-color:#f2b84b}
+.dk-bar button:hover{border-color:#fff9}
+.dk-float{background:none!important;pointer-events:none!important;inset:auto!important;padding:0!important;display:block!important;width:0;height:0}
+.dk-float[hidden]{display:none!important}
+.dk-float>.dk-panel{pointer-events:auto;position:fixed!important;z-index:60;overflow:auto!important;resize:both;min-width:240px;min-height:160px;max-width:96vw!important;max-height:96vh!important;margin:0!important;box-shadow:0 12px 40px #000c,0 0 0 1px #ffffff22!important}
+.dk-float.dk-left>.dk-panel,.dk-float.dk-right>.dk-panel{resize:horizontal;border-radius:0!important}
+.dk-float.dk-left>.dk-panel{left:0!important;top:0!important;height:100vh!important;max-height:100vh!important}
+.dk-float.dk-right>.dk-panel{right:0!important;left:auto!important;top:0!important;height:100vh!important;max-height:100vh!important}
+body.dk-pad-l section[id$="_game"]{margin-left:var(--dkw)}
+body.dk-pad-r section[id$="_game"]{margin-right:var(--dkw)}
+`;
+document.head.append(css);
+
+function relayout(){
+  // leave room for a docked window so it does not cover the game
+  let l=0,r=0;
+  for(const id of HELPS){
+    const o=document.getElementById(id);
+    if(!o||o.hidden||!o.classList.contains('dk-float'))continue;
+    const p=o.querySelector('.dk-panel');if(!p)continue;
+    if(o.classList.contains('dk-left'))l=Math.max(l,p.offsetWidth);
+    if(o.classList.contains('dk-right'))r=Math.max(r,p.offsetWidth);
+  }
+  document.body.classList.toggle('dk-pad-l',l>0);document.body.classList.toggle('dk-pad-r',r>0);
+  document.body.style.setProperty('--dkw',(l||r)+'px');
+}
+function place(o,p){
+  const id=o.id,w=st.w[id]||{};
+  o.classList.remove('dk-left','dk-right','dk-float');
+  for(const k of ['left','top','width','height','right'])p.style[k]='';
+  if(st.mode==='popup'){relayout();return}
+  o.classList.add('dk-float');
+  const vw=innerWidth,vh=innerHeight;
+  const width=Math.min(w.w||Math.min(420,vw-24),vw-8),height=Math.min(w.h||Math.round(vh*.7),vh-8);
+  p.style.width=width+'px';
+  if(st.mode==='left'||st.mode==='right'){o.classList.add('dk-'+st.mode)}
+  else{
+    p.style.height=height+'px';
+    p.style.left=Math.max(0,Math.min(w.x??vw-width-16,vw-width))+'px';p.style.top=Math.max(0,Math.min(w.y??70,vh-60))+'px';
+  }
+  requestAnimationFrame(relayout);
+}
+function wire(id){
+  const o=document.getElementById(id);if(!o)return;
+  const p=o.firstElementChild;if(!p||p.querySelector(':scope>.dk-bar'))return;
+  p.classList.add('dk-panel');
+  const bar=document.createElement('div');bar.className='dk-bar';
+  const grip=document.createElement('span');grip.className='dk-grip';grip.textContent='⠿ drag to move';
+  const mk=(txt,title,mode)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;b.title=title;b.dataset.mode=mode;b.onclick=()=>{st.mode=mode;save();syncAll()};return b};
+  bar.append(grip,mk('⧉','Keep open beside the game (movable, resizable)','float'),mk('◧','Dock on the left','left'),mk('◨','Dock on the right','right'),mk('⤢','Back to a pop-up','popup'));
+  p.prepend(bar);
+  const buttons=()=>bar.querySelectorAll('button');
+  o._dkSync=()=>{
+    grip.style.display=st.mode==='float'?'':'none';
+    buttons().forEach(b=>b.classList.toggle('on',b.dataset.mode===st.mode));
+    place(o,p);
+  };
+  // moving: drag the bar; docking turns into a free window again
+  let drag=null;
+  bar.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')||st.mode==='popup')return;
+    const r=p.getBoundingClientRect();
+    if(st.mode!=='float'){st.mode='float';st.w[id]={...(st.w[id]||{}),x:r.left,y:r.top,w:r.width,h:Math.min(r.height,innerHeight*.8)};o._dkSync()}
+    const r2=p.getBoundingClientRect();
+    drag={dx:e.clientX-r2.left,dy:e.clientY-r2.top};bar.setPointerCapture(e.pointerId);grip.style.cursor='grabbing';e.preventDefault();
+  });
+  bar.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    p.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-drag.dx))+'px';p.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-drag.dy))+'px';
+  });
+  const end=()=>{if(!drag)return;drag=null;grip.style.cursor='';const r=p.getBoundingClientRect();st.w[id]={...(st.w[id]||{}),x:r.left,y:r.top};save()};
+  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',end);
+  // remember the size the person gave it
+  if(window.ResizeObserver){
+    let t=0;new ResizeObserver(()=>{
+      if(o.hidden||!o.classList.contains('dk-float'))return;
+      clearTimeout(t);t=setTimeout(()=>{
+        const r=p.getBoundingClientRect();if(!r.width)return;
+        st.w[id]={...(st.w[id]||{}),w:r.width};if(st.mode==='float')st.w[id].h=r.height;save();relayout();
+      },200);
+    }).observe(p);
+  }
+  new MutationObserver(()=>{o._dkSync();relayout()}).observe(o,{attributes:true,attributeFilter:['hidden']});
+  o._dkSync();
+}
+function syncAll(){for(const id of HELPS){const o=document.getElementById(id);if(o&&o._dkSync)o._dkSync()}relayout()}
+const start=()=>{HELPS.forEach(wire);syncAll()};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+addEventListener('resize',()=>{if(st.mode!=='popup')syncAll()});
 })();
 </script>
 <script>
