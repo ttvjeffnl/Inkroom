@@ -1565,10 +1565,14 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #adminnav button{text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;font-size:14px;color:var(--ink);cursor:pointer}
 #adminnav button[aria-selected=true]{background:var(--bg);color:var(--accent);font-weight:600}
 #adminnav button[hidden]{display:none}
-#adminpanes{flex:1;min-width:0;min-height:0;overflow:auto;padding:16px 20px}
+#adminpanes{position:relative;flex:1;min-width:0;min-height:0;overflow:auto;padding:16px 20px}
 #adminpanes section{display:none;font-size:14px}
 #adminpanes section.on{display:block}
-#adminpanes section[data-pane=people].on{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px;height:100%;overflow:hidden}
+#adminpanes section[data-pane=people].on{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:18px;position:absolute;inset:16px 20px;overflow:hidden}
+.wipebox{background:var(--bg);border:1px solid #3b4d48;border-radius:10px;padding:10px 12px;margin:8px 0}
+.wipebox label{display:inline-flex;margin-right:12px}
+button.danger{background:#7a2a24;color:#fff;border:1px solid #c0554b}
+button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
 #adminpanes h3{margin:0 0 6px;font-size:16px}
 #adminpanes h3:not(:first-child){margin-top:18px}
 #adminpanes p{color:var(--dim);font-size:13px;margin:6px 0}
@@ -1576,7 +1580,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #adminpanes select,#adminpanes input[type=password],#adminpanes input[type=search]{font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:6px 8px}
 #adminpanes input[type=password]{width:100%;box-sizing:border-box}
 #adminpanes button{font-size:13px;padding:5px 12px}
-#plist{display:flex;flex-direction:column;min-height:0;gap:8px}
+#adminlist{display:flex;flex-direction:column;min-height:0;gap:8px}
 #psearch{width:100%;box-sizing:border-box}
 #pitems{overflow:auto;min-height:0;flex:1}
 #pitems h4{margin:10px 0 4px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
@@ -1721,7 +1725,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
       </nav>
       <div id="adminpanes">
         <section data-pane="people">
-          <div id="plist"><input id="psearch" type="search" placeholder="Find a person" maxlength="40"><div id="pitems"></div></div>
+          <div id="adminlist"><input id="psearch" type="search" placeholder="Find a person" maxlength="40"><div id="pitems"></div></div>
           <div id="pdetail"></div>
         </section>
         <section data-pane="roles">
@@ -1750,6 +1754,16 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
           <h3>Disk space</h3>
           <button type="button" id="cleandisk">Free up disk space</button> <button type="button" id="emptybin" hidden>Delete them now</button>
           <p id="cleanmsg" role="status">Unused pictures are set aside automatically and deleted after 14 days.</p>
+          <h3>Wipe statistics</h3>
+          <p>This cannot be undone. Levels and XP are not touched.</p>
+          <div class="wipebox"><strong>Leaderboards</strong>
+            <label>Game <select id="wipegame"></select></label>
+            <label>Player <select id="wipelb"></select></label>
+            <button type="button" id="wipelbgo" class="danger">Wipe leaderboard…</button></div>
+          <div class="wipebox"><strong>Casino bank</strong> (loans owed, borrowed and paid back; chips stay)
+            <label>Player <select id="wipebank"></select></label>
+            <button type="button" id="wipebankgo" class="danger">Wipe bank records…</button></div>
+          <p id="wipemsg" role="status"></p>
         </section>
       </div>
     </div>
@@ -3083,7 +3097,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a5c0d7fd40'; // replaced when the page is built
+const BUILD='00fc3750ab'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -3545,6 +3559,7 @@ async function comeIn(colour){
       },
       cleanup:async keep=>(await api('POST','/cleanup',JSON.stringify({keep}))).json(),
       purge:()=>api('POST','/purge'),
+      wipe:async(what,game,id)=>(await api('POST','/wipe',JSON.stringify({what,game:game||'',id:id||''}))).json(),
       // pictures used by the puzzle's picture list; null if the list cannot be fully read
       docPictures:()=>unreadable?null:[...docs].filter(([k])=>k.startsWith('pictures/')).map(([,v])=>v.asset).filter(Boolean)
     };
@@ -11762,6 +11777,31 @@ async function cleanDisk(){
   const r=await window.net.cleanup([...new Set([...boards,...docs])]);
   say(r.waiting?`${r.waiting} unused picture file${r.waiting>1?'s':''} (${size(r.waitingBytes)}) set aside. They are deleted after 14 days.`:'No unused pictures to remove.');
   $('emptybin').hidden=!r.waiting;
+}
+/* wiping statistics (host only): the second press does it */
+{
+  const fill=()=>{
+    const folk=[...window.folk.values()].filter(m=>m.status!=='waiting').sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+    for(const [id,all] of [['wipelb','Everybody'],['wipebank','Everybody']]){
+      const s=$(id),keep=s.value;
+      const key=JSON.stringify(folk.map(m=>[m.id,m.n]));if(s.dataset.key===key)continue;s.dataset.key=key;
+      s.replaceChildren(new Option(all,''),...folk.map(m=>new Option(m.n,m.id)));s.value=keep;
+    }
+    if(!$('wipegame').options.length)$('wipegame').replaceChildren(new Option('All games',''),...Object.entries(BOARDS).map(([k,b])=>new Option(b.name,k)));
+  };
+  const arm=(btn,text,run)=>{
+    let t=0;const label=btn.textContent;
+    btn.onclick=async()=>{
+      if(!btn.classList.contains('sure')){btn.classList.add('sure');btn.textContent=text();t=setTimeout(()=>{btn.classList.remove('sure');btn.textContent=label},6000);return}
+      clearTimeout(t);btn.classList.remove('sure');btn.textContent=label;
+      try{const r=await run();$('wipemsg').textContent=r.cleared?`Done: ${r.cleared} ${r.cleared===1?'record':'records'} cleared.`:'Nothing to clear.'}catch(e){$('wipemsg').textContent='That did not work. Try again.'}
+    };
+  };
+  const nm=s=>s.selectedOptions[0].textContent;
+  arm($('wipelbgo'),()=>`Press again: wipe ${nm($('wipegame'))}, ${nm($('wipelb'))}`,()=>window.net.wipe('leaderboard',$('wipegame').value,$('wipelb').value));
+  arm($('wipebankgo'),()=>`Press again: wipe bank records, ${nm($('wipebank'))}`,()=>window.net.wipe('bank','',$('wipebank').value));
+  window.addEventListener('focusin',fill);$('adminnav').addEventListener('click',fill);fill();
+  const hint=()=>{$('wipelbgo').title=`${nm($('wipegame'))} · ${nm($('wipelb'))}`};$('wipegame').onchange=$('wipelb').onchange=hint;
 }
 $('cleandisk').onclick=()=>{$('cleanmsg').textContent='Looking…';cleanDisk().catch(()=>$('cleanmsg').textContent='That did not work. Try again.')};
 $('emptybin').onclick=async()=>{
