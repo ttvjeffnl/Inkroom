@@ -73,7 +73,7 @@ h1{margin:0 0 4px;font-size:30px}
 </main>
 <main id="home" hidden>
   <h1>Inkroom</h1>
-  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
+  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playlantern" type="button">Lantern Night</button><button class="primary" id="playbell" type="button">The Bell Thief</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
@@ -1153,6 +1153,202 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
     <div class="wwbtns"><button id="wwhprev" type="button">Back</button><span id="wwhpage"></span><button id="wwhnext" type="button" class="primary">Next</button><button id="wwhx" type="button">Close</button></div></div></div>
 </section>
 <style>
+#lantern_game{padding:8px 10px 70px;box-sizing:border-box}
+#lnbar{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px;max-width:1500px;margin:0 auto}
+#lnbar .gap{flex:1}#lnbar .info{color:#c9b79a}
+#lntable{max-width:1500px;margin:8px auto 0;border-radius:24px;padding:14px 16px 18px;position:relative;display:flex;flex-direction:column;gap:14px;
+  background:radial-gradient(ellipse at 50% 0%,#3a2a5a,#1a1530 60%,#0c0a1a);border:8px solid #2a2146;box-shadow:inset 0 0 70px #000a,0 14px 40px #000b}
+#lntable::before{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;background:radial-gradient(circle at 20% 15%,#ffffff18 0 1px,#0000 2px) 0 0/90px 70px,radial-gradient(circle at 70% 60%,#ffffff12 0 1px,#0000 2px) 0 0/130px 90px}
+.lnrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:center;position:relative}
+#lnstatus{font-weight:700;font-size:15px}
+.lnmeter{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#0006}
+.lnmeter b{margin-right:4px;font-size:13px;color:#cbbfe6}
+.spark{width:14px;height:14px;border-radius:50%;background:#ffd25a;box-shadow:0 0 8px #ffd25a;transition:all .3s}
+.spark.off{background:#3a3354;box-shadow:none}
+.cloud{width:20px;height:14px;border-radius:10px;background:#3a3354;position:relative;transition:all .3s}
+.cloud.on{background:#8a93c9;box-shadow:0 0 10px #6f7bd6}
+.cloud.on::after{content:"⚡";position:absolute;left:3px;top:-4px;font-size:12px}
+#lnbanner{font-weight:900;font-size:clamp(14px,1.4vw,20px);text-align:center;color:#fff3d4;text-shadow:0 2px 4px #000c;min-height:1.4em}
+#lnstacks{display:flex;gap:clamp(8px,1.6vw,22px);justify-content:center;flex-wrap:wrap}
+.lnstack{text-align:center;font-size:12px;color:#cbbfe6}
+#lnplayers{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;position:relative}
+.lnp{background:#0005;border:2px solid #3b2f63;border-radius:16px;padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;transition:box-shadow .3s}
+.lnp.turn{border-color:#ffd25a;box-shadow:0 0 0 2px #ffd25a55,0 0 22px #ffb02e66}
+.lnp.mine{background:#1c1640cc}
+.lnname{font-weight:800;font-size:14px;display:flex;gap:8px;align-items:center}
+.lnname small{color:#a79cc9;font-weight:600}
+.lnhand{display:flex;gap:6px}
+.lncard{--cw:clamp(44px,4.6vw,66px);width:var(--cw);height:calc(var(--cw)*1.4);border-radius:10px;position:relative;display:grid;place-items:center;font-weight:900;
+  font-size:calc(var(--cw)*.55);color:var(--fg,#fff);background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid #0006;box-shadow:inset 0 0 0 2px #ffffff30,0 3px 8px #0008;flex:none;padding:0;font-family:inherit;line-height:1;text-shadow:0 1px 0 #fff4}
+.lncard::before{content:"";position:absolute;top:-5px;left:50%;width:36%;height:7px;margin-left:-18%;border-radius:4px 4px 0 0;background:#2a2146;border:1px solid #0008}
+.lncard .gl{position:absolute;left:5px;top:3px;font-size:calc(var(--cw)*.24);opacity:.85}
+.lncard .gl2{left:auto;right:5px;top:auto;bottom:3px}
+.lncard.back{background:linear-gradient(160deg,#4a3f78,#241d44);color:#cbbfe6;--fg:#cbbfe6;text-shadow:none}
+.lncard.back.kc{background:linear-gradient(160deg,var(--c1),var(--c2))}
+button.lncard{cursor:pointer}
+button.lncard:disabled{cursor:default;opacity:1}
+.lncard.sel{transform:translateY(-8px);box-shadow:0 0 0 3px #ffd25a,0 10px 18px #000a}
+.lncard.lit{box-shadow:0 0 0 3px #fff,0 0 18px #fff9}
+.lncard.pop{animation:lnpop .6s}
+.lncard .know{position:absolute;bottom:-9px;left:0;right:0;display:flex;justify-content:center;gap:2px;font-size:10px;font-weight:700;color:#fff;text-shadow:none}
+.lncard .know i{font-style:normal;background:#0009;border-radius:6px;padding:0 4px}
+.lncard .no{position:absolute;top:2px;left:2px;right:2px;display:flex;gap:1px;flex-wrap:wrap;font-size:9px;opacity:.75;color:#fff;text-shadow:none;justify-content:center}
+.lncard .no s{text-decoration:line-through}
+.lnclues{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.lnclues button{min-width:30px;padding:3px 7px;font-weight:800;border-radius:8px;border:2px solid #0006;font-size:13px;cursor:pointer;color:var(--fg,#fff);background:linear-gradient(160deg,var(--c1),var(--c2))}
+.lnclues button.nb{background:#e9e4f7;color:#241d44;--c1:#e9e4f7}
+.lnclues button:disabled{opacity:.25;cursor:default}
+.lnclues .sep{width:6px}
+#lnactions{display:flex;gap:10px;justify-content:center}
+#lnactions button{font-size:15px;padding:8px 18px}
+#lnlower{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;font-size:13px;color:#cbbfe6;position:relative}
+#lndiscard{display:flex;flex-direction:column;gap:3px;min-width:200px}
+#lndiscard div{display:flex;gap:3px;align-items:center;min-height:20px}
+#lndiscard .mini{width:18px;height:22px;border-radius:4px;font-size:12px;display:grid;place-items:center;font-weight:900;color:var(--fg,#fff);background:linear-gradient(160deg,var(--c1),var(--c2))}
+#lnlog{list-style:none;margin:0;padding:0;max-width:560px;min-width:260px}
+#lnlog li{padding:2px 0;border-bottom:1px solid #ffffff10}
+#lnlog li.bad{color:#ff9e93}#lnlog li.good{color:#9be8b7}
+#lnmsg{margin:0;color:#ffd0c8;font-weight:700;text-align:center;min-height:1.3em}
+#lnover{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:4;background:#120d2ae8;border:2px solid #ffd25a;border-radius:18px;padding:16px 22px;text-align:center;width:min(92%,420px);display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px #000c}
+#lnover[hidden],#lnhelp[hidden]{display:none}
+#lnhelp{position:fixed;inset:0;z-index:14;background:#05030acc;display:flex;align-items:center;justify-content:center;padding:12px}
+#lnhelp .sheet{background:#1a1530;border:2px solid #ffd25a;border-radius:16px;padding:14px 18px;width:min(640px,100%);max-height:92vh;overflow:auto;line-height:1.5;font-size:15px}
+#lnhelp h3{margin:0 0 8px}#lnhelp p{margin:0 0 10px}
+@keyframes lnpop{40%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){#lantern_game *{animation:none!important;transition:none!important}}
+</style>
+<section id="lantern_game" hidden>
+  <div id="lnbar"><button id="lnback" type="button">← Menu</button><strong>Lantern Night</strong><span class="info" id="lninfo"></span><span class="gap"></span><button id="lnhow" type="button">❓ How to play</button></div>
+  <div id="lntable">
+    <div class="lnrow" id="lnstatus"></div>
+    <div id="lnbanner" role="status"></div>
+    <div id="lnstacks"></div>
+    <div id="lnplayers"></div>
+    <div id="lnactions"></div>
+    <p id="lnmsg" role="alert"></p>
+    <div id="lnlower"><div id="lndiscard"></div><ul id="lnlog"></ul></div>
+    <div id="lnover" hidden></div>
+  </div>
+  <div id="lnhelp" hidden><div class="sheet"><h3>Lantern Night</h3>
+    <p><b>Goal:</b> work together to light five strings of lanterns, one per colour, in order from <b>1 to 5</b>. The best score is 25.</p>
+    <p><b>The catch:</b> you can see everybody's lanterns <b>except your own</b>. Hold them facing away from you and rely on your friends' clues.</p>
+    <p><b>On your turn do exactly one thing:</b></p>
+    <p>• <b>Give a clue</b> (uses a spark): choose another player and name a <b>colour</b> or a <b>number</b>. Every lantern of theirs that matches is marked. You may not name something they have none of.</p>
+    <p>• <b>Discard</b> a lantern (gives a spark back): not possible when all 8 sparks are there.</p>
+    <p>• <b>Play</b> a lantern: it must be the next number of its colour (a 1 starts a string). If it is not, a storm rolls in and the lantern is lost. Three storms end the game with 0 points.</p>
+    <p>After playing or discarding you draw a new lantern. Lighting a <b>5</b> gives a spark back.</p>
+    <p><b>No hints about cards</b> outside the clue: no pointing, faces or comments. The discard pile and the strings are open to everybody.</p>
+    <p><b>The end:</b> all five strings done is a perfect night. Or when the last lantern is drawn, everybody (the one who drew it too) gets one more turn. Your score is the sum of the highest lantern in each colour.</p>
+    <p>Each colour also has its own symbol, so colours are never the only difference.</p>
+    <button id="lnhx" type="button">Close</button></div></div>
+</section>
+<style>
+#bell_game{padding:8px 10px 70px;box-sizing:border-box}
+#blbar{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px;max-width:1700px;margin:0 auto}
+#blbar .gap{flex:1}#blbar .info{color:#c9b79a}
+#blmain{display:flex;gap:18px;max-width:1700px;margin:8px auto 0;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+#blwrap{--u:clamp(24px,min((100vw - 420px)/16.2,(100vh - 110px)/16.2),60px);position:relative;display:grid;flex:none;
+  grid-template-columns:calc(var(--u)*2.6) repeat(4,calc(var(--u)*2.75)) calc(var(--u)*2.6);grid-template-rows:calc(var(--u)*2.6) repeat(4,calc(var(--u)*2.75)) calc(var(--u)*2.6);
+  padding:10px;border-radius:26px;background:radial-gradient(ellipse at 50% 30%,#41568f,#24305a 60%,#141a38);border:8px solid #4a3321;
+  box-shadow:inset 0 0 0 2px #e3bd73,inset 0 0 60px #000a,0 16px 44px #000b;font-size:var(--u)}
+#blsus{display:contents}
+.blcard{position:relative;margin:calc(var(--u)*.1);border-radius:calc(var(--u)*.2);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u)*.08) calc(var(--u)*.05);
+  font-size:calc(var(--u)*.26);font-weight:800;color:#3a2b1a;border:2px solid #0006;cursor:default;box-shadow:0 4px 10px #0009;transition:transform .25s,box-shadow .25s,filter .3s;background:linear-gradient(160deg,#fff7e4,#ecd9ae)}
+.blcard svg{width:68%;flex:1;min-height:0}
+.blcard .nm{line-height:1;letter-spacing:.02em}
+.blcard .it{display:flex;gap:calc(var(--u)*.05);font-size:calc(var(--u)*.4);line-height:1;padding-bottom:calc(var(--u)*.04)}
+.blcard.down{background:repeating-linear-gradient(45deg,#33406e 0 8px,#2a3560 8px 16px);color:#aab8ee;justify-content:center;border-color:#0009}
+.blcard.down b{font-size:calc(var(--u)*.9);opacity:.55;font-weight:900}
+.blcard.out{filter:grayscale(1) brightness(.6)}
+.blcard.out::after{content:"✖";position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--u)*1.4);color:#d33c3c;opacity:.75;text-shadow:0 2px 6px #000}
+.blcard.pick{transform:translateY(calc(var(--u)*-.12)) scale(1.04);box-shadow:0 0 0 3px #ffd25a,0 10px 22px #000b}
+.blcard.can{cursor:pointer}.blcard.can:hover{box-shadow:0 0 0 2px #ffd25a77,0 6px 16px #000b}
+.blcard.thief{box-shadow:0 0 0 4px #ff5c5c,0 0 26px #ff5c5c}
+#blboard{grid-column:2/6;grid-row:2/6;display:grid;grid-template-columns:repeat(11,1fr);grid-template-rows:repeat(11,1fr);border-radius:calc(var(--u)*.25);overflow:hidden;position:relative;
+  background:#4b4f5c;box-shadow:0 0 0 3px #0008,0 6px 18px #000a}
+.bc{position:relative;display:grid;place-items:center;font-size:calc(var(--u)*.62);line-height:1}
+.bc.ring{background:linear-gradient(145deg,#8a8f9e,#636877);box-shadow:inset 0 0 0 1px #0003}
+.bc.ring.burn{background:linear-gradient(145deg,#c4614f,#7d2f2a)}
+.bc.g0{background:#6fb55a}.bc.g1{background:#79c062}
+.bc.path{background:linear-gradient(145deg,#e6d6ae,#cdb98a)}
+.bc.bldg{background:linear-gradient(160deg,#b9694f,#7c3e30);box-shadow:inset 0 0 0 2px #00000030,inset 0 calc(var(--u)*-.12) 0 #0003}
+.bc.pond{background:radial-gradient(circle at 30% 30%,#7cc8ff,#2d7bc4);box-shadow:inset 0 0 0 1px #ffffff40}
+.bc.pond::after{content:"≈";color:#ffffffaa;font-size:calc(var(--u)*.5)}
+.bc.feather::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#fff,#e6f6d8 55%,#9ad36f);box-shadow:0 0 0 2px #ffffffaa,0 0 10px #fff8}
+.bc.feather.used::before{filter:grayscale(1) brightness(.8);opacity:.7}
+.bc .ico{position:relative;font-size:.78em}
+.bc.reach{cursor:pointer;box-shadow:inset 0 0 0 3px #ffd25a,inset 0 0 18px #ffd25a99}
+.bc.reach:hover{background-color:#ffe9a0}
+.pawn{position:relative;justify-self:center;align-self:center;z-index:3;width:46%;aspect-ratio:1;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #000b;display:grid;place-items:center;font-size:.34em;font-weight:900;color:#10201b;pointer-events:none}
+.pawn.turn{box-shadow:0 0 0 3px #ffd25a,0 0 12px #ffd25a}
+#blthief{position:relative;z-index:4;display:grid;place-items:center;font-size:calc(var(--u)*.62);pointer-events:none;filter:drop-shadow(0 3px 3px #000a)}
+#blside{flex:0 1 380px;min-width:280px;display:flex;flex-direction:column;gap:12px}
+.blbox{background:#14192fcc;border:2px solid #3a4676;border-radius:14px;padding:10px 12px}
+.blbox h4{margin:0 0 6px;font-size:13px;color:#b7c4f5;text-transform:uppercase;letter-spacing:.06em}
+#blbanner{font-weight:900;font-size:17px;text-align:center;color:#fff3d4;text-shadow:0 2px 4px #000c;min-height:1.3em}
+#blprog{height:12px;border-radius:7px;background:#0007;overflow:hidden;position:relative}
+#blprog i{display:block;height:100%;background:linear-gradient(90deg,#e8b84b,#e4573f);transition:width .6s}
+#bldice{display:flex;gap:10px;justify-content:center;margin:4px 0 8px}
+.die{width:62px;height:62px;border-radius:12px;background:linear-gradient(145deg,#fffaf0,#e7d9b8);display:grid;place-items:center;font-size:28px;color:#3a2b1a;box-shadow:0 4px 8px #0008;border:3px solid transparent;font-weight:900;line-height:1}
+.die small{display:block;font-size:11px;text-align:center}
+.die.keep{border-color:#3cc46f;box-shadow:0 0 14px #3cc46f99}
+.die.roll{animation:blroll .55s}
+#blact{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#blact button{font-size:15px;padding:8px 14px}
+#blhint{font-size:13px;color:#c8d0f0;text-align:center;margin:6px 0 0;min-height:1.2em}
+#blev{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ev{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:22px;background:#0006;position:relative;border:2px solid #0004}
+.ev.untested{opacity:.45}
+.ev.yes{background:#1f5d35;border-color:#3cc46f}
+.ev.no{background:#5d2323;border-color:#e0584e}
+.ev em{position:absolute;right:-3px;bottom:-3px;font-style:normal;font-size:12px;background:#10142a;border-radius:50%;width:17px;height:17px;display:grid;place-items:center}
+#blplayers{display:flex;flex-direction:column;gap:5px}
+.blpl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.blpl i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;flex:none}
+.blpl.turn{color:#ffd25a}
+#bllog{list-style:none;margin:0;padding:0;font-size:13px;color:#c8d0f0}
+#bllog li{padding:2px 0;border-bottom:1px solid #ffffff12}#bllog li.good{color:#9be8b7}#bllog li.bad{color:#ff9e93}
+#blmsg{margin:0;color:#ffd0c8;font-weight:700;text-align:center;min-height:1.2em}
+#blover{margin-top:8px;text-align:center;display:flex;flex-direction:column;gap:8px}
+#blhelp{position:fixed;inset:0;z-index:14;background:#05030acc;display:flex;align-items:center;justify-content:center;padding:12px}
+#blhelp .sheet{background:#1a2040;border:2px solid #ffd25a;border-radius:16px;padding:14px 18px;width:min(660px,100%);max-height:92vh;overflow:auto;line-height:1.5;font-size:15px}
+#blhelp h3{margin:0 0 8px}#blhelp p{margin:0 0 9px}
+#blhelp[hidden]{display:none}
+@keyframes blroll{0%{transform:rotate(-25deg) translateY(-8px)}40%{transform:rotate(18deg) translateY(2px)}70%{transform:rotate(-8deg)}100%{transform:none}}
+@media(max-width:980px){
+  #blwrap{--u:clamp(20px,calc((100vw - 52px)/11),50px);display:block;padding:8px}
+  #blboard{width:calc(var(--u)*11);height:calc(var(--u)*11);margin:0 auto}
+  #blsus{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+  .blcard{margin:0;aspect-ratio:1/1.05;font-size:calc(var(--u)*.3)}
+  .blcard .it{font-size:calc(var(--u)*.55)}
+}
+@media(prefers-reduced-motion:reduce){#bell_game *{animation:none!important;transition:none!important}}
+</style>
+<section id="bell_game" hidden>
+  <div id="blbar"><button id="blback" type="button">← Menu</button><strong>The Bell Thief</strong><span class="info" id="blinfo"></span><span class="gap"></span><button id="blhow" type="button">❓ How to play</button></div>
+  <div id="blmain">
+    <div id="blwrap"><div id="blsus"></div><div id="blboard"></div></div>
+    <div id="blside">
+      <div id="blbanner" role="status"></div>
+      <div class="blbox"><h4>The magpie on the rooftops</h4><div id="blprog"><i></i></div><div id="blprogtxt" style="font-size:12px;color:#c8d0f0;margin-top:4px"></div></div>
+      <div class="blbox" id="blturn"><h4>Your turn</h4><div id="bldice"></div><div id="blact"></div><p id="blhint"></p><p id="blmsg" role="alert"></p><div id="blover"></div></div>
+      <div class="blbox"><h4>Evidence</h4><div id="blev"></div></div>
+      <div class="blbox"><h4>Detectives</h4><div id="blplayers"></div></div>
+      <div class="blbox"><h4>What happened</h4><ul id="bllog"></ul></div>
+    </div>
+  </div>
+  <div id="blhelp" hidden><div class="sheet"><h3>The Bell Thief</h3>
+    <p>The golden bell of the village is gone! One of <b>16 magpies</b> took it and is running over the rooftops toward its nest. Work together as detectives to find out which magpie it is, before it gets away.</p>
+    <p><b>Each magpie wears three of the twelve items.</b> The thief's items are secret. Evidence tells you whether the thief wears a certain item, and you rule out the magpies that do not fit.</p>
+    <p><b>On your turn</b> first say what you try: <b>search for clues</b> or <b>reveal suspects</b>. Then roll the three dice, up to three times. Dice that show what you need are kept, the rest are rolled again.</p>
+    <p>• <b>Search:</b> you need three footprints (1 or 2 each). Their total is how many steps your detective may walk (up and down, left and right). End on a feather space 🪶 to find a piece of evidence.</p>
+    <p>• <b>Reveal:</b> you need three eyes. Turn two face-down suspects face up.</p>
+    <p>• <b>Failed all three rolls?</b> The magpie runs along the rooftops (3 steps, or 4 or 5 on the harder levels). If it reaches the nest, everybody loses.</p>
+    <p><b>Evidence:</b> a green tick means the thief wears that item, a red cross means it does not. Face-up magpies that do not fit are ruled out for you automatically.</p>
+    <p><b>Naming the thief:</b> at the start of your turn you may name one of the face-up magpies. Right: everybody wins. Wrong: everybody loses.</p>
+    <button id="blhx" type="button">Close</button></div></div>
+</section>
+<style>
 #studio{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 #smenu,#sbar,#sopts{display:flex;align-items:center;padding:2px 8px;font-size:14px;overflow-x:auto;overflow-y:hidden;flex:none;scrollbar-width:thin}
 #smenu{height:34px;gap:6px}
@@ -1673,6 +1869,8 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
         </div><div class="row" id="roastspot"></div></div>
       <div class="box setup" id="mosaicpanel" hidden><h3>Palace Mosaic</h3><p id="mosaicinfo"></p>
         <div class="row" id="mosaicsettings"><label><input type="checkbox" id="lpmfree"> Free wall (the grey side)</label></div><div class="row" id="mosaicspot"></div></div>
+      <div class="box setup" id="bellpanel" hidden><h3>The Bell Thief</h3><p id="bellinfo"></p><div class="row" id="bellspot"></div></div>
+      <div class="box setup" id="lanternpanel" hidden><h3>Lantern Night</h3><p id="lanterninfo"></p><div class="row" id="lanternspot"></div></div>
       <div class="box setup" id="weavepanel" hidden><h3>Word Weave</h3><p id="weaveinfo"></p><div class="row" id="weavespot"></div></div>
       <div class="box setup" id="pixelpanel" hidden><h3>Pixel wall</h3><p id="pixelinfo"></p><div class="row" id="pixelspot"></div></div>
       <div class="box setup" id="wallpanel" hidden><h3>Whiteboard</h3><p id="wallinfo"></p>
@@ -3148,7 +3346,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2dd702b248'; // replaced when the page is built
+const BUILD='a31cd17025'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -3647,6 +3845,8 @@ async function comeIn(colour){
     window.poker={get:async(v,signal)=>(await api('GET','/poker?v='+v,undefined,signal)).json(),send:data=>api('POST','/poker',JSON.stringify(data))};
     window.roast={get:async(v,signal)=>(await api('GET','/roast?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/roast?v=-1&peek=1')).json(),send:data=>api('POST','/roast',JSON.stringify(data))};
     window.weave={get:async(v,signal)=>(await api('GET','/weave?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/weave?v=-1&peek=1')).json(),send:data=>api('POST','/weave',JSON.stringify(data))};
+    window.lantern={get:async(v,signal)=>(await api('GET','/lantern?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/lantern?v=-1&peek=1')).json(),send:data=>api('POST','/lantern',JSON.stringify(data))};
+    window.bell={get:async(v,signal)=>(await api('GET','/bell?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/bell?v=-1&peek=1')).json(),send:data=>api('POST','/bell',JSON.stringify(data))};
     window.mosaic={get:async(v,signal)=>(await api('GET','/mosaic?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mosaic?v=-1&peek=1')).json(),send:data=>api('POST','/mosaic',JSON.stringify(data))};
     window.mystery={get:async(v,signal)=>(await api('GET','/mystery?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mystery?v=-1&peek=1')).json(),send:data=>api('POST','/mystery',JSON.stringify(data))};
     window.lastcard={get:async(v,signal)=>(await api('GET','/lastcard?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/lastcard?v=-1&peek=1')).json(),send:data=>api('POST','/lastcard',JSON.stringify(data))};
@@ -7200,12 +7400,481 @@ $('playweave').onclick=()=>{if(!window.weave){$('msg').textContent='Still connec
 })();
 </script>
 <script>
+/* ---------- Lantern Night: the server holds the deck and checks every move; this draws the table and sends your choices ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!==undefined)d.textContent=text;return d};
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const NAMES=['Ember','Gold','Jade','Sky','Pearl'],GLYPH=['▲','●','◆','■','★'];
+const C1=['#f0675e','#ffd45e','#52d19c','#5db3f2','#f4f6fa'],C2=['#b3312b','#d89a1c','#1f8a62','#2672b8','#b8c0d0'],FG=['#fff','#3a2a00','#04281c','#fff','#222a3a'];
+let open_=false,view=null,poll=null,busy=false,lobby=null,looking=false,asked=0,leaving=0,sel=-1,hint=null,lastLog=0,fresh=new Set(),helpOpen=false;
+const person=id=>{
+  if(id===window.account.id)return{n:nick||'You',col:ncolor};
+  const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
+};
+const me=()=>view?.seats.find(s=>s.id===view.me);
+const myTurn=()=>view?.stage==='play'&&view.turn===view.me;
+const tint=(n,c)=>{n.style.setProperty('--c1',C1[c]);n.style.setProperty('--c2',C2[c]);n.style.setProperty('--fg',FG[c])};
+
+function face(c,n,extra){
+  const d=el(extra?.button?'button':'div','lncard');if(extra?.button)d.type='button';
+  d.dataset.c=c;d.dataset.n=n;tint(d,c);d.append(el('span','gl',GLYPH[c]),el('span','',String(n)),el('span','gl gl2',GLYPH[c]));
+  return d;
+}
+function know(card){
+  const k=el('span','know');
+  if(card.hc>=0)k.append(el('i','',GLYPH[card.hc]));
+  if(card.hn>=0)k.append(el('i','',String(card.hn)));
+  return k;
+}
+// a lantern of my own: only what the clues have told me
+function backCard(card,i){
+  const d=el('button','lncard back');d.type='button';
+  if(card.hc>=0){d.classList.add('kc');tint(d,card.hc)}
+  const label=card.hn>=0?String(card.hn):'?';
+  const main=el('span','',label);
+  if(card.hc>=0)d.append(el('span','gl',GLYPH[card.hc]),main,el('span','gl gl2',GLYPH[card.hc]));else d.append(main);
+  const no=el('span','no');
+  for(let c=0;c<5;c++)if(card.hc<0&&card.nc&1<<c)no.append(el('s','',GLYPH[c]));
+  for(let n=1;n<=5;n++)if(card.hn<0&&card.nn&1<<n)no.append(el('s','',String(n)));
+  if(no.childNodes.length)d.append(no);
+  d.classList.toggle('sel',sel===i);
+  d.onclick=()=>{if(!myTurn())return;sel=sel===i?-1:i;draw()};
+  return d;
+}
+
+// show which lanterns a clue would point at, without redrawing the table under the pointer
+function light(panel,num,value){
+  for(const c of panel.querySelectorAll('.lnhand .lncard'))c.classList.toggle('lit',value!==undefined&&Number(num?c.dataset.n:c.dataset.c)===value);
+}
+function describe(e){
+  const who=e.who===view.me?'You':person(e.who).n;
+  const card=`${NAMES[e.color]} ${e.num}`;
+  if(e.kind==='clue'){
+    const to=e.to===view.me?'you':person(e.to).n;
+    return`${who} told ${to}: ${e.count} ${e.byNum?(e.num+(e.count>1?'s':'')):NAMES[e.color]} ${e.byNum?'':(e.count>1?'lanterns':'lantern')}`.replace(/\s+/g,' ').trim();
+  }
+  if(e.kind==='play')return e.ok?`${who} lit ${card}`:`${who} tried ${card}: a storm rolled in!`;
+  return`${who} put away ${card}`;
+}
+
+async function send(data){
+  if(busy)return false;busy=true;set($('lnmsg'),'');let ok=true;
+  try{await window.lantern.send(data)}
+  catch(e){ok=false;set($('lnmsg'),e.message||'That did not work. Try again.');setTimeout(()=>set($('lnmsg'),''),5000)}
+  busy=false;return ok;
+}
+
+function draw(){
+  const v=view;if(!v)return;
+  const m=me(),playing=v.stage==='play',turnName=v.turn?(v.turn===v.me?'You':person(v.turn).n):'';
+  // status
+  const st=$('lnstatus');st.replaceChildren();
+  const sp=el('div','lnmeter');sp.append(el('b','','Sparks'));for(let i=0;i<8;i++)sp.append(el('span','spark'+(i<v.clues?'':' off')));
+  const sm=el('div','lnmeter');sm.append(el('b','','Storms'));for(let i=0;i<3;i++)sm.append(el('span','cloud'+(i<v.storms?' on':'')));
+  const dk=el('div','lnmeter');dk.append(el('b','','Lanterns left'),el('span','',String(v.deck)));
+  const sc=el('div','lnmeter');sc.append(el('b','','Score'),el('span','',v.score+' / 25'));
+  st.append(sp,sm,dk,sc);
+  set($('lninfo'),playing||v.stage==='over'?`Game ${v.game}`:'');
+  set($('lnbanner'),playing?(v.final>0?`Last round: ${v.final} turn${v.final>1?'s':''} left. `:'')+(myTurn()?'Your turn: give a clue, discard or play.':`${turnName}'s turn`):v.stage==='waiting'?`${v.seats.length} of ${v.max} places taken`:'');
+  // stacks
+  const ss=$('lnstacks');ss.replaceChildren();
+  for(let c=0;c<5;c++){
+    const box=el('div','lnstack');
+    if(v.stacks[c]>0)box.append(face(c,v.stacks[c]));
+    else{const e=el('div','lncard');tint(e,c);e.style.opacity='.25';e.append(el('span','',GLYPH[c]));box.append(e)}
+    box.append(el('div','',NAMES[c]));ss.append(box);
+  }
+  // players: me first, then the others in turn order
+  const order=[];const mi=v.seats.findIndex(s=>s.id===v.me);
+  if(mi>=0){for(let k=0;k<v.seats.length;k++)order.push(v.seats[(mi+k)%v.seats.length])}else order.push(...v.seats);
+  const box=$('lnplayers');box.replaceChildren();
+  for(const s of order){
+    const mine=s.id===v.me,p=el('div','lnp'+(mine?' mine':'')+(v.turn===s.id?' turn':''));
+    const nm=el('div','lnname');nm.append(el('span','',mine?'You':person(s.id).n));if(s.away)nm.append(el('small','','away'));
+    p.append(nm);
+    const hand=el('div','lnhand');
+    s.hand.forEach((card,i)=>{
+      let node;
+      if(mine&&card.c===undefined)node=backCard(card,i);
+      else{node=face(card.c,card.n);if(!mine||v.stage==='over')node.append(know(card))}
+      if(fresh.has(card.id))node.classList.add('pop');
+      hand.append(node);
+    });
+    p.append(hand);
+    if(!mine&&playing&&myTurn()){
+      const row=el('div','lnclues');
+      const can=v.clues>0;
+      for(let c=0;c<5;c++){
+        const n=s.hand.filter(x=>x.c===c).length;
+        const b=el('button','',GLYPH[c]);tint(b,c);b.title=NAMES[c]+' ('+n+')';b.disabled=!can||!n;
+        b.onclick=()=>send({do:'clue',to:s.id,num:false,value:c});
+        b.onmouseenter=b.onfocus=()=>light(p,false,c);b.onmouseleave=b.onblur=()=>light(p);
+        row.append(b);
+      }
+      row.append(el('span','sep'));
+      for(let n=1;n<=5;n++){
+        const k=s.hand.filter(x=>x.n===n).length;
+        const b=el('button','nb',String(n));b.title=n+' ('+k+')';b.disabled=!can||!k;
+        b.onclick=()=>send({do:'clue',to:s.id,num:true,value:n});
+        b.onmouseenter=b.onfocus=()=>light(p,true,n);b.onmouseleave=b.onblur=()=>light(p);
+        row.append(b);
+      }
+      p.append(row);
+    }
+    box.append(p);
+  }
+  fresh=new Set();
+  // my actions
+  const act=$('lnactions');act.replaceChildren();
+  if(playing&&myTurn()){
+    const pl=el('button','primary','Play lantern'),di=el('button','','Discard');pl.type=di.type='button';
+    pl.disabled=sel<0;di.disabled=sel<0||v.clues>=8;di.title=v.clues>=8?'All sparks are available, so you cannot discard.':'';
+    pl.onclick=()=>{const c=sel;sel=-1;send({do:'play',card:c})};
+    di.onclick=()=>{const c=sel;sel=-1;send({do:'discard',card:c})};
+    act.append(pl,di);
+    if(sel<0)act.append(el('span','','Pick one of your lanterns to play or discard, or give a clue to a friend.'));
+  }
+  // discard pile
+  const dp=$('lndiscard');dp.replaceChildren(el('b','','Put away'));
+  for(let c=0;c<5;c++){
+    const row=el('div');row.append(el('span','',GLYPH[c]));
+    (v.discard||[]).filter(x=>x.c===c).sort((a,b)=>a.n-b.n).forEach(x=>{const mn=el('span','mini',String(x.n));tint(mn,c);row.append(mn)});
+    dp.append(row);
+  }
+  // log
+  const lg=$('lnlog');lg.replaceChildren();
+  (v.log||[]).slice(-8).reverse().forEach(e=>{const li=el('li',e.kind==='play'?(e.ok?'good':'bad'):'',describe(e));lg.append(li)});
+  // start / end
+  const ov=$('lnover');
+  if(v.stage==='waiting'||v.stage==='over'){
+    ov.hidden=false;ov.replaceChildren();
+    const can=window.may('games'),sat=!!m;
+    if(v.stage==='over'){
+      const words=['Barely a glow','A few flickers','A modest glow','A fine display','Dazzling!','A legendary night!'];
+      const rate=v.score>=25?5:v.score>=21?4:v.score>=16?3:v.score>=11?2:v.score>=6?1:0;
+      ov.append(el('strong','',v.reason==='storms'?'Three storms: the lanterns went out.':v.reason==='perfect'?'A perfect night!':v.reason==='left'?'Somebody left, so the game ended.':'The last lantern has been lit.'));
+      ov.append(el('div','',`${v.score} / 25 · ${v.reason==='storms'?'No glow at all':words[rate]}`));
+    }else ov.append(el('strong','','Lantern Night'),el('div','',`${v.seats.length} of ${v.max} places taken. Two to five players.`));
+    const row=el('div','lnrow');
+    if(!sat){const b=el('button','','Sit down');b.type='button';b.disabled=v.seats.length>=v.max||!window.may('draw');b.onclick=()=>send({do:'sit'});row.append(b)}
+    if(can){const b=el('button','primary',v.stage==='over'?'Play again':'Start the game');b.type='button';b.disabled=v.seats.length<2;b.onclick=()=>send({do:'start'});row.append(b)}
+    ov.append(row);
+    if(!can)ov.append(el('small','','The host or a game leader starts the game.'));
+  }else ov.hidden=true;
+}
+
+function take_(v){
+  const before=view;
+  if(before&&before.game!==v.game){sel=-1;hint=null}
+  if(before&&before.me===v.me){
+    const was=new Set(before.seats.flatMap(s=>s.hand.map(c=>c.id)));
+    for(const s of v.seats)for(const c of s.hand)if(!was.has(c.id)&&before.game===v.game)fresh.add(c.id);
+  }
+  view=v;
+  if(sel>=(me()?.hand.length||0))sel=-1;
+  if(!myTurn())sel=-1;
+  draw();
+}
+async function watch(stopper){
+  while(open_&&!stopper.signal.aborted){
+    try{
+      const v=await window.lantern.get(view?view.v:-1,stopper.signal);
+      if(stopper.signal.aborted)return;
+      if(view&&v.v===view.v)continue;
+      take_(v);
+    }catch(e){if(stopper.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
+  }
+}
+addEventListener('keydown',e=>{if(open_&&e.key==='Escape'){$('lnhelp').hidden=true;if(sel>=0){sel=-1;draw()}}});
+
+window.lanternGame={
+  info(){
+    if(window.lantern&&!looking&&Date.now()-asked>2000){looking=true;asked=Date.now();window.lantern.peek().then(v=>lobby=v).catch(()=>{}).finally(()=>looking=false)}
+    return lobby;
+  }
+};
+async function enter(){
+  if(open_)return;open_=true;saveWho();view=null;sel=-1;hint=null;leaving=0;fresh=new Set();
+  for(const id of ['lnstatus','lnstacks','lnplayers','lnactions','lndiscard','lnlog','lnover'])$(id).replaceChildren();
+  set($('lnmsg'),'');set($('lnbanner'),'');set($('lnback'),'← Menu');$('lnhelp').hidden=true;
+  $('home').hidden=true;$('lantern_game').hidden=false;
+  room.presence({t:'lantern',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
+  poll=new AbortController();const stopper=poll;
+  if(window.may('draw'))await send({do:'sit'});
+  set($('lnmsg'),'');
+  watch(stopper);
+}
+function close(){
+  open_=false;poll?.abort();poll=null;view=null;lobby=null;asked=0;
+  room.presence({t:null}).catch(()=>{});
+  $('lantern_game').hidden=true;$('home').hidden=false;
+}
+$('lnhow').onclick=()=>$('lnhelp').hidden=false;$('lnhx').onclick=()=>$('lnhelp').hidden=true;
+$('lnback').onclick=async()=>{
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('lnback'),'Leave the game? Click again');setTimeout(()=>set($('lnback'),'← Menu'),4000);return}
+  await send({do:'leave'});close();
+};
+$('playlantern').onclick=()=>{if(!window.lantern){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+})();
+</script>
+<script>
+/* ---------- The Bell Thief: the server holds the secrets and checks every move; this draws the town and sends your choices ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!==undefined)d.textContent=text;return d};
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const NAMES=['Pip','Nell','Sorrel','Bram','Juniper','Cobb','Tansy','Wick','Marlow','Fennel','Olive','Hobb','Sable','Quill','Thimble','Dot'];
+const ITEMS=['🎩','🧣','👓','☂️','🎀','👑','🧤','🎒','🌸','⌚','🧢','🗝️'];
+const ITEMNAME=['top hat','scarf','spectacles','umbrella','bow','crown','gloves','satchel','flower','watch','cap','key'];
+const PAWN=['#ff6b6b','#4dabf7','#51cf66','#ffd43b'];
+let open_=false,view=null,poll=null,busy=false,lobby=null,looking=false,asked=0,leaving=0,pick=[],accuse=-1,lastRolls=0,lastGame=0,ring=null;
+const person=id=>{
+  if(id===window.account.id)return{n:nick||'You',col:ncolor};
+  const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
+};
+const me=()=>view?.seats.find(s=>s.id===view.me);
+const myTurn=()=>view?.stage==='play'&&view.turn===view.me;
+const who=id=>id===view.me?'You':person(id).n;
+
+function magpie(hue){
+  return`<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="30" cy="40" rx="17" ry="15" fill="#1c2233"/><ellipse cx="29" cy="44" rx="10" ry="9" fill="#fff"/>
+  <path d="M42 36l18 8-18 4z" fill="#1c2233"/><path d="M44 40l14 5-14 1z" fill="#3a5bd0" opacity=".7"/><circle cx="23" cy="22" r="11" fill="#1c2233"/>
+  <path d="M14 21l-10 3 10 3z" fill="#f2b84b"/><circle cx="21" cy="20" r="2.6" fill="#fff"/><circle cx="20.4" cy="20" r="1.2" fill="#10142a"/>
+  <path d="M15 31c5 5 13 5 18 0l-2 6c-5 3-11 3-15 0z" fill="hsl(${hue} 75% 55%)"/><path d="M22 46v8M30 47v8" stroke="#e6a23c" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+}
+function fits(s){ // does this suspect agree with all the evidence so far
+  return view.clues.every(c=>s.items.includes(c.item)===c.yes);
+}
+
+function ringCells(){ // clockwise from the top left
+  if(ring)return ring;ring=[];
+  for(let c=0;c<11;c++)ring.push([0,c]);
+  for(let r=1;r<11;r++)ring.push([r,10]);
+  for(let c=9;c>=0;c--)ring.push([10,c]);
+  for(let r=9;r>=1;r--)ring.push([r,0]);
+  return ring;
+}
+const ringAt=p=>Math.round(p*(ringCells().length-1)/view.trackMax);
+
+async function send(data){
+  if(busy)return false;busy=true;set($('blmsg'),'');let ok=true;
+  try{await window.bell.send(data)}
+  catch(e){ok=false;set($('blmsg'),e.message||'That did not work. Try again.');setTimeout(()=>set($('blmsg'),''),5000)}
+  busy=false;return ok;
+}
+
+function describe(e){
+  const w=who(e.who),y=w==='You'?'':'s';
+  switch(e.kind){
+    case'search':return[`${w} search${y==='s'?'es':''} for clues`,''];
+    case'reveal':return[`${w} look${y} for suspects`,''];
+    case'roll':return[e.a?`${w} rolled ${e.a} step${e.a>1?'s':''}`:`${w} rolled three eyes`,'good'];
+    case'miss':return[`${w} missed: the magpie runs ${view.level} steps!`,'bad'];
+    case'move':return[e.ok?`${w} walked to a feather space`:`${w} walked`,''];
+    case'clue':return[`Evidence: ${ITEMS[e.a]} the thief ${e.ok?'wears it':'does not wear it'}`,e.ok?'good':'bad'];
+    case'flip':return[`A suspect was turned face up`,''];
+    case'accuse':return[e.ok?`${w} named the thief!`:`${w} named the wrong magpie`,e.ok?'good':'bad'];
+  }
+  return[e.kind,''];
+}
+
+function drawBoard(v){
+  const b=$('blboard');b.replaceChildren();
+  const reach=new Set((v.reach||[]).map(p=>p[0]+','+p[1])),ringList=ringCells(),at=ringAt(v.track);
+  const used=new Set();
+  const cells=[];
+  for(let r=0;r<11;r++)for(let c=0;c<11;c++){
+    const d=el('div','bc');d.style.gridRow=r+1;d.style.gridColumn=c+1;
+    if(r===0||c===0||r===10||c===10){
+      d.classList.add('ring');
+      const i=ringList.findIndex(p=>p[0]===r&&p[1]===c);
+      if(i<=at&&v.track>0)d.classList.add('burn');
+      if(i===0)d.append(el('span','ico','🔔'));
+      if(i===ringList.length-1)d.append(el('span','ico','🪺'));
+    }else{
+      const ch=v.map[r-1][c-1];
+      d.classList.add(ch==='#'?'bldg':ch==='~'?'pond':ch==='='||ch==='S'?'path':((r+c)%2?'g0':'g1'));
+      if(ch==='F')d.classList.add('feather');
+      if(ch==='#')d.append(el('span','ico',(r*3+c)%2?'🏠':'🏡'));
+      if(ch==='S')d.append(el('span','ico','⛲'));
+      if(reach.has((r-1)+','+(c-1))){
+        d.classList.add('reach');d.onclick=()=>send({do:'move',r:r-1,c:c-1});
+      }
+    }
+    b.append(d);
+  }
+  // pawns, a little apart when they share a space
+  const stack={};
+  v.seats.forEach((s,i)=>{
+    const key=s.r+','+s.c,k=stack[key]=(stack[key]||0)+1;
+    const p=el('div','pawn'+(v.turn===s.id?' turn':''),(person(s.id).n[0]||'?').toUpperCase());
+    p.style.background=PAWN[i%4];p.style.gridRow=s.r+2;p.style.gridColumn=s.c+2;
+    const off=[[0,0],[-45,-45],[45,-45],[0,45]][k-1];p.style.transform=`translate(${off[0]}%,${off[1]}%)`;
+    p.title=who(s.id);b.append(p);
+  });
+  const t=el('div','','🐦‍⬛');t.id='blthief';const rp=ringList[at];t.style.gridRow=rp[0]+1;t.style.gridColumn=rp[1]+1;
+  b.append(t);
+}
+
+function drawSuspects(v){
+  const box=$('blsus');box.replaceChildren();
+  const positions=[];
+  for(let i=0;i<4;i++)positions.push([1,2+i]);          // top, left to right
+  for(let i=0;i<4;i++)positions.push([2+i,6]);          // right, top to bottom
+  for(let i=0;i<4;i++)positions.push([6,5-i]);          // bottom, right to left
+  for(let i=0;i<4;i++)positions.push([5-i,1]);          // left, bottom to top
+  const flipping=myTurn()&&v.phase==='flip',declaring=myTurn()&&v.phase==='declare';
+  v.suspects.forEach((s,i)=>{
+    const d=el('div','blcard');d.style.gridRow=positions[i][0];d.style.gridColumn=positions[i][1];
+    if(!s.up&&s.id===undefined){d.classList.add('down');d.append(el('b','','?'))}
+    else{
+      d.innerHTML=`<span class="nm"></span>${magpie(s.id*22.5)}<span class="it"></span>`;
+      d.querySelector('.nm').textContent=NAMES[s.id];
+      for(const it of s.items)d.querySelector('.it').append(el('span','',ITEMS[it]));
+      if(v.stage==='play'&&!fits(s))d.classList.add('out');
+      if(v.thief===i)d.classList.add('thief');
+    }
+    if(!s.up&&s.id===undefined&&flipping){d.classList.add('can');d.onclick=()=>{pick=pick.includes(i)?pick.filter(x=>x!==i):[...pick,i].slice(-v.flip);draw()}}
+    if(s.up&&declaring){d.classList.add('can');d.onclick=()=>{accuse=accuse===i?-1:i;draw()}}
+    if(pick.includes(i)||accuse===i)d.classList.add('pick');
+    box.append(d);
+  });
+}
+
+function drawSide(v){
+  const m=me(),turnName=v.turn?who(v.turn):'';
+  set($('blinfo'),v.stage==='waiting'?'':`Game ${v.game}`);
+  set($('blprogtxt'),`${v.track} of ${v.trackMax} steps to the nest`);
+  $('blprog').firstElementChild.style.width=(100*v.track/v.trackMax)+'%';
+  // evidence
+  const ev=$('blev');ev.replaceChildren();
+  for(let it=0;it<12;it++){
+    const c=v.clues.find(x=>x.item===it),d=el('div','ev '+(c?(c.yes?'yes':'no'):'untested'),ITEMS[it]);
+    d.title=ITEMNAME[it]+(c?(c.yes?': the thief wears it':': the thief does not wear it'):': not checked yet');
+    if(c)d.append(el('em','',c.yes?'✔':'✖'));
+    ev.append(d);
+  }
+  set($('blprogtxt'),`${v.track} of ${v.trackMax} steps to the nest · ${v.cluesLeft} evidence left`);
+  // players
+  const pl=$('blplayers');pl.replaceChildren();
+  v.seats.forEach((s,i)=>{const r=el('div','blpl'+(v.turn===s.id?' turn':''));const dot=el('i');dot.style.background=PAWN[i%4];r.append(dot,el('span','',who(s.id)+(s.away?' (away)':'')));pl.append(r)});
+  // log
+  const lg=$('bllog');lg.replaceChildren();
+  (v.log||[]).slice(-8).reverse().forEach(e=>{const[t,c]=describe(e);lg.append(el('li',c,t))});
+  // the turn box
+  const dice=$('bldice'),act=$('blact'),hint=$('blhint'),over=$('blover');
+  dice.replaceChildren();act.replaceChildren();over.replaceChildren();
+  const rolling=v.stage==='play'&&v.phase!=='declare';
+  if(rolling){
+    v.dice.forEach((d,i)=>{
+      const x=el('div','die'+(v.kept[i]?' keep':'')+(v.rolled&&v.rolls!==lastRolls?' roll':''));
+      if(!v.rolled)x.textContent='?';else if(d===0)x.textContent='👁';else{x.textContent='🐾'.repeat(d);x.style.fontSize=d>1?'20px':'28px'}
+      dice.append(x);
+    });
+  }
+  lastRolls=v.rolls;
+  $('blturn').querySelector('h4').textContent=v.stage==='over'?'The end':myTurn()?'Your turn':v.stage==='play'?`${turnName}'s turn`:'The Bell Thief';
+  set($('blbanner'),v.stage==='waiting'?`${v.seats.length} of ${v.max} detectives here`:v.stage==='play'?(myTurn()?'Your turn!':`${turnName} is on the case`):'');
+  hint.textContent='';
+  if(v.stage==='waiting'||v.stage==='over'){
+    const can=window.may('games');
+    if(v.stage==='over'){
+      const why={caught:'You caught the thief! The bell is back. 🔔',wrong:'That was the wrong magpie. The thief got away with the bell.',escaped:'The magpie reached its nest with the bell.',left:'A detective left, so the case was closed.'}[v.reason];
+      over.append(el('strong','',why));
+      if(v.thief!==undefined&&v.suspects[v.thief].id!==undefined)over.append(el('div','',`The thief was ${NAMES[v.suspects[v.thief].id]}.`));
+    }else over.append(el('div','','Two to four detectives work together.'));
+    if(v.stage==='waiting'||can){
+      const lv=el('label','');lv.append('Difficulty: ');
+      const sel=el('select');for(const [n,t] of [[3,'Easy (3 steps)'],[4,'Medium (4 steps)'],[5,'Hard (5 steps)']]){const o=el('option','',t);o.value=n;if(v.level===n)o.selected=true;sel.append(o)}
+      sel.disabled=!can;sel.onchange=()=>send({do:'level',n:Number(sel.value)});lv.append(sel);over.append(lv);
+    }
+    const row=el('div');row.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap';
+    if(!m){const b=el('button','','Sit down');b.type='button';b.disabled=v.seats.length>=v.max||!window.may('draw');b.onclick=()=>send({do:'sit'});row.append(b)}
+    if(can){const b=el('button','primary',v.stage==='over'?'Play again':'Start the case');b.type='button';b.disabled=v.seats.length<2;b.onclick=()=>send({do:'start'});row.append(b)}
+    over.append(row);if(!can)over.append(el('small','','The host or a game leader starts the case.'));
+    return;
+  }
+  if(!myTurn()){hint.textContent=v.phase==='declare'?`${turnName} is choosing what to do.`:v.phase==='roll'?`${turnName} is rolling the dice.`:`${turnName} is working on it.`;return}
+  const btn=(t,cls,f,dis)=>{const b=el('button',cls,t);b.type='button';b.disabled=!!dis;b.onclick=f;act.append(b);return b};
+  if(v.phase==='declare'){
+    btn('🐾 Search for clues','primary',()=>send({do:'declare',what:'search'}),v.cluesLeft===0);
+    btn('👁 Reveal suspects','',()=>send({do:'declare',what:'reveal'}),v.suspects.every(s=>s.up));
+    if(accuse>=0){btn(`Name ${NAMES[v.suspects[accuse].id]} as the thief`,'',()=>{const a=accuse;accuse=-1;send({do:'accuse',a})})}
+    hint.textContent='Say what you will try. Or click a face-up magpie to name the thief.';
+  }else if(v.phase==='roll'){
+    const left=3-v.rolls;
+    btn(v.rolled?`Roll again (${left} left)`:'Roll the dice','primary',()=>send({do:'roll'}));
+    hint.textContent=v.want==='search'?'You need three footprints. Matching dice are kept.':'You need three eyes. Matching dice are kept.';
+  }else if(v.phase==='move'){
+    hint.textContent=`Walk up to ${v.moves} step${v.moves>1?'s':''}: click a gold space. A feather space 🪶 gives evidence.`;
+    const me_=me();btn('Stay here','',()=>send({do:'move',r:me_.r,c:me_.c}));
+  }else if(v.phase==='flip'){
+    btn(`Turn over ${v.flip} suspect${v.flip>1?'s':''}`,'primary',()=>{const p=pick.slice();pick=[];send({do:'flip',a:p[0]??-1,b:p[1]??-1})},pick.length!==v.flip);
+    hint.textContent=`Click ${v.flip} face-down card${v.flip>1?'s':''} to turn over.`;
+  }
+}
+
+function draw(){
+  const v=view;if(!v)return;
+  if(v.game!==lastGame){lastGame=v.game;pick=[];accuse=-1}
+  if(!(myTurn()&&v.phase==='flip'))pick=[];
+  if(!myTurn()||v.phase!=='declare')accuse=-1;
+  if(v.map){drawBoard(v);drawSuspects(v)}
+  drawSide(v);
+}
+function take_(v){view=v;draw()}
+async function watch(stopper){
+  while(open_&&!stopper.signal.aborted){
+    try{
+      const v=await window.bell.get(view?view.v:-1,stopper.signal);
+      if(stopper.signal.aborted)return;
+      if(view&&v.v===view.v)continue;
+      take_(v);
+    }catch(e){if(stopper.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
+  }
+}
+addEventListener('keydown',e=>{if(open_&&e.key==='Escape'){$('blhelp').hidden=true;if(pick.length||accuse>=0){pick=[];accuse=-1;draw()}}});
+addEventListener('resize',()=>{if(open_&&view)draw()});
+
+window.bellGame={
+  info(){
+    if(window.bell&&!looking&&Date.now()-asked>2000){looking=true;asked=Date.now();window.bell.peek().then(v=>lobby=v).catch(()=>{}).finally(()=>looking=false)}
+    return lobby;
+  }
+};
+async function enter(){
+  if(open_)return;open_=true;saveWho();view=null;pick=[];accuse=-1;leaving=0;lastRolls=0;lastGame=0;
+  for(const id of ['blsus','blboard','bldice','blact','blev','blplayers','bllog','blover'])$(id).replaceChildren();
+  set($('blmsg'),'');set($('blbanner'),'');set($('blback'),'← Menu');$('blhelp').hidden=true;
+  $('home').hidden=true;$('bell_game').hidden=false;
+  room.presence({t:'bell',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
+  poll=new AbortController();const stopper=poll;
+  if(window.may('draw'))await send({do:'sit'});
+  set($('blmsg'),'');
+  watch(stopper);
+}
+function close(){
+  open_=false;poll?.abort();poll=null;view=null;lobby=null;asked=0;
+  room.presence({t:null}).catch(()=>{});
+  $('bell_game').hidden=true;$('home').hidden=false;
+}
+$('blhow').onclick=()=>$('blhelp').hidden=false;$('blhx').onclick=()=>$('blhelp').hidden=true;
+$('blback').onclick=async()=>{
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('blback'),'Leave the game? Click again');setTimeout(()=>set($('blback'),'← Menu'),4000);return}
+  await send({do:'leave'});close();
+};
+$('playbell').onclick=()=>{if(!window.bell){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+})();
+</script>
+<script>
 /* ---------- Christmas theme: the host switches it on or off; it is a shared setting that everybody's page follows ---------- */
 (()=>{
 const KEY='theme/current',SNOW='ink:nosnow';
 let db=null,on=false,canvas=null,btn=null,raf=0,flakes=[],last=0,w=0,h=0,dpr=1;
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-const quiet=()=>{try{return localStorage.getItem(SNOW)==='1'}catch(e){return false}};
+// people whose system asks for less motion start with the snow off, but can switch it on
+const quiet=()=>{let v=null;try{v=localStorage.getItem(SNOW)}catch(e){}return v===null?still():v==='1'};
 
 const css=document.createElement('style');
 css.textContent=`
@@ -7215,8 +7884,8 @@ html.xmas body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px
   background:repeating-linear-gradient(115deg,#d83a3a 0 14px,#f6f1e6 14px 22px,#1f8a52 22px 36px,#f6f1e6 36px 44px);box-shadow:0 2px 10px #0008}
 html.xmas .primary{box-shadow:0 0 0 1px #ffffff22,0 2px 10px #d83a3a55}
 #xmassnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:39}
-#xmasbtn{position:fixed;right:14px;bottom:72px;z-index:41;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;line-height:1;
-  background:#10231bcc;border:1px solid #ffffff33;color:#fff;cursor:pointer;opacity:.7}
+#xmasbtn{flex:none;width:28px;height:28px;padding:0;border-radius:50%;font-size:14px;line-height:1;margin-right:4px;
+  background:#10231bcc;border:1px solid #ffffff44;color:#fff;cursor:pointer;opacity:.85}
 #xmasbtn:hover{opacity:1}
 #xmasbtn[hidden]{display:none}
 `;
@@ -7272,7 +7941,7 @@ function frame(t){
   }
 }
 function run(){
-  const want=on&&!quiet()&&!still()&&!document.hidden;
+  const want=on&&!quiet()&&!document.hidden;
   if(want&&!raf){
     if(!canvas){canvas=document.createElement('canvas');canvas.id='xmassnow';canvas.setAttribute('aria-hidden','true');document.body.append(canvas);addEventListener('resize',()=>canvas&&size())}
     canvas.hidden=false;size();last=performance.now();raf=requestAnimationFrame(frame);
@@ -7283,12 +7952,17 @@ function apply(next){
   document.documentElement.classList.toggle('xmas',on);
   if(!btn){
     btn=document.createElement('button');btn.id='xmasbtn';btn.type='button';btn.textContent='❄';
-    btn.onclick=()=>{try{localStorage.setItem(SNOW,quiet()?'0':'1')}catch(e){}label();run()};
-    document.body.append(btn);
+    btn.onclick=e=>{e.preventDefault();e.stopPropagation();try{localStorage.setItem(SNOW,quiet()?'0':'1')}catch(x){}label();run()};
   }
-  btn.hidden=!on||still();label();run();
+  btn.hidden=!on;place();label();run();
   const box=document.getElementById('xmason');
   if(box&&document.activeElement!==box)box.checked=on;
+}
+// next to the wide lobby switch, at the top; it exists once the lobby is built
+function place(){
+  const bar=document.getElementById('viewbar');
+  if(btn&&bar&&btn.parentNode!==bar)bar.prepend(btn);
+  if(btn&&!bar)setTimeout(place,700);
 }
 function label(){if(btn){btn.title=quiet()?'Show the snow':'Hide the snow';btn.style.opacity=quiet()?'.4':''}}
 document.addEventListener('visibilitychange',run);
@@ -11528,8 +12202,8 @@ addEventListener('resize',draw);
 <script>
 /* ---------- the lobby: who is here, open games, chat and notices ---------- */
 (()=>{
-const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave'};
-const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',weave:'playweave',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
+const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief'};
+const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',weave:'playweave',lantern:'playlantern',bell:'playbell',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
 const title='Inkroom';document.title=title;
 let started=0,unread=0,missed=0,since=0,caughtUp=false,reading=false,again=false,shownGames='',published='';
 const known=new Map(),seenMessages=new Set(),history=[];
@@ -11554,14 +12228,14 @@ function beep(high){
 
 /* who is here and what they are doing */
 const clean=n=>String(n||'Friend').slice(0,20);
-const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='weave'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
+const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='weave'||q.t==='lantern'||q.t==='bell'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':'lobby';
 const doing=w=>w==='lobby'?'in the lobby':w==='solo'?'doing a puzzle alone':w==='puzzle'?'doing the shared puzzle':'in '+GAMES[w];
 function publish(){
   const mine={pid:window.uid(),n:nick||'Friend',col:ncolor,solo:!!(G&&!G.co)},key=JSON.stringify(mine),now=room.peers()[0].presence;
   if(key!==published||now.n!==mine.n||now.col!==mine.col){published=key;room.presence(mine).catch(()=>{})}
 }
 function people(){
-  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':'lobby'),you:true,member:window.account.id}]]);
+  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':!$('lantern_game').hidden?'lantern':!$('bell_game').hidden?'bell':'lobby'),you:true,member:window.account.id}]]);
   for(const p of room.peers()){const q=p.presence;if(p.sameTab||typeof q.pid!=='string'||list.has(q.pid))continue;list.set(q.pid,{n:clean(q.n),col:HEX.test(q.col)?q.col:'#5ec8f2',w:where(q),member:p.member})}
   return list;
 }
@@ -11580,7 +12254,7 @@ function announce(list){
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
 /* people who are in the game you are in but not playing: a small list at the side, and a notice when someone joins */
-const SERVER_GAME={poker:'pokerGame',last:'lastGame',mystery:'mysteryGame',roast:'roastGame',mosaic:'mosaicGame',weave:'weaveGame'};
+const SERVER_GAME={poker:'pokerGame',last:'lastGame',mystery:'mysteryGame',roast:'roastGame',mosaic:'mosaicGame',weave:'weaveGame',lantern:'lanternGame',bell:'bellGame'};
 let hereIn='',hereSince=0,hereSeen=new Map(),watchOpen=true;
 try{watchOpen=localStorage.getItem('ink:watch')!=='0'}catch(e){}
 function statusIn(g,list){
@@ -11629,7 +12303,7 @@ $('watchtoggle').onclick=()=>{watchOpen=!watchOpen;try{localStorage.setItem('ink
 const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['moderate','Moderator: let people in, remove and ban people ranked below them'],['manage','Helper: all of that, and set what people may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
 const STAFF=['moderate','manage'];
-const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave']];
+const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave'],['lantern','Lantern Night'],['bell','The Bell Thief']];
 const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
 const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
 const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
@@ -11989,7 +12663,7 @@ function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
   if(table&&window.may('see_jigsaw')){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
+  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
@@ -12060,7 +12734,7 @@ $('chatfab').onclick=()=>{$('chatfloat').hidden=!$('chatfloat').hidden;if(!$('ch
 function build(){
   // drawing together comes first; the games are extras
   const cards=[['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
-    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players']];
+    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players']];
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>show(g);return b}));
   $('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
   const home=$('home'),panel=$('puzzlepanel'),heading=[...home.querySelectorAll(':scope > h2')][0];
@@ -12071,7 +12745,7 @@ function build(){
   box.onchange=()=>{try{localStorage.setItem('jig:wide',box.checked?'1':'0')}catch(e){}widen()};widen();
   bar.append(box,document.createTextNode('Wide lobby'));home.prepend(bar);
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
@@ -12079,7 +12753,7 @@ function build(){
   for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns'],['lgoal','cgoal'],['lcsecs','csecs']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
 }
 /* the choices for one game at a time */
-const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',weave:'weavepanel',pixels:'pixelpanel',wall:'wallpanel'};
+const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',weave:'weavepanel',lantern:'lanternpanel',bell:'bellpanel',pixels:'pixelpanel',wall:'wallpanel'};
 let opened=null,wall=null,looking=false;
 function show(g){
   opened=opened===g?null:g;
@@ -12157,6 +12831,16 @@ function panels(list){
     $('mosaicsettings').hidden=!window.may('games')||!d||!idle;
     if(d)$('lpmfree').checked=d.free;
     $('mosaicinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':d.free?'Free wall. ':''}${n?who('mosaic'):'Two to four players.'}`;
+  }
+  if(opened==='bell'){
+    const d=window.bellGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
+    $('playbell').textContent=!d||idle&&n<d.max?'Join the case':'Watch';
+    $('bellinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' detectives here. ':'Nobody is here. '}${d.stage==='play'?'A case is running. ':''}${n?who('bell'):'Two to four players, working together.'}`;
+  }
+  if(opened==='lantern'){
+    const d=window.lanternGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
+    $('playlantern').textContent=!d||idle&&n<d.max?'Join the table':'Watch';
+    $('lanterninfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' places taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':''}${n?who('lantern'):'Two to five players, working together.'}`;
   }
   if(opened==='weave'){
     const d=window.weaveGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
