@@ -995,6 +995,8 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
 .wwword.wwshort{border-bottom-color:#ffb02e;background:#ffb02e1c}
 .wwgrip{width:calc(var(--w)*.36);height:var(--w);border:0;padding:0;background:#ffffff14;color:#e9dcc0;border-radius:6px;cursor:grab;font-size:calc(var(--w)*.4);line-height:1;touch-action:none}
 .wwplus{width:calc(var(--w)*.8);height:var(--w);border:2px dashed #7dffb0;border-radius:14%;background:#16c25f22;color:#7dffb0;font-weight:900;font-size:calc(var(--w)*.5);padding:0;cursor:pointer}
+#wwdock{display:none;justify-content:center;align-items:center;min-height:calc(var(--w) + 18px);box-sizing:border-box;padding:6px 0 8px}
+#wwdock.on{display:flex}
 #wwnew{height:var(--w);min-width:calc(var(--w)*3);align-self:center;border:2px dashed #d9b36a88;border-radius:10px;background:none;color:#e8cf9a;font-weight:800;font-size:max(12px,calc(var(--w)*.32));margin:3px;padding:0 12px;cursor:pointer}
 #wwempty{color:#b9aacb;text-align:center;width:100%;font-size:15px}
 
@@ -1054,6 +1056,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
     <div id="wwfeltbox">
       <div id="wwhead"><div id="wwbanner" role="status"></div><div id="wwtime" hidden><i></i></div></div>
       <div id="wwfelt" aria-label="The table"></div>
+      <div id="wwdock"></div>
       <div id="wwsetup" hidden>
         <strong id="wwseats"></strong>
         <label>Time for a turn <select id="wwtimer"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option><option value="0">no limit</option></select></label>
@@ -1478,7 +1481,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #chatfab{position:fixed;right:8px;bottom:8px;z-index:6}
 #chatfloat{position:fixed;right:8px;bottom:56px;z-index:6;width:min(340px,calc(100vw - 16px));height:min(380px,60vh);display:flex;flex-direction:column;box-shadow:0 8px 30px #0009;border-radius:12px;border:1px solid var(--accent)}
 #game #peek{bottom:56px}
-#toasts{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:20;display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(92vw,420px)}
+#toasts{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:99980;display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(92vw,420px)}
 #toasts div{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;box-shadow:0 4px 18px #0008;overflow-wrap:anywhere}
 #knocks{position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:25;display:grid;gap:6px;width:min(94vw,420px)}
 #knocks div{display:flex;gap:8px;align-items:center;background:var(--panel);border:2px solid var(--accent);border-radius:10px;padding:8px 12px;box-shadow:0 6px 24px #000a}
@@ -1555,6 +1558,15 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .rankicon{margin-left:6px;display:inline-block;vertical-align:-2px}
 .rankicon svg{width:19px;height:19px}
 </style>
+<style>
+#watchbox{position:fixed;right:10px;top:84px;z-index:99970;width:200px;background:#141d1bee;border:1px solid #47554f;border-radius:12px;box-shadow:0 6px 22px #0009;font-size:13px}
+#watchbox[hidden]{display:none}
+#watchbox button{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;background:none;color:inherit;font:inherit;font-weight:700;padding:8px 12px;cursor:pointer;border-radius:12px}
+#watchbox ul{list-style:none;margin:0;padding:0 10px 8px;max-height:240px;overflow:auto}
+#watchbox li{display:flex;align-items:center;gap:7px;padding:3px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#watchbox small{color:var(--dim)}
+</style>
+<div id="watchbox" hidden><button type="button" id="watchtoggle" aria-expanded="true"></button><ul id="watchlist"></ul></div>
 <div id="lobbyparts" hidden>
   <div id="hub">
     <div id="hubmain">
@@ -3004,7 +3016,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='7b8471e506'; // replaced when the page is built
+const BUILD='911a07bd0f'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -6537,9 +6549,11 @@ function felt(){
     }
     return d;
   });
-  if(mine){const n=el('button','',sel!==null?'Put it here as a new word':'New word: drag a tile here');n.id='wwnew';n.type='button';n.onclick=e=>{e.stopPropagation();if(sel!==null)place(sel,draft.words.length,0)};nodes.push(n)}
-  else if(!nodes.length&&v.stage==='play'){const e=el('div','',`Nothing on the table yet. The first word needs six letters.`);e.id='wwempty';nodes.push(e)}
+  if(mine){const n=el('button','',sel!==null?'Put it here as a new word':'New word: drag a tile here');n.id='wwnew';n.type='button';n.onclick=e=>{e.stopPropagation();if(sel!==null)place(sel,draft.words.length,0)};$('wwdock').replaceChildren(n)}
+  else{$('wwdock').replaceChildren()}
+  if(!mine&&!nodes.length&&v.stage==='play'){const e=el('div','',`Nothing on the table yet. The first word needs six letters.`);e.id='wwempty';nodes.push(e)}
   $('wwfelt').replaceChildren(...nodes);
+  $('wwdock').classList.toggle('on',v.stage==='play');
 }
 function rack(){
   const v=view,mine=v.stage==='play'&&v.turn===v.me&&!!draft;
@@ -6593,7 +6607,7 @@ function fit(){
   f.style.height='230px';
   const below=$('wwme').offsetHeight,top=$('wwfeltbox').getBoundingClientRect().top+window.scrollY;
   const narrow=$('wwroom').classList.contains('wwnarrow');
-  const H=Math.max(narrow?innerHeight*.5:230,innerHeight-top-$('wwhead').offsetHeight-below-100);
+  const H=Math.max(narrow?innerHeight*.5:230,innerHeight-top-$('wwhead').offsetHeight-$('wwdock').offsetHeight-below-100);
   f.style.height=Math.floor(H)+'px';
   // never so small that it cannot be read or touched: past that the felt scrolls
   let lo=narrow?26:22,hi=58;
@@ -6706,8 +6720,10 @@ function edgeScroll(){
 // where would it go if you let go here?
 function aim(x,y){
   document.querySelector('#weave_game .wwmarker')?.remove();
-  drag.target=null;
+  drag.target=null;{const n=$('wwnew');if(n)n.style.borderColor=''}
   const under=document.elementFromPoint(x,y);if(!under)return;
+  // the permanent spot at the bottom: a tile let go there is always a new word
+  if(under.closest('#wwdock')&&myTurn()){drag.target={fresh:$('wwfelt').querySelectorAll('.wwword').length};const n=$('wwnew');if(n)n.style.borderColor='#7dffb0';return}
   const fr=$('wwfelt').getBoundingClientRect();
   // the felt reaches a little past its edge, so a tile let go at the very rim still lands on the table
   const overRack=under.closest('#wwrack'),overFelt=under.closest('#wwfelt')||(!overRack&&x>fr.left-28&&x<fr.right+28&&y>fr.top-28&&y<fr.bottom+28&&!under.closest('button,#wwleft,#wwright,#wwtop'));
@@ -11216,12 +11232,12 @@ function people(){
   return list;
 }
 function announce(list){
-  const now=Date.now(),quiet=now-started<2500;
+  const now=Date.now(),quiet=now-started<2500,mineW=([...list.values()].find(x=>x.you)||{}).w;
   for(const [id,p] of list){
     if(p.you)continue;
     let k=known.get(id);
     if(!k){k={w:p.w,told:{}};known.set(id,k);if(!quiet){toast(p.n+' joined');beep(true)}}
-    else if(k.w!==p.w&&GAMES[p.w]&&now-(k.told[p.w]||0)>60000){k.told[p.w]=now;toast(p.w==='puzzle'?p.n+' is doing the shared puzzle':p.n+' opened '+GAMES[p.w])}
+    else if(k.w!==p.w&&GAMES[p.w]&&now-(k.told[p.w]||0)>60000&&!(p.w===mineW&&(SERVER_GAME[p.w]||p.w==='draw'||p.w==='cards'))){k.told[p.w]=now;toast(p.w==='puzzle'?p.n+' is doing the shared puzzle':p.n+' opened '+GAMES[p.w])}
     k.w=p.w;k.n=p.n;k.seen=now;
   }
   // wait a little before saying someone left, so a short hiccup stays quiet
@@ -11229,6 +11245,52 @@ function announce(list){
 }
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
+/* people who are in the game you are in but not playing: a small list at the side, and a notice when someone joins */
+const SERVER_GAME={poker:'pokerGame',last:'lastGame',mystery:'mysteryGame',roast:'roastGame',mosaic:'mosaicGame',weave:'weaveGame'};
+let hereIn='',hereSince=0,hereSeen=new Map(),watchOpen=true;
+try{watchOpen=localStorage.getItem('ink:watch')!=='0'}catch(e){}
+function statusIn(g,list){
+  // who is playing and who is only looking, for the game g
+  const out=new Map();let seated=null;
+  if(SERVER_GAME[g]){const v=window[SERVER_GAME[g]]&&window[SERVER_GAME[g]].info();if(!v||!Array.isArray(v.seats))return null;seated=new Set(v.seats.map(s=>s.id))}
+  for(const [id,p] of list){
+    if(p.w!==g)continue;
+    const mem=p.you?window.account.id:p.member;
+    let playing;
+    if(seated)playing=seated.has(mem);
+    else{const m=p.you?null:window.folk&&window.folk.get(mem);playing=p.you?window.may('draw'):!m||m.host||(m.can||[]).includes('draw')}
+    out.set(id,{p,playing,mem});
+  }
+  return out;
+}
+function watchers(list){
+  const me=[...list.values()].find(p=>p.you),g=me&&me.w,box=$('watchbox');
+  if(!g||!(SERVER_GAME[g]||g==='draw'||g==='cards')){box.hidden=true;hereIn='';return}
+  const st=statusIn(g,list);if(!st){box.hidden=true;return}
+  if(g!==hereIn){hereIn=g;hereSince=Date.now();hereSeen=new Map()}
+  const quiet=Date.now()-hereSince<3000;
+  for(const [id,s] of st){
+    if(s.p.you)continue;
+    const was=hereSeen.get(id);
+    if(!quiet){
+      if(was===undefined)toast(s.p.n+(s.playing?' joined the game':' joined to watch'));
+      else if(was===false&&s.playing)toast(s.p.n+' sat down to play');
+    }
+    hereSeen.set(id,s.playing);
+  }
+  for(const id of [...hereSeen.keys()])if(!st.has(id))hereSeen.delete(id);
+  const watching=[...st.values()].filter(s=>!s.playing);
+  box.hidden=!watching.length;
+  if(!watching.length)return;
+  $('watchtoggle').replaceChildren(el('span','👁 Watching ('+watching.length+')'),el('small',watchOpen?'▾':'▸'));
+  $('watchtoggle').setAttribute('aria-expanded',String(watchOpen));
+  const key=JSON.stringify([watchOpen,watching.map(s=>[s.p.n,s.p.col,!!s.p.you])]);
+  if($('watchlist').dataset.key!==key){
+    $('watchlist').dataset.key=key;
+    $('watchlist').replaceChildren(...(watchOpen?watching.map(s=>{const li=el('li');li.append(dotted(s.p.col,window.folk&&window.folk.get(s.mem)&&{...window.folk.get(s.mem),id:s.mem}||null),document.createTextNode(s.p.n+(s.p.you?' (you)':'')));return li}):[]));
+  }
+}
+$('watchtoggle').onclick=()=>{watchOpen=!watchOpen;try{localStorage.setItem('ink:watch',watchOpen?'1':'0')}catch(e){}$('watchlist').dataset.key='';tick()};
 /* the player list: the same one on the main menu and in the window on the boards */
 const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['moderate','Moderator: let people in, remove and ban people ranked below them'],['manage','Helper: all of that, and set what people may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
@@ -11430,8 +11492,8 @@ const BOARDS={
     cols:[['wins','Games won','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
   mystery:{name:'Meridian Mystery',area:'mystery',sort:['wins','games'],about:'Ranked by correct accusations. Rooms and steps keep adding up over every case you play.',
     cols:[['wins','Cases solved','n'],['games','Cases played','n'],['secs',TIMEHEAD,'t'],['rooms','Rooms visited','n'],['steps','Steps taken','n']]},
-  roast:{name:'Worm Roast',area:'roast',sort:['wins','worms'],about:'Ranked by matches won. Worms are the worms you held at the end of each match, added up.',
-    cols:[['wins','Matches won','n'],['worms','Worms won with','n'],['games','Matches played','n'],['secs',TIMEHEAD,'t']]},
+  roast:{name:'Worm Roast',area:'roast',sort:['wins','worms'],about:'Ranked by matches won. Worms won with is the worms you held at the end of each match, added up; most worms is your best single match (counted from this update on).',
+    cols:[['wins','Matches won','n'],['worms','Worms won with','n'],['mostworms','Most worms in a match','n'],['games','Matches played','n'],['secs',TIMEHEAD,'t']]},
   mosaic:{name:'Palace Mosaic',area:'mosaic',sort:['wins','points'],about:'Ranked by games won; points add up over all your games.',
     cols:[['wins','Games won','n'],['points','Total points','n'],['best','Best score','n'],['rows','Rows completed','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
   weave:{name:'Word Weave',area:'weave',sort:['wins','words'],about:'Ranked by games won; words made breaks ties. Words made counts every new word you put on the table.',
@@ -11748,7 +11810,7 @@ function tick(){
   }
   saveWho();publish();place();mayUse();hostSettings();knocks();
   const who='Your account: '+window.net.username;if($('mename').textContent!==who)$('mename').textContent=who;
-  const list=people();announce(list);roster($('people'),list);showGames(list);panels(list);window.drawGame.info();window.cardGame.info();
+  const list=people();announce(list);roster($('people'),list);showGames(list);watchers(list);panels(list);window.drawGame.info();window.cardGame.info();
   $('herecount').textContent=`Players (${list.size} here)`;
   document.documentElement.classList.add('lobbyready');
 }
