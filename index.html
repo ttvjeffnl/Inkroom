@@ -3405,7 +3405,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='7673ea6756'; // replaced when the page is built
+const BUILD='03bebae2eb'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12637,7 +12637,7 @@ const mod=()=>window.may('manage')||window.may('moderate');
 const myRank=()=>rk(window.account.can||[],window.account.host);
 // you act only on people ranked below you; never on the host or yourself
 const mayManage=m=>mod()&&!m.host&&m.id!==window.account.id&&rk(m.can,false)<myRank();
-const unfolded=new Set();let removing='',forgetting='',banning='';const banPick=new Map();
+const unfolded=new Set();let removing='',forgetting='',banning='',deleting='';const banPick=new Map();
 const banLengths=[['1','Ban for 1 hour'],['24','Ban for 1 day'],['168','Ban for 1 week'],['720','Ban for 30 days'],['0','Ban for good']];
 const allKeys=()=>ALLP.map(x=>x[0]);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<90?m+' minutes ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
@@ -12754,6 +12754,11 @@ function detail(m){
   }
   if(m.status==='removed'){
     const c=el('div',null,'card');c.append(el('p',m.banned?'This person is banned. '+banNote(m)+'.':'This person was removed.'),smallButton(m.banned?'Lift the ban':'Let back in',()=>act(m.id,'restore'),'primary'));
+    if(can&&window.account.host){
+      const del=smallButton(deleting===m.id?'Click again: delete everything about them':'Delete permanently',()=>{
+        if(deleting===m.id){deleting='';act(m.id,'delete')}else{deleting=m.id;setTimeout(()=>{if(deleting===m.id){deleting='';adminDraw(true)}},6000);adminDraw(true)}});
+      del.dataset.del=m.id;c.append(el('p','Deleting removes them from the member list for good: their name, sign-in, picture, points, leaderboard numbers and poker money. This cannot be undone. If they were banned, the ban goes with them, so they could sign up again as a new person.'),del);
+    }
     if(can)box.append(c);return box;
   }
   const edit=can&&window.may('manage'),host=window.account.host;
