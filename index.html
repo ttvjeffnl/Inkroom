@@ -3608,7 +3608,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c62e9b1d00'; // replaced when the page is built
+const BUILD='13240fd008'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9229,7 +9229,7 @@ window.GP={bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECE
    contact based, 480 steps a second. Pure code (no drawing), so the server can run the same thing. ---- */
 (()=>{
 const GP=window.GP,T=GP.T;
-const BALLR=.121,GRAV=32.2,HOLER=.2,CUPDEPTH=.45,MAXSHOT=28,MUS=.3,STEP=1/480,ROLLV0=.2,DISHHOLE=.22,QANG=1.3962634,TWO=Math.PI*2,HALFPI=Math.PI/2,MAXC=48;
+const BALLR=.121,GRAV=32.2,HOLER=.2,CUPDEPTH=.45,MAXSHOT=28,MUS=.3,STEP=1/480,ROLLV0=1,DISHHOLE=.22,QANG=1.3962634,TWO=Math.PI*2,HALFPI=Math.PI/2,MAXC=48;
 const clamp=GP.clamp,smooth=GP.smooth;
 const TSB=12,TSC=.5;
 
@@ -9634,9 +9634,9 @@ const E=(x,y,z)=>[x,z,-y]; // golf (Z up) to the 3D view
 let ed=null,engine=null,uid=0;
 const pc=new WeakMap();
 
-const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you look, up and down too), <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','<b>Hold the middle mouse button</b> for the tool wheel: move the mouse over a group, then over an entry, and let go to take it (<kbd>[</kbd> <kbd>]</kbd> and <kbd>1</kbd>–<kbd>0</kbd> still step through tools).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · Select a piece with nothing in hand (<kbd>U</kbd>) by clicking it: a <b>gizmo</b> appears. Buttons in the top bar (or the wheel\'s VIEW group): <b>Move</b> (drag an arrow, or the purple square for the floor), <b>Rotate</b> (drag the yellow ring, snaps to the turn step), <b>Scale</b> (drag a cube: red width, green length, blue thickness). Everything snaps to the grid. <kbd>Del</kbd> removes the selected piece, <kbd>Ctrl Z</kbd> undoes. <kbd>U</kbd> lets go of the piece (nothing is previewed, a click builds nothing) · press <kbd>U</kbd> or pick a tool to build again.']],
+const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you look, up and down too), <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','<b>Hold the middle mouse button</b> for the tool wheel: move the mouse over a group, then over an entry, and let go to take it (<kbd>[</kbd> <kbd>]</kbd> and <kbd>1</kbd>–<kbd>0</kbd> still step through tools).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at. With a ground brush, hold <kbd>Alt</kbd> (or <kbd>Shift</kbd>) while you left click to do the opposite: lower instead of raise.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · Select a piece with nothing in hand (<kbd>U</kbd>) by clicking it: a <b>gizmo</b> appears. Buttons in the top bar (or the wheel\'s VIEW group): <b>Move</b> (drag an arrow, or the purple square for the floor), <b>Rotate</b> (drag the yellow ring, snaps to the turn step), <b>Scale</b> (drag a cube: red width, green length, blue thickness). Everything snaps to the grid. <kbd>Del</kbd> removes the selected piece, <kbd>Ctrl Z</kbd> undoes. <kbd>U</kbd> lets go of the piece (nothing is previewed, a click builds nothing) · press <kbd>U</kbd> or pick a tool to build again.']],
 ['Editing',['The <b>piece bar</b> at the bottom has a picture of every piece, in tabs: click one to take it, or hold the button on one, move into the scene and let go to put it down. The arrow at its right edge hides and shows the bar.','<kbd>Tab</kbd> picks a piece up to move it · <kbd>C</kbd> copies the look of the piece you look at.','<kbd>F3</kbd> weld: clicks pick many pieces, <kbd>Ctrl C</kbd> copies, <kbd>Ctrl V</kbd> or click pastes (<kbd>Q</kbd> <kbd>E</kbd> turn it), <kbd>Del</kbd> removes.','<kbd>[</kbd> <kbd>]</kbd> step through tools · <kbd>1</kbd>–<kbd>0</kbd> the first ten tools · <kbd>N</kbd> grid 1, ½, ¼, ⅛, 1/16, 1/32, 1/64 · <kbd>M</kbd> material (Shift back).','<kbd>G</kbd> floor colours of the course (Shift back) · <kbd>Y</kbd> skybox · <kbd>-</kbd> <kbd>=</kbd> thickness · <kbd>J</kbd> <kbd>L</kbd> width · <kbd>I</kbd> <kbd>K</kbd> length (grows forward).']],
-['Ground (the ⛰ tools in the list)',['Sculpt, smooth, flatten, paint dirt, paint grass and paint water: hold click to paint, right click does the opposite (lowers, paints the other way, removes water). <kbd>I</kbd> <kbd>K</kbd> brush size · <kbd>=</kbd> <kbd>-</kbd> strength (water: depth of the bed) · water: wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> sets the water level.']],
+['Ground (the ⛰ tools in the list)',['Sculpt, smooth, flatten, paint dirt, paint grass and paint water: hold click to paint, hold right click to do the opposite (lowers, paints the other way, removes water); hold <kbd>Ctrl</kbd> with right click to look around instead. <kbd>I</kbd> <kbd>K</kbd> brush size · <kbd>=</kbd> <kbd>-</kbd> strength (water: depth of the bed) · water: wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> sets the water level.']],
 ['Tools',['<kbd>,</kbd> <kbd>.</kbd> rise (ramps, loops height, how far a moving floor goes, seconds a windmill or mover takes), or the hole number for a tee, cup and sign.','<kbd>P</kbd> par of a tee · <kbd>X</kbd> mirrors diagonals, triangles and the full loop · <kbd>B</kbd> smooth wall · <kbd>;</kbd> <kbd>\'</kbd> narrow the far end of a floor or ramp, shear a wall or diagonal, depth of a cup.','The ◆ entries in the list are ready-made shapes (triangles, bevel traps and cups, ramp walls, diagonal ramp). A trap dish: <kbd>;</kbd> <kbd>\'</kbd> its bowl size, <kbd>,</kbd> <kbd>.</kbd> its depth. A triangle ramp: <kbd>;</kbd> <kbd>\'</kbd> ramp or peak. A tee and a cup with the same number make a hole. A moving floor: click its start, then click its end.','Ctrl Del twice wipes the whole course (Ctrl Z brings it back).']]];
 
 function newCourse(){return{v:3,theme:0,sky:0,pieces:[],terrain:[]}}
@@ -10032,7 +10032,7 @@ const KEYS=[
  ['SHAPE',g=>!ed.ro&&!g.none&&g.tool<BR0,[['J  L','width',g=>g.tool<BR0&&gzFlags(make(0,0,0)).w],['I  K','length',g=>gzFlags(make(0,0,0)).l],['-  =','thickness'],[', .','rise / hole no.',g=>[T.RAMP,T.SMOOTH,T.DIAG,T.MOVER,T.WINDMILL,T.DISH,T.WALL,T.TUNNEL,T.TEE,T.CUP,T.SIGN,T.TWALL].includes(g.tool)||(g.tool===T.TRI&&g.taper>.5)],
    ['; \'','taper / shear / depth',g=>[T.FLOOR,T.RAMP,T.SMOOTH,T.DIAG,T.WALL,T.CUP,T.DISH,T.TRI].includes(g.tool)],['M','material'],['P','par',g=>g.tool===T.TEE],['X','mirror',g=>[T.DIAG,T.TRI,T.FULLLOOP].includes(g.tool)],['B','smooth wall',g=>g.tool===T.WALL]]],
  ['SELECT',g=>!ed.ro&&g.none&&!g.weld,[['Place a piece','it is selected, move arrows on'],['Translate / Rotate / Scale','buttons on the left'],['I J K L','size the selected piece'],['Drag a handle','snaps to the grid'],['Del','remove selected'],['Ctrl Z','undo'],['PgUp PgDn','grid height']]],
- ['GROUND',g=>!ed.ro&&g.tool>=BR0&&g.tool<PR0,[['Hold click','paint'],['Right click','the opposite'],['I  K','brush size'],['-  =','strength / bed depth'],['Wheel / PgUp PgDn','water level']]],
+ ['GROUND',g=>!ed.ro&&g.tool>=BR0&&g.tool<PR0,[['Hold click','paint'],['Hold right click','the opposite'],['Ctrl + right','look around'],['I  K','brush size'],['-  =','strength / bed depth'],['Wheel / PgUp PgDn','water level']]],
  ['WELD',g=>!ed.ro&&g.weld,[['Click','pick pieces'],['Ctrl C','copy'],['Ctrl V / click','paste'],['Q  E','turn the paste'],['Del','remove picked'],['F3','weld off']]],
 ];
 const KEYSP=[
@@ -10384,6 +10384,7 @@ function semi(dir){ // ; and ' (dir +1 for ')
 function key(ev){
   if(!ed||$('gfedit').hidden)return;
   const tg=ev.target;if(tg&&(tg.tagName==='INPUT'&&tg.type!=='checkbox'||tg.tagName==='SELECT'))return;
+  if(ev.key==='Alt'){ev.preventDefault();return}
   const down=ev.type==='keydown',raw=ev.key;let k=raw.length===1?raw.toLowerCase():raw==='Shift'?'shift':raw==='Control'?'ctrl':raw,g=ed.ge;
   if(ev.code==='Quote')k="'";else if(ev.code==='Semicolon')k=';';
   if(ed.pl){if(playKey(ev,down,k))return;if(!down)return;if(k==='Escape')return}
@@ -10450,8 +10451,9 @@ function bind(){
     if(ed.pl){if(ev.button===0)playDown();else if(ev.button===2)playRightDown();return}
     if(ed.ro)return;
     if(ev.button===0){const t=uiAt();if(t){ev.preventDefault();$('gfcur').classList.add('down');if(t.dataset&&t.dataset.card!=null)startCardDrag(t);else uiClick(t);return}}
+    if(ev.button===2&&ed.ge.tool>=BR0&&!ev.ctrlKey&&!ed.ro&&!ed.pl){brushDown(true);return}
     if(ev.button===2){ed.look=true;ed.rm={t:performance.now(),d:0};return}
-    if(ed.ge.tool>=BR0){if(ev.button===0)brushDown(ev.shiftKey);return}
+    if(ed.ge.tool>=BR0){if(ev.button===0)brushDown(ev.shiftKey||ev.altKey);return}
     if(ev.button===0&&ed.ge.none&&!ed.ge.weld&&!ed.ge.hold){gzMouse();return}
     if(ev.button===0){$('gfcur').classList.add('down');place()}
   });
