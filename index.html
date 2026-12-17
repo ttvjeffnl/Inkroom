@@ -1643,10 +1643,16 @@ button.lncard:disabled{cursor:default;opacity:1}
 .hbfile{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:1px solid #3b4d48;border-radius:8px;padding:8px 12px;max-width:340px;cursor:pointer;line-height:1.3}
 .hbfile:hover{background:#ffffff18}.hbfile small{color:var(--dim)}
 #hxcomp{padding:0 14px 14px;flex:none}
-.hbc{background:#22302d;border-radius:10px;border:1px solid #3b4d48;display:flex;flex-direction:column}
-.hbc textarea{background:none;border:0;color:var(--ink);font:inherit;resize:none;padding:11px 12px;max-height:200px;min-height:24px;outline:none}
-.hbc input.title{background:none;border:0;border-bottom:1px solid #3b4d48;color:var(--ink);font:inherit;font-weight:700;padding:10px 12px;outline:none}
-.hbc .row{display:flex;gap:6px;align-items:center;padding:4px 6px}.hbc .row .sp{flex:1}
+.hbc{display:flex;flex-direction:column;gap:6px}
+.hbc input.title{background:#22302d;border:1px solid #3b4d48;border-radius:10px;color:var(--ink);font:inherit;font-weight:700;padding:11px 14px;outline:none}
+.hbline{display:flex;align-items:stretch;gap:12px}
+.hbplus{width:40px;min-height:44px;flex:none;border-radius:10px;background:#22302d;border:1px solid #3b4d48;color:#b9c7c1;font-size:26px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.hbplus:hover,.hbemo:hover{color:#fff;background:#2c3d39}
+.hbbox{flex:1;min-width:0;display:flex;align-items:flex-end;background:#22302d;border:1px solid #3b4d48;border-radius:10px}
+.hbbox:focus-within{border-color:var(--accent)}
+.hbbox textarea{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;line-height:20px;resize:none;padding:11px 4px 11px 14px;max-height:200px;min-height:20px;outline:none}
+.hbemo{flex:none;width:40px;height:42px;background:none;border:0;border-radius:8px;color:#b9c7c1;padding:0;display:flex;align-items:center;justify-content:center}
+.hbsend{flex:none;min-width:72px;border-radius:10px;font-weight:700}
 .hbc .chips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}
 .hbc .chip{background:#ffffff14;border-radius:8px;padding:4px 8px;font-size:12px;display:flex;gap:6px;align-items:center;position:relative;overflow:hidden}
 .hbc .chip i{position:absolute;left:0;bottom:0;height:2px;background:var(--accent);width:0}
@@ -3737,7 +3743,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='14006cddca'; // replaced when the page is built
+const BUILD='8b9a0507cf'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11442,11 +11448,12 @@ function composer(opts){
   if(opts.title){title=el('input','title');title.placeholder='Thread title';title.maxLength=120;root.append(title)}
   const rep=el('div','rep');rep.hidden=true;root.append(rep);
   const ta=el('textarea');ta.rows=1;ta.placeholder=opts.placeholder||'Write a message';ta.maxLength=4000;
-  const row=el('div','row'),att=el('button',null,'📎'),emo=el('button',null,'😊'),file=el('input');att.type='button';att.title='Attach pictures, videos or files';file.type='file';file.multiple=true;file.hidden=true;
-  const send=el('button','primary',opts.label||'Send');send.type='button';
-  emo.type='button';emo.title='Emoji';emo.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(emo,ta)};
-  row.append(att,emo,file,el('span','sp'),send);
-  root.append(chips,ta,row);
+  const line=el('div','hbline'),att=el('button','hbplus','+'),emo=el('button','hbemo'),file=el('input'),box=el('div','hbbox');
+  att.type='button';att.title='Attach pictures, videos or files';file.type='file';file.multiple=true;file.hidden=true;
+  emo.type='button';emo.title='Emoji';emo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
+  emo.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(emo,ta)};
+  const send=el('button','primary hbsend',opts.label||'Send');send.type='button';
+  box.append(ta,emo);line.append(att,file,box,send);root.append(chips,line);
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px'};ta.oninput=grow;
   const paint=()=>{chips.hidden=!pending.length;chips.replaceChildren(...pending.map(p=>p.chip))};
   const add=files=>{for(const f of files){
@@ -17110,6 +17117,36 @@ window.faceOf=(m,size)=>{
 let editing=null;
 function stat(label,value){const d=el('div',null,'stat');d.append(el('small',label),el('b',value));return d}
 function dateOf(t){return t?new Date(t).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}):'—'}
+/* the bio: plain text for everybody; its owner can click Edit to change it */
+const BIOSMILE='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
+function bioBox(m,mine){
+  if(!mine&&!m.bio)return null;
+  const box=el('div',null,'box'),head=el('div');head.style.cssText='display:flex;align-items:center;gap:10px';head.append(el('h4','Bio'));
+  const view=el('div');view.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px';
+  const show=()=>{
+    head.querySelector('button')?.remove();view.replaceChildren();view.style.color='';
+    if(m.bio)view.textContent=m.bio;else{view.textContent='Nothing here yet.';view.style.color='var(--dim)'}
+    if(mine){const eb=el('button','Edit');eb.type='button';eb.style.cssText='margin-left:auto;padding:2px 10px;font-size:12px';eb.onclick=edit;head.append(eb)}
+    box.replaceChildren(head,view);
+  };
+  const edit=()=>{
+    const wrap=el('div');wrap.style.cssText='position:relative;margin-top:6px';
+    const ta=document.createElement('textarea');ta.maxLength=300;ta.rows=4;ta.value=m.bio||'';ta.placeholder='Write a little about yourself';
+    const ring=on=>{ta.style.borderColor=on?'var(--accent)':'#3b4d48';ta.style.boxShadow=on?'0 0 0 1px var(--accent)':'none'};
+    ta.style.cssText='width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:10px 40px 10px 10px;resize:vertical;outline:none';
+    ta.onfocus=()=>ring(true);ta.onblur=()=>ring(false);
+    const em=document.createElement('button');em.type='button';em.title='Emoji';em.innerHTML=BIOSMILE;em.style.cssText='position:absolute;right:6px;top:6px;border:0;background:none;color:#b9c7c1;padding:2px;cursor:pointer;line-height:0';
+    em.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(em,ta)};
+    wrap.append(ta,em);
+    const cnt=el('small'),save=el('button','Save'),cancel=el('button','Cancel');save.type=cancel.type='button';save.className='primary';
+    const count=()=>{cnt.textContent=ta.value.length+' / 300'};count();ta.oninput=count;
+    const row=el('div');row.style.cssText='display:flex;gap:8px;align-items:center;margin-top:8px';row.append(save,cancel,cnt);
+    cancel.onclick=show;
+    save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';try{const t=ta.value.trim().slice(0,300);await window.net.setBio(t);m.bio=t;show()}catch(e){save.disabled=false;save.textContent='Could not save, try again'}};
+    head.querySelector('button')?.remove();box.replaceChildren(head,wrap,row);ta.focus();
+  };
+  show();return box;
+}
 async function openProfile(id){
   const mine=!id||id===window.account.id;id=mine?window.account.id:id;
   const win=$('prof'),body=$('profbody');win.hidden=false;body.replaceChildren(el('p','Loading…'));
@@ -17117,14 +17154,14 @@ async function openProfile(id){
   const m=window.folk.get(id)||{id,n:'Friend',col:'#888'};
   $('proftitle').textContent=mine?'My profile':m.n+' · profile';
   const top=el('div',null,'who'),face=window.faceOf({...m,id},120);top.append(face);
-  const info=el('div');info.append(el('h3',m.n));if(m.bio&&!mine){const bd=el('div',null,'bio');bd.textContent=m.bio;bd.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dim);margin:4px 0 6px;font-size:14px';info.append(bd)}
+  const info=el('div');info.append(el('h3',m.n));
   const lv=el('div',null,'lvrow'),lb=window.levelBadge(p.level);paint(lv,p.level);
   const meter=el('div',null,'meter'),fill=el('i');fill.style.width=(p.level>=p.max?100:Math.min(100,100*p.into/Math.max(1,p.need)))+'%';meter.append(fill);
   const mid=el('div');mid.append(el('div','Level '+p.level),meter,el('small',p.level>=p.max?'Max level':`${p.into.toLocaleString()} / ${p.need.toLocaleString()} XP to level ${p.level+1}`));
   lv.append(lb,mid);info.append(lv);top.append(info);
   const st=el('div',null,'stats');
   st.append(stat('First joined',dateOf(p.joined)),stat('Total online time (Y:M:D:H:M:S)',secs(p.online)),stat('Games played',String(p.played)),stat('Total XP',p.xp.toLocaleString()));
-  body.replaceChildren(top,st);
+  const bio=bioBox(m,mine);body.replaceChildren(...[top,bio,st].filter(Boolean));
   if(mine){
     const bx=el('div',null,'box');bx.append(el('h4','Picture'));
     const row=el('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
@@ -17139,14 +17176,7 @@ async function openProfile(id){
       const lab=el('label'),r=document.createElement('input');r.type='radio';r.name='xpmode';r.value=v;r.checked=mode()===v;
       r.onchange=()=>{store.set('ink:xpbar',v);applyMode()};lab.append(r,document.createTextNode(t));bs.append(lab);
     }
-    const bb=el('div',null,'box');bb.append(el('h4','About me'));
-    const ta=document.createElement('textarea');ta.maxLength=300;ta.rows=3;ta.value=m.bio||'';ta.placeholder='Write a little about yourself (up to 300 characters)';
-    ta.style.cssText='width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:8px;resize:vertical';
-    const cnt=el('small'),save=el('button','Save');save.type='button';
-    const count=()=>{cnt.textContent=ta.value.length+' / 300'};count();ta.oninput=count;
-    save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';try{await window.net.setBio(ta.value);save.textContent='Saved';setTimeout(()=>{save.disabled=false;save.textContent='Save'},1500)}catch(e){save.disabled=false;save.textContent='Could not save, try again'}};
-    const br=el('div');br.style.cssText='display:flex;gap:10px;align-items:center;margin-top:6px';br.append(save,cnt);bb.append(ta,br);
-    body.append(bb,bx,bs);
+    body.append(bx,bs);
   }
 }
 function avatarEditor(file,host,done){
