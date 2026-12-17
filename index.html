@@ -1470,11 +1470,19 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gftop .gap{flex:1}#gftop input[type=text]{width:190px}#gfhud{color:#ffe08a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
 #gftools{position:absolute;left:0;top:44px;bottom:0;width:158px;overflow:auto;background:#141b1fcc;border-right:1px solid #2a3a37;padding:6px;display:flex;flex-direction:column;gap:3px}
 #gftools button{text-align:left;padding:3px 6px;font-size:12px}#gftools button.on{border-color:var(--accent,#f1b94a);color:var(--accent,#f1b94a)}
-#gfpow{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:min(420px,60vw);height:16px;border-radius:9px;background:#0009;border:1px solid #fff6;overflow:hidden}#gfpow[hidden]{display:none}#gfpow i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ce05b,#f2d544,#e8452c)}#gfhint{position:absolute;left:14px;bottom:78px;max-width:24vw;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000;font-size:12px;opacity:.9}
+#gfpow{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:320px;padding:6px 8px 8px;border-radius:12px;background:#06140acc;border:1px solid #74e88c55}#gfpow[hidden]{display:none}
+#gfpow .pl{display:flex;justify-content:space-between;font:800 11px system-ui;letter-spacing:.12em;color:#c8f0c8;margin-bottom:4px}#gfpow .pl .pn{color:#fff}
+#gfpow .bar{position:relative;height:22px;border-radius:8px;background:#081c0e;border:2px solid #74e88c;overflow:hidden}
+#gfpow .cl{height:100%;width:0;overflow:hidden}#gfpow .cl i{display:block;height:100%;width:300px;background:linear-gradient(90deg,#6ee260,#d6ec4a 33%,#fcb034 66%,#f6543c)}
+#gfpow u{position:absolute;top:0;bottom:0;width:2px;background:#74e88c;opacity:.8}
+#gfplay{position:absolute;left:12px;top:56px;padding:8px 14px;border-radius:12px;background:#06140acc;border:1px solid #74e88c55;display:grid;grid-template-columns:auto auto;gap:0 14px;align-items:baseline}#gfplay[hidden]{display:none}
+#gfplay b{grid-column:1/3;font:800 24px system-ui;color:#fff}#gfplay span{color:#c8f0c8;font:700 13px system-ui}#gfplay em{color:#ffe678;font:700 13px system-ui;font-style:normal}#gfplay small{grid-column:2;grid-row:2/4;color:#fff;font:700 13px system-ui;text-align:right}
+#gfinfo{position:absolute;left:50%;bottom:180px;transform:translateX(-50%);color:#e6f5e6;font:700 12px system-ui;letter-spacing:.06em;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none}#gfinfo[hidden]{display:none}#gfhint{position:absolute;left:14px;bottom:78px;max-width:24vw;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000;font-size:12px;opacity:.9}
 #gftoast{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#000b;color:#fff;border-radius:10px;padding:6px 12px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}#gftoast.on{opacity:1}
 #gfesc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#10161af5;border:1px solid #3b4d48;border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:240px;z-index:6}#gfesc[hidden]{display:none}
 #gfedit.ro #gftools,#gfedit.ro #gfpubwrap,#gfedit.ro #gfsave{display:none}#gfedit.ro #gfcross{opacity:.35}
 #gftools{display:none!important}
+#gfedit.wheelon,#gfedit.wheelon *{cursor:none!important}
 #gfxyz{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:#000a;color:#fff;border:1px solid #ffffff2a;border-radius:10px;padding:4px 14px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.03em;white-space:pre;pointer-events:none;text-shadow:0 1px 2px #000}
 #gfedit.ro #gfxyz{display:block}
 #gfwheel{position:absolute;left:50%;top:50%;width:0;height:0;z-index:7;pointer-events:none;font-family:inherit}#gfwheel[hidden]{display:none}
@@ -1509,7 +1517,7 @@ button.lncard:disabled{cursor:default;opacity:1}
       <button id="gfhelpbtn" type="button">❓ Controls (H)</button>
     </div>
     <div id="gftools"></div>
-    <div id="gfxyz"></div><div id="gfwheel" hidden></div><div id="gfpow" hidden><i></i></div><div id="gfhint"></div><div id="gftoast"></div>
+    <div id="gfxyz"></div><div id="gfwheel" hidden></div><div id="gfplay" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
     <div id="gfhelp" hidden><h3 style="margin-top:0">Controls</h3><div id="gfhelptext"></div><button id="gfhelpclose" type="button" class="primary">Got it</button></div>
   </div>
@@ -3534,7 +3542,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='0fceb0b901'; // replaced when the page is built
+const BUILD='844c335b16'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9372,6 +9380,13 @@ class World{
     }
     return{L,cupZone};
   }
+  groundAt(x,y,z0){ // the highest floor under a spot (not above z0+.3): for drawing things lying on the ground
+    let best=null;const P=this.pieces;
+    for(let k=0;k<P.length;k++){const q=P[k];if(!GP.hasFlatTop(q.type)||q.type===T.TUNNEL||q.type===T.MOVER)continue;const ddx=x-q.x,ddy=y-q.y,bb=this.bound[k];if(ddx*ddx+ddy*ddy>bb*bb)continue;
+      const [c,s]=this.cs[k],lx=ddx*c+ddy*s,ly=-ddx*s+ddy*c,fp=footprint(q,lx,ly);if(!fp[0])continue;const h=topSlope(q,lx,ly)[0];if(h<=z0+.3&&(best==null||h>best))best=h}
+    const th=this.groundZ+this.terrain.surf(x,y).h;if(best==null||(th>best&&th<=z0+.3))best=th;
+    return best;
+  }
   waterAt(x,y){
     const w=this.terrain.waterAt(x,y,this.groundZ);if(w!=null)return w;
     const P=this.pieces;
@@ -9437,7 +9452,7 @@ const scoreName=(strokes,par)=>{const d=strokes-par;return strokes===1?'HOLE IN 
 class Play{
   constructor(world,holeIdx){this.w=world;this.ball=world.newBall();this.start(holeIdx)}
   start(idx){
-    const w=this.w,h=w.holes[idx];this.holeIdx=idx;this.hole=h;this.strokes=0;w.simT=0;w.ballToTee(this.ball,h.tee);this.last=this.ball.p.slice();this.state='aim';this.t=0;this.rest=0;this.sinkT=0;this.msg='HOLE '+h.num+'  PAR '+h.par;this.msgT=3;this.done=false;this.jumping=false;this.jumped=false;
+    const w=this.w,h=w.holes[idx];this.holeIdx=idx;this.hole=h;this.strokes=0;w.simT=0;w.ballToTee(this.ball,h.tee);this.last=this.ball.p.slice();this.state='aim';this.t=0;this.rest=0;this.sinkT=0;this.held=false;this.msg='HOLE '+h.num+'  PAR '+h.par;this.msgT=3;this.done=false;this.jumping=false;this.jumped=false;
     const tee=w.pieces[h.tee],a=tee.rot*GP.ROT;this.yaw=Math.atan2(Math.cos(a),-Math.sin(a));this.events=[];
   }
   say(m,t=2.5){this.msg=m;this.msgT=t}
@@ -9449,13 +9464,14 @@ class Play{
   jump(yaw){ // a click while afloat
     const B=this.ball;if(!B.inWater||this.state==='sunk')return false;
     const vb=Math.sqrt(2*GRAV*1.1),vmax=Math.sqrt(2*GRAV*2.4);let bonus=Math.max(0,B.v[2])*1.2;if(this.w.simT-B.entryT<.4)bonus+=B.entryV*.5;
-    const vz=Math.min(vmax,vb+bonus);B.v[2]=vz;B.v[0]=B.v[0]*.4+Math.cos(yaw)*vz*.4;B.v[1]=B.v[1]*.4+Math.sin(yaw)*vz*.4;B.inWater=false;B.noWaterT=.12;this.jumped=true;this.state='roll';this.rest=0;return true;
+    const vz=Math.min(vmax,vb+bonus);B.v[2]=vz;B.v[0]=B.v[0]*.4+Math.cos(yaw)*vz*.4;B.v[1]=B.v[1]*.4+Math.sin(yaw)*vz*.4;B.inWater=false;B.noWaterT=.12;this.jumping=true;this.jumped=true;this.state='roll';this.rest=0;return true;
   }
   outOfBounds(water){const B=this.ball;this.strokes++;B.terrT=0;B.waterT=0;B.noWaterT=0;B.inWater=false;B.p=this.last.slice();B.v=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say(water?'TOO LONG IN THE WATER  +1 STROKE':'OUT OF BOUNDS  +1 STROKE');this.state='aim';this.events.push('oob')}
   finish(){this.state='result';this.done=true;this.events.push(this.strokes<=this.hole.par?'birdie':'sink')}
   update(dt){
     const w=this.w,B=this.ball;this.t+=dt;this.msgT=Math.max(0,this.msgT-dt);
     if(this.state==='result'){w.simT+=dt;return}
+    if(this.jumping){if(B.v[2]<=.5)this.jumping=false;else if(!this.held){B.v[2]*=.35;B.v[0]*=.6;B.v[1]*=.6;this.jumping=false}}
     let remain=Math.min(dt,.05),guard=0;B.hit=0;
     while(remain>1e-6&&guard++<60){const h=Math.min(STEP,remain);w.step(B,h);remain-=h}
     if(B.splash>0){this.events.push('splash');B.splash=0}
@@ -9492,7 +9508,7 @@ const E=(x,y,z)=>[x,z,-y]; // golf (Z up) to the 3D view
 let ed=null,engine=null,uid=0;
 const pc=new WeakMap();
 
-const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you look, up and down too), <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','<b>Hold the middle mouse button</b> for the tool wheel: move the mouse over a group, then over an entry, and let go to take it (<kbd>[</kbd> <kbd>]</kbd> and <kbd>1</kbd>–<kbd>0</kbd> still step through tools).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · <kbd>U</kbd> nothing selected.']],
+const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you look, up and down too), <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','<b>Hold the middle mouse button</b> for the tool wheel: move the mouse over a group, then over an entry, and let go to take it (<kbd>[</kbd> <kbd>]</kbd> and <kbd>1</kbd>–<kbd>0</kbd> still step through tools).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · <kbd>U</kbd> lets go of the piece (nothing is previewed, a click builds nothing) · press <kbd>U</kbd> or pick a tool to build again.']],
 ['Editing',['<kbd>Tab</kbd> picks a piece up to move it · <kbd>C</kbd> copies the look of the piece you look at.','<kbd>F3</kbd> weld: clicks pick many pieces, <kbd>Ctrl C</kbd> copies, <kbd>Ctrl V</kbd> or click pastes (<kbd>Q</kbd> <kbd>E</kbd> turn it), <kbd>Del</kbd> removes.','<kbd>[</kbd> <kbd>]</kbd> step through tools · <kbd>1</kbd>–<kbd>0</kbd> the first ten tools · <kbd>N</kbd> grid 1, ½, ¼, ⅛, 1/16 · <kbd>M</kbd> material (Shift back).','<kbd>G</kbd> floor colours of the course (Shift back) · <kbd>Y</kbd> skybox · <kbd>-</kbd> <kbd>=</kbd> thickness · <kbd>J</kbd> <kbd>L</kbd> width · <kbd>I</kbd> <kbd>K</kbd> length (grows forward).']],
 ['Ground (the ⛰ tools in the list)',['Sculpt, smooth, flatten, paint dirt, paint grass and paint water: hold click to paint, right click does the opposite (lowers, paints the other way, removes water). <kbd>I</kbd> <kbd>K</kbd> brush size · <kbd>=</kbd> <kbd>-</kbd> strength (water: depth of the bed) · water: wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> sets the water level.']],
 ['Tools',['<kbd>,</kbd> <kbd>.</kbd> rise (ramps, loops height, how far a moving floor goes, seconds a windmill or mover takes), or the hole number for a tee, cup and sign.','<kbd>P</kbd> par of a tee · <kbd>X</kbd> mirrors diagonals, triangles and the full loop · <kbd>B</kbd> smooth wall · <kbd>;</kbd> <kbd>\'</kbd> narrow the far end of a floor or ramp, shear a wall or diagonal, depth of a cup.','The ◆ entries in the list are ready-made shapes (triangles, bevel traps and cups, ramp walls, diagonal ramp). A trap dish: <kbd>;</kbd> <kbd>\'</kbd> its bowl size, <kbd>,</kbd> <kbd>.</kbd> its depth. A triangle ramp: <kbd>;</kbd> <kbd>\'</kbd> ramp or peak. A tee and a cup with the same number make a hole. A moving floor: click its start, then click its end.','Ctrl Del twice wipes the whole course (Ctrl Z brings it back).']]];
@@ -9720,13 +9736,14 @@ function wheelApply(id){
     else{g.none=true;g.hold=false;g.mvPend=false;say('NOTHING SELECTED  PICK A TOOL TO BUILD AGAIN')}}
 }
 function wheelOpen(){
-  const w=$('gfwheel'),S=WS();ed.wh={x:0,y:0,cat:-1,sel:-1,S};w.replaceChildren();w.hidden=false;w.style.setProperty('--S',S);
+  const w=$('gfwheel'),S=WS();try{if(document.pointerLockElement!==$('gfcanvas'))$('gfcanvas').requestPointerLock()}catch(e){}$('gfedit').classList.add('wheelon');ed.wh={x:0,y:0,cat:-1,sel:-1,S};w.replaceChildren();w.hidden=false;w.style.setProperty('--S',S);
   
   const mid=el('div','wmid');mid.innerHTML='<b>TOOLS</b><span></span>';w.append(mid);
   WHEEL.forEach((c,i)=>{const [x,y]=chipPos(i),b=el('div','wchip',c[0]);b.style.cssText=`left:${x*S}px;top:${y*S}px;width:${46*S}px;height:${14*S}px;--c:${c[1].join(',')}`;b.dataset.i=i;w.append(b)});
   const ls=el('div','wlist');ls.hidden=true;w.append(ls);const pt=el('div','wptr');w.append(pt);wheelDraw();
 }
 function wheelMove(dx,dy){
+  if(Math.abs(dx)>120||Math.abs(dy)>120)return; // a browser can report one huge jump when the mouse gets captured
   const h=ed.wh;h.x=Math.max(-160,Math.min(160,h.x+dx*.8/ (h.S/2.7)));h.y=Math.max(-150,Math.min(150,h.y+dy*.8/(h.S/2.7)));
   for(let i=0;i<8;i++){const [cx,cy]=chipPos(i);if(Math.abs(h.x-cx)<=23&&Math.abs(h.y-cy)<=8)h.cat=i}
   if(Math.abs(h.x)<9&&Math.abs(h.y)<9)h.cat=-1;
@@ -9748,7 +9765,7 @@ function wheelDraw(){
   const pt=w.querySelector('.wptr');pt.style.left=h.x*S+'px';pt.style.top=h.y*S+'px';
 }
 function wheelClose(apply){
-  const h=ed.wh;if(!h)return;$('gfwheel').hidden=true;$('gfwheel').querySelector('.wlist')&&0;
+  const h=ed.wh;if(!h)return;$('gfedit').classList.remove('wheelon');$('gfwheel').hidden=true;$('gfwheel').querySelector('.wlist')&&0;
   if(apply&&h.cat>=0&&h.sel>=0)wheelApply(WHEEL[h.cat][2][h.sel][0]);
   ed.wh=null;
 }
@@ -9791,7 +9808,7 @@ function hud(){
   const woodTool=[T.WALL,T.LOG,T.FILL,T.TWALL].includes(g.tool);
   $('gfhud').textContent=nm+(g.none?'':'  '+g.w+'×'+g.l+'  thick '+g.thick+(g.rise?'  rise '+g.rise:'')+'  turn '+(g.rot*15)+'°  '+(woodTool?GP.WOODNAME[g.mat%5]:GP.MATS[g.mat%5].name))+'   grid '+GP.SNAP[g.snap]+'  height '+(+g.curZ.toFixed(3))+(g.tool===T.TEE||g.tool===T.CUP||g.tool===T.SIGN?'  hole '+g.num:'')+(g.tool===T.TEE?'  par '+g.par:'')+(g.weld?'  WELD '+g.sel.length:'')+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';
 }
-function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly where you look · Shift faster':'Hold middle mouse: tool wheel · click: build · right click: remove · Q/E turn · wheel: grid height · T: test play · H: all controls'}
+function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly where you look · Shift faster':'Hold middle mouse: tool wheel · click: build · right click: remove · Q/E turn · U: let go of the piece · wheel: grid height · T: test play · H: all controls'}
 
 function animM(p,t){
   const a=p.anim;if(!a)return M.id();
@@ -9891,21 +9908,22 @@ function comma(dir){
 }
 function semi(dir){ // ; and ' (dir +1 for ')
   const g=ed.ge,t=g.tool;
-  if(t===T.DIAG||t===T.WALL)g.shear=Math.max(-12,Math.min(12,g.shear+dir*(t===T.WALL?.25:.5)));
-  if(t===T.FLOOR||t===T.RAMP||t===T.SMOOTH){const top=Math.max(0,g.w/2-.25);g.taper=Math.min(top,Math.max(0,g.taper-dir*.25))}
-  if(t===T.CUP)g.rise=r16(Math.min(1.5,Math.max(0,g.rise+dir*.05)));
+  if(t===T.DIAG||t===T.WALL){g.shear=Math.max(-12,Math.min(12,g.shear+dir*(t===T.WALL?.25:.5)));say('SHEAR '+g.shear.toFixed(2))}
+  if(t===T.FLOOR||t===T.RAMP||t===T.SMOOTH){const top=Math.max(0,g.w/2-.25),o=g.taper;g.taper=Math.min(top,Math.max(0,g.taper-dir*.25));say(g.taper===o?(dir>0?'ALREADY STRAIGHT  ; NARROWS THE FAR END':'NARROWEST POSSIBLE'):'FAR END NARROWED BY '+g.taper.toFixed(2)+' EACH SIDE')}
+  if(t===T.CUP){g.rise=r16(Math.min(1.5,Math.max(0,g.rise+dir*.05)));say('CUP DEPTH '+g.rise.toFixed(2))}
   if(t===T.DISH)g.shear=Math.max(0,Math.min(g.w/2,r16(g.shear+dir*.25)));
   if(t===T.TRI&&g.taper>.5)g.taper=g.taper>1.5?1:2;
 }
 function key(ev){
   if(!ed||$('gfedit').hidden)return;
   const tg=ev.target;if(tg&&(tg.tagName==='INPUT'&&tg.type!=='checkbox'||tg.tagName==='SELECT'))return;
-  const down=ev.type==='keydown',raw=ev.key,k=raw.length===1?raw.toLowerCase():raw==='Shift'?'shift':raw==='Control'?'ctrl':raw,g=ed.ge;
+  const down=ev.type==='keydown',raw=ev.key;let k=raw.length===1?raw.toLowerCase():raw==='Shift'?'shift':raw==='Control'?'ctrl':raw,g=ed.ge;
+  if(ev.code==='Quote')k="'";else if(ev.code==='Semicolon')k=';';
   if(ed.pl){if(playKey(ev,down,k))return;if(!down)return;if(k==='Escape')return}
   if(['w','a','s','d',' ','shift','ctrl'].includes(k)){if(down)ed.keys.add(k);else ed.keys.delete(k);if(k===' ')ev.preventDefault();if(k!=='s'&&k!=='d'&&k!=='a'&&k!=='w')return}
   if(['z','c','v','delete'].includes(k)){if(down)ed.keys.add(k);else ed.keys.delete(k)}
   if(!down)return;
-  if(k==='Escape'){if(!$('gfhelp').hidden){$('gfhelp').hidden=true;return}if(ed.menu)escMenu(false);else escMenu(true);return}
+  if(k==='Escape'){if(!$('gfhelp').hidden){$('gfhelp').hidden=true;return}if(ed.menu)escMenu(false);else if(g.hold||g.pasting||g.mvPend){g.hold=false;g.pasting=false;g.mvPend=false;say('CANCELLED')}else escMenu(true);return}
   if(ed.menu)return;
   if(k==='t'&&!ev.ctrlKey&&!ev.metaKey&&down){ev.preventDefault();startPlay();return}
   if(k==='h'||k==='F1'){ev.preventDefault();$('gfhelp').hidden=!$('gfhelp').hidden;return}
@@ -9961,13 +9979,13 @@ function bind(){
     if(!ed||ed.menu)return;cv.focus();
     if(ev.button===1){ev.preventDefault();if(!ed.pl&&!ed.ro&&!ed.wh)wheelOpen();return}
     if(document.pointerLockElement!==cv){if(ev.button===2){ed.look=true;return}if(ev.button===0&&cv.requestPointerLock){try{cv.requestPointerLock()}catch(e){}return}}
-    if(ed.pl){if(ev.button===0)playDown();return}
+    if(ed.pl){if(ev.button===0)playDown();else if(ev.button===2)playRightDown();return}
     if(ed.ro)return;
     if(ed.ge.tool>=BR0){brushDown(ev.button===2);return}
     if(ev.button===0)place();else if(ev.button===2)del();
   });
   window.addEventListener('mouseup',ev=>{if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===2&&ed)ed.look=false;if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp()});
-  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){const p=ed.pl;p.yaw-=ev.movementX*.003;p.pitch=Math.max(.12,Math.min(1.4,p.pitch+ev.movementY*.003));return}if(document.pointerLockElement===cv||ed.look){const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
+  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(document.pointerLockElement===cv||ed.look){const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
   document.addEventListener('pointerlockchange',()=>{if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
   cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();if(ed.pl){ed.pl.dist=Math.max(2,Math.min(14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
     if(ed.ge.tool===BR0+5){const b=ed.ge.br;if(b){b.wlevel+=ev.deltaY<0?.125:-.125;say('WATER LEVEL '+b.wlevel.toFixed(3))}return}
@@ -9998,19 +10016,26 @@ function startPlay(idx){
   const c=ed.course,hs=GP.holes(c);if(!hs.length)return say('NEEDS A TEE AND A CUP WITH THE SAME NUMBER');
   if(idx==null){let b=0,bd=1e18;hs.forEach((h,i)=>{const t=c.pieces[h.tee],d=(t.x-ed.cam.x)**2+(t.y-ed.cam.y)**2+(t.z-ed.cam.z)**2;if(d<bd){bd=d;b=i}});idx=b}
   const world=new GF.World(JSON.parse(JSON.stringify(c))),play=new GF.Play(world,idx);
-  ed.pl={world,play,idx,yaw:play.yaw,pitch:.5,dist:5,charge:0,dir:1,charging:false,keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[]};
-  ed.keys.clear();$('gfpow').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfhint').textContent='Mouse: aim · hold click or Space: power, let go to putt · A D: fine aim · wheel: zoom · R: retry the hole · N: next hole · T or Esc: back to building';
+  ed.pl={world,play,idx,yaw:play.yaw,pitch:.5,dist:5.5,charge:0,dir:1,charging:false,kbd:false,card:[],resT:0,fx:play.ball.p[0],fy:play.ball.p[1],fz:play.ball.p[2],keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[]};
+  ed.keys.clear();$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfhint').textContent='R: retry the hole · N: next hole · wheel: zoom · T or Esc: back to building';
   say('TEST PLAY  HOLE '+hs[idx].num);
 }
 function stopPlay(){
-  if(!ed||!ed.pl)return;ed.cam=ed.pl.saved.cam;ed.pl=null;$('gfpow').hidden=true;$('gftools').style.visibility='';$('gfcross').style.visibility='';hint();say('BACK TO BUILDING');
+  if(!ed||!ed.pl)return;ed.cam=ed.pl.saved.cam;ed.pl=null;$('gfpow').hidden=true;$('gfplay').hidden=true;$('gfinfo').hidden=true;$('gftools').style.visibility='';$('gfcross').style.visibility='';hint();say('BACK TO BUILDING');
 }
-function playDown(){const p=ed.pl;if(!p)return;if(p.play.state==='result')return playNext();if(p.play.ball.inWater&&p.play.state!=='sunk'){p.play.jump(p.yaw);return}if(p.play.state==='aim'){p.charging=true;p.charge=0;p.dir=1}}
-function playUp(cancel){const p=ed.pl;if(!p||!p.charging)return;p.charging=false;if(cancel||p.charge<.03){p.charge=0;return}p.play.shoot(p.yaw,p.charge);p.charge=0}
-function playNext(){const p=ed.pl,hs=GP.holes(ed.course);p.total+=p.play.strokes;const n=p.idx+1;if(n>=hs.length){say('COURSE DONE  '+p.total+' STROKES');p.play.start(p.idx);p.total=0;return}p.idx=n;p.play.start(n);p.yaw=p.play.yaw}
+function playDown(){const p=ed.pl;if(!p)return;const pl=p.play;pl.held=true;
+  if(pl.state==='result'){if(pl.t>.8||p.resT>.8)playNext();return}
+  if(pl.ball.inWater&&pl.state!=='sunk'){pl.jump(p.yaw);return}
+  if(pl.state==='aim'){p.charging=true;p.kbd=false;p.charge=0}}
+function playUp(cancel){const p=ed.pl;if(!p)return;p.play.held=false;if(!p.charging)return;p.charging=false;if(cancel||p.charge<.02){p.charge=0;return}p.play.shoot(p.yaw,p.charge);p.charge=0}
+function playRightDown(){const p=ed.pl;if(p&&p.charging){p.charging=false;p.charge=0;say('CANCELLED')}}
+function playMouse(dx,dy){const p=ed.pl;if(!p)return;const turn=p.charging?.0016:.0034,st=p.play.state;
+  if(st==='aim'||st==='roll'||st==='sunk'){p.yaw-=dx*turn;if(!p.charging)p.pitch=Math.max(.12,Math.min(1.35,p.pitch+dy*.0034))}
+  if(p.charging&&!p.kbd)p.charge=Math.max(0,Math.min(1,p.charge-dy*.0042))}
+function playNext(){const p=ed.pl,hs=GP.holes(ed.course);if(p.play.done){p.card[p.idx]=p.play.strokes;p.total=p.card.reduce((a,b)=>a+(b||0),0)}const n=p.idx+1;if(n>=hs.length){say('COURSE DONE  '+p.total+' STROKES');p.play.start(p.idx);p.total=0;return}p.idx=n;p.play.start(n);p.yaw=p.play.yaw}
 function playKey(ev,down,k){
   const p=ed.pl;
-  if(k===' '){ev.preventDefault();if(down&&!ev.repeat)playDown();else if(!down)playUp();return true}
+  if(k===' '){ev.preventDefault();if(down&&!ev.repeat){playDown();if(p.charging)p.kbd=true}else if(!down)playUp();return true}
   if(k==='a'||k==='d'||k==='ArrowLeft'||k==='ArrowRight'){if(down)p.keys.add(k);else p.keys.delete(k);return true}
   if(!down)return false;
   if(k==='Escape'){stopPlay();return true}
@@ -10020,19 +10045,27 @@ function playKey(ev,down,k){
   if(k==='h'||k==='F1'){$('gfhelp').hidden=!$('gfhelp').hidden;return true}
   return true;
 }
+function powerColor(u){const st=[[110,226,96],[214,236,74],[252,176,52],[246,84,60],[246,84,60]];u=Math.max(0,Math.min(1,u))*3;const a=Math.min(2,Math.floor(u)),f=u-a;return st[a].map((v,i)=>(v+(st[a+1][i]-v)*f)/255)}
 function playUpdate(dt){
   const p=ed.pl,pl=p.play,B=pl.ball,e=ed.eng;
   const turn=((p.keys.has('a')||p.keys.has('ArrowLeft')?1:0)-(p.keys.has('d')||p.keys.has('ArrowRight')?1:0))*dt*(ed.keys.has('shift')?1.6:.7);p.yaw+=turn;
-  if(p.charging){p.charge+=p.dir*dt*.9;if(p.charge>=1){p.charge=1;p.dir=-1}if(p.charge<=0){p.charge=0;p.dir=1}}
+  if(p.charging&&p.kbd){p.charge+=p.dir*dt*.9;if(p.charge>=1){p.charge=1;p.dir=-1}if(p.charge<=0){p.charge=0;p.dir=1}}
   pl.update(dt);
+  p.resT=pl.state==='result'?p.resT+dt:0;
+  if(pl.state!=='aim'&&p.charging){p.charging=false;p.charge=0}
   if(pl.msgT>0&&pl.msg!==p.said){p.said=pl.msg;say(pl.msg)}
   if(pl.state==='result'&&p.said!=='R'+pl.strokes+pl.idx){p.said='R'+pl.strokes+pl.idx;say(GF.scoreName(pl.strokes,pl.hole.par)+'  '+pl.strokes+' STROKE'+(pl.strokes===1?'':'S')+'   CLICK FOR THE NEXT HOLE  R RETRIES')}
+  const k=Math.min(1,dt*6);p.fx+=(B.p[0]-p.fx)*k;p.fy+=(B.p[1]-p.fy)*k;p.fz+=(B.p[2]-p.fz)*k;
   const f=[Math.cos(p.yaw)*Math.cos(p.pitch),Math.sin(p.yaw)*Math.cos(p.pitch),-Math.sin(p.pitch)];
-  ed.cam={x:B.p[0]-f[0]*p.dist,y:B.p[1]-f[1]*p.dist,z:B.p[2]-f[2]*p.dist,yaw:p.yaw,pitch:-p.pitch};
-  syncCam();e.updateCamera();
-  const tot=p.total+(pl.state==='result'?0:0);
-  $('gfhud').textContent='TEST PLAY  hole '+pl.hole.num+'  par '+pl.hole.par+'  strokes '+pl.strokes+(p.total?'  (before: '+p.total+')':'')+(pl.state==='roll'?'  rolling':'');
-  $('gfpow').firstElementChild.style.width=(p.charge*100)+'%';
+  ed.cam={x:p.fx-f[0]*p.dist,y:p.fy-f[1]*p.dist,z:p.fz+.25-f[2]*p.dist,yaw:p.yaw,pitch:-p.pitch};
+  syncCam();e.updateCamera();xyz();
+  // the panels: hole, par, strokes, total; and the power bar
+  const done=p.card.reduce((a,b)=>a+(b||0),0),parDone=p.card.reduce((a,b,i)=>a+(b?GP.holes(ed.course)[i].par:0),0),d=done-parDone;
+  $('gfplay').innerHTML='<b>HOLE '+pl.hole.num+'</b><span>PAR '+pl.hole.par+'</span><em>STROKES '+pl.strokes+'</em>'+(p.card.some(v=>v)?'<small>TOTAL '+done+'  '+(d>0?'+':'')+d+'</small>':'<small>TEST</small>');
+  $('gfhud').textContent='';
+  const showBar=pl.state==='aim'||pl.state==='roll',pw=pl.state==='aim'?p.charge:0;
+  $('gfpow').style.visibility=showBar?'visible':'hidden';$('gfpow').querySelector('.cl').style.width=(pw*100)+'%';$('gfpow').querySelector('.pn').textContent=Math.round(pw*100)+'%';
+  const inf=$('gfinfo');inf.textContent=pl.state==='aim'?(B.inWater?'CLICK TO JUMP  HOLD TO JUMP HIGHER':'HOLD LEFT CLICK  MOUSE FORWARD FOR POWER  RELEASE TO HIT  RIGHT CLICK CANCELS'):'';
 }
 function playRender(){
   const p=ed.pl,e=ed.eng,c=ed.course,sk=GP.SKIES[c.sky],dim=sk[2],B=p.play.ball,items=[],lines=[],top=[],used=new Set();
@@ -10041,20 +10074,27 @@ function playRender(){
   terrainDraw(items,used,ed.cam,gz);skyItems(items,ed.cam);
   const t=p.world.simT;
   for(const q of c.pieces){const en=entry(q);used.add(en.id);for(const pt of en.parts)items.push({shape:pt.key,m:animM(pt,t),col:pt.col,col2:pt.col2,alpha:pt.alpha,pat:pt.pat,lit:pt.lit})}
-  const r=GF.BALLR;
-  if(B.sunk<0||p.play.state!=='result')items.push({shape:'ball',m:M.trs(E(B.p[0],B.p[1],B.p[2]),[0,0,0],[2*r,2*r,2*r]),col:[.97,.97,.95],col2:[.97,.97,.95],lit:1});
-  if(p.play.state==='aim'){
-    const len=1.5+p.charge*6,bz=B.p[2],cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),col=[1,1-p.charge*.7,.2*(1-p.charge),1];
-    for(let i=0;i<14;i++){const a=.5+i*(len/14),b=a+len/28;top.push({a:E(B.p[0]+cy*a,B.p[1]+sy*a,bz),b:E(B.p[0]+cy*b,B.p[1]+sy*b,bz),col})}
-    const tx=B.p[0]+cy*(len+.5),ty=B.p[1]+sy*(len+.5);
-    for(const s of[-1,1])top.push({a:E(tx,ty,bz),b:E(tx-cy*.5-sy*.3*s,ty-sy*.5+cy*.3*s,bz),col});
+  const r=GF.BALLR,W=p.world;
+  if(B.sunk<0||p.play.state!=='result'){
+    const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
+    if(gh!=null){const dh=Math.max(0,B.p[2]-r-gh);items.push({shape:'cyl',m:M.trs(E(B.p[0],B.p[1],gh+.012),[0,0,0],[r*2.3*(1+dh*.25),.005,r*2.3*(1+dh*.25)]),col:[.04,.06,.04],col2:[.04,.06,.04],lit:0,alpha:Math.max(.12,.5/(1+dh*1.5))})}
+    items.push({shape:'ball',m:M.trs(E(B.p[0],B.p[1],B.p[2]),[0,0,0],[2*r,2*r,2*r]),col:[.97,.97,.95],col2:[.97,.97,.95],lit:1});
+  }
+  if(p.play.state==='aim'&&p.charge>.005){
+    // only the power is drawn: a line that grows from the ball, green near it and redder the harder the shot
+    const Lmax=6,tip=p.charge*Lmax,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),step=.2,dg=p.yaw*180/Math.PI;let px=B.p[0],py=B.p[1],pz=B.p[2]-r+.02,pd=0;
+    for(let dist=step;;dist+=step){const dd=Math.min(dist,tip),x=B.p[0]+cy*dd,y=B.p[1]+sy*dd,gh=W.groundAt(x,y,B.p[2]+.4),z=gh!=null?gh+.025:pz,len=dd-pd;
+      if(len>1e-4){const col=powerColor((pd+dd)*.5/Lmax),slope=Math.atan2(z-pz,len)*180/Math.PI;
+        items.push({shape:'box',m:M.trs(E((px+x)/2,(py+y)/2,(pz+z)/2),[0,dg,slope],[len*1.04,.012,.11]),col,col2:col,lit:0})}
+      px=x;py=y;pz=z;pd=dd;if(dist>=tip)break}
+    const col=powerColor(p.charge);items.push({shape:'cone',m:M.trs(E(px+cy*.2,py+sy*.2,pz+.01),[0,dg,-90],[.04,.45,.34]),col,col2:col,lit:0});
   }
   e.draw(items,lines,top);
   for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
 }
 bind();
 window.golfEditor={open:(m,ro,onexit)=>{const ok=open(m,ro);if(ok)ed.onexit=onexit;return ok},close,isOpen:()=>!!ed,get state(){return ed},
-  _api:{GP,selectTool,place,del,make,origin,undo,pickAt,push,add,save,entry,grab,key,sizeKey,comma,semi,stepSize,render:()=>{update(0);render()},startPlay,stopPlay,playKey,playUp,playDown,brushDown,brushUp,brushUpdate,groundHit,get tr(){return ed&&ed.tr},get pl(){return ed&&ed.pl}}};
+  _api:{GP,selectTool,place,del,make,origin,undo,pickAt,push,add,save,entry,grab,key,sizeKey,comma,semi,stepSize,render:()=>{update(0);render()},startPlay,stopPlay,playKey,playUp,playDown,playMouse,brushDown,brushUp,brushUpdate,groundHit,get tr(){return ed&&ed.tr},get pl(){return ed&&ed.pl}}};
 })();
 </script>
 <script>
