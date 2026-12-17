@@ -1470,10 +1470,23 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gftop .gap{flex:1}#gftop input[type=text]{width:190px}#gfhud{color:#ffe08a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
 #gftools{position:absolute;left:0;top:44px;bottom:0;width:158px;overflow:auto;background:#141b1fcc;border-right:1px solid #2a3a37;padding:6px;display:flex;flex-direction:column;gap:3px}
 #gftools button{text-align:left;padding:3px 6px;font-size:12px}#gftools button.on{border-color:var(--accent,#f1b94a);color:var(--accent,#f1b94a)}
-#gfpow{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:min(420px,60vw);height:16px;border-radius:9px;background:#0009;border:1px solid #fff6;overflow:hidden}#gfpow[hidden]{display:none}#gfpow i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ce05b,#f2d544,#e8452c)}#gfhint{position:absolute;left:170px;bottom:8px;right:10px;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000;font-size:12px;opacity:.9}
+#gfpow{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:min(420px,60vw);height:16px;border-radius:9px;background:#0009;border:1px solid #fff6;overflow:hidden}#gfpow[hidden]{display:none}#gfpow i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7ce05b,#f2d544,#e8452c)}#gfhint{position:absolute;left:14px;bottom:78px;max-width:24vw;pointer-events:none;color:#fff;text-shadow:0 1px 3px #000;font-size:12px;opacity:.9}
 #gftoast{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#000b;color:#fff;border-radius:10px;padding:6px 12px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}#gftoast.on{opacity:1}
 #gfesc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#10161af5;border:1px solid #3b4d48;border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:240px;z-index:6}#gfesc[hidden]{display:none}
 #gfedit.ro #gftools,#gfedit.ro #gfpubwrap,#gfedit.ro #gfsave{display:none}#gfedit.ro #gfcross{opacity:.35}
+#gftools{display:none!important}
+#gfxyz{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:#000a;color:#fff;border:1px solid #ffffff2a;border-radius:10px;padding:4px 14px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.03em;white-space:pre;pointer-events:none;text-shadow:0 1px 2px #000}
+#gfedit.ro #gfxyz{display:block}
+#gfwheel{position:absolute;left:50%;top:50%;width:0;height:0;z-index:7;pointer-events:none;font-family:inherit}#gfwheel[hidden]{display:none}
+#gfwheel .wdisc{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#0b1418f2 0%,#0e1a1ed9 55%,#0e1a1e00 72%);box-shadow:0 0 60px #000a}
+#gfwheel .wmid{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:calc(var(--S)*30px);height:calc(var(--S)*30px);border-radius:50%;background:#111c21;border:2px solid #ffffff30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:calc(var(--S)*3.4px);line-height:1.2;padding:4px;box-shadow:inset 0 0 18px #000}
+#gfwheel .wmid b{color:#ffe08a;font-size:calc(var(--S)*3px);letter-spacing:.12em;margin-bottom:2px}
+#gfwheel .wchip{position:absolute;transform:translate(-50%,-50%);box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:999px;background:linear-gradient(#1a272dee,#0f181cee);border:2px solid rgb(var(--c));color:rgb(var(--c));font-weight:800;font-size:calc(var(--S)*4.4px);letter-spacing:.06em;box-shadow:0 0 0 #0000;transition:all .08s}
+#gfwheel .wchip.on{background:rgb(var(--c));color:#10161a;box-shadow:0 0 26px rgba(var(--c),.75);transform:translate(-50%,-50%) scale(1.1)}
+#gfwheel .wlist{position:absolute;box-sizing:border-box;padding:6px;border-radius:14px;background:#0b1317f5;border:2px solid rgb(var(--c));box-shadow:0 8px 40px #000c,0 0 24px rgba(var(--c),.35)}#gfwheel .wlist[hidden]{display:none}
+#gfwheel .wrow{padding:0 10px;border-radius:8px;color:#dfe9e6;font-weight:700;font-size:calc(var(--S)*4px);letter-spacing:.04em;white-space:nowrap;box-sizing:border-box}
+#gfwheel .wrow.on{background:rgb(var(--c));color:#10161a}
+#gfwheel .wptr{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff9;border:2px solid #fff;box-shadow:0 0 0 2px #0006,0 0 10px #fff8}
 #gfhelp{position:absolute;inset:50px 20px 20px 180px;max-width:700px;margin:auto;height:max-content;max-height:85%;overflow:auto;background:#10161af5;border:1px solid #3b4d48;border-radius:14px;padding:14px 18px;z-index:5;line-height:1.5}
 #gfhelp[hidden]{display:none}#gfhelp b{color:#ffe08a}#gfhelp kbd{background:#27343a;border-radius:4px;padding:0 5px}
 </style>
@@ -1496,7 +1509,7 @@ button.lncard:disabled{cursor:default;opacity:1}
       <button id="gfhelpbtn" type="button">❓ Controls (H)</button>
     </div>
     <div id="gftools"></div>
-    <div id="gfpow" hidden><i></i></div><div id="gfhint"></div><div id="gftoast"></div>
+    <div id="gfxyz"></div><div id="gfwheel" hidden></div><div id="gfpow" hidden><i></i></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
     <div id="gfhelp" hidden><h3 style="margin-top:0">Controls</h3><div id="gfhelptext"></div><button id="gfhelpclose" type="button" class="primary">Got it</button></div>
   </div>
@@ -3521,7 +3534,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='583104ef3b'; // replaced when the page is built
+const BUILD='0fceb0b901'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9479,7 +9492,7 @@ const E=(x,y,z)=>[x,z,-y]; // golf (Z up) to the 3D view
 let ed=null,engine=null,uid=0;
 const pc=new WeakMap();
 
-const HELP=[['The basics',['<kbd>W A S D</kbd> fly, <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · <kbd>U</kbd> nothing selected.']],
+const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you look, up and down too), <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','<b>Hold the middle mouse button</b> for the tool wheel: move the mouse over a group, then over an entry, and let go to take it (<kbd>[</kbd> <kbd>]</kbd> and <kbd>1</kbd>–<kbd>0</kbd> still step through tools).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · <kbd>U</kbd> nothing selected.']],
 ['Editing',['<kbd>Tab</kbd> picks a piece up to move it · <kbd>C</kbd> copies the look of the piece you look at.','<kbd>F3</kbd> weld: clicks pick many pieces, <kbd>Ctrl C</kbd> copies, <kbd>Ctrl V</kbd> or click pastes (<kbd>Q</kbd> <kbd>E</kbd> turn it), <kbd>Del</kbd> removes.','<kbd>[</kbd> <kbd>]</kbd> step through tools · <kbd>1</kbd>–<kbd>0</kbd> the first ten tools · <kbd>N</kbd> grid 1, ½, ¼, ⅛, 1/16 · <kbd>M</kbd> material (Shift back).','<kbd>G</kbd> floor colours of the course (Shift back) · <kbd>Y</kbd> skybox · <kbd>-</kbd> <kbd>=</kbd> thickness · <kbd>J</kbd> <kbd>L</kbd> width · <kbd>I</kbd> <kbd>K</kbd> length (grows forward).']],
 ['Ground (the ⛰ tools in the list)',['Sculpt, smooth, flatten, paint dirt, paint grass and paint water: hold click to paint, right click does the opposite (lowers, paints the other way, removes water). <kbd>I</kbd> <kbd>K</kbd> brush size · <kbd>=</kbd> <kbd>-</kbd> strength (water: depth of the bed) · water: wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> sets the water level.']],
 ['Tools',['<kbd>,</kbd> <kbd>.</kbd> rise (ramps, loops height, how far a moving floor goes, seconds a windmill or mover takes), or the hole number for a tee, cup and sign.','<kbd>P</kbd> par of a tee · <kbd>X</kbd> mirrors diagonals, triangles and the full loop · <kbd>B</kbd> smooth wall · <kbd>;</kbd> <kbd>\'</kbd> narrow the far end of a floor or ramp, shear a wall or diagonal, depth of a cup.','The ◆ entries in the list are ready-made shapes (triangles, bevel traps and cups, ramp walls, diagonal ramp). A trap dish: <kbd>;</kbd> <kbd>\'</kbd> its bowl size, <kbd>,</kbd> <kbd>.</kbd> its depth. A triangle ramp: <kbd>;</kbd> <kbd>\'</kbd> ramp or peak. A tee and a cup with the same number make a hole. A moving floor: click its start, then click its end.','Ctrl Del twice wipes the whole course (Ctrl Z brings it back).']]];
@@ -9501,7 +9514,7 @@ function open(map,readonly){
   return true;
 }
 function close(){
-  if(!ed)return;cancelAnimationFrame(ed.raf);if(document.pointerLockElement)document.exitPointerLock();
+  if(!ed)return;if(ed.wh)wheelClose(false);cancelAnimationFrame(ed.raf);if(document.pointerLockElement)document.exitPointerLock();
   for(const [,ks] of ed.known)ks.forEach(k=>engine.dropMesh(k));ed=null;$('gfedit').hidden=true;
 }
 const say=t=>{if(!ed)return;ed.ge.msg=t;ed.ge.msgT=2.4;const e=$('gftoast');e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),2400)};
@@ -9682,6 +9695,64 @@ function skyline(n){
 function skyItems(items,cam){
   for(const o of skyline(ed.course.sky))items.push({shape:o.shape,m:M.trs([cam.x+o.p[0],o.p[1]+(ed.course.lowZ||GP.lowZ(ed.course)),-cam.y+o.p[2]],[0,0,0],o.sc),col:o.col,col2:o.col,lit:0,over:false})}
 
+/* ---- the tool wheel: hold the middle mouse button, move the mouse over a group, let go over an entry ---- */
+const Tt=T;
+const WHEEL=[
+ ['FLOORS',[90,210,120],[[T.FLOOR,'FLOOR'],[T.TEE,'TEE'],[T.CUP,'CUP AND FLAG'],[T.DISH,'TRAP DISH'],['p4','BEVEL TRAP 3X3'],['p9','TRIANGLE FLOOR 3X3'],['p5','BEVEL CUP 3X3'],['p6','FULL BEVEL TRAP'],['p7','FULL BEVEL CUP']]],
+ ['RAMPS',[110,190,255],[[T.RAMP,'RAMP'],[T.SMOOTH,'SMOOTH RAMP'],[T.DIAG,'DIAGONAL FLOOR 3X3'],['p8','DIAGONAL RAMP 3X3'],[T.QPIPE,'CURVED RAMP 80'],['p10','TRIANGLE RAMP 3X3'],['p11','TRIANGLE PEAK 3X3'],['p12','TRIANGLE RAMP MIRRORED']]],
+ ['TURNS',[255,190,70],[[T.TURNL,'SMOOTH LEFT'],[T.TURNR,'SMOOTH RIGHT'],[T.TIGHTL,'TIGHT LEFT'],[T.TIGHTR,'TIGHT RIGHT']]],
+ ['WALLS',[255,235,120],[[T.WALL,'WALL'],['p2','RAMP WALL'],['p3','SMOOTH RAMP WALL'],[T.LOG,'ROUND LOG'],[T.FILL,'TREE CORNER'],[T.SIGN,'HOLE SIGN'],[T.TRI,'TRIANGLE 3X3'],['p0','TRIANGLE 2X2'],['p1','TRIANGLE 1X1'],[T.TWALL,'CURVED TURN WALL']]],
+ ['LOOPS',[255,150,90],[[T.LOOP4,'HALF LOOP 4'],[T.LOOP6,'HALF LOOP 6'],[T.FULLLOOP,'FULL LOOP'],[T.TUNNEL,'TUNNEL']]],
+ ['MOVING',[230,120,200],[[T.MOVER,'MOVING FLOOR'],[T.WINDMILL,'WINDMILL'],[T.BUMPER,'BUMPER'],[T.WATER,'WATER SQUARE']]],
+ ['GROUND',[120,255,220],[['m0','GRASS'],['m1','STONE'],['m2','SAND'],['m3','WOOD'],['m4','ICE'],['b0','SCULPT HILLS'],['b1','SMOOTH GROUND'],['b2','FLATTEN GROUND'],['b3','PAINT DIRT'],['b4','PAINT GRASS'],['b5','PAINT WATER']]],
+ ['VIEW',[200,200,255],[['g0','GRID 1'],['g1','GRID 1/2'],['g2','GRID 1/4'],['g3','GRID 1/8'],['g4','GRID 1/16'],['x0','PICK UP'],['x1','COPY'],['x2','WELD'],['x3','NO PIECE']]]];
+const WS=()=>Math.max(1.5,Math.min(2.7,innerHeight/330));
+const chipPos=i=>{const a=-Math.PI/2+i*Math.PI/4;return[Math.cos(a)*42,Math.sin(a)*58]};
+const listW=c=>Math.max(92,Math.max(...WHEEL[c][2].map(i=>i[1].length))*6+14);
+const listPos=c=>{const [cx,cy]=chipPos(c),n=WHEEL[c][2].length;return[cx>=0?68:-68-listW(c),Math.min(Math.max(cy-n*5.5,-134),134-n*11)]};
+function wheelApply(id){
+  const g=ed.ge,k=typeof id==='number'?'t':id[0],v=typeof id==='number'?id:+id.slice(1);
+  if(k==='t')selectTool(v);else if(k==='p')selectTool(PR0+v);else if(k==='b')selectTool(BR0+v);
+  else if(k==='m'){g.mat=v;say(([T.WALL,T.LOG,T.FILL,T.TWALL].includes(g.tool)?GP.WOODNAME:GP.MATS.map(m=>m.name))[v%5])}
+  else if(k==='g'){g.snap=v;say('GRID '+['1','1/2','1/4','1/8','1/16'][v])}
+  else if(k==='x'){if(v===0)grab();else if(v===1){if(g.pick>=0){loadFrom(ed.course.pieces[g.pick]);say('COPIED THE LOOK')}else say('AIM AT A PIECE FIRST')}
+    else if(v===2){g.weld=!g.weld;g.sel=[];g.pasting=false;g.hold=false;say(g.weld?'WELD: CLICK PIECES TO PICK THEM':'WELD OFF')}
+    else{g.none=true;g.hold=false;g.mvPend=false;say('NOTHING SELECTED  PICK A TOOL TO BUILD AGAIN')}}
+}
+function wheelOpen(){
+  const w=$('gfwheel'),S=WS();ed.wh={x:0,y:0,cat:-1,sel:-1,S};w.replaceChildren();w.hidden=false;w.style.setProperty('--S',S);
+  
+  const mid=el('div','wmid');mid.innerHTML='<b>TOOLS</b><span></span>';w.append(mid);
+  WHEEL.forEach((c,i)=>{const [x,y]=chipPos(i),b=el('div','wchip',c[0]);b.style.cssText=`left:${x*S}px;top:${y*S}px;width:${46*S}px;height:${14*S}px;--c:${c[1].join(',')}`;b.dataset.i=i;w.append(b)});
+  const ls=el('div','wlist');ls.hidden=true;w.append(ls);const pt=el('div','wptr');w.append(pt);wheelDraw();
+}
+function wheelMove(dx,dy){
+  const h=ed.wh;h.x=Math.max(-160,Math.min(160,h.x+dx*.8/ (h.S/2.7)));h.y=Math.max(-150,Math.min(150,h.y+dy*.8/(h.S/2.7)));
+  for(let i=0;i<8;i++){const [cx,cy]=chipPos(i);if(Math.abs(h.x-cx)<=23&&Math.abs(h.y-cy)<=8)h.cat=i}
+  if(Math.abs(h.x)<9&&Math.abs(h.y)<9)h.cat=-1;
+  h.sel=-1;
+  if(h.cat>=0){const [lx,ly]=listPos(h.cat),n=WHEEL[h.cat][2].length;if(h.x>=lx&&h.x<=lx+listW(h.cat)&&h.y>=ly&&h.y<ly+n*11)h.sel=Math.floor((h.y-ly)/11)}
+  wheelDraw();
+}
+function wheelDraw(){
+  const h=ed.wh,w=$('gfwheel'),S=h.S;
+  for(const b of w.querySelectorAll('.wchip'))b.classList.toggle('on',+b.dataset.i===h.cat);
+  const ls=w.querySelector('.wlist'),mid=w.querySelector('.wmid');
+  if(h.cat<0){ls.hidden=true;mid.lastChild.textContent=ed.ge.none?'NOTHING':ed.ge.tool>=BR0&&ed.ge.tool<PR0?BRN[ed.ge.tool-BR0]:ed.ge.tool>=PR0?PRESETS[ed.ge.tool-PR0][0]:GP.NAMES[ed.ge.tool]}
+  else{
+    const c=WHEEL[h.cat],[lx,ly]=listPos(h.cat);mid.lastChild.textContent=c[0];
+    if(ls.dataset.c!==String(h.cat)){ls.dataset.c=h.cat;ls.replaceChildren(...c[2].map(it=>el('div','wrow',it[1])))}
+    ls.hidden=false;ls.style.cssText=`left:${lx*S}px;top:${ly*S}px;width:${listW(h.cat)*S}px;--c:${c[1].join(',')}`;
+    [...ls.children].forEach((r,i)=>{r.style.height=11*S+'px';r.style.lineHeight=11*S+'px';r.classList.toggle('on',i===h.sel)});
+  }
+  const pt=w.querySelector('.wptr');pt.style.left=h.x*S+'px';pt.style.top=h.y*S+'px';
+}
+function wheelClose(apply){
+  const h=ed.wh;if(!h)return;$('gfwheel').hidden=true;$('gfwheel').querySelector('.wlist')&&0;
+  if(apply&&h.cat>=0&&h.sel>=0)wheelApply(WHEEL[h.cat][2][h.sel][0]);
+  ed.wh=null;
+}
+
 /* ---- the world, each frame ---- */
 function frame(now){
   if(!ed)return;ed.raf=requestAnimationFrame(frame);
@@ -9695,9 +9766,9 @@ function update(dt){
   g.msgT=Math.max(0,g.msgT-dt);g.wipe=Math.max(0,g.wipe-dt);
   if(!ed.menu){
     const sp=(k.has('shift')?18:7)*dt,fw=(k.has('w')?1:0)-(k.has('s')?1:0),st=(k.has('d')?1:0)-(k.has('a')?1:0),up=(k.has(' ')?1:0)-(k.has('ctrl')&&!k.has('z')&&!k.has('c')&&!k.has('v')&&!k.has('s')&&!k.has('delete')?1:0);
-    c.x+=(Math.cos(c.yaw)*fw+Math.sin(c.yaw)*st)*sp;c.y+=(Math.sin(c.yaw)*fw-Math.cos(c.yaw)*st)*sp;c.z+=up*sp;
+    const cp=Math.cos(c.pitch),sp2=Math.sin(c.pitch);c.x+=(Math.cos(c.yaw)*cp*fw+Math.sin(c.yaw)*st)*sp;c.y+=(Math.sin(c.yaw)*cp*fw-Math.cos(c.yaw)*st)*sp;c.z+=(sp2*fw+up)*sp;
   }
-  syncCam();ed.eng.updateCamera();
+  syncCam();ed.eng.updateCamera();xyz();
   const f=fwdVec(),ray={o:ed.eng.cam.p,d:ed.eng.forward()};
   if(ed.ro)return;
   if(g.tool>=BR0){g.pick=-1;g.haveHit=false;brushUpdate(dt);hud();return}
@@ -9708,13 +9779,19 @@ function update(dt){
   g.pick=pickAt(ray);
   hud();
 }
+function xyz(){
+  const c=ed.cam,g=ed.ge,f=v=>(v<0?'':' ')+v.toFixed(2);let t='X'+f(c.x)+'   Y'+f(c.y)+'   Z'+f(c.z);
+  if(ed.pl){const b=ed.pl.play.ball.p;t='BALL  X'+f(b[0])+'   Y'+f(b[1])+'   Z'+f(b[2])}else if(!ed.ro&&g.tool<BR0&&g.haveHit)t+='      TARGET  X'+f(g.curX)+'  Y'+f(g.curY)+'  Z'+f(g.curZ);else if(g.bh)t+='      GROUND  X'+f(g.bh.x)+'  Y'+f(g.bh.y)+'  Z'+f(g.bh.z);
+  $('gfxyz').textContent=t;
+}
 function hud(){
+  xyz();
   const g=ed.ge;if(g.tool>=BR0){const b=g.br||{rad:2.5,str:.5,depth:.6};$('gfhud').textContent=BRN[g.tool-BR0]+'  size '+b.rad.toFixed(1)+' ft  '+(g.tool===BR0+5?'bed '+b.depth.toFixed(1)+'  level '+(b.wlevel==null?'-':b.wlevel.toFixed(3)):'strength '+b.str.toFixed(1))+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';return}
   const q=make(0,0,0),nm=g.none?'NOTHING':GP.NAMES[g.tool];
   const woodTool=[T.WALL,T.LOG,T.FILL,T.TWALL].includes(g.tool);
   $('gfhud').textContent=nm+(g.none?'':'  '+g.w+'×'+g.l+'  thick '+g.thick+(g.rise?'  rise '+g.rise:'')+'  turn '+(g.rot*15)+'°  '+(woodTool?GP.WOODNAME[g.mat%5]:GP.MATS[g.mat%5].name))+'   grid '+GP.SNAP[g.snap]+'  height '+(+g.curZ.toFixed(3))+(g.tool===T.TEE||g.tool===T.CUP||g.tool===T.SIGN?'  hole '+g.num:'')+(g.tool===T.TEE?'  par '+g.par:'')+(g.weld?'  WELD '+g.sel.length:'')+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';
 }
-function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly · Shift faster':'Click: build · right click: remove · Q/E turn · wheel: grid height · Tab: pick up · H: all controls'}
+function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly where you look · Shift faster':'Hold middle mouse: tool wheel · click: build · right click: remove · Q/E turn · wheel: grid height · T: test play · H: all controls'}
 
 function animM(p,t){
   const a=p.anim;if(!a)return M.id();
@@ -9879,22 +9956,23 @@ function key(ev){
 function escMenu(on){ed.menu=on;$('gfesc').hidden=!on;if(on&&document.pointerLockElement)document.exitPointerLock()}
 function bind(){
   const cv=$('gfcanvas');
-  cv.addEventListener('contextmenu',ev=>ev.preventDefault());
+  cv.addEventListener('contextmenu',ev=>ev.preventDefault());cv.addEventListener('auxclick',ev=>ev.preventDefault());
   cv.addEventListener('mousedown',ev=>{
     if(!ed||ed.menu)return;cv.focus();
+    if(ev.button===1){ev.preventDefault();if(!ed.pl&&!ed.ro&&!ed.wh)wheelOpen();return}
     if(document.pointerLockElement!==cv){if(ev.button===2){ed.look=true;return}if(ev.button===0&&cv.requestPointerLock){try{cv.requestPointerLock()}catch(e){}return}}
     if(ed.pl){if(ev.button===0)playDown();return}
     if(ed.ro)return;
     if(ed.ge.tool>=BR0){brushDown(ev.button===2);return}
     if(ev.button===0)place();else if(ev.button===2)del();
   });
-  window.addEventListener('mouseup',ev=>{if(ev.button===2&&ed)ed.look=false;if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp()});
-  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.pl&&(document.pointerLockElement===cv||ed.look)){const p=ed.pl;p.yaw-=ev.movementX*.003;p.pitch=Math.max(.12,Math.min(1.4,p.pitch+ev.movementY*.003));return}if(document.pointerLockElement===cv||ed.look){const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
+  window.addEventListener('mouseup',ev=>{if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===2&&ed)ed.look=false;if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp()});
+  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){const p=ed.pl;p.yaw-=ev.movementX*.003;p.pitch=Math.max(.12,Math.min(1.4,p.pitch+ev.movementY*.003));return}if(document.pointerLockElement===cv||ed.look){const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
   document.addEventListener('pointerlockchange',()=>{if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
   cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();if(ed.pl){ed.pl.dist=Math.max(2,Math.min(14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
     if(ed.ge.tool===BR0+5){const b=ed.ge.br;if(b){b.wlevel+=ev.deltaY<0?.125:-.125;say('WATER LEVEL '+b.wlevel.toFixed(3))}return}
     ed.wheel=(ed.wheel||0)+ev.deltaY;const zs=Math.max(.25,stepSize());while(ed.wheel>=100){ed.ge.curZ-=zs;ed.wheel-=100}while(ed.wheel<=-100){ed.ge.curZ+=zs;ed.wheel+=100}},{passive:false});
-  cv.addEventListener('blur',()=>{if(ed){ed.keys.clear();ed.look=false;if(ed.pl)playUp(true)}});
+  cv.addEventListener('blur',()=>{if(ed){if(ed.wh)wheelClose(false);ed.keys.clear();ed.look=false;if(ed.pl)playUp(true)}});
   window.addEventListener('keydown',key);window.addEventListener('keyup',key);
   for(const b of document.querySelectorAll('#gfesc [data-esc]'))b.onclick=async()=>{
     const a=b.dataset.esc;
