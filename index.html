@@ -2729,6 +2729,8 @@ function snap(g){
     }
   }};
   intoFrame();gather_();if(intoFrame())gather_();
+  // a piece set into its place in the frame counts as one, even when no neighbour is there yet (a joined one is counted above)
+  if(landed&&!joined&&G.co)G.co.made++;
   if(joined){g.ids.sort((a,b)=>a-b);G.groups.sort((a,b)=>b.ids.length-a.ids.length||0)}
   if(joined||landed){G.flash={ids:!joined||mine.length<=added.length?mine:added,at:performance.now()};clickSound()}
 }
@@ -2865,7 +2867,7 @@ function status(){
   const won=G.groups.length===1,ranked=scoreBoard();
   if(G.co){const n=peers.filter(p=>p.presence.t===G.co.id).length;if(n>1)$('stat').textContent+=` · ${n} here`;
     if(won&&G.co.done==null&&G.co.ready){G.co.done=sec;queueWrite()}}
-  {const now=G.co?G.co.made:done;if(G.lbLast==null)G.lbLast=now;if(now>G.lbLast){G.lbMade=(G.lbMade||0)+now-G.lbLast;lb.pieces+=now-G.lbLast}G.lbLast=now;lb.total=P.pieces.length;lb.mine=G.co?Math.max(G.co.made,G.lbMade||0):(G.lbMade||0);lb.key=String(G.co?G.co.id:G.play||'')}
+  {const now=G.co?G.co.made:done;if(G.lbLast==null)G.lbLast=now;if(now>G.lbLast){G.lbMade=(G.lbMade||0)+now-G.lbLast;lb.pieces+=now-G.lbLast}G.lbLast=now;lb.total=P.pieces.length;lb.mine=Math.min(lb.total,G.co?Math.max(G.co.made,G.lbMade||0):(G.lbMade||0));lb.key=String(G.co?G.co.id:G.play||'')}
   if(won&&(!G.co||G.co.ready))record(G.pic,G.co?G.co.id:G.play,true);$('win').hidden=!won;celebrate(won);if(won)$('wintext').textContent=`${P.pieces.length} pieces in ${mm}:${ss}`+(ranked[0]?.[1]?` · most joined: ${ranked[0][0]} (${ranked[0][1]})`:'');
 }
 // who joined how many pieces, shown above the player list
@@ -3207,6 +3209,9 @@ function merge(e){
   const {x,y,rot,at}=fixed?{x:0,y:0,rot:0,at:best.at}:best;
   for(const g of hit)if(g!==keep){keep.ids.push(...g.ids);g.ids.forEach(i=>G.owner[i]=keep);G.groups.splice(G.groups.indexOf(g),1)}
   if(hit.length>1)keep.ids.sort((a,b)=>a-b); // drawn in the same order on every screen
+  // a piece in a friend's hand is where their hand puts it: an older copy of it from their saved moves must not pull it back to where it came from
+  const inHand=hit.some(g=>peers.some(p=>!p.sameTab&&p.presence.t===G.co.id&&Array.isArray(p.presence.h)&&g.ids.includes(p.presence.h[0])));
+  if(inHand&&e.at<=Math.max(...hit.map(g=>g.at||0)))return;
   if(!held){const before=places([keep]);keep.x=x;keep.y=y;keep.rot=rot&3;
     if(G.co.ready&&Math.hypot(keep.x-before[0].x,keep.y-before[0].y)>G.p.t*.8)fly(before)}
   keep.at=at;
@@ -3464,7 +3469,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='b0b219f21a'; // replaced when the page is built
+const BUILD='c731319f66'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -8199,12 +8204,12 @@ function describe(e){
   switch(e.kind){
     case'search':return[`${w} search${y==='s'?'es':''} for clues`,''];
     case'reveal':return[`${w} look${y} for suspects`,''];
-    case'roll':return[e.a?`${w} rolled ${e.a} step${e.a>1?'s':''}`:`${w} rolled three eyes`,'good'];
+    case'roll':return[(e.a?`${w} rolled ${e.a} step${e.a>1?'s':''}`:`${w} rolled three eyes`)+(e.b?` (+${e.b} XP)`:''),'good'];
     case'miss':return[`${w} missed: the magpie runs ${view.level} steps!`,'bad'];
     case'move':return[e.ok?`${w} walked to a feather space`:`${w} walked`,''];
-    case'clue':return[`Evidence: ${ITEMS[e.a]} the thief ${e.ok?'wears it':'does not wear it'}`,e.ok?'good':'bad'];
+    case'clue':return[`Evidence: ${ITEMS[e.a]} the thief ${e.ok?'wears it':'does not wear it'}`+(e.b?` · team +${e.b} XP each`:''),e.ok?'good':'bad'];
     case'flip':return[`A suspect was turned face up`,''];
-    case'accuse':return[e.ok?`${w} named the thief!`:`${w} named the wrong magpie`,e.ok?'good':'bad'];
+    case'accuse':return[e.ok?`${w} named the thief!${e.b?` +${e.b} XP each`:''}`:`${w} named the wrong magpie`,e.ok?'good':'bad'];
   }
   return[e.kind,''];
 }
@@ -8361,7 +8366,7 @@ function drawSide(v){
   if(v.stage==='waiting'||v.stage==='over'){
     const can=window.may('games');
     if(v.stage==='over'){
-      const why={caught:'You caught the thief! The bell is back. 🔔',wrong:'That was the wrong magpie. The thief got away with the bell.',escaped:'The magpie reached its nest with the bell.',left:'A detective left, so the case was closed.'}[v.reason];
+      const why={caught:'You caught the thief! The bell is back. 🔔 Everybody earned '+({3:100,4:200,5:500}[v.level]||0)+' XP.',wrong:'That was the wrong magpie. The thief got away with the bell.',escaped:'The magpie reached its nest with the bell.',left:'A detective left, so the case was closed.'}[v.reason];
       over.append(el('strong','',why));
       if(v.thief!==undefined&&v.suspects[v.thief].id!==undefined)over.append(el('div','',`The thief was ${NAMES[v.suspects[v.thief].id]}.`));
     }else over.append(el('div','','Two to four detectives work together.'));
@@ -8608,6 +8613,10 @@ const HP=[
    TP(TB('Can I walk diagonally? '),'No, only up, down, left and right.'),
    TP(TB('What if someone leaves? '),'If a detective leaves while playing, the game ends. Start a new one when everybody is back.'),
    TP(TB('How hard is it? '),'Easy is for learning. Medium and Hard make the magpie run faster.'),
+   TP(TB('XP')),
+   TP('• Three good dice in a turn (to search or to reveal): ',TB('15 XP'),' for you.'),
+   TP('• The team finds the 1st, 2nd and 3rd ',TB('right'),' piece of evidence (a green ✔): ',TB('25, 50 and 75 XP'),' for everybody. The thief wears exactly three items.'),
+   TP('• Catching the thief: ',TB('100 XP'),' on Easy, ',TB('200 XP'),' on Medium, ',TB('500 XP'),' on Hard, for everybody.'),
    tip('Have fun, and catch that magpie! 🐦‍⬛🔔')]]
 ];
 let hpage=0;
