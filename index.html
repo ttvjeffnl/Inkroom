@@ -2033,7 +2033,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
       <div class="box setup" id="mosaicpanel" hidden><h3>Palace Mosaic</h3><p id="mosaicinfo"></p>
         <div class="row" id="mosaicsettings"><label><input type="checkbox" id="lpmfree"> Free wall (the grey side)</label></div><div class="row" id="mosaicspot"></div></div>
       <div class="box setup" id="bellpanel" hidden><h3>The Bell Thief</h3><p id="bellinfo"></p><div class="row" id="bellspot"></div></div>
-      <div class="box setup" id="golfpanel" hidden><h3>Minigolf</h3><p id="golfinfo">Courses are built by the host in a 3D editor. You can look around every public course.</p><div class="row" id="golfspot"></div></div>
+      <div class="box setup" id="golfpanel" hidden><h3>Minigolf</h3><p id="golfinfo">Look around every public course.</p><div class="row" id="golfspot"></div></div>
       <div class="box setup" id="lanternpanel" hidden><h3>Lantern Night</h3><p id="lanterninfo"></p><div class="row" id="lanternspot"></div></div>
       <div class="box setup" id="weavepanel" hidden><h3>Word Weave</h3><p id="weaveinfo"></p><div class="row" id="weavespot"></div></div>
       <div class="box setup" id="pixelpanel" hidden><h3>Pixel wall</h3><p id="pixelinfo"></p><div class="row" id="pixelspot"></div></div>
@@ -3520,7 +3520,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='cf0b702648'; // replaced when the page is built
+const BUILD='ffc1e41a67'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
