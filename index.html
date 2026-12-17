@@ -1199,6 +1199,8 @@ button.lncard:disabled{cursor:default;opacity:1}
 .lnclues .sep{width:6px}
 #lnactions{display:flex;gap:10px;justify-content:center}
 #lnactions button{font-size:15px;padding:8px 18px}
+#lnactions button:disabled{opacity:.3;cursor:not-allowed;filter:grayscale(.7)}
+#lnactions button.primary:not(:disabled){box-shadow:0 0 0 3px #ffd25a88}
 #lndiscard{display:flex;flex-direction:column;gap:3px}
 #lndiscard div{display:flex;gap:3px;align-items:center;min-height:20px}
 #lndiscard .mini{width:18px;height:22px;border-radius:4px;font-size:12px;display:grid;place-items:center;font-weight:900;color:var(--fg,#fff);background:linear-gradient(160deg,var(--c1),var(--c2))}
@@ -3446,7 +3448,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='baf5f5703e'; // replaced when the page is built
+const BUILD='021a61534e'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -7692,7 +7694,7 @@ function drawAll(){
     if(v.stage==='over'){
       const words=['Barely a glow','A few flickers','A modest glow','A fine display','Dazzling!','A legendary night!'];
       const rate=v.score>=25?5:v.score>=21?4:v.score>=16?3:v.score>=11?2:v.score>=6?1:0;
-      ov.append(el('strong','',v.reason==='storms'?'Three storms: the lanterns went out.':v.reason==='perfect'?'A perfect night!':v.reason==='left'?'Somebody left, so the game ended.':'The last lantern has been lit.'));
+      ov.append(el('strong','',v.reason==='storms'?'Three storms: the lanterns went out.':v.reason==='perfect'?'A perfect night!':v.reason==='left'?'Somebody left, so the game ended.':'The last lantern was drawn and everyone has had a final turn.'));
       ov.append(el('div','',`${v.score} / 25 · ${v.reason==='storms'?'No glow at all':words[rate]}`));
     }else ov.append(el('strong','','Lantern Night'),el('div','',`${v.seats.length} of ${v.max} places taken. Two to five players.`));
     const row=el('div','lnrow');
@@ -7806,7 +7808,24 @@ const HP=[
    TP(TB('Sam: '),'plays his Gold 2. Score: 2 points. And the game continues like this.'),
    ex(['The table after these turns',[stack([0,2,0,0,0])]],'Nobody said what to do: every clue was something both players could understand.'),
    tip(TB('Golden rule: '),'while the game is on you may only talk through clues. No hints like "you should play that one", no pointing, no faces. Talk about your strategy ',TB('before'),' the game, not during.')]],
- ['9. The end, and some tips',()=>[
+ ['9. What you may say (and not say)',()=>[
+   TP('Lantern Night is a game about ',TB('limited talking'),'. The only way to share what you see is the ',TB('clue'),'. Everything else must stay quiet.'),
+   tip(TB('✔ Allowed')),
+   TP('• ',TB('Giving a clue'),' on your turn (it costs a spark): one colour or one number, pointing out every lantern of that kind in a friend\'s hand.'),
+   TP('• Talking about the ',TB('general plan'),' or the rules: "let\'s discard more", "I\'ll be careful with 5s", "let\'s agree that a clue on a 1 means play it". Agree on such signals ',TB('before'),' or between games, so that everybody understands them.'),
+   TP('• Saying how you feel about the state of the game in general: "we are low on sparks".'),
+   tip(TB('✖ Not allowed')),
+   TP('• Any hint about ',TB('a specific lantern'),' outside a clue: "discard your second one", "play the one on the left", "you have a 3 somewhere", "don\'t play that one".'),
+   TP('• Hinting with your ',TB('voice, pauses, faces or the mouse'),': sighing when somebody picks a card, hovering over a lantern, saying "hmm" or "wait!" while they decide.'),
+   TP('• Telling a friend ',TB('what you see'),' in their hand beyond what the clue says.'),
+   TP('• Tricks that smuggle in information, like "you should play the ● clue card".'),
+   tip(TB('Examples')),
+   TP('✔ "I have 6 sparks left, let\'s give clues about 1s first." (general plan)'),
+   TP('✖ "Bo, your third lantern is a good one." (a hint about a specific card)'),
+   TP('✔ Giving Bo the clue "Gold" and letting Bo work it out.'),
+   TP('✖ Saying "just play your 2" when Bo only has "is 2" marks. That is a hint about which card.'),
+   tip(TB('Good to know: '),'the game cannot read the chat, so it is up to you and your friends to keep to this. The "NOT" marks and the log are ',TB('public'),': everyone may read them, also on other players\' lanterns. Your own lanterns stay hidden from you.')]],
+ ['10. The end, and some tips',()=>[
    TP(TB('The game ends when:')),
    TP('• ',TB('All five strings are finished'),': a perfect night, 25 points.'),
    TP('• ',TB('3 storms'),': the lanterns go out, 0 points.'),
@@ -8411,7 +8430,7 @@ const HP=[
  ['1. The story and the goal',()=>[
    TP('Someone has stolen the ',TB('golden bell'),' of the village! The thief is one of ',TB('16 magpies'),'. It is running over the rooftops towards its nest with the bell.'),
    TP('You and your friends are ',TB('detectives working together'),'. You do not play against each other. Either ',TB('everybody wins'),' (you name the right magpie in time) or ',TB('everybody loses'),' (the magpie reaches its nest, or you name the wrong magpie).'),
-   ex(['The race',[trackBar(0,0)]],'🔔 The magpie starts at the bell tower and must run 24 steps to the nest 🪺. Every time a detective fails, it runs a bit further.'),
+   ex(['The race',[trackBar(0,0)]],'🔔 The magpie starts at the bell tower and must run 24 steps to the nest 🪺. Every time a detective fails, it runs a bit further. (The bell tower and the nest sit next to each other, but the magpie has to run all the way around the stone ring to get there.)'),
    TP('To win you must work out ',TB('which of the 16 magpies is the thief'),'. You do that by collecting ',TB('evidence'),' (clues about what the thief wears) and by turning magpies face up so you can compare them.'),
    tip('You may talk and plan together as much as you like. Everyone sees the same board, the same evidence and the same magpies.')]],
  ['2. Meet the magpies',()=>[
@@ -8435,7 +8454,8 @@ const HP=[
    el('div','blmock'),
    TP('• ',TB('The town'),' in the middle. Your detective is a coloured round pawn. All detectives start at the ',TB('fountain'),' in the middle.'),
    TP('• ',TB('The magpie cards'),' all around the town: 16 of them, face down with a "?" or face up.'),
-   TP('• ',TB('The rooftop track'),' is the stone ring around the town. The 🐦‍⬛ magpie walks along it from 🔔 (top left) to 🪺 (just below it). Red squares are steps it has already run.'),
+   TP('• ',TB('The rooftop track'),' is the stone ring around the town, with 40 stone tiles. The 🐦‍⬛ magpie starts on the 🔔 tile (top left) and runs ',TB('clockwise'),' all the way round to the 🪺 tile, which sits right next to the bell tower. Tiles it has passed turn red.'),
+   TP('The ring has 40 tiles, but the race is counted in ',TB('24 steps'),'. The game spreads the 24 steps over the whole ring, so one step is a bit more than one tile. Always watch the ',TB('bar on the right'),' ("x of 24 steps"): that is the real count.'),
    TP('• On the right: ',TB('the magpie progress bar'),', ',TB('your turn box'),' (dice and buttons), ',TB('the 12 evidence squares'),', ',TB('the detectives'),' and ',TB('what happened'),' (the log of recent actions).'),
    tip('The ❓ How to play window can stay open next to the game: use the ⧉ button to dock it to the left or right.')]],
  ['5. How a game begins',()=>[
@@ -8491,7 +8511,7 @@ const HP=[
  ['11. When the dice fail: the magpie runs',()=>[
    TP('If you do not get three of a kind within your three rolls, ',TB('the magpie runs along the rooftops'),'. It moves 3 steps on Easy, 4 on Medium, 5 on Hard.'),
    ex(['Before',[trackBar(6,0)],'The detective failed (Easy: 3 steps)',[trackBar(6,3)]],'The red squares are steps the magpie has already run. Yellow shows how far it runs now.'),
-   TP('The track has ',TB('24 steps'),'. If the magpie reaches the nest 🪺, everybody ',TB('loses'),'.'),
+   TP('The track has ',TB('24 steps'),' (spread over the 40 stone tiles of the ring: the magpie runs a full lap clockwise). If the magpie reaches the nest 🪺 next to the bell tower, everybody ',TB('loses'),'.'),
    TP('Failing is normal. It happens to everyone. On Easy you can fail about 8 times before the magpie arrives, on Medium about 6 and on Hard about 5.'),
    tip('Each failure is a step towards losing. So think about whether to Search (needs footprints) or Reveal (needs eyes). They are equally easy to roll. Choose the one your team needs most.')]],
  ['12. Naming the thief: the end',()=>[
