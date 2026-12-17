@@ -1608,6 +1608,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 .hbch .ic{width:18px;text-align:center;opacity:.8;flex:none}.hbch .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbch.unread{color:var(--ink);font-weight:700}
 .hbch .gear{visibility:hidden}.hbch:hover .gear{visibility:visible}
+.hbcat button{font-size:13px}
 .hbch .dot{min-width:18px;height:18px;border-radius:9px;background:#d84c4c;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .hbdrop{outline:2px dashed var(--accent);outline-offset:-2px}
 #hxhead{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #2c3d39;font-weight:700;flex:none}
@@ -2639,7 +2640,7 @@ function renderGrid(){
 $('file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('over')});
 addEventListener('dragleave',()=>$('drop').classList.remove('over'));
-addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');if(!G&&!window.studioOpen)addFiles([...e.dataTransfer.files])});
+addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('over');if(!G&&!window.studioOpen&&!(window.hubOpen&&window.hubOpen()))addFiles([...e.dataTransfer.files])});
 
 /* ---------- shared library (only on the hosted page) ---------- */
 function shareError(e){$('msg').textContent='Sharing did not work: '+((e&&e.message)||'unknown error')}
@@ -3725,7 +3726,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='72771df327'; // replaced when the page is built
+const BUILD='00fe083ac3'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11294,8 +11295,10 @@ const iAmMod=()=>may('moderate')||boss();
 /* ---- who is who ---- */
 const who=id=>{const m=window.folk&&window.folk.get(id);return m?{n:m.n||'Someone',col:/^#[0-9a-f]{6}$/i.test(m.col)?m.col:'#9fb0a8',m}:{n:id===window.uid?.()?'You':'Someone',col:'#9fb0a8',m:null}};
 function avatar(id,cls){
-  const w=who(id),d=el('div','hbav'+(cls?' '+cls:''));d.style.background=w.col;d.textContent=(w.n||'?').trim().slice(0,1).toUpperCase();
-  if(w.m&&w.m.av){const now=window.avatarNow(id,w.m.av);const show=u=>{if(u){d.style.backgroundImage=`url(${u})`;d.textContent=''}};if(now)show(now);else window.avatarURL(id,w.m.av).then(show).catch(()=>{})}
+  // the same round picture the lobby shows (it knows the cropping and the saved version)
+  const w=who(id),d=el('div','hbav'+(cls?' '+cls:''));d.style.background='none';
+  const f=window.faceOf?window.faceOf({...(w.m||{}),id,n:w.n,col:w.col},cls==='s'?32:40):null;
+  if(f){f.style.width=f.style.height='100%';f.style.display='flex';f.style.alignItems='center';f.style.justifyContent='center';d.append(f)}
   return d;
 }
 const roleOf=m=>!m?'':m.host?'Host':(m.can||[]).includes('manage')?'Helper':(m.can||[]).includes('moderate')?'Moderator':'';
@@ -11578,7 +11581,7 @@ function renderForum(c){
 
 /* ---- the whole middle ---- */
 function heading(c,info){
-  $('hxhead').replaceChildren(el('span',null,(c.kind==='forum'?'▤ ':'# ')+(info.t||'')),...(info.private?[el('small',null,'🔒 private')]:[]),...(info.ro?[el('small',null,'📢 only moderators post')]:[]),el('span','sp'));
+  $('hxhead').replaceChildren(el('span',null,(c.kind==='forum'?'▤ ':'# ')+(info.t||'')),...(info.private?[el('small',null,'🔒 private')]:[]),...(info.ro?[el('small',null,'📢 only moderators post')]:[]),...(info.nsfw?[el('small',null,'🔞 NSFW')]:[]),el('span','sp'));
   $('hxtitle').textContent=info.t||'Hub';
 }
 function render(c,first){
@@ -11586,7 +11589,7 @@ function render(c,first){
   const head=$('hxhead'),sc=$('hxscroll'),comp=$('hxcomp');
   if(!c){const ch=chans.find(x=>x.kind!=='cat');head.replaceChildren(el('span',null,'Hub'));sc.replaceChildren(el('div','hbempty',ch?'Pick a channel on the left.':boss()?'Setting up…':'The host has not made any channels yet.'));comp.replaceChildren();return}
   const info=chans.find(x=>x.id===c.id);if(!info)return;
-  heading(c,info);c.flags=''+info.ro+info.private;
+  heading(c,info);c.flags=''+info.ro+info.private+info.nsfw;
   if(c.kind==='forum'){renderForum(c);return}
   renderText(c,first);
   if(!c.comp||first){
@@ -11628,24 +11631,30 @@ function chanDialog(info,kind,cat){
   if(del){del.type='button';del.style.cssText='margin-right:auto;color:#ff8a8a';del.onclick=async()=>{if(confirm(isCat?'Delete this category? Its channels stay.':'Delete this channel and everything in it? A safety copy is kept on the host\'s computer.')){await window.hub.op({do:'del',id:info.id});if(cur&&cur.id===info.id){cur.ac?.abort();cur=null;render(null)}document.querySelector('.hbmodal')?.remove()}}}
   dialog(info?'Change '+(isCat?'category':'channel'):'New '+(isCat?'category':kind==='forum'?'forum':'text channel'),card=>{
     card.append(el('label',null,'Name'));const name=el('input');name.type='text';name.maxLength=40;name.value=info?info.t:'';card.append(name);
-    let ro,pv,list=[];
+    let ro,pv,nf,list=[];
     if(!isCat){
       const o1=el('label','opt');ro=el('input');ro.type='checkbox';ro.checked=!!(info&&info.ro);o1.append(ro,'Only moderators can post (announcements)');
       const o2=el('label','opt');pv=el('input');pv.type='checkbox';pv.checked=!!(info&&info.private);o2.append(pv,'Private: only chosen people can see it');
+      const o3=el('label','opt');nf=el('input');nf.type='checkbox';nf.checked=!!(info&&info.nsfw);o3.append(nf,'NSFW channel: only people allowed to see NSFW can see it');
       const ppl=el('div','ppl');ppl.hidden=!pv.checked;
       const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
       for(const m of all){const l=el('label','opt'),cb=el('input');cb.type='checkbox';cb.checked=!!(info&&(info.members||[]).includes(m.id));cb.dataset.id=m.id;l.append(cb,m.n);ppl.append(l);list.push(cb)}
-      pv.onchange=()=>{ppl.hidden=!pv.checked};card.append(o1,o2,ppl);
+      pv.onchange=()=>{ppl.hidden=!pv.checked};card.append(o1,o3,o2,ppl);
     }
     return async()=>{
       const t=name.value.trim();if(!t)throw new Error('Give it a name.');
       const sealed=await window.hub.sealName(t);
-      if(info){const o={do:'edit',id:info.id,name:sealed};if(!isCat){o.ro=ro.checked;o.private=pv.checked;o.members=list.filter(c=>c.checked).map(c=>c.dataset.id)}await window.hub.op(o)}
-      else{const r=await window.hub.op({do:'add',kind:isCat?'cat':kind,name:sealed,cat:cat||'',ro:ro?ro.checked:false,private:pv?pv.checked:false});
+      if(info){const o={do:'edit',id:info.id,name:sealed};if(!isCat){o.ro=ro.checked;o.nsfw=nf.checked;o.private=pv.checked;o.members=list.filter(c=>c.checked).map(c=>c.dataset.id)}await window.hub.op(o)}
+      else{const r=await window.hub.op({do:'add',kind:isCat?'cat':kind,name:sealed,cat:cat||'',ro:ro?ro.checked:false,nsfw:nf?nf.checked:false,private:pv?pv.checked:false});
         if(!isCat&&pv&&pv.checked)await window.hub.op({do:'edit',id:r.id,members:list.filter(c=>c.checked).map(c=>c.dataset.id)});
         if(!isCat){await refetch();openChan(r.id)}}
     };
   },info?'Save':'Create',del);
+}
+async function removeChan(ch){
+  const cat=ch.kind==='cat';
+  if(!confirm(cat?`Delete the category "${ch.t}"? Its channels stay and move to the top of the list.`:`Delete "${ch.t}" and everything in it? A safety copy is kept on the host's computer.`))return;
+  try{await window.hub.op({do:'del',id:ch.id});if(cur&&cur.id===ch.id){cur.ac?.abort();cur=null;render(null)}}catch(e){alert((e&&e.message)||'Could not delete it.')}
 }
 let drag=null;
 function renderSide(){
@@ -11665,9 +11674,9 @@ function renderSide(){
   };
   const chanRow=ch=>{
     const r=el('div','hbch'+(cur&&cur.id===ch.id?' on':'')+(unread(ch)?' unread':''));r.append(el('span','ic',ch.kind==='forum'?'▤':'#'),el('span','nm',ch.t||''));
-    if(ch.private)r.append(el('span',null,'🔒'));
+    if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span',null,'🔞'));
     const n=Math.min(99,ch.seq-(reads[ch.id]??ch.seq));if(unread(ch)&&n>0)r.append(el('span','dot',String(n)));
-    if(manager){const g=el('button','gear','⚙');g.type='button';g.title='Change';g.onclick=e=>{e.stopPropagation();chanDialog(ch)};r.append(g)}
+    if(manager){const g=el('button','gear','⚙');g.type='button';g.title='Change this channel';g.onclick=e=>{e.stopPropagation();chanDialog(ch)};const x=el('button','gear','🗑');x.type='button';x.title='Delete this channel';x.onclick=e=>{e.stopPropagation();removeChan(ch)};r.append(g,x)}
     r.onclick=()=>openChan(ch.id);drop(r,ch.id);return r;
   };
   const loose=chans.filter(c=>c.kind!=='cat'&&!c.cat);
@@ -11675,8 +11684,8 @@ function renderSide(){
   for(const cat of chans.filter(c=>c.kind==='cat')){
     const kids=chans.filter(c=>c.cat===cat.id);if(!kids.length&&!manager)continue;
     const h=el('div','hbcat');h.append(el('b',null,cat.t||''));
-    if(manager){for(const[k,sym,tip]of[['text','＋#','Add a text channel'],['forum','＋▤','Add a forum']]){const b=el('button',null,sym);b.type='button';b.title=tip;b.style.fontSize='12px';b.onclick=e=>{e.stopPropagation();chanDialog(null,k,cat.id)};h.append(b)}
-      const g=el('button',null,'⚙');g.type='button';g.onclick=e=>{e.stopPropagation();chanDialog(cat)};h.append(g)}
+    if(manager){for(const[k,sym,tip]of[['text','＋ #','Add a text channel'],['forum','＋ ▤','Add a forum']]){const b=el('button',null,sym);b.type='button';b.title=tip;b.style.fontSize='12px';b.onclick=e=>{e.stopPropagation();chanDialog(null,k,cat.id)};h.append(b)}
+      const g=el('button',null,'⚙');g.type='button';g.title='Change this category';g.onclick=e=>{e.stopPropagation();chanDialog(cat)};const x=el('button',null,'🗑');x.type='button';x.title='Delete this category';x.onclick=e=>{e.stopPropagation();removeChan(cat)};h.append(g,x)}
     const collapsed=cat.collapsed;h.onclick=()=>{cat.collapsed=!cat.collapsed;renderSide()};h.prepend(el('span',null,collapsed?'▸':'▾'));
     drop(h,cat.id);side.append(h);
     if(!collapsed)for(const ch of kids)side.append(chanRow(ch));
@@ -11693,7 +11702,7 @@ function renderWho(){
   if(info&&info.private&&info.members)all=all.filter(m=>m.host||(m.can||[]).includes('manage')||info.members.includes(m.id));
   all.sort((a,b)=>String(a.n).localeCompare(String(b.n)));
   const on=all.filter(m=>online.has(m.id)),off=all.filter(m=>!online.has(m.id));
-  const line=(m,isOn)=>{const r=el('div','hbpl'+(isOn?'':' off')),av=avatar(m.id,'s');if(isOn)av.append(el('span','on'));const t=el('div');const b=el('b',null,m.n);b.style.color=who(m.id).col;t.append(b);const ro=roleOf(m);if(ro)t.append(el('span','r',ro));r.append(av,t);r.onclick=()=>profileCard(m,isOn);return r};
+  const line=(m,isOn)=>{const r=el('div','hbpl'+(isOn?'':' off')),av=avatar(m.id,'s');if(isOn)av.append(el('span','on'));const t=el('div');const b=el('b',null,m.n);b.style.color=who(m.id).col;t.append(b);const ro=roleOf(m);if(ro)t.append(el('span','r',ro));r.append(av,t);r.onclick=()=>window.openProfile?window.openProfile(m.id):profileCard(m,isOn);return r};
   box.replaceChildren(el('div','hbh','Online — '+on.length),...on.map(m=>line(m,true)),el('div','hbh','Offline — '+off.length),...off.map(m=>line(m,false)));
 }
 function profileCard(m,isOn){
@@ -11718,7 +11727,7 @@ async function take(v){
     $('hxused').textContent=used?`Files: ${bytes(used.u)} of ${bytes(used.q)}`:'';
     renderSide();renderWho();
     if(!cur){const last=(()=>{try{return localStorage.getItem('hub:last:'+window.uid())}catch(e){return null}})(),pick=chans.find(c=>c.id===last&&c.kind!=='cat')||chans.find(c=>c.kind==='text')||chans.find(c=>c.kind!=='cat');if(pick)openChan(pick.id);else render(null)}
-    else{const info=chans.find(c=>c.id===cur.id);if(info&&info.kind!==cur.kind)openChan(cur.id);else if(info){heading(cur,info);if(cur.flags!==''+info.ro+info.private&&cur.live){cur.comp=null;cur.compKey='';render(cur,true)}}}
+    else{const info=chans.find(c=>c.id===cur.id);if(info&&info.kind!==cur.kind)openChan(cur.id);else if(info){heading(cur,info);if(cur.flags!==''+info.ro+info.private+info.nsfw&&cur.live){cur.comp=null;cur.compKey='';render(cur,true)}}}
   }
   // the very first time, the host's page sets up a place to start
   if(!seeded&&!v.chans.length&&boss()){
@@ -11758,8 +11767,8 @@ setInterval(()=>{if(isOpen)renderWho()},6000);
 {const main=$('hxmain'),dz=$('hxdrop');let depth=0;
   main.addEventListener('dragenter',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){depth++;dz.style.display='flex'}});
   main.addEventListener('dragleave',()=>{depth=Math.max(0,depth-1);if(!depth)dz.style.display='none'});
-  main.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
-  main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();if(cur&&cur.comp)cur.comp.add(fs)})}
+  main.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();e.stopPropagation()}});
+  main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
 })();
