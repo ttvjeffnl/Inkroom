@@ -1464,10 +1464,16 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfedit button,#gfedit select,#gfedit input{font:inherit;font-size:13px;padding:5px 8px}
 #gfedit input[type=text]{background:#1b2429;color:#e4ece9;border:1px solid #3b4d48;border-radius:6px;min-width:0}
 #gfcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#gfcur{position:fixed;left:0;top:0;z-index:90;pointer-events:none;will-change:transform}#gfcur[hidden]{display:none}
+#gfcur svg{display:block;filter:drop-shadow(0 2px 3px #000a);transform-origin:2px 2px;transition:transform .12s ease}
+#gfcur i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:2px solid #ffffffaa;opacity:0;transform:scale(.4);transition:opacity .15s,transform .15s}
+#gfcur.hot svg{transform:scale(1.12)}#gfcur.hot i{opacity:1;transform:scale(1)}#gfcur.down svg{transform:scale(.86)}
+.vh{filter:brightness(1.3);outline:2px solid #ffffff88;outline-offset:1px}
+#gfedit.wheelon #gfcur{display:none}
 #gfcross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;opacity:.9}
 #gfcross:before,#gfcross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}#gfcross:before{left:8px;top:0;width:2px;height:18px}#gfcross:after{top:8px;left:0;height:2px;width:18px}
 #gftop{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:#182126d9;border-bottom:1px solid #2a3a37}
-#gfgz{display:flex;gap:4px}#gfgz button.on,#gfnone.on{background:#f1b94a;color:#1a1a1a;border-color:#f1b94a}#gfedit.ro #gfgz{display:none}#gfnone.on{background:#f1b94a;color:#1a1a1a;border-color:#f1b94a}#gfedit.ro #gfnone{display:none}#gftop .gap{flex:1}#gftop input[type=text]{width:190px}#gfhud{color:#ffe08a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+#gfgz{position:absolute;left:12px;top:186px;display:flex;flex-direction:column;gap:6px;z-index:6}#gfgz[hidden]{display:none}#gfgz button{text-align:left;padding:8px 14px;border-radius:10px;background:#0b1317d9;border:1px solid #ffffff22;color:#fff;font:700 13px system-ui;cursor:pointer;box-shadow:0 4px 18px #0006}#gfgz button.on,#gfnone.on{background:#f1b94a;color:#1a1a1a;border-color:#f1b94a}#gfedit.ro #gfgz{display:none}#gfnone.on{background:#f1b94a;color:#1a1a1a;border-color:#f1b94a}#gfedit.ro #gfnone{display:none}#gftop .gap{flex:1}#gftop input[type=text]{width:190px}#gfhud{color:#ffe08a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
 #gftools{position:absolute;left:0;top:44px;bottom:0;width:158px;overflow:auto;background:#141b1fcc;border-right:1px solid #2a3a37;padding:6px;display:flex;flex-direction:column;gap:3px}
 #gftools button{text-align:left;padding:3px 6px;font-size:12px}#gftools button.on{border-color:var(--accent,#f1b94a);color:var(--accent,#f1b94a)}
 #gfpow{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:320px;padding:6px 8px 8px;border-radius:12px;background:#06140acc;border:1px solid #74e88c55}#gfpow[hidden]{display:none}
@@ -1520,20 +1526,20 @@ button.lncard:disabled{cursor:default;opacity:1}
   </div>
   <div id="gfedit" hidden>
     <canvas id="gfcanvas" tabindex="0"></canvas>
-    <div id="gfcross"></div>
+    <div id="gfcross"></div><div id="gfcur" hidden><svg width="26" height="32" viewBox="0 0 26 32"><path d="M2 2 L2 24 L8 18.5 L12.5 29 L17 27 L12.6 16.8 L21 16.8 Z" fill="#fff" stroke="#0b1317" stroke-width="1.6" stroke-linejoin="round"/></svg><i></i></div>
     <div id="gftop">
       <button id="gfexit" type="button">← Courses</button>
       <input id="gfname" type="text" maxlength="60" placeholder="Course name" aria-label="Course name">
       <button id="gfsave" type="button" class="primary">Save</button>
       <label id="gfpubwrap"><input id="gfpub" type="checkbox"> Public</label>
       <button id="gfnone" type="button" title="Let go of the piece so only the camera flies (U)">✋ No piece (U)</button>
-      <span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece">✥ Move</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button></span>
+      
       <span class="gap"></span>
       <span id="gfhud"></span>
       <button id="gfkeysbtn" type="button" title="Show or hide the keys on the side (H)">⌨ Keys (H)</button><button id="gfhelpbtn" type="button">❓ Help</button>
     </div>
     <div id="gftools"></div>
-    <div id="gfxyz"></div><div id="gfwheel" hidden></div><div id="gfset"></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
+    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button></span><div id="gfset"></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
     <div id="gfhelp" hidden><h3 style="margin-top:0">Controls</h3><div id="gfhelptext"></div><button id="gfhelpclose" type="button" class="primary">Got it</button></div>
   </div>
@@ -3558,7 +3564,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='cc5675e81a'; // replaced when the page is built
+const BUILD='30202a8755'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9116,14 +9122,15 @@ function parts(q,theme,sky){
       const Rin=Math.max(1.2,q.w/2-.05),Rout=Rin+.14,zc=q.z+Rin,n=30,secs=hl>.8?3:1,yb=secs===3?[-hl,-.4,.4,hl]:[-hl,hl];
       const P=(r,a,y)=>[r*Math.cos(a),y,zc+r*Math.sin(a)],groups={};
       const add=(kind,k,pts)=>{const key=kind+Math.round(k*16);(groups[key]||(groups[key]={kind,k,q:[]})).q.push(pts)};
+      const isWin=i=>{i=((i%n)+n)%n;return i===0||i===n-1}; // two planks wide, one opening
       for(let i=0;i<n;i++){
-        const a0=Math.PI*2*i/n-Math.PI/n,a1=Math.PI*2*(i+1)/n-Math.PI/n,am=(a0+a1)/2;let rel=am;while(rel>Math.PI)rel-=Math.PI*2;
-        const win=Math.abs(rel)<Math.PI*2/30,k=(.78+.3*(.5+.5*Math.cos(am-1)))*((i&1)?.92:1);
+        const a0=Math.PI*2*i/n-Math.PI/n,a1=Math.PI*2*(i+1)/n-Math.PI/n,am=(a0+a1)/2,win=isWin(i);
+        const k=(.78+.3*(.5+.5*Math.cos(am-1)))*((i&1)?.92:1);
         for(let sc=0;sc<secs;sc++){if(secs===3&&sc===1&&win)continue;const y0=yb[sc],y1=yb[sc+1];
           add('o',k,[P(Rout,a0,y0),P(Rout,a1,y0),P(Rout,a1,y1),P(Rout,a0,y1)]);add('i',k,[P(Rin,a1,y0),P(Rin,a0,y0),P(Rin,a0,y1),P(Rin,a1,y1)])}
         for(const e of[-1,1])add('e',k,[P(Rin,a0,e*hl),P(Rin,a1,e*hl),P(Rout,a1,e*hl),P(Rout,a0,e*hl)]);
         if(secs===3&&win){for(const y of[-.4,.4])add('e',k,[P(Rin,a0,y),P(Rin,a1,y),P(Rout,a1,y),P(Rout,a0,y)]);
-          for(const a of[a0,a1])add('e',k,[P(Rin,a,-.4),P(Rin,a,.4),P(Rout,a,.4),P(Rout,a,-.4)])}
+          for(const [a,nb] of[[a0,i-1],[a1,i+1]])if(!isWin(nb))add('e',k,[P(Rin,a,-.4),P(Rin,a,.4),P(Rout,a,.4),P(Rout,a,-.4)])}
       }
       const s2=Math.sin(q.rot*ROT),c2=Math.cos(q.rot*ROT),anim={t:'rot',pivot:[q.x,zc,-q.y],axis:[s2,0,c2],om:GFtunnel(q)};
       const wd=C.wood();
@@ -9702,7 +9709,7 @@ function groundHit(ray){ // where the look ray meets the ground
   return{x,y,z,gz};
 }
 function brushUpdate(dt){
-  const g=ed.ge,b=g.br||(g.br={rad:2.5,str:.5,depth:.6,wlevel:null,mode:0,down:0,ref:null,lowering:false}),ray={o:ed.eng.cam.p,d:ed.eng.forward()},h=groundHit(ray);
+  const g=ed.ge,b=g.br||(g.br={rad:2.5,str:.5,depth:.6,wlevel:null,mode:0,down:0,ref:null,lowering:false}),ray=aimRay(),h=groundHit(ray);
   g.bh=h;if(b.wlevel==null)b.wlevel=GP.lowZ(ed.course)-.02-.25;
   if(!b.down||!h||ed.menu)return;
   const mode=g.tool-BR0+1,sh=b.lowering?-1:1;
@@ -9815,7 +9822,23 @@ function wheelClose(apply){
 /* ---- the gizmo: select a piece (with nothing in hand) and move, turn or resize it with the mouse ---- */
 const GZC={x:[.95,.28,.28],y:[.3,.85,.3],z:[.35,.55,1],p:[.85,.45,.95],r:[1,.85,.2],s:[1,1,1]};
 const gzV={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len:a=>Math.hypot(a[0],a[1],a[2])};
-function gzRay(){const o=ed.eng.cam.p,d=ed.eng.forward();return{o:[o[0],-o[2],o[1]],d:[d[0],-d[2],d[1]]}} // engine to golf space
+/* the soft white pointer: the mouse stays captured, but what you aim with and click with is this cursor */
+const isLocked=()=>document.pointerLockElement===$('gfcanvas');
+const curOn=()=>!!(ed&&isLocked()&&!ed.pl&&!ed.ro&&!ed.wh&&!ed.look&&!ed.menu);
+function aimRay(){if(curOn()&&ed.cur){try{return ed.eng.ray(ed.cur.x,ed.cur.y)}catch(e){}}return{o:ed.eng.cam.p,d:ed.eng.forward()}}
+function gzRay(){const r=aimRay(),o=r.o,d=r.d;return{o:[o[0],-o[2],o[1]],d:[d[0],-d[2],d[1]]}} // engine to golf space
+function uiAt(){if(!ed||!ed.cur)return null;const e=document.elementFromPoint(ed.cur.x,ed.cur.y);if(!e||e===$('gfcanvas'))return null;return e.closest('button,input,select,label,summary,[data-esc]')}
+function curShow(){
+  const c=$('gfcur');if(!c)return;const on=curOn();if(on&&!ed.cur)ed.cur={x:innerWidth/2,y:innerHeight/2};
+  c.hidden=!on;$('gfcross').style.display=on?'none':'';
+  if(on){c.style.transform=`translate(${ed.cur.x}px,${ed.cur.y}px)`;const t=uiAt();if(t!==ed.hot){if(ed.hot)ed.hot.classList.remove('vh');ed.hot=t;if(t)t.classList.add('vh');c.classList.toggle('hot',!!t)}}
+  else if(ed.hot){ed.hot.classList.remove('vh');ed.hot=null;c.classList.remove('hot')}
+}
+function uiClick(t){
+  if(t.matches('input[type=text],input[type=number],textarea')){ed.ignoreLock=true;document.exitPointerLock();setTimeout(()=>t.focus(),30);return}
+  if(t.matches('select')&&t.showPicker){try{t.showPicker()}catch(e){}return}
+  t.click();
+}
 function gzSel(){const z=ed.gz;return z&&z.sel>=0?ed.course.pieces[z.sel]:null}
 function gzScale(q){const c=ed.cam;return Math.max(.35,Math.hypot(q.x-c.x,q.y-c.y,q.z-c.z)*.13)}
 function gzFlags(q){const t=q.type,fixedSize=GP.isTurn(t)||t===T.SIGN||t===T.FULLLOOP,round=[T.LOG,T.FILL,T.BUMPER].includes(t),fixedLen=fixedSize||round||GP.isLoop(t)||t===T.TWALL;return{w:!fixedSize,l:!fixedLen,round,th:true}}
@@ -9894,12 +9917,12 @@ function gzDraw(items){
 /* ---- the keys on the side of the screen: only what fits what you are doing ---- */
 const KT=T;
 const KEYS=[
- ['FLY',()=>true,[['W A S D','fly where you look'],['Shift','faster'],['Space / Ctrl','up / down'],['Mouse / Esc','look / menu']]],
+ ['FLY',()=>true,[['W A S D','fly where you look'],['Shift','faster'],['Space / Ctrl','up / down'],['Mouse','move the white pointer'],['Hold right + move','look around'],['Esc','menu']]],
  ['TOOLS',g=>!ed.ro,[['Middle mouse','tool wheel (hold)'],['[  ]  1-0','step through tools'],['U','let go of the piece'],['Tab','pick a piece up'],['C','copy the look'],['F3','weld: pick many']]],
  ['BUILD',g=>!ed.ro&&!g.none&&g.tool<BR0,[['Click / Enter','lock, then build'],['Right click / Del','remove'],['Q  E','turn'],['R','turn step'],['Wheel / PgUp PgDn','grid height'],['F','height of target'],['N','grid size'],['Ctrl Z','undo']]],
  ['SHAPE',g=>!ed.ro&&!g.none&&g.tool<BR0,[['J  L','width',g=>g.tool<BR0&&gzFlags(make(0,0,0)).w],['I  K','length',g=>gzFlags(make(0,0,0)).l],['-  =','thickness'],[', .','rise / hole no.',g=>[T.RAMP,T.SMOOTH,T.DIAG,T.MOVER,T.WINDMILL,T.DISH,T.WALL,T.TUNNEL,T.TEE,T.CUP,T.SIGN,T.TWALL].includes(g.tool)||(g.tool===T.TRI&&g.taper>.5)],
    ['; \'','taper / shear / depth',g=>[T.FLOOR,T.RAMP,T.SMOOTH,T.DIAG,T.WALL,T.CUP,T.DISH,T.TRI].includes(g.tool)],['M','material'],['G','floor colours'],['Y','skybox'],['P','par',g=>g.tool===T.TEE],['X','mirror',g=>[T.DIAG,T.TRI,T.FULLLOOP].includes(g.tool)],['B','smooth wall',g=>g.tool===T.WALL]]],
- ['SELECT',g=>!ed.ro&&g.none&&!g.weld,[['Click a piece','select it: gizmo appears'],['Move / Rotate / Scale','buttons at the top'],['Drag a handle','snaps to the grid'],['Del','remove selected'],['Ctrl Z','undo'],['PgUp PgDn','grid height']]],
+ ['SELECT',g=>!ed.ro&&g.none&&!g.weld,[['Place a piece','it is selected, move arrows on'],['Translate / Rotate / Scale','buttons on the left'],['I J K L','size the selected piece'],['Drag a handle','snaps to the grid'],['Del','remove selected'],['Ctrl Z','undo'],['PgUp PgDn','grid height']]],
  ['GROUND',g=>!ed.ro&&g.tool>=BR0&&g.tool<PR0,[['Hold click','paint'],['Right click','the opposite'],['I  K','brush size'],['-  =','strength / bed depth'],['Wheel / PgUp PgDn','water level']]],
  ['WELD',g=>!ed.ro&&g.weld,[['Click','pick pieces'],['Ctrl C','copy'],['Ctrl V / click','paste'],['Q  E','turn the paste'],['Del','remove picked'],['F3','weld off']]],
  ['COURSE',g=>!ed.ro,[['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]]];
@@ -9950,10 +9973,10 @@ function update(dt){
     const cp=Math.cos(c.pitch),sp2=Math.sin(c.pitch);c.x+=(Math.cos(c.yaw)*cp*fw+Math.sin(c.yaw)*st)*sp;c.y+=(Math.sin(c.yaw)*cp*fw-Math.cos(c.yaw)*st)*sp;c.z+=(sp2*fw+up)*sp;
   }
   syncCam();ed.eng.updateCamera();xyz();
-  const f=fwdVec(),ray={o:ed.eng.cam.p,d:ed.eng.forward()};
+  const ray=aimRay(),f=[ray.d[0],-ray.d[2],ray.d[1]],ro=[ray.o[0],-ray.o[2],ray.o[1]];
   if(ed.ro)return;
   if(g.tool>=BR0){g.pick=-1;g.haveHit=false;ed.gz.sel=-1;brushUpdate(dt);hud();return}
-  if(Math.abs(f[2])>.02){const t=(g.curZ-c.z)/f[2];if(t>.3&&t<90){g.hitX=c.x+f[0]*t;g.hitY=c.y+f[1]*t;g.haveHit=true}}
+  if(Math.abs(f[2])>.02){const t=(g.curZ-ro[2])/f[2];if(t>.3&&t<90){g.hitX=ro[0]+f[0]*t;g.hitY=ro[1]+f[1]*t;g.haveHit=true}}
   if(g.hold){g.hitX=g.holdHX;g.hitY=g.holdHY;g.haveHit=true}
   const cur=make(0,0,g.curZ);
   if(g.haveHit){if(g.pasting){const s=stepSize();g.curX=Math.floor(g.hitX/s+.5)*s;g.curY=Math.floor(g.hitY/s+.5)*s}else{const [ox,oy]=origin(cur,g.hitX,g.hitY);g.curX=ox;g.curY=oy}}
@@ -9968,13 +9991,15 @@ function xyz(){
   $('gfxyz').textContent=t;
 }
 function hud(){
+  curShow();
+  if($('gfgz'))$('gfgz').hidden=!!(ed.pl||ed.ro);
   xyz();keysRender();setHud();if($('gfnone')){$('gfnone').classList.toggle('on',!!ed.ge.none);for(const b of document.querySelectorAll('#gfgz [data-gz]'))b.classList.toggle('on',b.dataset.gz===ed.gz.mode&&!!ed.ge.none)}
   const g=ed.ge;if(g.tool>=BR0){const b=g.br||{rad:2.5,str:.5,depth:.6};$('gfhud').textContent=BRN[g.tool-BR0]+'  size '+b.rad.toFixed(1)+' ft  '+(g.tool===BR0+5?'bed '+b.depth.toFixed(1)+'  level '+(b.wlevel==null?'-':b.wlevel.toFixed(3)):'strength '+b.str.toFixed(1))+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';return}
   const q=make(0,0,0),nm=g.none?'NOTHING':GP.NAMES[g.tool];
   const woodTool=[T.WALL,T.LOG,T.FILL,T.TWALL].includes(g.tool);
   $('gfhud').textContent=nm+(g.none?'':'  '+g.w+'×'+g.l+'  thick '+g.thick+(g.rise?'  rise '+g.rise:'')+'  turn '+(g.rot*15)+'°  '+(woodTool?GP.WOODNAME[g.mat%5]:GP.MATS[g.mat%5].name))+'   height '+(+g.curZ.toFixed(3))+(g.tool===T.TEE||g.tool===T.CUP||g.tool===T.SIGN?'  hole '+g.num:'')+(g.tool===T.TEE?'  par '+g.par:'')+(g.weld?'  WELD '+g.sel.length:'')+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';
 }
-function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly where you look · Shift faster':'Hold middle mouse: tool wheel · click: build · right click: remove · Q/E turn · U: let go of the piece · wheel: grid height · T: test play · H: all controls'}
+function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly where you look · Shift faster':'Hold middle mouse: tool wheel · click: build · right click: remove · hold right and move: look · Q/E turn · U: let go of the piece · wheel: grid height · T: test play · H: all controls'}
 
 function animM(p,t){
   const a=p.anim;if(!a)return M.id();
@@ -10041,9 +10066,19 @@ function place(){
     if(Math.abs(g.curX-g.mvAx)+Math.abs(g.curY-g.mvAy)+Math.abs(g.curZ-g.mvAz)<.01)return say('THE END MUST BE ELSEWHERE');
     push();const q=make(g.mvAx,g.mvAy,g.mvAz);q.ex=g.curX-g.mvAx;q.ey=g.curY-g.mvAy;q.ez=g.curZ-g.mvAz;add(q);g.mvPend=false;return;
   }
-  if(g.hold){push();add(make(g.curX,g.curY,g.curZ));g.hold=false;return}
+  if(g.hold){push();built(add(make(g.curX,g.curY,g.curZ)));g.hold=false;return}
   if(!GP.isObject(g.tool)){g.hold=true;g.holdHX=g.hitX;g.holdHY=g.hitY;say('LOCKED  CHANGE IT  ENTER BUILDS  DEL CANCELS');return}
-  push();add(make(g.curX,g.curY,g.curZ));
+  push();built(add(make(g.curX,g.curY,g.curZ)));
+}
+// a piece that was just put down is selected at once, with the move gizmo on it
+function built(i){if(i<0)return;const g=ed.ge;g.none=true;g.hold=false;g.mvPend=false;ed.gz.sel=i;ed.gz.mode='move';ed.gz.hover=null;say('PLACED  DRAG THE ARROWS  U OR A TOOL TO BUILD AGAIN')}
+// I J K L on a selected piece: the same sizes the scale gizmo changes
+function sizeSel(k,shift){
+  const q=gzSel();if(!q)return false;const f=gzFlags(q),st=stepSize()*(shift?4:1),o=[q.w,q.l];push();
+  if(f.round){if(k==='i'||k==='l')q.w=grow(q.w,12,st);else q.w=shrink(q.w,st);q.l=q.w}
+  else{if(k==='l'&&f.w)q.w=grow(q.w,40,st);if(k==='j'&&f.w)q.w=shrink(q.w,st);if(k==='i'&&f.l)q.l=q.l>=.9999?Math.min(60,q.l+st):grow(q.l,60,st);if(k==='k'&&f.l)q.l=q.l>1.0001?Math.max(1,q.l-st):shrink(q.l,st)}
+  q.w=r16(q.w);q.l=r16(q.l);if(q.w===o[0]&&q.l===o[1]){ed.hist.pop();say('THAT SIZE CANNOT CHANGE');return true}
+  say('SIZE '+q.w+' × '+q.l);return true;
 }
 function del(){
   const g=ed.ge;if(g.tool>=BR0)return;
@@ -10113,7 +10148,7 @@ function key(ev){
   if(k==='Delete'||k==='Backspace'){ev.preventDefault();del();return}
   if(k==='['||k===']'){selectTool(g.tool+(k===']'?1:-1));return}
   if(/^[0-9]$/.test(k)&&!ev.altKey){selectTool(k==='0'?9:+k-1);return}
-  if('ljik'.includes(k)&&k.length===1)return sizeKey(k,shift);
+  if('ljik'.includes(k)&&k.length===1)return ed.ge.none&&gzSel()?sizeSel(k,shift):sizeKey(k,shift);
   if(k==='='||k==='+'){const ts=Math.min(ss,g.thick<=1.0001?.25:.5)*(shift?2:1);g.thick=r16(Math.min(8,Math.floor(g.thick/ts+.5)*ts+ts));return}
   if(k==='-'||k==='_'){const ts=Math.min(ss,g.thick<=1.0001?.25:.5)*(shift?2:1);g.thick=r16(Math.max(ts,Math.floor(g.thick/ts+.5)*ts-ts));return}
   if(k===','||k==='<')return comma(-1);if(k==='.'||k==='>')return comma(1);
@@ -10149,15 +10184,17 @@ function bind(){
   cv.addEventListener('mousedown',ev=>{
     if(!ed||ed.menu)return;cv.focus();
     if(ev.button===1){ev.preventDefault();if(!ed.pl&&!ed.ro&&!ed.wh)wheelOpen();return}
-    if(document.pointerLockElement!==cv){if(ev.button===2){ed.look=true;return}if(ev.button===0&&cv.requestPointerLock){try{cv.requestPointerLock()}catch(e){}return}}
+    if(document.pointerLockElement!==cv){if(ev.button===2){ed.look=true;return}if(ev.button===0&&cv.requestPointerLock){ed.ignoreLock=false;ed.cur={x:ev.clientX,y:ev.clientY};try{cv.requestPointerLock()}catch(e){}return}}
     if(ed.pl){if(ev.button===0)playDown();else if(ev.button===2)playRightDown();return}
     if(ed.ro)return;
-    if(ed.ge.tool>=BR0){brushDown(ev.button===2);return}
+    if(ev.button===0){const t=uiAt();if(t){ev.preventDefault();$('gfcur').classList.add('down');uiClick(t);return}}
+    if(ev.button===2){ed.look=true;ed.rm={t:performance.now(),d:0};return}
+    if(ed.ge.tool>=BR0){if(ev.button===0)brushDown(ev.shiftKey);return}
     if(ev.button===0&&ed.ge.none&&!ed.ge.weld&&!ed.ge.hold){gzMouse();return}
-    if(ev.button===0)place();else if(ev.button===2)del();
+    if(ev.button===0){$('gfcur').classList.add('down');place()}
   });
-  window.addEventListener('mouseup',ev=>{if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===2&&ed)ed.look=false;if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp();if(ed&&ev.button===0&&ed.gz)ed.gz.down=false});
-  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(document.pointerLockElement===cv||ed.look){const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
+  window.addEventListener('mouseup',ev=>{if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===0&&$('gfcur'))$('gfcur').classList.remove('down');if(ev.button===2&&ed){const m=ed.rm;ed.look=false;ed.rm=null;if(m&&m.d<6&&performance.now()-m.t<400&&!ed.pl&&!ed.ro&&ed.ge&&ed.ge.tool<BR0&&isLocked())del()}if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp();if(ed&&ev.button===0&&ed.gz)ed.gz.down=false});
+  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(curOn()){const c=ed.cur||(ed.cur={x:innerWidth/2,y:innerHeight/2});c.x=Math.max(0,Math.min(innerWidth-1,c.x+ev.movementX));c.y=Math.max(0,Math.min(innerHeight-1,c.y+ev.movementY));curShow();return}if(document.pointerLockElement===cv||ed.look){if(ed.rm)ed.rm.d+=Math.abs(ev.movementX)+Math.abs(ev.movementY);const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
   document.addEventListener('pointerlockchange',()=>{if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
   cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();if(ed.pl){ed.pl.dist=Math.max(2,Math.min(14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
     if(ed.ge.tool===BR0+5){const b=ed.ge.br;if(b){b.wlevel+=ev.deltaY<0?.125:-.125;say('WATER LEVEL '+b.wlevel.toFixed(3))}return}
