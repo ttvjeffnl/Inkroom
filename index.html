@@ -1514,11 +1514,11 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfdcards .dcard img{width:96px;height:72px;border-radius:7px;background:#223;display:block;pointer-events:none}#gfdcards .dcard .dico{width:96px;height:72px;border-radius:7px;background:#16302a;display:flex;align-items:center;justify-content:center;font-size:34px}
 #gfdcards .dcard span{max-width:100%;line-height:1.15;height:24px;overflow:hidden;display:flex;align-items:center}#gfdcards .dcard.on{border-color:#9dffc3;background:#2c6e4966}#gfdcards .dcard:hover{border-color:#fff8}
 #gfedit.dockon #gfxyz{bottom:170px}#gfedit.dockon #gfhint{bottom:170px}#gfedit.dockon #gfinfo{bottom:228px}
-#gfmover{position:absolute;left:12px;top:316px;width:250px;padding:10px 12px;border-radius:12px;background:#10161af0;border:1px solid #e678c855;color:#fff;z-index:4}#gfmover[hidden]{display:none}#gfmover h4{margin:0 0 6px;font:800 14px system-ui;letter-spacing:.08em}#gfmover small{display:block;color:#a9bdb6;font:600 11px system-ui;margin:6px 0}#gfmover .hleg{margin:8px 0 0}
+#gfmover{position:absolute;left:12px;top:366px;width:250px;padding:10px 12px;border-radius:12px;background:#10161af0;border:1px solid #e678c855;color:#fff;z-index:4}#gfmover[hidden]{display:none}#gfmover h4{margin:0 0 6px;font:800 14px system-ui;letter-spacing:.08em}#gfmover small{display:block;color:#a9bdb6;font:600 11px system-ui;margin:6px 0}#gfmover .hleg{margin:8px 0 0}
 #gfmover .mvtog{width:100%;padding:8px 6px;border-radius:9px;border:1px solid #3b4d48;background:#0004;color:#fff;font:800 11px system-ui;letter-spacing:.06em;cursor:pointer}#gfmover .mvtog.on{background:#a8318a;border-color:#ff9be6}
 #gfmover .mvrow{margin-top:8px}#gfmover .mvrow span{font:800 10.5px system-ui;letter-spacing:.1em;color:#e8a8da}#gfmover .mvrow b{float:right;font:800 12px system-ui;color:#ffe678}#gfmover .mvsl{padding-top:4px}#gfmover input[type=range]{width:100%;accent-color:#ff7bd8;cursor:pointer;margin:0}
 #gfmvl{position:absolute;inset:0;pointer-events:none;overflow:hidden}.mvl{position:absolute;left:0;top:0;padding:1px 8px;border-radius:8px;background:#000b;border:1px solid;font:800 12px system-ui;letter-spacing:.08em;white-space:nowrap;will-change:transform}
-#gfhole{position:absolute;left:12px;top:316px;width:236px;padding:10px 12px;border-radius:12px;background:#10161af0;border:1px solid #74e88c55;color:#fff;z-index:4}#gfhole[hidden]{display:none}#gfhole h4{margin:0 0 2px;font:800 14px system-ui;letter-spacing:.08em}#gfhole small{display:block;color:#a9bdb6;font:600 11px system-ui;margin-bottom:6px}#gfhole .hleg{margin:6px 0 0}
+#gfhole{position:absolute;left:12px;top:366px;width:236px;padding:10px 12px;border-radius:12px;background:#10161af0;border:1px solid #74e88c55;color:#fff;z-index:4}#gfhole[hidden]{display:none}#gfhole h4{margin:0 0 2px;font:800 14px system-ui;letter-spacing:.08em}#gfhole small{display:block;color:#a9bdb6;font:600 11px system-ui;margin-bottom:6px}#gfhole .hleg{margin:6px 0 0}
 #gfhole .hgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#gfhole button{padding:6px 0;border-radius:8px;border:1px solid #3b4d48;background:#0004;color:#fff;font:800 13px system-ui;cursor:pointer}#gfhole button.both{border-color:#74e88c}#gfhole button.half{border-color:#ffd166;color:#ffe9a8}#gfhole button.on{background:#2c8a58;border-color:#9dffc3}#gfhole button.vh{outline:2px solid #fff}
 #gfhole .hpar{display:flex;gap:4px;align-items:center;margin-top:8px}#gfhole .hpar span{font:800 11px system-ui;color:#9fc7b4;letter-spacing:.1em;margin-right:4px}#gfhole .hpar button{flex:1}
 #gfmtbox{position:absolute;right:12px;top:56px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
@@ -3608,7 +3608,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c5eac02bb8'; // replaced when the page is built
+const BUILD='8fa59b8cd7'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -8993,7 +8993,7 @@ window.G3={M,V,MATS,Engine,rayBox,closestOnAxis,rayPlane,D2R};
    about its middle, and its own "forward" is its local +Y. In the 3D view golf (x,y,z) is drawn at (x,z,-y). ---- */
 (()=>{
 const T={FLOOR:0,RAMP:1,SMOOTH:2,DIAG:3,TURNL:4,TURNR:5,TIGHTL:6,TIGHTR:7,TRI:8,TEE:9,CUP:10,WALL:11,LOG:12,FILL:13,LOOP4:14,LOOP6:15,FULLLOOP:16,TUNNEL:17,SIGN:18,BUMPER:19,MOVER:20,WINDMILL:21,DISH:22,QPIPE:23,TWALL:24,WATER:25};
-const HOLER=.2,DISHHOLE=.22,CUPDEPTH=.45,COUNT=26,MAXHOLES=18,MAXPIECES=1500,ROT=Math.PI/12,HALFPI=Math.PI/2,BALLR=.121,QANG=1.3962634,LANE=3;
+const HOLER=.215,DISHHOLE=.22,CUPDEPTH=.45,COUNT=26,MAXHOLES=18,MAXPIECES=1500,ROT=Math.PI/12,HALFPI=Math.PI/2,BALLR=.121,QANG=1.3962634,LANE=3;
 const NAMES=['FLOOR','RAMP','SMOOTH RAMP','DIAGONAL','SMOOTH TURN LEFT','SMOOTH TURN RIGHT','TIGHT TURN LEFT','TIGHT TURN RIGHT','TRIANGLE','TEE','CUP AND FLAG','WALL','ROUND LOG','TREE CORNER','HALF LOOP 4 HIGH','HALF LOOP 6 HIGH','FULL LOOP','TURNING TUNNEL','HOLE SIGN','BUMPER','MOVING FLOOR','WINDMILL','TRAP DISH','CURVED RAMP 80','CURVED TURN WALL','WATER'];
 // width, length, thickness, rise
 const DEF=[[3,3,.5,0],[3,4,.5,1],[3,4,.5,1],[3,3,.5,0],[3,6,.5,0],[3,6,.5,0],[3,4,.5,0],[3,4,.5,0],[3,3,.5,0],[3,3,.5,0],[3,3,.5,0],[.5,3,.45,0],[.9,.9,.62,0],[1.2,1.2,.45,0],[3,2,.3,4],[3,3,.3,6],[3,2,.3,4],[3,3,.5,0],[1,1,1.1,0],[.7,.7,.5,0],[3,3,.35,6],[.3,3.4,.6,4],[3,3,.7,.55],[3,3,.3,3],[.5,3,1,0],[3,3,1,0]];
@@ -9004,7 +9004,7 @@ const THEMES=[['FOREST',[104,198,62],[82,170,48]],['OASIS',[190,186,74],[152,150
 const SKIES=[['CLASSIC',[196,222,236],1,[78,122,40],[110,170,236]],['FOREST',[186,214,214],1,[78,122,40],[120,176,222]],['SNOWY FOREST',[206,218,234],1,[214,224,240],[150,176,214]],['DESERT',[244,214,160],1,[206,170,104],[120,176,236]],['CANDYLAND',[250,206,234],1,[244,172,214],[214,150,240]],['HAUNTED NIGHT',[54,46,70],.62,[52,56,46],[18,16,36]],['MUSHROOM NIGHT',[16,46,58],.7,[18,54,48],[8,22,36]]];
 const SNAP=[1,.5,.25,.125,.0625,.03125,.015625],ROTDEG=[1,2,3,5,10,15,30,45,90],ROTSTEP=ROTDEG.map(d=>d/15);
 
-const GFtunnel=q=>q.rise<=0?Math.PI*2/8:q.rise>=21?0:Math.PI*2/q.rise;
+const GFtunnel=q=>(q.rise<=0?Math.PI*2/8:q.rise>=21?0:Math.PI*2/q.rise)*(q.spd<0?-1:1);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const isTurn=t=>t>=T.TURNL&&t<=T.TIGHTR,isLoop=t=>t>=T.LOOP4&&t<=T.FULLLOOP||t===T.QPIPE;
 const turnSquare=t=>t===T.TURNL||t===T.TURNR?6:4;
@@ -9044,7 +9044,7 @@ function parseCourse(text){
 const f=v=>String(+v.toFixed(6));
 function writeCourse(c){
   const o=['# MINIGOLF course. Sizes and places are in feet. rot is in steps of 15 degrees (it may have decimals).','minigolf 3','theme '+c.theme,'sky '+c.sky];
-  for(const q of c.pieces)o.push(['piece',q.type,f(q.x),f(q.y),f(q.z),f(q.w),f(q.l),f(q.thick),f(q.rise),f(q.shear),q.rot,q.mat,q.smooth?1:0,q.num,q.par,f(q.ex),f(q.ey),f(q.ez),...(q.type===T.MOVER?[f(q.spd||0),f(q.wa||0),f(q.wb||0),q.ride?1:0]:[])].join(' '));
+  for(const q of c.pieces)o.push(['piece',q.type,f(q.x),f(q.y),f(q.z),f(q.w),f(q.l),f(q.thick),f(q.rise),f(q.shear),q.rot,q.mat,q.smooth?1:0,q.num,q.par,f(q.ex),f(q.ey),f(q.ez),...(q.type===T.MOVER||q.type===T.TUNNEL?[f(q.spd||0),f(q.wa||0),f(q.wb||0),q.ride?1:0]:[])].join(' '));
   for(const t of c.terrain||[])o.push(t);
   return o.join('\n')+'\n';
 }
@@ -9245,7 +9245,7 @@ window.GP={bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECE
    contact based, 480 steps a second. Pure code (no drawing), so the server can run the same thing. ---- */
 (()=>{
 const GP=window.GP,T=GP.T;
-const BALLR=.121,GRAV=32.2,HOLER=.2,CUPDEPTH=.45,MAXSHOT=28,MUS=.3,STEP=1/480,ROLLV0=1,DISHHOLE=.22,QANG=1.3962634,TWO=Math.PI*2,HALFPI=Math.PI/2,MAXC=48;
+const BALLR=.121,GRAV=32.2,HOLER=.215,CUPDEPTH=.45,MAXSHOT=28,MUS=.3,STEP=1/480,ROLLV0=1,DISHHOLE=.22,QANG=1.3962634,TWO=Math.PI*2,HALFPI=Math.PI/2,MAXC=48;
 const clamp=GP.clamp,smooth=GP.smooth;
 const TSB=12,TSC=.5;
 
@@ -9358,7 +9358,7 @@ function pieceBound(q){
   if(q.type!==T.MOVER&&q.type!==T.WINDMILL&&q.type!==T.TUNNEL)b+=q.thick+Math.abs(q.rise);
   return b;
 }
-const tunnelOm=q=>q.rise<=0?TWO/8:q.rise>=21?0:TWO/q.rise;
+const tunnelOm=q=>(q.rise<=0?TWO/8:q.rise>=21?0:TWO/q.rise)*(q.spd<0?-1:1);
 // a moving floor: A to B in "leg" seconds (from its speed, or half of the old period), paused wa seconds at A and wb at B
 function moverLeg(q){const L=Math.hypot(q.ex,q.ey,q.ez);return q.spd>0?Math.max(.2,L/q.spd):Math.max(2,q.rise)/2}
 function moverU(q,t){
@@ -9574,7 +9574,7 @@ class World{
     if(cupZone&&B.sunk<0){const P=this.pieces;
       for(let k=0;k<P.length;k++){const q=P[k];if(q.type!==T.CUP)continue;const [c,s]=this.cs[k],dx=B.p[0]-q.x,dy=B.p[1]-q.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;let hcE=q.z;
         if(q.rise>0){const Rb=Math.max(.25,bowlR(q)),kk=1-HOLER*HOLER/(Rb*Rb);hcE-=q.rise*kk*kk}
-        let sinkZ=hcE-.1;const restZ=this.groundZ+BALLR+.06;if(restZ>sinkZ)sinkZ=Math.min(restZ,q.z-.1);
+        let sinkZ=hcE-.07;const restZ=this.groundZ+BALLR+.06;if(restZ>sinkZ)sinkZ=Math.min(restZ,q.z-.1);
         if(Math.hypot(lx,ly)<HOLER-.03&&B.p[2]<sinkZ){B.sunk=k;break}}}
     // at rest
     const sp=Math.hypot(...B.v);let pull=0;
@@ -9656,7 +9656,7 @@ const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you 
 ['Tools',['<kbd>,</kbd> <kbd>.</kbd> rise (ramps, loops height, how far a moving floor goes, seconds a windmill or mover takes), or the hole number for a tee, cup and sign.','<kbd>P</kbd> par of a tee · <kbd>X</kbd> mirrors diagonals, triangles and the full loop · <kbd>B</kbd> smooth wall · <kbd>;</kbd> <kbd>\'</kbd> narrow the far end of a floor or ramp, shear a wall or diagonal, depth of a cup.','The ◆ entries in the list are ready-made shapes (triangles, bevel traps and cups, ramp walls, diagonal ramp). A trap dish: <kbd>;</kbd> <kbd>\'</kbd> its bowl size, <kbd>,</kbd> <kbd>.</kbd> its depth. A triangle ramp: <kbd>;</kbd> <kbd>\'</kbd> ramp or peak. A tee and a cup with the same number make a hole. A moving floor: click its start, then click its end.','Ctrl Del twice wipes the whole course (Ctrl Z brings it back).']]];
 
 function newCourse(){return{v:3,theme:0,sky:0,pieces:[],terrain:[]}}
-const ge0=()=>({tool:T.FLOOR,w:3,l:3,thick:.5,rise:0,shear:0,taper:0,smooth:false,mat:0,rot:0,rotStep:5,num:1,par:3,spd:3,wa:0,wb:0,ride:0,snap:0,curZ:0,curX:0,curY:0,hitX:0,hitY:0,haveHit:false,hold:false,holdHX:0,holdHY:0,none:false,mvPend:false,pick:-1,weld:false,sel:[],clip:[],pasting:false,clipRot:0,wipe:0,msg:'',msgT:0});
+const ge0=()=>({tool:T.FLOOR,w:3,l:3,thick:.5,rise:0,shear:0,taper:0,smooth:false,mat:0,rot:0,rotStep:5,tdir:0,num:1,par:3,spd:3,wa:0,wb:0,ride:0,snap:0,curZ:0,curX:0,curY:0,hitX:0,hitY:0,haveHit:false,hold:false,holdHX:0,holdHY:0,none:false,mvPend:false,pick:-1,weld:false,sel:[],clip:[],pasting:false,clipRot:0,wipe:0,msg:'',msgT:0});
 
 function open(map,readonly){
   if(ed)close();
@@ -9690,10 +9690,11 @@ function make(x,y,z){
   const g=ed.ge,q=GP.newPiece(g.tool);
   Object.assign(q,{x,y,z,w:g.w,l:g.l,thick:g.thick,rise:g.rise,shear:g.shear,smooth:g.smooth,rot:g.rot%24,mat:g.mat,num:g.num,par:g.par});
   if(g.tool===T.MOVER)Object.assign(q,{spd:g.spd,wa:g.wa,wb:g.wb,ride:g.ride});
+  if(g.tool===T.TUNNEL)q.spd=g.tdir?-1:0;
   if(g.tool===T.FLOOR||g.tool===T.RAMP||g.tool===T.SMOOTH||g.tool===T.TRI)q.ex=g.taper;
   return q;
 }
-function loadFrom(q){const g=ed.ge;Object.assign(g,{tool:q.type,none:false,w:q.w,l:q.l,thick:q.thick,rise:q.rise,shear:q.shear,taper:[T.FLOOR,T.RAMP,T.SMOOTH,T.TRI].includes(q.type)?q.ex:0,smooth:q.smooth,rot:q.rot,mat:q.mat,num:q.num,par:q.par,spd:q.spd||3,wa:q.wa||0,wb:q.wb||0,ride:q.ride?1:0});palette()}
+function loadFrom(q){const g=ed.ge;Object.assign(g,{tool:q.type,none:false,w:q.w,l:q.l,thick:q.thick,rise:q.rise,shear:q.shear,taper:[T.FLOOR,T.RAMP,T.SMOOTH,T.TRI].includes(q.type)?q.ex:0,smooth:q.smooth,rot:q.rot,mat:q.mat,num:q.num,par:q.par,tdir:q.type===T.TUNNEL&&q.spd<0?1:0,spd:q.type===T.TUNNEL?3:q.spd||3,wa:q.wa||0,wb:q.wb||0,ride:q.ride?1:0});palette()}
 const stepSize=()=>GP.SNAP[ed.ge.snap%7];
 function anchor(q){
   const t=q.type;
@@ -10135,6 +10136,17 @@ function moverMarks(top){
       const r=.5;for(let i=0;i<4;i++){const a0=i*Math.PI/2,a1=(i+1)*Math.PI/2;top.push({a:E(P[0]+Math.cos(a0)*r,P[1]+Math.sin(a0)*r,P[2]),b:E(P[0]+Math.cos(a1)*r,P[1]+Math.sin(a1)*r,P[2]),col:c})}
       out.push({p:[P[0],P[1],P[2]+1.55],t,c:c===ca?'#74ff8c':'#ff7070'})}
   }
+  // every hole's tee and cup, named in the scene, with a line joining the two
+  const tees=new Map(),cups=new Map();
+  for(const q of ed.course.pieces){if(q.type===T.TEE&&!tees.has(q.num))tees.set(q.num,q);else if(q.type===T.CUP&&!cups.has(q.num))cups.set(q.num,q)}
+  const ct=[.45,.78,1,1],cc=[1,.82,.29,1];
+  for(const [n,q] of tees){const c=cups.get(n),h=q.z+1.6;
+    top.push({a:E(q.x,q.y,q.z+.05),b:E(q.x,q.y,h),col:ct});
+    out.push({p:[q.x,q.y,h+.1],t:'HOLE '+n+'  TEE  PAR '+q.par+(c?'':'  · NO CUP YET'),c:'#7cc8ff'});
+    if(c)top.push({a:E(q.x,q.y,q.z+.05),b:E(c.x,c.y,c.z+.05),col:[.45,.78,1,.6]})}
+  for(const [n,q] of cups){const h=q.z+2.1;
+    top.push({a:E(q.x,q.y,q.z+.05),b:E(q.x,q.y,h),col:cc});
+    out.push({p:[q.x,q.y,h+.1],t:'HOLE '+n+'  CUP'+(tees.has(n)?'':'  · NO TEE YET'),c:'#ffd24a'})}
   ed.mvm=out;
 }
 function moverLabels(){
@@ -10152,8 +10164,9 @@ function moverLabels(){
 function moverWin(){
   const box=$('gfmover');if(!box)return;
   const g=ed.ge,sel=g.none&&ed.gz&&ed.gz.sel>=0?gzSel():null;
-  const tgt=ed.pl||ed.ro?null:sel&&sel.type===T.MOVER?sel:!g.none&&g.tool===T.MOVER?g:null;
+  const tgt=ed.pl||ed.ro?null:sel&&(sel.type===T.MOVER||sel.type===T.TUNNEL)?sel:!g.none&&(g.tool===T.MOVER||g.tool===T.TUNNEL)?g:null;
   if(!tgt){box.hidden=true;return}
+  if((tgt===g?g.tool:tgt.type)===T.TUNNEL){tunnelWin(box,tgt,tgt===sel,sel);return}
   box.hidden=false;
   const isSel=tgt===sel,L=isSel?Math.hypot(sel.ex,sel.ey,sel.ez):0;
   const spd=tgt.spd>0?tgt.spd:isSel&&L>0?Math.min(12,Math.max(.5,Math.round(L/(Math.max(2,sel.rise)/2)*2)/2)):3;
@@ -10176,6 +10189,22 @@ function moverWin(){
   }
   const vals={spd,wa:tgt.wa||0,wb:tgt.wb||0};
   for(const k in box.refs){const r=box.refs[k];if(document.activeElement!==r.inp&&ed.slide!==r.inp)r.inp.value=vals[k];r.val.textContent=r.fmt(+r.inp.value)}
+}
+function tunnelWin(box,tgt,isSel,sel){
+  box.hidden=false;
+  const rev=isSel?tgt.spd<0:!!tgt.tdir,per=tgt.rise>0?Math.min(21,tgt.rise):8,struct='t'+(isSel?1:0)+(rev?1:0);
+  const edit=fn=>{if(isSel){if(!ed.mvPush){push();ed.mvPush=true}fn(sel)}else fn(ed.ge)};
+  if(box.dataset.struct!==struct){
+    box.dataset.struct=struct;box.refs={};
+    const mkDir=(rv,t)=>{const b=el('button','mvtog'+(rev===rv?' on':''),t);b.type='button';b.style.marginBottom='4px';
+      b.onclick=()=>{edit(q=>{if(isSel)q.spd=rv?-1:0;else q.tdir=rv?1:0});ed.mvPush=false;box.dataset.struct='';$('gfcanvas').focus()};return b};
+    const row=el('div','mvrow'),lab=el('span',null,'TURN TIME'),val=el('b'),inp=document.createElement('input');inp.type='range';inp.min=1;inp.max=21;inp.step=.5;
+    const fmt=v=>v>=21?'STOPPED':v.toFixed(1)+' s per turn';
+    inp.oninput=()=>{edit(q=>{q.rise=+inp.value});val.textContent=fmt(+inp.value)};inp.onchange=()=>{ed.mvPush=false};
+    row.append(lab,val);const w=el('div','mvsl');w.append(inp);row.append(w);box.refs.rise={inp,val,fmt};
+    box.replaceChildren(el('h4',null,'TURNING TUNNEL'),mkDir(false,'↺  COUNTER-CLOCKWISE'),mkDir(true,'↻  CLOCKWISE'),el('small',null,'Seen from the open start end, looking along the way the ball rolls in.'),row,el('small','hleg','Slide all the way right to stop it.'));
+  }
+  const r=box.refs.rise;if(document.activeElement!==r.inp&&ed.slide!==r.inp)r.inp.value=per;r.val.textContent=r.fmt(+r.inp.value);
 }
 function slideSet(t){
   const r=t.getBoundingClientRect(),f=Math.max(0,Math.min(1,(ed.cur.x-r.left)/Math.max(1,r.width))),mn=+t.min,mx=+t.max,st=+t.step||1;
