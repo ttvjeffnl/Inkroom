@@ -3470,7 +3470,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='865c5eed8d'; // replaced when the page is built
+const BUILD='9a936f914d'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -7605,7 +7605,8 @@ function describe(e){
     const to=e.to===view.me?'you':person(e.to).n,n=e.count;
     return`${who} pointed out ${n} ${e.byNum?'lantern'+(n>1?'s':'')+' with the number '+e.num:NAMES[e.color]+' lantern'+(n>1?'s':'')} to ${to}`;
   }
-  if(e.kind==='play')return e.ok?`${who} lit ${card}`:`${who} tried ${card}: a storm rolled in!`;
+  if(e.kind==='score')return`The night scored ${e.count}: +${e.xp} XP each`;
+  if(e.kind==='play')return e.ok?`${who} lit ${card} (+${e.xp||0} XP each)`:`${who} tried ${card}: a storm rolled in!`;
   return`${who} put away ${card}`;
 }
 
@@ -7707,7 +7708,7 @@ function drawAll(){
   }
   // log
   const lg=$('lnlog');lg.replaceChildren();
-  (v.log||[]).slice(-8).reverse().forEach(e=>{const li=el('li',e.kind==='play'?(e.ok?'good':'bad'):'',describe(e));lg.append(li)});
+  (v.log||[]).slice(-8).reverse().forEach(e=>{const li=el('li',e.kind==='score'?'good':e.kind==='play'?(e.ok?'good':'bad'):'',describe(e));lg.append(li)});
   // start / end
   const ov=$('lnover');
   if(v.stage==='waiting'||v.stage==='over'){
@@ -7718,6 +7719,7 @@ function drawAll(){
       const rate=v.score>=25?5:v.score>=21?4:v.score>=16?3:v.score>=11?2:v.score>=6?1:0;
       ov.append(el('strong','',v.reason==='storms'?'Three storms: the lanterns went out.':v.reason==='perfect'?'A perfect night!':v.reason==='left'?'Somebody left, so the game ended.':'The last lantern was drawn and everyone has had a final turn.'));
       ov.append(el('div','',`${v.score} / 25 · ${v.reason==='storms'?'No glow at all':words[rate]}`));
+      if((v.reason==='perfect'||v.reason==='deck')&&v.score>0)ov.append(el('div','',`Everybody earned ${v.score*100} XP for the score`));
     }else ov.append(el('strong','','Lantern Night'),el('div','',`${v.seats.length} of ${v.max} places taken. Two to five players.`));
     const row=el('div','lnrow');
     if(!sat){const b=el('button','','Sit down');b.type='button';b.disabled=v.seats.length>=v.max||!window.may('draw');b.onclick=()=>send({do:'sit'});row.append(b)}
@@ -7852,6 +7854,9 @@ const HP=[
    TP('• ',TB('All five strings are finished'),': a perfect night, 25 points.'),
    TP('• ',TB('3 storms'),': the lanterns go out, 0 points.'),
    TP('• ',TB('The last lantern is drawn'),': every player (also the one who drew it) gets ',TB('one more turn'),'. Then the game ends. Your score is the highest lantern in each colour, added up.'),
+   TP(TB('XP for everybody at the table')),
+   TP('• Every lantern that is lit: ',TB('1 = 15 XP, 2 = 25 XP, 3 = 50 XP, 4 = 110 XP, 5 = 300 XP'),'. A finished string is worth ',TB('500 XP'),' in all.'),
+   TP('• At the end of the night: ',TB('100 XP'),' for every point of your score. A perfect 25 gives 2500 XP. (Nothing for this if the lanterns went out or somebody left.)'),
    TP(TB('Beginner tips')),
    TP('1. Give clues about lanterns that can be ',TB('played right now'),' first. A clue about a 1 when nothing is lit is almost always good.'),
    TP('2. Use a clue to warn about a lantern that must be ',TB('kept'),' (like a 5), so nobody throws it away.'),
