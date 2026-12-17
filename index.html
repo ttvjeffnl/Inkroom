@@ -1452,7 +1452,8 @@ button.lncard:disabled{cursor:default;opacity:1}
     <div class="blhbtns"><button id="blhprev" type="button">← Back</button><span id="blhpage"></span><button id="blhnext" type="button" class="primary">Next →</button><button id="blhx" type="button">Close</button></div></div></div>
 </section>
 <style>
-#golf_game{padding:12px 14px 70px;box-sizing:border-box}
+#golf_game:not([hidden]){position:absolute;inset:0;overflow:auto;padding:12px 14px 70px;box-sizing:border-box;background:radial-gradient(ellipse at 50% -20%,#3f8f6a55,#0000 60%),linear-gradient(#0d2630,#12392f 45%,#1b5a35)}
+#gfmenu [hidden]{display:none!important}
 #gfmenu{max-width:900px;margin:0 auto}
 #gfmenu .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}#gfmenu .gap{flex:1}
 .gfrow{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border:1px solid #3b4d48;border-radius:12px;background:#0003}
@@ -3520,7 +3521,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='ffc1e41a67'; // replaced when the page is built
+const BUILD='583104ef3b'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -10049,7 +10050,7 @@ const quiet=()=>{let v=null;try{v=localStorage.getItem(SNOW)}catch(e){}return v=
 const css=document.createElement('style');
 css.textContent=`
 html.xmas{--bg:#10231b;--panel:#1b382a;--accent:#ff7467;--dim:#a9c2b3}
-html.xmas body{background:radial-gradient(ellipse at 15% -10%,#3a1a1f66,#0000 55%),radial-gradient(ellipse at 90% 0%,#1e5a3c66,#0000 50%),var(--bg)}
+html.xmas body{min-height:100vh;background:radial-gradient(ellipse at 15% -10%,#3a1a1f66,#0000 55%),radial-gradient(ellipse at 90% 0%,#1e5a3c66,#0000 50%),var(--bg);background-repeat:no-repeat;background-attachment:fixed}
 html.xmas body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;z-index:40;pointer-events:none;
   background:repeating-linear-gradient(115deg,#d83a3a 0 14px,#f6f1e6 14px 22px,#1f8a52 22px 36px,#f6f1e6 36px 44px);box-shadow:0 2px 10px #0008}
 html.xmas .primary{box-shadow:0 0 0 1px #ffffff22,0 2px 10px #d83a3a55}
