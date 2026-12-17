@@ -1467,7 +1467,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfcross{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;pointer-events:none;opacity:.9}
 #gfcross:before,#gfcross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}#gfcross:before{left:8px;top:0;width:2px;height:18px}#gfcross:after{top:8px;left:0;height:2px;width:18px}
 #gftop{position:absolute;left:0;right:0;top:0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:#182126d9;border-bottom:1px solid #2a3a37}
-#gftop .gap{flex:1}#gftop input[type=text]{width:190px}#gfhud{color:#ffe08a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+#gfnone.on{background:#f1b94a;color:#1a1a1a;border-color:#f1b94a}#gfedit.ro #gfnone{display:none}#gftop .gap{flex:1}#gftop input[type=text]{width:190px}#gfhud{color:#ffe08a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
 #gftools{position:absolute;left:0;top:44px;bottom:0;width:158px;overflow:auto;background:#141b1fcc;border-right:1px solid #2a3a37;padding:6px;display:flex;flex-direction:column;gap:3px}
 #gftools button{text-align:left;padding:3px 6px;font-size:12px}#gftools button.on{border-color:var(--accent,#f1b94a);color:var(--accent,#f1b94a)}
 #gfpow{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);width:320px;padding:6px 8px 8px;border-radius:12px;background:#06140acc;border:1px solid #74e88c55}#gfpow[hidden]{display:none}
@@ -1512,6 +1512,7 @@ button.lncard:disabled{cursor:default;opacity:1}
       <input id="gfname" type="text" maxlength="60" placeholder="Course name" aria-label="Course name">
       <button id="gfsave" type="button" class="primary">Save</button>
       <label id="gfpubwrap"><input id="gfpub" type="checkbox"> Public</label>
+      <button id="gfnone" type="button" title="Let go of the piece so only the camera flies (U)">✋ No piece (U)</button>
       <span class="gap"></span>
       <span id="gfhud"></span>
       <button id="gfhelpbtn" type="button">❓ Controls (H)</button>
@@ -3542,7 +3543,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='844c335b16'; // replaced when the page is built
+const BUILD='f1428dead9'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -8838,7 +8839,7 @@ class Engine{
     this.cam={p:[0,6,12],yaw:0,pitch:-.4,fov:60*D2R};
     this.sky=[.62,.82,.96];
     this.view=M.id();this.proj=M.id();this.vp=M.id();
-    gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     this.items=[];this.lines=[];
   }
   // a mesh of our own: floats x y z nx ny nz per vertex, already in world space
@@ -8883,7 +8884,7 @@ class Engine{
     const loc=gl.getAttribLocation(this.lp,'p');gl.disableVertexAttribArray(1);gl.enableVertexAttribArray(loc);gl.bindBuffer(gl.ARRAY_BUFFER,this.lbuf);
     gl.disable(gl.CULL_FACE);
     for(const [k,pts] of groups){gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,12,0);gl.uniform4fv(this.lu.col,k.split(',').map(Number));gl.drawArrays(gl.LINES,0,pts.length/3)}
-    gl.enable(gl.CULL_FACE);gl.enableVertexAttribArray(1);
+    gl.enableVertexAttribArray(1);
   }
 }
 
@@ -9095,23 +9096,43 @@ function parts(q,theme,sky){
       for(let i=0;i<12;i++){const am=d*(i+.5),rm=Rr*Math.cos(d/2),bx=sg*(R.mx+rm*Math.cos(am)),by=R.my+rm*Math.sin(am),hl2=Rr*Math.sin(d/2)+q.w/2*Math.tan(d/2)+.01;
         B.rbox(bx,by,q.z,q.z+q.thick,q.w/2,hl2,Math.atan2(sg*Math.sin(am),Math.cos(am)))}
       push(wood);break}
-    case T.TUNNEL:{const Ro=Math.max(1.2,q.w/2-.05)+.2,Rin=Ro-.2,n=30,zc=q.z+Rin,half=Math.PI*2/30/2;
-      const P=(r,a,y)=>[r*Math.cos(a),y,zc+r*Math.sin(a)];
-      for(let i=0;i<n;i++){const a0=-half+i/n*Math.PI*2,a1=-half+(i+1)/n*Math.PI*2,pieces=i===0?[[-hl,-.4],[.4,hl]]:[[-hl,hl]];
-        for(const [y0,y1] of pieces){B.quad(P(Ro,a0,y0),P(Ro,a1,y0),P(Ro,a1,y1),P(Ro,a0,y1));B.quad(P(Rin,a1,y0),P(Rin,a0,y0),P(Rin,a0,y1),P(Rin,a1,y1))}}
-      const s2=Math.sin(q.rot*ROT),c2=Math.cos(q.rot*ROT);
-      push([.75,.55,.35],{anim:{t:'rot',pivot:[q.x,zc,-q.y],axis:[s2,0,c2],om:GFtunnel(q)}});break}
+    case T.TUNNEL:{ // a log with a window in it, closed at both ends; the plank shading belongs to the plank
+      const Rin=Math.max(1.2,q.w/2-.05),Rout=Rin+.14,zc=q.z+Rin,n=30,secs=hl>.8?3:1,yb=secs===3?[-hl,-.4,.4,hl]:[-hl,hl];
+      const P=(r,a,y)=>[r*Math.cos(a),y,zc+r*Math.sin(a)],groups={};
+      const add=(kind,k,pts)=>{const key=kind+Math.round(k*16);(groups[key]||(groups[key]={kind,k,q:[]})).q.push(pts)};
+      for(let i=0;i<n;i++){
+        const a0=Math.PI*2*i/n-Math.PI/n,a1=Math.PI*2*(i+1)/n-Math.PI/n,am=(a0+a1)/2;let rel=am;while(rel>Math.PI)rel-=Math.PI*2;
+        const win=Math.abs(rel)<Math.PI*2/30,k=(.78+.3*(.5+.5*Math.cos(am-1)))*((i&1)?.92:1);
+        for(let sc=0;sc<secs;sc++){if(secs===3&&sc===1&&win)continue;const y0=yb[sc],y1=yb[sc+1];
+          add('o',k,[P(Rout,a0,y0),P(Rout,a1,y0),P(Rout,a1,y1),P(Rout,a0,y1)]);add('i',k,[P(Rin,a1,y0),P(Rin,a0,y0),P(Rin,a0,y1),P(Rin,a1,y1)])}
+        for(const e of[-1,1])add('e',k,[P(Rin,a0,e*hl),P(Rin,a1,e*hl),P(Rout,a1,e*hl),P(Rout,a0,e*hl)]);
+      }
+      const s2=Math.sin(q.rot*ROT),c2=Math.cos(q.rot*ROT),anim={t:'rot',pivot:[q.x,zc,-q.y],axis:[s2,0,c2],om:GFtunnel(q)};
+      const wd=C.wood();
+      for(const g of Object.values(groups)){for(const p of g.q)B.quad(...p);const m=g.kind==='o'?g.k:g.kind==='i'?g.k*.7:g.k*1.08;push(wd.map(v=>Math.min(1,v*m)),{anim})}
+      break}
     case T.LOOP4:case T.LOOP6:case T.FULLLOOP:case T.QPIPE:{
-      const R=loopR(q),big=loopBig(q),W=q.w,full=t===T.FULLLOOP,sh=full?(q.shear<0?-W:W):0,n=Math.max(16,Math.round(big/Math.PI*32)),th=q.thick;
-      const cx=a=>-sh/2+sh*smooth(a/big);
-      const pt=(r,a,dx)=>[cx(a)+dx,r*Math.sin(a),q.z+R-r*Math.cos(a)];
-      for(let i=0;i<n;i++){const a0=i/n*big,a1=(i+1)/n*big,h=W/2;
-        B.quad(pt(R,a0,-h),pt(R,a0,h),pt(R,a1,h),pt(R,a1,-h));B.quad(pt(R+th,a0,h),pt(R+th,a0,-h),pt(R+th,a1,-h),pt(R+th,a1,h))}
-      push(C.floor()[0],{col2:C.floor()[1],pat:false});
-      for(const sg of[-1,1])for(let i=0;i<n;i++){const a0=i/n*big,a1=(i+1)/n*big,h0=sg*(W/2-.05),h1=sg*(W/2+.12),r0=R-.35,r1=R+th;
-        B.quad(pt(r1,a0,h0),pt(r1,a0,h1),pt(r1,a1,h1),pt(r1,a1,h0));B.quad(pt(r0,a0,h1),pt(r0,a0,h0),pt(r0,a1,h0),pt(r0,a1,h1));
-        B.quad(pt(r0,a0,h0),pt(r1,a0,h0),pt(r1,a1,h0),pt(r0,a1,h0));B.quad(pt(r1,a0,h1),pt(r0,a0,h1),pt(r0,a1,h1),pt(r1,a1,h1))}
-      push(wood);break}
+      const R=loopR(q),big=loopBig(q),W=q.w,full=t===T.FULLLOOP,sh=full?(q.shear<0?-W:W):0,segs=full?36:(t===T.QPIPE?12:18),th=q.thick;
+      const P=(a,lat,rad)=>[-sh/2+sh*smooth(a/big)+lat,rad*Math.sin(a),q.z+R-rad*Math.cos(a)];
+      const wd=C.wood(),fl=C.floor(),cs=(c,k)=>c.map(v=>Math.min(1,v*k));
+      const G={fl0:[],fl1:[],shell:[],win:[],wout:[],top:[],back:[],end:[]},Q=(g,a,b,c,d)=>G[g].push([a,b,c,d]);
+      for(let i=0;i<segs;i++){
+        const t0=big*i/segs,t1=big*(i+1)/segs;
+        Q(i&1?'fl1':'fl0',P(t0,-W/2,R),P(t0,W/2,R),P(t1,W/2,R),P(t1,-W/2,R));
+        Q('shell',P(t0,-W/2,R+th),P(t0,W/2,R+th),P(t1,W/2,R+th),P(t1,-W/2,R+th));
+        for(const side of[-1,1]){
+          const lat0=side*W/2,lat=full?lat0-side*.06:lat0,latOut=full?lat0+side*.06:lat0+side*.12,rTop=R-.35,rBack=R+th;
+          Q('win',P(t0,lat,rTop),P(t1,lat,rTop),P(t1,lat,R),P(t0,lat,R));
+          Q('wout',P(t0,latOut,rTop),P(t1,latOut,rTop),P(t1,latOut,rBack),P(t0,latOut,rBack));
+          Q('top',P(t0,lat,rTop),P(t1,lat,rTop),P(t1,latOut,rTop),P(t0,latOut,rTop));
+          Q('back',P(t0,lat,rBack),P(t1,lat,rBack),P(t1,latOut,rBack),P(t0,latOut,rBack));
+        }
+      }
+      if(!full)for(const side of[-1,1])for(const e of[0,1]){const a=e?big:0,lat=side*W/2,latOut=lat+side*.12;Q('end',P(a,lat,R-.35),P(a,latOut,R-.35),P(a,latOut,R+th),P(a,lat,R+th))}
+      if(!full)for(const e of[0,1]){const a=e?big:0;Q('end',P(a,-W/2,R),P(a,W/2,R),P(a,W/2,R+th),P(a,-W/2,R+th))}
+      const cols={fl0:fl[0],fl1:fl[1],shell:cs(wd,.8),win:cs(wd,.95),wout:cs(wd,.8),top:cs(wd,1.1),back:cs(wd,.8),end:cs(wd,.88)};
+      for(const [k,qs] of Object.entries(G)){for(const x of qs)B.quad(...x);push(cols[k],k==='fl0'||k==='fl1'?{col2:cols[k],pat:false}:{})}
+      break}
     default:B.box(0,0,q.z,q.z+q.thick,hw,hl);push(wood)
   }
   return out;
@@ -9525,7 +9546,7 @@ function open(map,readonly){
   $('gfedit').hidden=false;$('gfedit').classList.toggle('ro',ed.ro);$('gfname').value=ed.map.name;$('gfname').disabled=ed.ro;$('gfpub').checked=ed.map.public;
   $('gfesc').hidden=true;$('gfhelp').hidden=true;
   const pcs=d.pieces;if(pcs.length){const hs=GP.holes(d),p=pcs[hs.length?hs[0].tee:0];ed.cam={x:p.x,y:p.y-9,z:p.z+6,yaw:Math.PI/2,pitch:-.45};ed.ge.curZ=p.z}
-  selectTool(T.FLOOR,true);palette();hint();
+  selectTool(T.FLOOR,true);ed.ge.none=true;palette();hint();
   ed.raf=requestAnimationFrame(frame);
   return true;
 }
@@ -9802,7 +9823,7 @@ function xyz(){
   $('gfxyz').textContent=t;
 }
 function hud(){
-  xyz();
+  xyz();if($('gfnone'))$('gfnone').classList.toggle('on',!!ed.ge.none);
   const g=ed.ge;if(g.tool>=BR0){const b=g.br||{rad:2.5,str:.5,depth:.6};$('gfhud').textContent=BRN[g.tool-BR0]+'  size '+b.rad.toFixed(1)+' ft  '+(g.tool===BR0+5?'bed '+b.depth.toFixed(1)+'  level '+(b.wlevel==null?'-':b.wlevel.toFixed(3)):'strength '+b.str.toFixed(1))+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';return}
   const q=make(0,0,0),nm=g.none?'NOTHING':GP.NAMES[g.tool];
   const woodTool=[T.WALL,T.LOG,T.FILL,T.TWALL].includes(g.tool);
@@ -10001,6 +10022,7 @@ function bind(){
   $('gfhelpbtn').onclick=()=>{$('gfhelp').hidden=!$('gfhelp').hidden};$('gfhelpclose').onclick=()=>{$('gfhelp').hidden=true};
   $('gfname').oninput=()=>{ed.map.name=$('gfname').value;ed.dirty=true};$('gfpub').onchange=()=>{ed.map.public=$('gfpub').checked;ed.dirty=true};
   $('gfsave').onclick=()=>save();
+  $('gfnone').onclick=()=>{const g=ed.ge;g.none=!g.none;g.hold=false;g.mvPend=false;say(g.none?'NO PIECE  JUST FLYING  U OR A TOOL TO BUILD AGAIN':'BUILDING AGAIN');$('gfcanvas').focus()};
   $('gfexit').onclick=()=>{if(ed.ro){exit();return}if(ed.dirty&&!confirm('Leave without saving your changes?'))return;exit()};
   $('gfhelptext').replaceChildren(...HELP.flatMap(([h,rows])=>[Object.assign(el('b',null,h),{style:'display:block;margin-top:8px'}),...rows.map(r=>{const p=el('div');p.innerHTML=r;return p})]));
 }
