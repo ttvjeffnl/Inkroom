@@ -3564,7 +3564,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='30202a8755'; // replaced when the page is built
+const BUILD='49d4f2fd08'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9820,7 +9820,7 @@ function wheelClose(apply){
 }
 
 /* ---- the gizmo: select a piece (with nothing in hand) and move, turn or resize it with the mouse ---- */
-const GZC={x:[.95,.28,.28],y:[.3,.85,.3],z:[.35,.55,1],p:[.85,.45,.95],r:[1,.85,.2],s:[1,1,1]};
+const GZC={x:[.95,.28,.28],y:[.3,.85,.3],z:[.35,.55,1],p:[.85,.45,.95],q:[.95,.85,.3],u:[.3,.85,.95],r:[1,.85,.2],s:[1,1,1]};
 const gzV={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len:a=>Math.hypot(a[0],a[1],a[2])};
 /* the soft white pointer: the mouse stays captured, but what you aim with and click with is this cursor */
 const isLocked=()=>document.pointerLockElement===$('gfcanvas');
@@ -9843,21 +9843,24 @@ function gzSel(){const z=ed.gz;return z&&z.sel>=0?ed.course.pieces[z.sel]:null}
 function gzScale(q){const c=ed.cam;return Math.max(.35,Math.hypot(q.x-c.x,q.y-c.y,q.z-c.z)*.13)}
 function gzFlags(q){const t=q.type,fixedSize=GP.isTurn(t)||t===T.SIGN||t===T.FULLLOOP,round=[T.LOG,T.FILL,T.BUMPER].includes(t),fixedLen=fixedSize||round||GP.isLoop(t)||t===T.TWALL;return{w:!fixedSize,l:!fixedLen,round,th:true}}
 function gzHandles(q){ // [{id, kind, p (position), e (axis)}]
-  const z=ed.gz,S=gzScale(q),O=[q.x,q.y,q.z],a=q.rot*GP.ROT,ux=[Math.cos(a),Math.sin(a),0],uy=[-Math.sin(a),Math.cos(a),0],H=[];
+  const z=ed.gz,S=gzScale(q),O=[q.x,q.y,q.z],a=q.rot*GP.ROT,ux=[Math.cos(a),Math.sin(a),0],uy=[-Math.sin(a),Math.cos(a),0],uz=[0,0,1],H=[];
+  const neg=v=>v.map(x=>-x),plane=(id,A,B,N,c)=>H.push({id,kind:'plane',p:O,S,a:A,b:B,n:N,c});
   if(z.mode==='move'){
-    H.push({id:'mx',kind:'axis',p:O,e:[1,0,0],L:1.7*S},{id:'my',kind:'axis',p:O,e:[0,1,0],L:1.7*S},{id:'mz',kind:'axis',p:O,e:[0,0,1],L:1.7*S},{id:'mp',kind:'plane',p:O,S});
+    H.push({id:'mx',kind:'axis',p:O,e:[1,0,0],L:1.7*S},{id:'my',kind:'axis',p:O,e:[0,1,0],L:1.7*S},{id:'mz',kind:'axis',p:O,e:[0,0,1],L:1.7*S});
+    plane('mp',[1,0,0],[0,1,0],[0,0,1],'p');plane('mq',[1,0,0],[0,0,1],[0,1,0],'q');plane('mr',[0,1,0],[0,0,1],[1,0,0],'u');
   }else if(z.mode==='rot'){H.push({id:'rot',kind:'ring',p:O,R:2.1*S,S})}
-  else{const f=gzFlags(q);
-    if(f.w)H.push({id:'sw',kind:'pt',p:gzV.add(O,gzV.mul(ux,q.w/2+(f.round?0:.0))),e:ux,S});
-    if(f.l)H.push({id:'sl',kind:'pt',p:gzV.add(O,gzV.mul(uy,q.l/2)),e:uy,S});
-    H.push({id:'st',kind:'pt',p:[q.x,q.y,q.z-q.thick],e:[0,0,-1],S});}
+  else{const f=gzFlags(q),pt=(id,p,e)=>H.push({id,kind:'pt',p,e,S});
+    if(f.w){pt('sw+',gzV.add(O,gzV.mul(ux,q.w/2)),ux);pt('sw-',gzV.add(O,gzV.mul(ux,-q.w/2)),neg(ux))}
+    if(f.l){pt('sl+',gzV.add(O,gzV.mul(uy,q.l/2)),uy);pt('sl-',gzV.add(O,gzV.mul(uy,-q.l/2)),neg(uy))}
+    pt('st+',[q.x,q.y,q.z],uz);pt('st-',[q.x,q.y,q.z-q.thick],neg(uz));
+    if(!f.round){if(f.w&&f.l)plane('swl',ux,uy,uz,'p');if(f.w)plane('swt',ux,uz,uy,'q');if(f.l)plane('slt',uy,uz,ux,'u')}}
   return H;
 }
 function gzHit(ray,q){
   let best=null,bs=1e9;const z=ed.gz;
   for(const h of gzHandles(q)){const S=h.S||gzScale(q);let s=null;
     if(h.kind==='axis'){const r=G3.closestOnAxis(ray,h.p,h.e);if(r.t>-.1*S&&r.t<h.L+.25*S&&r.gap<.17*S&&r.along>0)s=r.along}
-    else if(h.kind==='plane'){const hp=G3.rayPlane(ray,h.p,[0,0,1]);if(hp){const dx=hp[0]-h.p[0],dy=hp[1]-h.p[1];if(dx>.25*S&&dx<.85*S&&dy>.25*S&&dy<.85*S)s=gzV.len(gzV.sub(hp,ray.o))-.5*S}}
+    else if(h.kind==='plane'){const hp=G3.rayPlane(ray,h.p,h.n);if(hp){const v=gzV.sub(hp,h.p),da=gzV.dot(v,h.a),db=gzV.dot(v,h.b);if(da>.25*S&&da<.85*S&&db>.25*S&&db<.85*S)s=gzV.len(gzV.sub(hp,ray.o))-.5*S}}
     else if(h.kind==='ring'){const hp=G3.rayPlane(ray,h.p,[0,0,1]);if(hp){const rho=Math.hypot(hp[0]-h.p[0],hp[1]-h.p[1]);if(Math.abs(rho-h.R)<.28*S)s=gzV.len(gzV.sub(hp,ray.o))}}
     else{const v=gzV.sub(h.p,ray.o),t=gzV.dot(v,ray.d);if(t>0){const pp=gzV.add(ray.o,gzV.mul(ray.d,t));if(gzV.len(gzV.sub(h.p,pp))<.3*S)s=t-.3*S}}
     if(s!=null&&s<bs){bs=s;best=h.id}}
@@ -9867,22 +9870,43 @@ function gzStart(ray,q){
   const z=ed.gz,h=gzHandles(q).find(x=>x.id===z.hover);if(!h)return false;
   push();z.drag={id:h.id,s:clone(q),h};
   if(h.kind==='axis'||h.kind==='pt')z.drag.t0=G3.closestOnAxis(ray,h.p,h.e).t;
-  if(h.kind==='plane'){const hp=G3.rayPlane(ray,[q.x,q.y,q.z],[0,0,1]);z.drag.h0=hp||[q.x,q.y,q.z]}
+  if(h.kind==='plane'){const hp=G3.rayPlane(ray,[q.x,q.y,q.z],h.n);z.drag.h0=hp||[q.x,q.y,q.z]}
   if(h.kind==='ring'){const hp=G3.rayPlane(ray,[q.x,q.y,q.z],[0,0,1])||[q.x+1,q.y,q.z];z.drag.a0=Math.atan2(hp[1]-q.y,hp[0]-q.x)}
   return true;
 }
 const gzSnap=(v,st)=>Math.round(v/st)*st;
+// one edge of a piece pulled by "raw" feet: the edge itself lands on the grid, so the piece stays aligned
+function scaleEdge(q,s,key,raw,st,f){
+  const dim=key[0],sg=key[1]==='+'?1:-1,a=s.rot*GP.ROT,ux=[Math.cos(a),Math.sin(a),0],uy=[-Math.sin(a),Math.cos(a),0],round=f.round;
+  const e=dim==='w'?gzV.mul(ux,sg):dim==='l'?gzV.mul(uy,sg):[0,0,sg];
+  const half=dim==='w'?s.w/2:dim==='l'?s.l/2:0;
+  const P=dim==='t'?[s.x,s.y,sg>0?s.z:s.z-s.thick]:[s.x+e[0]*half,s.y+e[1]*half,s.z];
+  const idx=Math.abs(e[0])>.999?0:Math.abs(e[1])>.999?1:Math.abs(e[2])>.999?2:-1;
+  let n;if(idx<0)n=gzSnap(raw,st);else{const c0=P[idx],c=c0+e[idx]*raw;n=(gzSnap(c,st)-c0)*e[idx]}
+  if(dim==='w'||dim==='l'){
+    const cur=dim==='w'?s.w:s.l,lim=dim==='w'?40:60,min=.0625;
+    if(round){let w=Math.min(12,Math.max(.25,r16(s.w+2*n)));q.w=w;q.l=w;return}
+    let nw=Math.min(lim,Math.max(min,cur+n));n=nw-cur;
+    if(dim==='w')q.w=r16(nw);else q.l=r16(nw);
+    q.x+=e[0]*n/2;q.y+=e[1]*n/2;
+  }else{
+    let t=Math.min(8,Math.max(.0625,s.thick+n));n=t-s.thick;q.thick=r16(t);if(sg>0)q.z=s.z+n;
+  }
+}
 function gzDrag(ray,q){
   const z=ed.gz,d=z.drag,s=d.s,h=d.h,st=Math.max(.0625,stepSize()),id=d.id;
   if(id==='mx'||id==='my'||id==='mz'){const r=G3.closestOnAxis(ray,h.p,h.e),n=gzSnap(r.t-d.t0,st);q.x=s.x+h.e[0]*n;q.y=s.y+h.e[1]*n;q.z=s.z+h.e[2]*n}
-  else if(id==='mp'){const hp=G3.rayPlane(ray,[s.x,s.y,s.z],[0,0,1]);if(hp){q.x=s.x+gzSnap(hp[0]-d.h0[0],st);q.y=s.y+gzSnap(hp[1]-d.h0[1],st)}}
+  else if(id==='mp'||id==='mq'||id==='mr'){const hp=G3.rayPlane(ray,[s.x,s.y,s.z],h.n);if(hp){const v=gzV.sub(hp,d.h0),na=gzSnap(gzV.dot(v,h.a),st),nb=gzSnap(gzV.dot(v,h.b),st);
+    q.x=s.x+h.a[0]*na+h.b[0]*nb;q.y=s.y+h.a[1]*na+h.b[1]*nb;q.z=s.z+h.a[2]*na+h.b[2]*nb}}
   else if(id==='rot'){const hp=G3.rayPlane(ray,[s.x,s.y,s.z],[0,0,1]);if(hp){const a=Math.atan2(hp[1]-s.y,hp[0]-s.x);let da=a-d.a0;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
     const sp=GP.ROTSTEP[ed.ge.rotStep&3],n=Math.round(da/(GP.ROT*sp))*sp;q.rot=(((s.rot+n)%24)+24)%24}}
-  else if(id==='sw'||id==='sl'){const r=G3.closestOnAxis(ray,h.p,h.e),n=gzSnap(r.t-d.t0,st),f=gzFlags(q),a=s.rot*GP.ROT,ux=[Math.cos(a),Math.sin(a)],uy=[-Math.sin(a),Math.cos(a)];
-    if(f.round){const w=Math.max(.25,r16(s.w+2*n));q.w=w;q.l=w}
-    else if(id==='sw'){const w=Math.max(.0625,r16(s.w+n)),dd=w-s.w;q.w=w;q.x=s.x+ux[0]*dd/2;q.y=s.y+ux[1]*dd/2}
-    else{const l=Math.max(.0625,r16(s.l+n)),dd=l-s.l;q.l=l;q.x=s.x+uy[0]*dd/2;q.y=s.y+uy[1]*dd/2}}
-  else if(id==='st'){const r=G3.closestOnAxis(ray,h.p,h.e),n=gzSnap(r.t-d.t0,Math.min(st,.25));q.thick=Math.min(8,Math.max(.0625,r16(s.thick+n)))}
+  else if(id[0]==='s'&&(h.kind==='pt'||h.kind==='plane')){
+    q.x=s.x;q.y=s.y;q.z=s.z;q.w=s.w;q.l=s.l;q.thick=s.thick;
+    const f=gzFlags(s);
+    if(h.kind==='pt'){const r=G3.closestOnAxis(ray,h.p,h.e);scaleEdge(q,s,id.slice(1),r.t-d.t0,st,f)}
+    else{const hp=G3.rayPlane(ray,[s.x,s.y,s.z],h.n);if(hp){const v=gzV.sub(hp,d.h0),k=({swl:['w+','l+'],swt:['w+','t+'],slt:['l+','t+']})[id];
+      scaleEdge(q,s,k[0],gzV.dot(v,h.a),st,f);scaleEdge(q,s,k[1],gzV.dot(v,h.b),st,f)}}
+  }
 }
 function gzUpdate(ray){
   const z=ed.gz,g=ed.ge;if(!g.none)z.sel=-1;const q=gzSel();if(z.sel>=0&&!q)z.sel=-1;
@@ -9906,11 +9930,12 @@ function gzDraw(items){
   for(const h of gzHandles(q)){
     if(h.kind==='axis'){const base=GZC[h.id[1]],tip=gzV.add(h.p,gzV.mul(h.e,h.L)),cs=gzV.add(h.p,gzV.mul(h.e,h.L-.38*S));
       bar(h.p,cs,.07*S,h.id,base);bar(cs,tip,.3*S,h.id,base,'cone')}
-    else if(h.kind==='plane'){const c=[q.x+.55*S,q.y+.55*S,q.z];items.push({shape:'box',m:M.trs(E3(c),[0,0,0],[.6*S,.03*S,.6*S]),...colr('mp',GZC.p),alpha:.85,over:true})}
+    else if(h.kind==='plane'){const c=gzV.add(h.p,gzV.add(gzV.mul(h.a,.55*S),gzV.mul(h.b,.55*S))),A=dirE(h.a),Nn=dirE(h.n),B=dirE(h.b),k1=.6*S,k2=.03*S,c3=E3(c);
+      items.push({shape:'box',m:new Float32Array([A[0]*k1,A[1]*k1,A[2]*k1,0,Nn[0]*k2,Nn[1]*k2,Nn[2]*k2,0,B[0]*k1,B[1]*k1,B[2]*k1,0,c3[0],c3[1],c3[2],1]),...colr(h.id,GZC[h.c]),alpha:.85,over:true})}
     else if(h.kind==='ring'){const n=48;for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2;bar([q.x+Math.cos(a0)*h.R,q.y+Math.sin(a0)*h.R,q.z],[q.x+Math.cos(a1)*h.R,q.y+Math.sin(a1)*h.R,q.z],.09*S,'rot',GZC.r)}
       const sp=GP.ROTSTEP[ed.ge.rotStep&3],cur=q.rot*GP.ROT;for(let i=0;i<24;i+=sp){const a=i*GP.ROT;bar([q.x+Math.cos(a)*(h.R-.12*S),q.y+Math.sin(a)*(h.R-.12*S),q.z],[q.x+Math.cos(a)*(h.R+.12*S),q.y+Math.sin(a)*(h.R+.12*S),q.z],.03*S,'rot',[.8,.8,.8])}
       bar([q.x,q.y,q.z],[q.x-Math.sin(cur)*h.R,q.y+Math.cos(cur)*h.R,q.z],.05*S,'rot',[1,1,1])}
-    else{bar(gzV.add(h.p,gzV.mul(h.e,-.0)),[q.x,q.y,q.z],.025*S,h.id,[.8,.8,.8]);items.push({shape:'box',m:M.trs(E3(h.p),[0,0,0],[.34*S,.34*S,.34*S]),...colr(h.id,h.id==='st'?GZC.z:h.id==='sw'?GZC.x:GZC.y)})}
+    else{bar(gzV.add(h.p,gzV.mul(h.e,-.0)),[q.x,q.y,q.z],.025*S,h.id,[.8,.8,.8]);items.push({shape:'box',m:M.trs(E3(h.p),[0,0,0],[.34*S,.34*S,.34*S]),...colr(h.id,h.id[1]==='t'?GZC.z:h.id[1]==='w'?GZC.x:GZC.y)})}
   }
 }
 
@@ -9918,14 +9943,15 @@ function gzDraw(items){
 const KT=T;
 const KEYS=[
  ['FLY',()=>true,[['W A S D','fly where you look'],['Shift','faster'],['Space / Ctrl','up / down'],['Mouse','move the white pointer'],['Hold right + move','look around'],['Esc','menu']]],
+ ['COURSE',g=>!ed.ro,[['G','floor colours'],['Y','skybox'],['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]],
  ['TOOLS',g=>!ed.ro,[['Middle mouse','tool wheel (hold)'],['[  ]  1-0','step through tools'],['U','let go of the piece'],['Tab','pick a piece up'],['C','copy the look'],['F3','weld: pick many']]],
  ['BUILD',g=>!ed.ro&&!g.none&&g.tool<BR0,[['Click / Enter','lock, then build'],['Right click / Del','remove'],['Q  E','turn'],['R','turn step'],['Wheel / PgUp PgDn','grid height'],['F','height of target'],['N','grid size'],['Ctrl Z','undo']]],
  ['SHAPE',g=>!ed.ro&&!g.none&&g.tool<BR0,[['J  L','width',g=>g.tool<BR0&&gzFlags(make(0,0,0)).w],['I  K','length',g=>gzFlags(make(0,0,0)).l],['-  =','thickness'],[', .','rise / hole no.',g=>[T.RAMP,T.SMOOTH,T.DIAG,T.MOVER,T.WINDMILL,T.DISH,T.WALL,T.TUNNEL,T.TEE,T.CUP,T.SIGN,T.TWALL].includes(g.tool)||(g.tool===T.TRI&&g.taper>.5)],
-   ['; \'','taper / shear / depth',g=>[T.FLOOR,T.RAMP,T.SMOOTH,T.DIAG,T.WALL,T.CUP,T.DISH,T.TRI].includes(g.tool)],['M','material'],['G','floor colours'],['Y','skybox'],['P','par',g=>g.tool===T.TEE],['X','mirror',g=>[T.DIAG,T.TRI,T.FULLLOOP].includes(g.tool)],['B','smooth wall',g=>g.tool===T.WALL]]],
+   ['; \'','taper / shear / depth',g=>[T.FLOOR,T.RAMP,T.SMOOTH,T.DIAG,T.WALL,T.CUP,T.DISH,T.TRI].includes(g.tool)],['M','material'],['P','par',g=>g.tool===T.TEE],['X','mirror',g=>[T.DIAG,T.TRI,T.FULLLOOP].includes(g.tool)],['B','smooth wall',g=>g.tool===T.WALL]]],
  ['SELECT',g=>!ed.ro&&g.none&&!g.weld,[['Place a piece','it is selected, move arrows on'],['Translate / Rotate / Scale','buttons on the left'],['I J K L','size the selected piece'],['Drag a handle','snaps to the grid'],['Del','remove selected'],['Ctrl Z','undo'],['PgUp PgDn','grid height']]],
  ['GROUND',g=>!ed.ro&&g.tool>=BR0&&g.tool<PR0,[['Hold click','paint'],['Right click','the opposite'],['I  K','brush size'],['-  =','strength / bed depth'],['Wheel / PgUp PgDn','water level']]],
  ['WELD',g=>!ed.ro&&g.weld,[['Click','pick pieces'],['Ctrl C','copy'],['Ctrl V / click','paste'],['Q  E','turn the paste'],['Del','remove picked'],['F3','weld off']]],
- ['COURSE',g=>!ed.ro,[['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]]];
+];
 const KEYSP=[
  ['PUTT',[['Mouse','aim the camera'],['Hold click','power: push the mouse forward'],['Let go','hit'],['Right click','cancel'],['Wheel','zoom'],['Space','keyboard power']]],
  ['HOLE',[['R','retry the hole'],['N','next hole'],['T / Esc','back to building']]]];
@@ -10306,7 +10332,7 @@ function playRender(){
 }
 bind();
 window.golfEditor={open:(m,ro,onexit)=>{const ok=open(m,ro);if(ok)ed.onexit=onexit;return ok},close,isOpen:()=>!!ed,get state(){return ed},
-  _api:{GP,selectTool,place,del,make,origin,undo,pickAt,push,add,save,entry,grab,key,sizeKey,comma,semi,stepSize,render:()=>{update(0);render()},startPlay,stopPlay,playKey,gzSel,gzMouse,gzHit,gzDrag,playUp,playDown,playMouse,brushDown,brushUp,brushUpdate,groundHit,get tr(){return ed&&ed.tr},get pl(){return ed&&ed.pl}}};
+  _api:{GP,gzHandles,gzFlags,scaleEdge,selectTool,place,del,make,origin,undo,pickAt,push,add,save,entry,grab,key,sizeKey,comma,semi,stepSize,render:()=>{update(0);render()},startPlay,stopPlay,playKey,gzSel,gzMouse,gzHit,gzDrag,playUp,playDown,playMouse,brushDown,brushUp,brushUpdate,groundHit,get tr(){return ed&&ed.tr},get pl(){return ed&&ed.pl}}};
 })();
 </script>
 <script>
