@@ -1620,6 +1620,19 @@ body.hubopen #adminfloat{display:none!important}
 #hxme .who:hover{background:#ffffff12}#hxme .who b{display:block;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hxme .who small{display:block;color:var(--dim);font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hxme .cog{flex:none;background:none;border:0;color:#b9c7c1;padding:6px;border-radius:8px;cursor:pointer;line-height:0}#hxme .cog:hover{background:#ffffff14;color:#fff}
+#hxvc{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;background:#0f1a17;border-top:1px solid #2c3d39}
+#hxvc[hidden]{display:none}#hxvc small{display:block;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hxvc .cog{background:none;border:0;color:#b9c7c1;padding:6px;border-radius:8px;cursor:pointer}#hxvc .cog:hover{background:#ffffff14;color:#fff}
+#hxme .cog{padding:6px 5px}
+.hbvp{display:flex;align-items:center;gap:8px;margin:1px 0 1px 26px;padding:3px 8px;border-radius:6px;color:var(--dim);font-size:13.5px;cursor:pointer}
+.hbvp:hover{background:#ffffff0d;color:var(--ink)}.hbvp span:not(.st){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbvp .st{font-size:12px}
+[data-vid].speak{box-shadow:0 0 0 3px #3ec36a;border-radius:50%}
+.hbvbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #263733;flex-wrap:wrap}.hbvbar>span:first-child{flex:1;min-width:160px;color:var(--dim);font-size:13px}
+.hbvb,#hxfloat .vb{background:none;border:0;color:#b9c7c1;padding:6px;border-radius:8px;cursor:pointer;line-height:0;position:relative}.hbvb:hover,#hxfloat .vb:hover{background:#ffffff14;color:#fff}
+.hbvgrid{display:flex;flex-wrap:wrap;gap:16px;padding:22px 18px}
+.hbvt{width:150px;padding:16px 8px;border-radius:12px;background:#ffffff0a;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center}.hbvt:hover{background:#ffffff14}.hbvt small{color:var(--dim)}
+#hxfloat{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:100001;display:flex;align-items:center;gap:6px;background:#111a18;border:1px solid #3ec36a;border-radius:20px;padding:4px 10px;box-shadow:0 6px 20px #0008;font-size:13px;color:#fff}
+#hxfloat button:not(.vb){padding:3px 10px;font-size:12px}
 #hxcard{position:fixed;z-index:85;width:300px;max-height:calc(100vh - 16px);overflow:auto;background:#1a2623;border:1px solid #3b4d48;border-radius:12px;box-shadow:0 14px 40px #000b}
 #hxcard .ban{height:96px;background:#3a5650 center/cover no-repeat;position:relative}
 #hxcard .addst{position:absolute;left:104px;top:106px;z-index:2;display:flex;align-items:center;gap:6px;background:#22302dee;border:1px solid #3b4d48;border-radius:20px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;max-width:176px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -1697,6 +1710,7 @@ body.hubopen #adminfloat{display:none!important}
 .hbav{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative;flex:none}
 .hbav .face{overflow:hidden!important;border-radius:50%;position:static!important}
 .hbav .face::after,.hbav .face::before{display:none!important;content:none!important}
+.hbav .face[style*="url("]{background-color:#0b1210!important;border:0!important;outline:0!important;box-shadow:none!important}
 .hbav.s{width:32px;height:32px;font-size:13px}
 .hbdot{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 3px #141f1c;background:#3ec36a center/100% 100% no-repeat;z-index:2}
 .hbdot.idle{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Ccircle cx='7' cy='7' r='7' fill='%23f0b232'/%3E%3Ccircle cx='3.6' cy='3.6' r='4.2' fill='%23141f1c'/%3E%3C/svg%3E");background-color:transparent}
@@ -1753,6 +1767,7 @@ body.hubopen #adminfloat{display:none!important}
       <aside id="hxside" aria-label="Channels">
         <div id="hxsrv"></div>
         <div id="hxchans"></div>
+        <div id="hxvc" hidden></div>
         <div id="hxme"></div>
       </aside>
     </div>
@@ -3785,7 +3800,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5293b17a2b'; // replaced when the page is built
+const BUILD='28ce76d9c0'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4330,7 +4345,20 @@ async function comeIn(colour){
         return new Blob(parts,{type:type||'application/octet-stream'});
       },
       del:id=>api('DELETE','/hubfile?id='+id).catch(()=>{}),
-      used:async()=>(await api('GET','/hubfile?used=1')).json()
+      used:async()=>(await api('GET','/hubfile?used=1')).json(),
+      // voice: every sound is sealed with the room key before it leaves this browser
+      voice:{
+        seal:(bytes,ch,id)=>seal(bytes,`voice:${ch}:${id}`),
+        unseal:(bytes,ch,id)=>open(bytes,`voice:${ch}:${id}`),
+        open(ch,h){
+          let ws;try{ws=new WebSocket(base.replace(/^http/,'ws')+'/voice')}catch(e){h.close('Voice could not connect.');return null}
+          ws.binaryType='arraybuffer';let up=false;
+          ws.onopen=()=>ws.send(JSON.stringify({token,device,ch}));
+          ws.onmessage=e=>{if(typeof e.data==='string'){let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.ok)up=true;h.msg(m)}else h.bin(new Uint8Array(e.data))};
+          ws.onclose=ws.onerror=()=>h.close(up?'Voice disconnected.':'Voice could not connect.');
+          return{send:b=>{if(ws.readyState===1&&ws.bufferedAmount<64e3)ws.send(b)},say:o=>{if(ws.readyState===1)ws.send(JSON.stringify(o))},close:()=>{ws.onclose=ws.onerror=null;try{ws.close()}catch(e){}}};
+        }
+      }
     };
     window.getWords=async()=>(await api('GET','/words')).json();
     window.getCards=async()=>(await api('GET','/cards')).json();
@@ -11710,7 +11738,7 @@ function render(c,first){
 }
 function openChan(id){
   const info=chans.find(x=>x.id===id);if(!info||!isCh(info))return;
-  if(cur&&cur.ac)cur.ac.abort();
+  if(cur&&cur.ac)cur.ac.abort();vview=null;
   cur=fresh(info);try{localStorage.setItem('hub:last:'+window.uid(),id)}catch(e){}
   $('hxcols').classList.remove('l','r');$('hxscroll').replaceChildren();$('hxcomp').replaceChildren();render(cur,true);renderSide();loop(cur);
 }
@@ -11723,6 +11751,7 @@ function markRead(c){if(c&&isOpen&&reads[c.id]!==c.seq){reads[c.id]=c.seq;saveRe
 const unread=ch=>isCh(ch)&&ch.seq>(reads[ch.id]??ch.seq)&&!(isOpen&&cur&&cur.id===ch.id);
 function badge(){
   const n=chans.filter(unread).length,b=$('playhub');if(b)b.textContent=n?`Hub (${n})`:'Hub';
+  window.hubUnreadText=n?`${n} unread`:'';const c=$('card-hub');if(c&&c.lastChild)c.lastChild.textContent=window.hubUnreadText;
 }
 
 /* ---- the channel list ---- */
@@ -11738,7 +11767,7 @@ function chanDialog(info,kind,cat){
   const isCat=(info?info.kind:kind)==='cat';
   const del=info?el('button',null,'Delete'):null;
   if(del){del.type='button';del.style.cssText='margin-right:auto;color:#ff8a8a';del.onclick=async()=>{if(confirm(isCat?'Delete this category? Its channels stay.':'Delete this channel and everything in it? A safety copy is kept on the host\'s computer.')){await window.hub.op({do:'del',id:info.id});if(cur&&cur.id===info.id){cur.ac?.abort();cur=null;render(null)}document.querySelector('.hbmodal')?.remove()}}}
-  dialog(info?'Change '+(isCat?'category':'channel'):'New '+(isCat?'category':kind==='forum'?'forum':'text channel'),card=>{
+  dialog(info?'Change '+(isCat?'category':'channel'):'New '+(isCat?'category':kind==='forum'?'forum':kind==='voice'?'voice channel':'text channel'),card=>{
     card.append(el('label',null,'Name'));const name=el('input');name.type='text';name.maxLength=40;name.value=info?info.t:'';card.append(name);
     let ro,pv,nf,list=[];
     if(!isCat){
@@ -11748,7 +11777,7 @@ function chanDialog(info,kind,cat){
       const ppl=el('div','ppl');ppl.hidden=!pv.checked;
       const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
       for(const m of all){const l=el('label','opt'),cb=el('input');cb.type='checkbox';cb.checked=!!(info&&(info.members||[]).includes(m.id));cb.dataset.id=m.id;l.append(cb,m.n);ppl.append(l);list.push(cb)}
-      pv.onchange=()=>{ppl.hidden=!pv.checked};card.append(o1,o3,o2,ppl);
+      pv.onchange=()=>{ppl.hidden=!pv.checked};card.append(...((info?info.kind:kind)==='voice'?[o3,o2,ppl]:[o1,o3,o2,ppl]));
     }
     return async()=>{
       const t=name.value.trim();if(!t)throw new Error('Give it a name.');
@@ -11782,6 +11811,7 @@ function renderSide(){
         }else if(isCh(mv))await window.hub.op({do:'move',id:mv.id,cat:to.cat||'',before:to.id})}catch(x){alert(x.message||'Could not move it.')}};
   };
   const chanRow=ch=>{
+    if(ch.kind==='voice')return voiceRow(ch);
     const r=el('div','hbch'+(cur&&cur.id===ch.id?' on':'')+(unread(ch)?' unread':''));r.append(el('span','ic',ch.kind==='forum'?'▤':'#'),el('span','nm',ch.t||''));
     if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span',null,'🔞'));
     const n=Math.min(99,ch.seq-(reads[ch.id]??ch.seq));if(unread(ch)&&n>0)r.append(el('span','dot',String(n)));
@@ -11789,11 +11819,11 @@ function renderSide(){
     r.onclick=()=>openChan(ch.id);drop(r,ch.id);return r;
   };
   const here=chans.filter(inSrv);
-  for(const ch of here.filter(c=>isCh(c)&&!c.cat))side.append(chanRow(ch));
+  for(const ch of here.filter(c=>(isCh(c)||c.kind==='voice')&&!c.cat))side.append(chanRow(ch));
   for(const cat of here.filter(c=>c.kind==='cat')){
     const kids=here.filter(c=>c.cat===cat.id);if(!kids.length&&!manager)continue;
     const h=el('div','hbcat');h.append(el('b',null,cat.t||''));
-    if(manager){for(const[k,sym,tip]of[['text','＋ #','Add a text channel'],['forum','＋ ▤','Add a forum']]){const b=el('button',null,sym);b.type='button';b.title=tip;b.style.fontSize='12px';b.onclick=e=>{e.stopPropagation();chanDialog(null,k,cat.id)};h.append(b)}
+    if(manager){for(const[k,sym,tip]of[['text','＋ #','Add a text channel'],['forum','＋ ▤','Add a forum'],['voice','＋ 🔊','Add a voice channel']]){const b=el('button',null,sym);b.type='button';b.title=tip;b.style.fontSize='12px';b.onclick=e=>{e.stopPropagation();chanDialog(null,k,cat.id)};h.append(b)}
       const g=el('button',null,'⚙');g.type='button';g.title='Change this category';g.onclick=e=>{e.stopPropagation();chanDialog(cat)};const x=el('button',null,'🗑');x.type='button';x.title='Delete this category';x.onclick=e=>{e.stopPropagation();removeChan(cat)};h.append(g,x)}
     const collapsed=cat.collapsed;h.onclick=()=>{cat.collapsed=!cat.collapsed;renderSide()};h.prepend(el('span',null,collapsed?'▸':'▾'));
     drop(h,cat.id);side.append(h);
@@ -11818,7 +11848,7 @@ function renderRail(){
   if(boss()){rail.append(el('hr'));const a=el('button','hbsi add','+');a.type='button';a.title='Add a server';a.onclick=()=>srvDialog(null);rail.append(a)}
 }
 function switchSrv(id){
-  if(id===curSrv)return;curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
+  if(id===curSrv)return;vview=null;curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
   if(cur&&cur.ac)cur.ac.abort();cur=null;
   const pick=chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));
   renderSide();if(pick)openChan(pick.id);else render(null);
@@ -11917,16 +11947,18 @@ async function take(v){
     if(ch.kind==='srv'){ch.extv={};if(ch.ext){try{if(!names.has(ch.ext))names.set(ch.ext,await window.hub.openName(ch.ext));const o=JSON.parse(names.get(ch.ext));if(o&&typeof o==='object')ch.extv=o}catch(e){}}}}
   const keep=new Map(chans.map(c=>[c.id,c.collapsed]));
   chans=v.chans;sig=v.sig;for(const c of chans)if(keep.get(c.id))c.collapsed=true;
-  used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};
+  used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};voiceBy=v.vc||{};
   if(!sentStat){try{myStat=localStorage.getItem(sk())||'online'}catch(e){}paintStat();pushStat()}
   {const list=srvs();if(!list.some(x=>x.id===curSrv)){let want='';try{want=localStorage.getItem('hub:srv:'+window.uid())||''}catch(e){}curSrv=list.some(x=>x.id===want)?want:(list[0]?list[0].id:'')}}
   loadReads();let changed=false;for(const c of chans)if(isCh(c)&&reads[c.id]==null){reads[c.id]=c.seq;changed=true}if(changed)saveReads();
   if(cur&&!chans.some(c=>c.id===cur.id)){cur.ac?.abort();cur=null}
+  if(V.ch&&!chans.some(c=>c.id===V.ch))leaveVoice();
   badge();
   if(isOpen){
     $('hxused').textContent=used?`Files: ${bytes(used.u)} of ${bytes(used.q)}`:'';
     renderSide();renderWho();
-    if(!cur){const last=(()=>{try{return localStorage.getItem('hub:last:'+window.uid())}catch(e){return null}})(),pick=chans.find(c=>c.id===last&&isCh(c)&&inSrv(c))||chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));if(pick)openChan(pick.id);else render(null)}
+    if(vview){if(!chans.some(c=>c.id===vview))vview=null;else renderVoiceMain()}
+    if(!cur&&!vview){const last=(()=>{try{return localStorage.getItem('hub:last:'+window.uid())}catch(e){return null}})(),pick=chans.find(c=>c.id===last&&isCh(c)&&inSrv(c))||chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));if(pick)openChan(pick.id);else render(null)}
     else{const info=chans.find(c=>c.id===cur.id);if(info&&info.kind!==cur.kind)openChan(cur.id);else if(info){heading(cur,info);if(cur.flags!==''+info.ro+info.private+info.nsfw&&cur.live){cur.comp=null;cur.compKey='';render(cur,true)}}}
   }
   // the very first time, the host's page sets up the first server and a place to start
@@ -11989,7 +12021,9 @@ function renderMe(){
   const t=el('div');t.style.minWidth='0';t.append(el('b',null,m.n||'You'),el('small',null,statusText(m)||(STAT[e]||STAT.online)[0]));
   who.append(av,t);who.title='Your profile';who.onclick=ev=>{ev.stopPropagation();openCard(id,who,'above')};
   const cog=el('button','cog');cog.type='button';cog.title='Profile settings';cog.innerHTML=COG;cog.onclick=ev=>{ev.stopPropagation();closeCard();window.openProfile&&window.openProfile()};
-  box.append(who,cog);
+  const vm=voiceBtn('mic'),vd=voiceBtn('deaf');
+  box.append(who,vm,vd,cog);
+  const vc=$('hxvc');if(vc){vc.replaceChildren();vc.hidden=!V.ch;if(V.ch){const info=chans.find(c=>c.id===V.ch),d=el('div');d.style.cssText='flex:1;min-width:0';const t=el('b',null,'Voice connected');t.style.color='#3ec36a';d.append(t,el('small',null,(info?info.t:'')+' · '+(srvList().find(s=>s.id===(info?srvOf(info):''))?.t||'')));const x=el('button','cog','✕');x.type='button';x.title='Disconnect';x.style.cssText='font-size:16px;line-height:1';x.onclick=()=>leaveVoice();vc.append(d,x)}}
 }
 
 /* ---- the small profile card: banner, status, bio ---- */
@@ -12069,14 +12103,186 @@ function editProfile(){
 for(const t of['pointerdown','keydown','pointermove'])addEventListener(t,()=>{lastActive=Date.now()},{passive:true});
 setInterval(()=>{if(window.hub){pushStat();if(isOpen)renderWho()}},30000);
 
+/* ---- voice channels: the sound is sealed here, the host's server only passes it on ---- */
+const V={ch:null,ws:null,peers:new Map(),bySlot:new Map(),ctx:null,master:null,stream:null,track:null,enc:null,reader:null,seq:0,chain:Promise.resolve(),loud:new Map(),muted:false,deaf:false,starting:0,gate:0};
+try{V.muted=localStorage.getItem('hub:vm')==='1';V.deaf=localStorage.getItem('hub:vd')==='1'}catch(e){}
+let vview=null,voiceBy={};
+const vsave=()=>{try{localStorage.setItem('hub:vm',V.muted?'1':'0');localStorage.setItem('hub:vd',V.deaf?'1':'0')}catch(e){}};
+const voiceOK=()=>!!(window.AudioEncoder&&window.AudioDecoder&&window.MediaStreamTrackProcessor&&window.EncodedAudioChunk&&navigator.mediaDevices);
+const quiet=()=>V.muted||V.deaf;
+const MIC='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>';
+const PHONES='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>';
+const SLASH='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="position:absolute;left:0;top:0"><path d="M4 4l16 16" stroke="#f23f43" stroke-width="2.4" stroke-linecap="round"/></svg>';
+let vnote='';const voiceNote=t=>{vnote=t||''};
+async function joinVoice(id){
+  if(V.ch===id)return;
+  await leaveVoice();
+  if(!voiceOK()){alert('Voice needs a newer browser: Chrome, Edge or Brave on a computer.');return}
+  const mine=++V.starting;let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1,sampleRate:48000}})}
+  catch(e){alert('The microphone could not be used. Allow it in the address bar of the browser, then try again.');return}
+  if(mine!==V.starting){stream.getTracks().forEach(t=>t.stop());return}
+  V.stream=stream;V.track=stream.getAudioTracks()[0];V.track.enabled=!quiet();
+  V.ctx=new AudioContext({sampleRate:48000});V.master=V.ctx.createGain();V.master.gain.value=V.deaf?0:1;V.master.connect(V.ctx.destination);
+  try{await V.ctx.resume()}catch(e){}
+  V.ch=id;V.peers.clear();V.bySlot.clear();V.seq=0;
+  V.ws=window.hub.voice.open(id,{
+    msg:m=>{
+      if(V.ch!==id)return;
+      if(m.no){alert(m.no);leaveVoice();return}
+      if(m.ok){for(const p of m.peers)addPeer(p);V.ws.say({m:quiet(),d:V.deaf});capture(id);voiceNote('');renderMe()}
+      else if(m.join)addPeer(m.join);
+      else if(m.leave)dropPeer(m.leave);
+    },
+    bin:hear,
+    close:why=>{if(V.ch===id)leaveVoice(why)}
+  });
+  if(!V.ws){leaveVoice();return}
+  renderSide();renderMe();floating();
+}
+function addPeer(p){
+  dropPeer(p.id);
+  const peer={id:p.id,slot:p.slot,next:0,last:-1,chain:Promise.resolve(),dec:null};
+  try{peer.dec=new AudioDecoder({output:ad=>play(peer,ad),error:()=>{}});peer.dec.configure({codec:'opus',sampleRate:48000,numberOfChannels:1})}catch(e){return}
+  V.peers.set(p.id,peer);V.bySlot.set(p.slot,peer);
+}
+function dropPeer(id){const p=V.peers.get(id);if(!p)return;try{p.dec.close()}catch(e){}V.peers.delete(id);if(V.bySlot.get(p.slot)===p)V.bySlot.delete(p.slot)}
+function hear(b){
+  const p=V.bySlot.get(b[0]);if(!p||V.deaf||b.length<30)return;const ch=V.ch,sealed=b.slice(1);
+  p.chain=p.chain.then(async()=>{
+    try{
+      const plain=await window.hub.voice.unseal(sealed,ch,p.id);if(V.ch!==ch||plain.length<5)return;
+      const seq=new DataView(plain.buffer,plain.byteOffset,plain.byteLength).getUint32(0);
+      if(seq<=p.last&&p.last-seq<5000)return;p.last=seq;
+      p.dec.decode(new EncodedAudioChunk({type:'key',timestamp:seq*20000,data:plain.subarray(4)}));
+    }catch(e){}
+  });
+}
+function play(p,ad){
+  try{
+    V.rx=(V.rx||0)+1;const n=ad.numberOfFrames,f=new Float32Array(n);ad.copyTo(f,{planeIndex:0,format:'f32-planar'});ad.close();
+    if(!V.ctx||V.deaf)return;
+    let s=0;for(let i=0;i<n;i+=4)s+=f[i]*f[i];if(Math.sqrt(s/Math.ceil(n/4))>0.012)V.loud.set(p.id,Date.now());
+    const buf=V.ctx.createBuffer(1,n,48000);buf.copyToChannel(f,0);
+    const src=V.ctx.createBufferSource();src.buffer=buf;src.connect(V.master);
+    const now=V.ctx.currentTime;if(p.next<now+0.02||p.next>now+0.6)p.next=now+0.09; // a small cushion; a late backlog is dropped
+    src.start(p.next);p.next+=n/48000;
+  }catch(e){}
+}
+async function capture(id){
+  let reader;try{reader=new MediaStreamTrackProcessor({track:V.track}).readable.getReader()}catch(e){leaveVoice('This browser cannot capture voice.');return}
+  V.reader=reader;const me=window.uid();let enc=null;
+  for(;;){
+    let r;try{r=await reader.read()}catch(e){break}
+    if(r.done||!r.value)break;
+    const v=r.value;
+    if(V.ch!==id){v.close();break}
+    if(quiet()){v.close();continue}
+    try{
+      const n=v.numberOfFrames,mono=new Float32Array(n),tmp=new Float32Array(n);
+      for(let c=0;c<v.numberOfChannels;c++){v.copyTo(tmp,{planeIndex:c,format:'f32-planar'});for(let i=0;i<n;i++)mono[i]+=tmp[i]/v.numberOfChannels}
+      let s=0;for(let i=0;i<n;i+=4)s+=mono[i]*mono[i];const lvl=Math.sqrt(s/Math.ceil(n/4));
+      if(lvl>0.008)V.gate=Date.now()+500;
+      if(lvl>0.02)V.loud.set(me,Date.now());
+      if(Date.now()<V.gate){
+        if(!enc){enc=V.enc=new AudioEncoder({output:sendChunk,error:()=>{}});enc.configure({codec:'opus',sampleRate:v.sampleRate,numberOfChannels:1,bitrate:32000,opus:{frameDuration:20000,application:'voip'}})}
+        if(enc.encodeQueueSize<20){const ad=new AudioData({format:'f32-planar',sampleRate:v.sampleRate,numberOfFrames:n,numberOfChannels:1,timestamp:v.timestamp,data:mono});enc.encode(ad);ad.close()}
+      }
+    }catch(e){v.close();leaveVoice('This browser cannot send voice.');return}
+    v.close();
+  }
+}
+function sendChunk(chunk){
+  const buf=new Uint8Array(4+chunk.byteLength);new DataView(buf.buffer).setUint32(0,(V.seq++)>>>0);chunk.copyTo(buf.subarray(4));
+  const ch=V.ch,me=window.uid();
+  V.chain=V.chain.then(async()=>{try{const sealed=await window.hub.voice.seal(buf,ch,me);if(V.ws&&V.ch===ch)V.ws.send(sealed)}catch(e){}});
+}
+async function leaveVoice(note){
+  V.starting++;const was=V.ch;V.ch=null;
+  try{V.ws&&V.ws.close()}catch(e){}V.ws=null;
+  try{V.reader&&V.reader.cancel()}catch(e){}V.reader=null;
+  try{V.enc&&V.enc.close()}catch(e){}V.enc=null;
+  for(const id of[...V.peers.keys()])dropPeer(id);
+  if(V.stream)V.stream.getTracks().forEach(t=>t.stop());V.stream=V.track=null;
+  const ctx=V.ctx;V.ctx=V.master=null;try{ctx&&await ctx.close()}catch(e){}
+  V.loud.clear();V.gate=0;
+  if(was){renderSide();renderMe();floating();if(vview)renderVoiceMain();if(note)voiceNote(note)}
+}
+function setVoiceState(){
+  vsave();if(V.track)V.track.enabled=!quiet();if(V.master)V.master.gain.value=V.deaf?0:1;
+  if(V.ws)V.ws.say({m:quiet(),d:V.deaf});
+  renderMe();floating();if(vview)renderVoiceMain();
+}
+const toggleMute=()=>{if(V.deaf){V.deaf=false;V.muted=false}else V.muted=!V.muted;setVoiceState()};
+const toggleDeaf=()=>{V.deaf=!V.deaf;setVoiceState()};
+// the little buttons for the microphone and the headphones (also the small bar shown outside the Hub)
+function voiceBtn(kind,cls){
+  const on=kind==='mic'?quiet():V.deaf,b=el('button',cls||'cog');b.type='button';b.style.position='relative';
+  b.innerHTML=(kind==='mic'?MIC:PHONES)+(on?SLASH:'');b.title=kind==='mic'?(quiet()?'Unmute':'Mute'):(V.deaf?'Undeafen':'Deafen');
+  if(on)b.style.color='#f23f43';
+  b.onclick=ev=>{ev.stopPropagation();kind==='mic'?toggleMute():toggleDeaf()};return b;
+}
+function floating(){
+  let f=$('hxfloat');
+  if(!V.ch||isOpen){f&&f.remove();return}
+  const info=chans.find(c=>c.id===V.ch);
+  if(!f){f=el('div');f.id='hxfloat';document.body.append(f)}
+  f.replaceChildren();const n=el('span',null,'🔊 '+(info?info.t:'Voice')),go=el('button',null,'Open');go.type='button';go.onclick=()=>$('playhub').click();
+  const x=el('button',null,'Leave');x.type='button';x.onclick=()=>leaveVoice();
+  f.append(n,voiceBtn('mic','vb'),voiceBtn('deaf','vb'),go,x);
+}
+// speaking rings: whoever made a sound a moment ago
+setInterval(()=>{const now=Date.now();for(const n of document.querySelectorAll('[data-vid]')){n.classList.toggle('speak',now-(V.loud.get(n.dataset.vid)||0)<400)}},120);
+
+/* the voice rows in the channel list, and the room itself in the middle */
+function voiceRow(ch){
+  const wrap=el('div'),r=el('div','hbch'+(vview===ch.id?' on':''));r.append(el('span','ic','🔊'),el('span','nm',ch.t||''));
+  if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span',null,'🔞'));
+  if(manager){const g=el('button','gear','⚙');g.type='button';g.title='Change this channel';g.onclick=e=>{e.stopPropagation();chanDialog(ch)};const x=el('button','gear','🗑');x.type='button';x.title='Delete this channel';x.onclick=e=>{e.stopPropagation();removeChan(ch)};r.append(g,x)}
+  r.onclick=()=>openVoice(ch.id);wrap.append(r);
+  for(const p of voiceBy[ch.id]||[]){
+    const row=el('div','hbvp'),av=avatar(p.id,'s');av.dataset.vid=p.id;av.style.cssText+=';width:22px;height:22px';
+    const nm=el('span',null,who(p.id).n);row.append(av,nm);if(p.d)row.append(el('span','st','🔕'));else if(p.m)row.append(el('span','st','🔇'));
+    row.onclick=ev=>{ev.stopPropagation();openCard(p.id,row,'right')};wrap.append(row);
+  }
+  return wrap;
+}
+function openVoice(id){
+  const info=chans.find(c=>c.id===id);if(!info)return;
+  if(cur&&cur.ac)cur.ac.abort();cur=null;vview=id;
+  $('hxcols').classList.remove('l','r');renderSide();renderVoiceMain();
+  if(V.ch!==id)joinVoice(id);
+}
+function renderVoiceMain(){
+  const info=chans.find(c=>c.id===vview);if(!info)return;
+  $('hxhead').replaceChildren(el('span',null,'🔊 '+(info.t||'')),...(info.private?[el('small',null,'🔒 private')]:[]),el('span','sp'));
+  $('hxtitle').textContent=info.t||'Voice';$('hxcomp').replaceChildren();
+  const sc=$('hxscroll'),list=voiceBy[vview]||[],out=[];
+  const here=V.ch===vview;
+  const bar=el('div','hbvbar');
+  if(!here){const j=el('button','primary','Join voice');j.type='button';j.onclick=()=>joinVoice(vview);bar.append(el('span',null,list.length?`${list.length} in this channel`:'Nobody is here yet'),j)}
+  else{const l=el('button',null,'Leave voice');l.type='button';l.onclick=()=>leaveVoice();bar.append(el('span',null,'You are connected. Everything you say is sealed before it leaves your browser.'),voiceBtn('mic','hbvb'),voiceBtn('deaf','hbvb'),l)}
+  out.push(bar);
+  const grid=el('div','hbvgrid');
+  for(const p of list){
+    const t=el('div','hbvt'),av=avatar(p.id);av.dataset.vid=p.id;av.style.cssText+=';width:84px;height:84px;font-size:30px';
+    const b=el('b',null,who(p.id).n);b.style.color=who(p.id).col;t.append(av,b);if(p.d)t.append(el('small',null,'🔕 deafened'));else if(p.m)t.append(el('small',null,'🔇 muted'));
+    t.onclick=ev=>{ev.stopPropagation();openCard(p.id,t,'right')};grid.append(t);
+  }
+  if(!list.length)grid.append(el('div','hbempty','Be the first to join.'));
+  out.push(grid);
+  if(vnote)out.push(el('div','hbempty',vnote));
+  sc.replaceChildren(...out);
+}
+
 /* ---- opening and closing ---- */
 function enter(){
   if(!window.hub){return}
-  isOpen=true;document.body.classList.add('hubopen');$('home').hidden=true;$('hub_game').hidden=false;history.replaceState?.(null,'');
+  isOpen=true;floating();document.body.classList.add('hubopen');$('home').hidden=true;$('hub_game').hidden=false;history.replaceState?.(null,'');
   loadReads();renderSide();renderWho();
   if(chans.length)take({chans,sig,used:used?.u,quota:used?.q}).catch(()=>{});else render(null);
 }
-function close(){closeCard();document.body.classList.remove('hubopen');isOpen=false;$('hub_game').hidden=true;$('home').hidden=false;if(cur&&cur.ac)cur.ac.abort();cur=null;badge()}
+function close(){closeCard();document.body.classList.remove('hubopen');isOpen=false;floating();$('hub_game').hidden=true;$('home').hidden=false;if(cur&&cur.ac)cur.ac.abort();cur=null;badge()}
 $('hxback').onclick=close;
 $('hxl').onclick=()=>{$('hxcols').classList.toggle('l');$('hxcols').classList.remove('r')};
 $('hxr').onclick=()=>{$('hxcols').classList.toggle('r');$('hxcols').classList.remove('l')};
@@ -12092,6 +12298,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
+window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state});
 })();
 </script>
 <script>
@@ -16995,8 +17202,9 @@ function mayUse(){
   for(const id of ['together']){$(id).disabled=!window.may('games');$(id).title=window.may('games')?'':'The host has turned this off for you'}
   const seen=g=>window.may('see_'+(g==='puzzle'?'jigsaw':g));
   for(const g of Object.keys(PANEL)){const c=$('card-'+g);if(c){c.hidden=!seen(g);if(!seen(g)&&opened===g)show(g)}}
+  $('card-hub').hidden=!window.may('see_hub');
   for(const h of $('cards').querySelectorAll('h2')){let any=false;for(let n=h.nextElementSibling;n&&n.tagName!=='H2';n=n.nextElementSibling)if(!n.hidden)any=true;h.hidden=!any}
-  $('chat').hidden=!window.may('see_chat');if($('playhub'))$('playhub').hidden=!window.may('see_hub');
+  $('chat').hidden=!window.may('see_chat');if($('playhub'))$('playhub').hidden=true;
   $('goingon').hidden=![...$('cards').querySelectorAll('button')].some(b=>!b.hidden);
   $('chattext').disabled=!window.may('chat');$('chattext').placeholder=window.may('chat')?'Say something':'The host has turned chat off for you';
 }
@@ -17011,7 +17219,7 @@ function showGames(list){
   if(table&&window.may('see_jigsaw')){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
   for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
-  for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
+  for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=g==='hub'?(window.hubUnreadText||''):n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
   $('games').replaceChildren(...rows.map(r=>{
     const li=el('li'),text=el('div'),b=el('button','Join','primary');
@@ -17080,10 +17288,10 @@ $('chatfab').onclick=()=>{$('chatfloat').hidden=!$('chatfloat').hidden;if(!$('ch
 /* the main menu: a card for each game in the middle */
 function build(){
   // drawing together comes first; the games are extras
-  const cards=[['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
+  const cards=[['hub','Hub','Text channels and forum threads, with pictures and videos, all private to us'],['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
     ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players'],['golf','Minigolf','Putt around in 18 holes of courses. 1-12 players']];
-  $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>show(g);return b}));
-  $('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
+  $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>g==='hub'?$('playhub').click():show(g);return b}));
+  $('card-hub').before(el('h2','Discord & Forum'));$('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
   const home=$('home'),panel=$('puzzlepanel'),heading=[...home.querySelectorAll(':scope > h2')][0];
   // on a big screen the middle can take all the room there is
   const bar=el('div'),box=el('input'),words=el('label','Wide lobby');bar.id='viewbar';box.type='checkbox';box.id='widelobby';words.htmlFor='widelobby';words.style.cursor='pointer';
@@ -17092,7 +17300,7 @@ function build(){
   box.onchange=()=>{try{localStorage.setItem('jig:wide',box.checked?'1':'0')}catch(e){}widen()};widen();
   bar.append(box,words);home.prepend(bar);
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('golfspot').append($('playgolf'));{const hb=$('playhub');$('cards').before(hb);hb.style.cssText='display:block;margin:0 0 12px;padding:10px 18px;font-size:16px';}$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('golfspot').append($('playgolf'));$('cards').before($('playhub'));$('playhub').hidden=true;$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
