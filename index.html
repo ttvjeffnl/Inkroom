@@ -1459,6 +1459,22 @@ button.lncard:disabled{cursor:default;opacity:1}
 .gfrow{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border:1px solid #3b4d48;border-radius:12px;background:#0003}
 .gfrow strong{font-size:16px}.gfrow small{color:#a9bdb6}.gfrow .gap{flex:1}
 .gfbadge{font-size:11px;border-radius:9px;padding:2px 7px;background:#2c6e49;color:#e8fff1;margin-left:6px}.gfbadge.priv{background:#6b5a2a;color:#fff3cf}
+#gfmenu .gfh{margin:16px 0 4px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#9fc7b4}
+.gfball{--s:34px;--c:#fff;--m:#222;display:inline-block;flex:none;width:var(--s);height:var(--s);border-radius:50%;position:relative;overflow:hidden;background:var(--c);box-shadow:inset calc(var(--s)*-.16) calc(var(--s)*-.2) calc(var(--s)*.3) #0008,inset calc(var(--s)*.08) calc(var(--s)*.1) calc(var(--s)*.18) #fff6,0 3px 8px #0006}
+.gfball:before{content:"";position:absolute;top:-12%;bottom:-12%;width:26%;left:-40%;background:var(--m);transform:skewX(-14deg);animation:gfroll 2.2s linear infinite}
+.gfball:after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff9 0,#fff0 38%)}
+.gfball.big{--s:56px}@keyframes gfroll{from{left:-40%}to{left:125%}}
+.gfl{margin-top:8px}.gfplayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:8px 0}
+.gfp{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #3b4d48;border-radius:12px;background:#0003}.gfp.you{border-color:#74e8a0;background:#2c6e4933}
+.gfpn{flex:1;min-width:0}.gfpn strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gfpn small{color:#a9bdb6}
+.gfteam{font:700 11px system-ui;padding:2px 8px;border-radius:9px;color:#fff;text-shadow:0 1px 2px #0008}.gfx{padding:2px 8px}
+.gfmine{margin:10px 0;padding:10px 12px;border:1px solid #3b4d48;border-radius:12px;background:#0003}.gfmine .gfh{margin:0 0 8px}
+.gfsw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.gfpal{display:flex;flex-wrap:wrap;gap:7px;max-width:420px}
+.gfsb{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #ffffff44;cursor:pointer;box-shadow:0 2px 6px #0007}.gfsb.on{border-color:#fff;box-shadow:0 0 0 3px #74e8a0,0 2px 6px #0007;transform:scale(1.1)}.gfsb:disabled{opacity:.25;cursor:not-allowed}
+.gfcustom{display:block;margin-top:8px;color:#a9bdb6}.gfcustom input{vertical-align:middle;margin-left:6px;width:44px;height:28px;padding:0;border:0;background:none}
+.gfrule{display:flex;gap:12px;align-items:center;margin:6px 0;flex-wrap:wrap}.gfrule>span:first-child{min-width:60px;color:#a9bdb6}
+.gfseg{display:inline-flex;gap:0;border:1px solid #3b4d48;border-radius:9px;overflow:hidden}.gfseg button{border:0;border-radius:0;background:#0004;color:#dfe9e6;padding:6px 12px;cursor:pointer}.gfseg button.on{background:#2c6e49;color:#fff}.gfseg button:disabled{cursor:default;opacity:.85}
+.gfdim{display:block;color:#a9bdb6;margin:6px 0}.gfstart{width:100%;margin-top:6px;padding:12px;font-size:16px}
 #gfedit{position:fixed;inset:0;z-index:60;background:#10161a;color:#e4ece9;font-size:13px}
 #gfedit[hidden]{display:none}
 #gfedit button,#gfedit select,#gfedit input{font:inherit;font-size:13px;padding:5px 8px}
@@ -1489,6 +1505,22 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfedit.ro #gftools,#gfedit.ro #gfpubwrap,#gfedit.ro #gfsave{display:none}#gfedit.ro #gfcross{opacity:.35}
 #gftools{display:none!important}
 #gfedit.wheelon,#gfedit.wheelon *{cursor:none!important}
+#gfedit.mt #gfxyz,#gfedit.mt #gfkeysbtn,#gfedit.mt #gfhelpbtn,#gfedit.mt #gfname,#gfedit.mt #gfpub{display:none!important}
+#gfhole{position:absolute;left:12px;top:316px;width:236px;padding:10px 12px;border-radius:12px;background:#10161af0;border:1px solid #74e88c55;color:#fff;z-index:4}#gfhole[hidden]{display:none}#gfhole h4{margin:0 0 2px;font:800 14px system-ui;letter-spacing:.08em}#gfhole small{display:block;color:#a9bdb6;font:600 11px system-ui;margin-bottom:6px}#gfhole .hleg{margin:6px 0 0}
+#gfhole .hgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#gfhole button{padding:6px 0;border-radius:8px;border:1px solid #3b4d48;background:#0004;color:#fff;font:800 13px system-ui;cursor:pointer}#gfhole button.both{border-color:#74e88c}#gfhole button.half{border-color:#ffd166;color:#ffe9a8}#gfhole button.on{background:#2c8a58;border-color:#9dffc3}#gfhole button.vh{outline:2px solid #fff}
+#gfhole .hpar{display:flex;gap:4px;align-items:center;margin-top:8px}#gfhole .hpar span{font:800 11px system-ui;color:#9fc7b4;letter-spacing:.1em;margin-right:4px}#gfhole .hpar button{flex:1}
+#gfmtbox{position:absolute;right:12px;top:56px;display:flex;flex-direction:column;gap:3px;pointer-events:none}
+#gfmtbox .mtr{display:flex;align-items:center;gap:8px;padding:3px 10px;border-radius:9px;background:#06140acc;color:#fff;font:700 12px system-ui;min-width:170px}
+#gfmtbox .mtr.me{outline:1px solid #74e8a0}#gfmtbox .mtr.gone{opacity:.4}#gfmtbox .mtr span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}#gfmtbox em{font-style:normal;color:#ffe678;min-width:22px;text-align:right}#gfmtbox b{color:#c8f0c8}
+.mtr i,.mtt i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid #0008;flex:none;vertical-align:-1px}
+#gftags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gftag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:1px 8px 1px 5px;border-radius:9px;background:#000a;color:#fff;font:700 12px system-ui;white-space:nowrap;will-change:transform}.gftag i{width:9px;height:9px;border-radius:50%;border:1px solid #fff8}
+#gfmtcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:94vw;max-height:84vh;overflow:auto;background:#0b1a12f2;border:1px solid #74e88c66;border-radius:14px;padding:14px 18px;color:#fff;z-index:5}#gfmtcard[hidden]{display:none}
+#gfmtcard h3{margin:0 0 8px;font:800 20px system-ui}#gfmtcard h4{margin:12px 0 4px;color:#9fc7b4;font:800 12px system-ui;letter-spacing:.1em;text-transform:uppercase}
+.mtt{border-collapse:collapse;font:700 13px system-ui}.mtt th,.mtt td{padding:4px 9px;text-align:center;border-bottom:1px solid #ffffff1c}.mtt th:first-child{text-align:left;white-space:nowrap}.mtt tr.par td,.mtt tr.par th{color:#9fc7b4}.mtt tr.me{background:#2c6e4944}.mtt .tot{color:#ffe678}.mtt .bird{color:#7dff9a}.mtt .over{color:#ff9d8a}
+#gfmtcard .mtr{display:flex;align-items:center;gap:8px;padding:3px 0;font:700 14px system-ui}#gfmtcard .mtr span:nth-of-type(2){flex:1}#gfmtcard .rk{min-width:24px;color:#ffe678}#gfmtcard em{font-style:normal;color:#9fc7b4;min-width:60px;text-align:right}
+#gfmtcard .mtn{margin:10px 0 0;color:#cfe;font:600 13px system-ui}#gfmtcard .mtact{display:flex;gap:10px;align-items:center;margin-top:12px}
+#gfmtmenu{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#10161af5;border:1px solid #3b4d48;border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-width:240px;z-index:7}#gfmtmenu[hidden]{display:none}#gfmtmenu h3{margin:0;color:#fff}
 #gfxyz{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:#000a;color:#fff;border:1px solid #ffffff2a;border-radius:10px;padding:4px 14px;font:600 13px ui-monospace,Consolas,monospace;letter-spacing:.03em;white-space:pre;pointer-events:none;text-shadow:0 1px 2px #000}
 #gfedit.ro #gfxyz{display:block}
 #gfwheel{position:absolute;left:50%;top:50%;width:0;height:0;z-index:7;pointer-events:none;font-family:inherit}#gfwheel[hidden]{display:none}
@@ -1521,8 +1553,8 @@ button.lncard:disabled{cursor:default;opacity:1}
 <section id="golf_game" hidden>
   <div id="gfmenu">
     <div class="bar"><button id="gfback" type="button">← Menu</button><h2 style="margin:0">Minigolf</h2><span class="gap"></span><button id="gfimport" type="button" hidden>⇪ Import .gfc</button><input id="gffile" type="file" accept=".gfc,.txt" hidden><button id="gfnew" type="button" class="primary" hidden>＋ New course</button></div>
-    <p id="gfnote" style="color:#a9bdb6;margin:4px 0 10px">Courses are built by the host. Pick one to look around it. Playing together comes in the next update.</p>
-    <div id="gflist"></div>
+    <p id="gfnote" style="color:#a9bdb6;margin:4px 0 10px">Look around every public course, or start a session and play with friends.</p>
+    <div id="gfsess"></div><h3 class="gfh" id="gfcourses">Courses</h3><div id="gflist"></div>
   </div>
   <div id="gfedit" hidden>
     <canvas id="gfcanvas" tabindex="0"></canvas>
@@ -1539,7 +1571,7 @@ button.lncard:disabled{cursor:default;opacity:1}
       <button id="gfkeysbtn" type="button" title="Show or hide the keys on the side (H)">⌨ Keys (H)</button><button id="gfhelpbtn" type="button">❓ Help</button>
     </div>
     <div id="gftools"></div>
-    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button></span><div id="gfset"></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
+    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button></span><div id="gfset"></div><div id="gfhole" hidden></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfmtbox"></div><div id="gftags"></div><div id="gfmtcard" hidden></div><div id="gfmtmenu" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
     <div id="gfhelp" hidden><h3 style="margin-top:0">Controls</h3><div id="gfhelptext"></div><button id="gfhelpclose" type="button" class="primary">Got it</button></div>
   </div>
@@ -3564,7 +3596,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='49d4f2fd08'; // replaced when the page is built
+const BUILD='6e0c4e94fc'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4069,6 +4101,8 @@ async function comeIn(colour){
     window.golfmaps={list:async()=>(await api('GET','/golfmaps')).json(),get:async id=>(await api('GET','/golfmaps?id='+encodeURIComponent(id))).json(),save:async m=>(await api('POST','/golfmaps',JSON.stringify(m))).json(),remove:async id=>(await api('DELETE','/golfmaps?id='+encodeURIComponent(id))).json()};
     window.mosaic={get:async(v,signal)=>(await api('GET','/mosaic?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mosaic?v=-1&peek=1')).json(),send:data=>api('POST','/mosaic',JSON.stringify(data))};
     window.mystery={get:async(v,signal)=>(await api('GET','/mystery?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mystery?v=-1&peek=1')).json(),send:data=>api('POST','/mystery',JSON.stringify(data))};
+    window.golfmatch={get:async(since,mv,signal)=>{const r=await api('GET','/golfmatch?since='+since+'&mv='+mv,undefined,signal);return r.json()},send:async data=>(await api('POST','/golfmatch',JSON.stringify(data))).json()};
+    window.golfplay={get:async(v,signal)=>(await api('GET','/golfplay?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/golfplay?v=-1&peek=1')).json(),send:async data=>(await api('POST','/golfplay',JSON.stringify(data))).json()};
     window.lastcard={get:async(v,signal)=>(await api('GET','/lastcard?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/lastcard?v=-1&peek=1')).json(),send:data=>api('POST','/lastcard',JSON.stringify(data))};
     link.open();loop();connect().catch(shareError);
 }
@@ -8821,6 +8855,18 @@ const SHAPES={
     for(let i=0;i<a;i++)for(let j=0;j<b;j++){const p00=P(i,j),p10=P(i+1,j),p01=P(i,j+1),p11=P(i+1,j+1);
       if(i>0)t.push([p00,p01,p10]);if(i<a-1)t.push([p01,p11,p10])}
     return build(t)},
+  // the golf ball: a rounder sphere, and the marks on it (in the ball's own axes, z up) that show it rolling
+  ball2(){const t=[],a=16,b=24;
+    const P=(i,j)=>{const th=i/a*Math.PI,ph=j/b*Math.PI*2;return[Math.sin(th)*Math.cos(ph)*.5,Math.cos(th)*.5,Math.sin(th)*Math.sin(ph)*.5]};
+    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const p00=P(i,j),p10=P(i+1,j),p01=P(i,j+1),p11=P(i+1,j+1);
+      if(i>0)t.push([p00,p01,p10]);if(i<a-1)t.push([p01,p11,p10])}
+    return build(t)},
+  ballband(){const t=[],b=24,w=.19,R=.506,P=(la,j)=>{const ph=j/b*Math.PI*2;return[Math.cos(la)*Math.cos(ph)*R,Math.cos(la)*Math.sin(ph)*R,Math.sin(la)*R]};
+    for(let j=0;j<b;j++){const p00=P(-w,j),p01=P(-w,j+1),p10=P(w,j),p11=P(w,j+1);t.push([p00,p01,p10],[p01,p11,p10])}return build(t)},
+  balldots(){const t=[],b=14,R=.506,cap=.36;
+    for(const sg of[1,-1])for(let j=0;j<b;j++){const ph0=j/b*Math.PI*2,ph1=(j+1)/b*Math.PI*2,P=(th,ph)=>[Math.sin(th)*Math.cos(ph)*R,Math.sin(th)*Math.sin(ph)*R,sg*Math.cos(th)*R];
+      t.push([P(0,0),P(cap,ph0),P(cap,ph1)])}
+    return build(t)},
   cone(){const t=[],n=14;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;
       t.push([[0,.5,0],[Math.cos(b)*.5,-.5,Math.sin(b)*.5],[Math.cos(a)*.5,-.5,Math.sin(a)*.5]]);t.push([[0,-.5,0],[Math.cos(a)*.5,-.5,Math.sin(a)*.5],[Math.cos(b)*.5,-.5,Math.sin(b)*.5]])}
     return build(t)}
@@ -9440,7 +9486,7 @@ class World{
       const [c,s]=this.cs[k],lx=ddx*c+ddy*s,ly=-ddx*s+ddy*c;if(Math.abs(lx)<=q.w/2&&Math.abs(ly)<=q.l/2)return q.z}
     return null;
   }
-  newBall(){return{p:[0,0,0],v:[0,0,0],q:[1,0,0,0,1,0,0,0,1],onGround:false,restT:0,sunk:-1,hit:0,hitKind:0,pit:false,inWater:false,waterT:0,noWaterT:0,entryV:0,entryT:0,splash:0,terrT:0}}
+  newBall(){return{p:[0,0,0],v:[0,0,0],w:[0,0,0],q:[1,0,0,0,1,0,0,0,1],onGround:false,restT:0,sunk:-1,hit:0,hitKind:0,pit:false,inWater:false,waterT:0,noWaterT:0,entryV:0,entryT:0,splash:0,terrT:0}}
   ballToTee(B,pi){const q=this.pieces[pi];Object.assign(B,this.newBall());B.p=[q.x,q.y,q.z+BALLR];B.onGround=true}
   step(B,dt){
     B.v[2]-=GRAV*dt;for(let i=0;i<3;i++)B.p[i]+=B.v[i]*dt;this.simT+=dt;B.onGround=false;
@@ -9474,7 +9520,8 @@ class World{
     else B.inWater=false;
     if(touchO||B.inWater)B.terrT=0;else if(touchT)B.terrT+=dt;
     if(touchO||!overWater)B.waterT=0;else B.waterT+=dt;
-    if(nSupport>0){const nl=Math.hypot(...supportN);if(nl>1e-5){const nx=supportN[0]/nl,ny=supportN[1]/nl,nz=supportN[2]/nl,w=[(ny*B.v[2]-nz*B.v[1])/BALLR,(nz*B.v[0]-nx*B.v[2])/BALLR,(nx*B.v[1]-ny*B.v[0])/BALLR];spin(B,w,dt)}}
+    if(nSupport>0){const nl=Math.hypot(...supportN);if(nl>1e-5){const nx=supportN[0]/nl,ny=supportN[1]/nl,nz=supportN[2]/nl,w=[(ny*B.v[2]-nz*B.v[1])/BALLR,(nz*B.v[0]-nx*B.v[2])/BALLR,(nx*B.v[1]-ny*B.v[0])/BALLR];B.w=w;spin(B,w,dt)}}
+    else if(!B.inWater){const k=Math.max(0,1-.25*dt);B.w=B.w.map(x=>x*k);spin(B,B.w,dt)} // in the air it keeps turning
     // into the cup?
     if(cupZone&&B.sunk<0){const P=this.pieces;
       for(let k=0;k<P.length;k++){const q=P[k];if(q.type!==T.CUP)continue;const [c,s]=this.cs[k],dx=B.p[0]-q.x,dy=B.p[1]-q.y,lx=dx*c+dy*s,ly=-dx*s+dy*c;let hcE=q.z;
@@ -9484,7 +9531,7 @@ class World{
     // at rest
     const sp=Math.hypot(...B.v);let pull=0;
     if(nSupport>0){const nl2=Math.hypot(...supportN);if(nl2>1e-5){const nzs=supportN[2]/nl2;pull=GRAV*Math.sqrt(Math.max(0,1-nzs*nzs))}}
-    if(B.onGround&&!B.inWater&&sp<.06&&pull<.35){B.restT+=dt;if(B.restT>.12)B.v[0]=B.v[1]=B.v[2]=0}else B.restT=0;
+    if(B.onGround&&!B.inWater&&sp<.06&&pull<.35){B.restT+=dt;if(B.restT>.12){B.v[0]=B.v[1]=B.v[2]=0;B.w=[0,0,0]}}else B.restT=0;
   }
 }
 function spin(B,w,dt){ // turn the ball's mark by the rolling it just did
@@ -9512,7 +9559,7 @@ class Play{
     const vb=Math.sqrt(2*GRAV*1.1),vmax=Math.sqrt(2*GRAV*2.4);let bonus=Math.max(0,B.v[2])*1.2;if(this.w.simT-B.entryT<.4)bonus+=B.entryV*.5;
     const vz=Math.min(vmax,vb+bonus);B.v[2]=vz;B.v[0]=B.v[0]*.4+Math.cos(yaw)*vz*.4;B.v[1]=B.v[1]*.4+Math.sin(yaw)*vz*.4;B.inWater=false;B.noWaterT=.12;this.jumping=true;this.jumped=true;this.state='roll';this.rest=0;return true;
   }
-  outOfBounds(water){const B=this.ball;this.strokes++;B.terrT=0;B.waterT=0;B.noWaterT=0;B.inWater=false;B.p=this.last.slice();B.v=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say(water?'TOO LONG IN THE WATER  +1 STROKE':'OUT OF BOUNDS  +1 STROKE');this.state='aim';this.events.push('oob')}
+  outOfBounds(water){const B=this.ball;this.strokes++;B.terrT=0;B.waterT=0;B.noWaterT=0;B.inWater=false;B.p=this.last.slice();B.v=[0,0,0];B.w=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say(water?'TOO LONG IN THE WATER  +1 STROKE':'OUT OF BOUNDS  +1 STROKE');this.state='aim';this.events.push('oob')}
   finish(){this.state='result';this.done=true;this.events.push(this.strokes<=this.hole.par?'birdie':'sink')}
   update(dt){
     const w=this.w,B=this.ball;this.t+=dt;this.msgT=Math.max(0,this.msgT-dt);
@@ -10011,13 +10058,36 @@ function update(dt){
   hud();
 }
 function xyz(){
+  if(ed.mt){$('gfxyz').textContent='';return}
   const c=ed.cam,g=ed.ge,f=v=>(v<0?'':' ')+v.toFixed(2);let t='X'+f(c.x)+'   Y'+f(c.y)+'   Z'+f(c.z);
   if(ed.pl){const b=ed.pl.play.ball.p;t='BALL  X'+f(b[0])+'   Y'+f(b[1])+'   Z'+f(b[2])}else if(!ed.ro&&g.tool<BR0&&g.haveHit)t+='      TARGET  X'+f(g.curX)+'  Y'+f(g.curY)+'  Z'+f(g.curZ);else if(g.bh)t+='      GROUND  X'+f(g.bh.x)+'  Y'+f(g.bh.y)+'  Z'+f(g.bh.z);
   const q=ed.gz&&gzSel();if(q&&g.none)t='SELECTED '+GP.NAMES[q.type]+'  X'+f(q.x)+'  Y'+f(q.y)+'  Z'+f(q.z)+'  TURN '+(q.rot*15)+'°  '+q.w+'×'+q.l;
   $('gfxyz').textContent=t;
 }
+
+/* ---- the hole window: pick which hole the tee, cup or sign belongs to (and the par of a tee) ---- */
+function holeWin(){
+  const box=$('gfhole');if(!box)return;
+  const g=ed.ge,isH=t=>t===T.TEE||t===T.CUP||t===T.SIGN,sel=g.none&&ed.gz&&ed.gz.sel>=0?gzSel():null;
+  const tgt=ed.pl||ed.ro?null:sel&&isH(sel.type)?sel:!g.none&&isH(g.tool)?g:null;
+  if(!tgt){box.hidden=true;return}
+  const type=sel?sel.type:g.tool,tee=new Set(),cup=new Set();
+  for(const q of ed.course.pieces){if(q.type===T.TEE)tee.add(q.num);else if(q.type===T.CUP)cup.add(q.num)}
+  const sig=[type,tgt.num,tgt.par,[...tee],[...cup],sel?1:0].join('|');
+  box.hidden=false;if(box.dataset.sig===sig)return;box.dataset.sig=sig;
+  const kids=[el('h4',null,(type===T.TEE?'TEE':type===T.CUP?'CUP':'SIGN')+' · HOLE '+tgt.num),el('small',null,sel?'Which hole is the selected piece part of?':'Which hole will the next piece belong to?')];
+  const grid=el('div','hgrid');
+  for(let n=1;n<=GP.MAXHOLES;n++){
+    const b=el('button',(n===tgt.num?'on ':'')+(tee.has(n)&&cup.has(n)?'both':tee.has(n)||cup.has(n)?'half':''),String(n));b.type='button';
+    b.title=tee.has(n)&&cup.has(n)?'Hole '+n+' has a tee and a cup':tee.has(n)?'Hole '+n+' has a tee, no cup yet':cup.has(n)?'Hole '+n+' has a cup, no tee yet':'Hole '+n+' is empty';
+    b.onclick=()=>{if(sel){if(sel.num!==n){push();sel.num=n}}else g.num=n;say('HOLE NUMBER '+n);$('gfcanvas').focus()};grid.append(b)}
+  kids.push(grid);
+  if(type===T.TEE){const pr=el('div','hpar');pr.append(el('span',null,'PAR'));for(let v=2;v<=6;v++){const b=el('button',v===tgt.par?'on':'',String(v));b.type='button';b.onclick=()=>{if(sel){if(sel.par!==v){push();sel.par=v}}else g.par=v;$('gfcanvas').focus()};pr.append(b)}kids.push(pr)}
+  kids.push(el('small','hleg','● tee and cup  ◐ only one of them'));
+  box.replaceChildren(...kids);
+}
 function hud(){
-  curShow();
+  curShow();holeWin();
   if($('gfgz'))$('gfgz').hidden=!!(ed.pl||ed.ro);
   xyz();keysRender();setHud();if($('gfnone')){$('gfnone').classList.toggle('on',!!ed.ge.none);for(const b of document.querySelectorAll('#gfgz [data-gz]'))b.classList.toggle('on',b.dataset.gz===ed.gz.mode&&!!ed.ge.none)}
   const g=ed.ge;if(g.tool>=BR0){const b=g.br||{rad:2.5,str:.5,depth:.6};$('gfhud').textContent=BRN[g.tool-BR0]+'  size '+b.rad.toFixed(1)+' ft  '+(g.tool===BR0+5?'bed '+b.depth.toFixed(1)+'  level '+(b.wlevel==null?'-':b.wlevel.toFixed(3)):'strength '+b.str.toFixed(1))+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';return}
@@ -10221,7 +10291,7 @@ function bind(){
   });
   window.addEventListener('mouseup',ev=>{if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===0&&$('gfcur'))$('gfcur').classList.remove('down');if(ev.button===2&&ed){const m=ed.rm;ed.look=false;ed.rm=null;if(m&&m.d<6&&performance.now()-m.t<400&&!ed.pl&&!ed.ro&&ed.ge&&ed.ge.tool<BR0&&isLocked())del()}if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp();if(ed&&ev.button===0&&ed.gz)ed.gz.down=false});
   window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(curOn()){const c=ed.cur||(ed.cur={x:innerWidth/2,y:innerHeight/2});c.x=Math.max(0,Math.min(innerWidth-1,c.x+ev.movementX));c.y=Math.max(0,Math.min(innerHeight-1,c.y+ev.movementY));curShow();return}if(document.pointerLockElement===cv||ed.look){if(ed.rm)ed.rm.d+=Math.abs(ev.movementX)+Math.abs(ev.movementY);const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
-  document.addEventListener('pointerlockchange',()=>{if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
+  document.addEventListener('pointerlockchange',()=>{if(ed&&ed.mt&&document.pointerLockElement===$('gfcanvas')&&ed.mt.menu)matchMenu(false);if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.mt)matchMenu(true);else if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
   cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();if(ed.pl){ed.pl.dist=Math.max(2,Math.min(14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
     if(ed.ge.tool===BR0+5){const b=ed.ge.br;if(b){b.wlevel+=ev.deltaY<0?.125:-.125;say('WATER LEVEL '+b.wlevel.toFixed(3))}return}
     ed.wheel=(ed.wheel||0)+ev.deltaY;const zs=stepSize();while(ed.wheel>=100){ed.ge.curZ=r16(ed.ge.curZ-zs);ed.wheel-=100}while(ed.wheel<=-100){ed.ge.curZ=r16(ed.ge.curZ+zs);ed.wheel+=100}},{passive:false});
@@ -10239,7 +10309,7 @@ function bind(){
   $('gfsave').onclick=()=>save();
   for(const b of document.querySelectorAll('#gfgz [data-gz]'))b.onclick=()=>{const g=ed.ge;g.none=true;g.hold=false;g.mvPend=false;ed.gz.mode=b.dataset.gz;say(ed.gz.sel>=0?'GIZMO: '+b.textContent.trim().toUpperCase():'CLICK A PIECE TO SELECT IT');$('gfcanvas').focus()};
   $('gfnone').onclick=()=>{const g=ed.ge;g.none=!g.none;g.hold=false;g.mvPend=false;say(g.none?'NO PIECE  JUST FLYING  U OR A TOOL TO BUILD AGAIN':'BUILDING AGAIN');$('gfcanvas').focus()};
-  $('gfexit').onclick=()=>{if(ed.ro){exit();return}if(ed.dirty&&!confirm('Leave without saving your changes?'))return;exit()};
+  $('gfexit').onclick=()=>{if(ed.mt){matchMenu(true);return}if(ed.ro){exit();return}if(ed.dirty&&!confirm('Leave without saving your changes?'))return;exit()};
   $('gfhelptext').replaceChildren(...HELP.flatMap(([h,rows])=>[Object.assign(el('b',null,h),{style:'display:block;margin-top:8px'}),...rows.map(r=>{const p=el('div');p.innerHTML=r;return p})]));
 }
 function exit(){if(!ed)return;const f=ed.onexit;close();f&&f()}
@@ -10255,7 +10325,7 @@ function startPlay(idx){
   if(idx==null){let b=0,bd=1e18;hs.forEach((h,i)=>{const t=c.pieces[h.tee],d=(t.x-ed.cam.x)**2+(t.y-ed.cam.y)**2+(t.z-ed.cam.z)**2;if(d<bd){bd=d;b=i}});idx=b}
   const world=new GF.World(JSON.parse(JSON.stringify(c))),play=new GF.Play(world,idx);
   ed.pl={world,play,idx,yaw:play.yaw,pitch:.5,dist:5.5,charge:0,dir:1,charging:false,kbd:false,card:[],resT:0,fx:play.ball.p[0],fy:play.ball.p[1],fz:play.ball.p[2],keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[]};
-  ed.keys.clear();$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfhint').textContent='R: retry the hole · N: next hole · wheel: zoom · T or Esc: back to building';
+  ed.keys.clear();$('gfhole').hidden=true;$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfhint').textContent='R: retry the hole · N: next hole · wheel: zoom · T or Esc: back to building';
   say('TEST PLAY  HOLE '+hs[idx].num);
 }
 function stopPlay(){
@@ -10270,9 +10340,10 @@ function playRightDown(){const p=ed.pl;if(p&&p.charging){p.charging=false;p.char
 function playMouse(dx,dy){const p=ed.pl;if(!p)return;const turn=p.charging?.0016:.0034,st=p.play.state;
   if(st==='aim'||st==='roll'||st==='sunk'){p.yaw-=dx*turn;if(!p.charging)p.pitch=Math.max(.12,Math.min(1.35,p.pitch+dy*.0034))}
   if(p.charging&&!p.kbd)p.charge=Math.max(0,Math.min(1,p.charge-dy*.0042))}
-function playNext(){const p=ed.pl,hs=GP.holes(ed.course);if(p.play.done){p.card[p.idx]=p.play.strokes;p.total=p.card.reduce((a,b)=>a+(b||0),0)}const n=p.idx+1;if(n>=hs.length){say('COURSE DONE  '+p.total+' STROKES');p.play.start(p.idx);p.total=0;return}p.idx=n;p.play.start(n);p.yaw=p.play.yaw}
+function playNext(){if(ed.mt)return matchWatch();const p=ed.pl,hs=GP.holes(ed.course);if(p.play.done){p.card[p.idx]=p.play.strokes;p.total=p.card.reduce((a,b)=>a+(b||0),0)}const n=p.idx+1;if(n>=hs.length){say('COURSE DONE  '+p.total+' STROKES');p.play.start(p.idx);p.total=0;return}p.idx=n;p.play.start(n);p.yaw=p.play.yaw}
 function playKey(ev,down,k){
   const p=ed.pl;
+  if(ed.mt)return matchKey(ev,down,k);
   if(k===' '){ev.preventDefault();if(down&&!ev.repeat){playDown();if(p.charging)p.kbd=true}else if(!down)playUp();return true}
   if(k==='a'||k==='d'||k==='ArrowLeft'||k==='ArrowRight'){if(down)p.keys.add(k);else p.keys.delete(k);return true}
   if(!down)return false;
@@ -10285,6 +10356,7 @@ function playKey(ev,down,k){
 }
 function powerColor(u){const st=[[110,226,96],[214,236,74],[252,176,52],[246,84,60],[246,84,60]];u=Math.max(0,Math.min(1,u))*3;const a=Math.min(2,Math.floor(u)),f=u-a;return st[a].map((v,i)=>(v+(st[a+1][i]-v)*f)/255)}
 function playUpdate(dt){
+  if(ed.mt)return matchUpdate(dt);
   const p=ed.pl,pl=p.play,B=pl.ball,e=ed.eng;
   const turn=((p.keys.has('a')||p.keys.has('ArrowLeft')?1:0)-(p.keys.has('d')||p.keys.has('ArrowRight')?1:0))*dt*(ed.keys.has('shift')?1.6:.7);p.yaw+=turn;
   if(p.charging&&p.kbd){p.charge+=p.dir*dt*.9;if(p.charge>=1){p.charge=1;p.dir=-1}if(p.charge<=0){p.charge=0;p.dir=1}}
@@ -10305,7 +10377,173 @@ function playUpdate(dt){
   $('gfpow').style.visibility=showBar?'visible':'hidden';$('gfpow').querySelector('.cl').style.width=(pw*100)+'%';$('gfpow').querySelector('.pn').textContent=Math.round(pw*100)+'%';
   const inf=$('gfinfo');inf.textContent=pl.state==='aim'?(B.inWater?'CLICK TO JUMP  HOLD TO JUMP HIGHER':'HOLD LEFT CLICK  MOUSE FORWARD FOR POWER  RELEASE TO HIT  RIGHT CLICK CANCELS'):'';
 }
+
+/* ---- a real match: the server plays every ball; this only sends the hits and draws what it is told ---- */
+const HOLEMAX=12;
+function startMatch(o){
+  if(!ed||ed.mt)return false;const c=ed.course;
+  if(!GP.holes(c).length){say('THAT COURSE HAS NO HOLE');return false}
+  const world=new GF.World(clone(c)),mt={world,send:o.send,leave:o.leave,snaps:[],rt:0,clock:0,meta:null,me:o.me,balls:[],myFlag:0,seq:0,ver:0,watch:-1,hole:0,tags:[],showCard:false,menu:false,lastMsg:'',fx:0,fy:0,fz:0,fresh:true,over:false};
+  const B={p:[0,0,0],q:[1,0,0,0,1,0,0,0,1],inWater:false,sunk:-1};
+  const pl={held:false,t:1,done:false,ball:B,hole:{num:1,par:3},msg:'',msgT:0,idx:0,strokes:0,
+    get state(){return mt.state||'aim'},
+    shoot(yaw,pw){if(mt.state!=='aim')return false;mt.state='roll';mt.shotAt=performance.now();mt.send({do:'shoot',yaw,power:pw});return true},
+    jump(yaw){mt.send({do:'jump',yaw});return true},start(){},update(){}};
+  let h=false;Object.defineProperty(pl,'held',{get:()=>h,set:v=>{if(h&&!v&&mt.inWater)mt.send({do:'cut'});h=v}});
+  ed.mt=mt;ed.pl={world,play:pl,idx:0,yaw:Math.PI/2,pitch:.5,dist:5.5,charge:0,dir:1,charging:false,kbd:false,card:[],resT:0,fx:0,fy:0,fz:0,keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[],match:true};
+  ed.keys.clear();$('gfedit').classList.add('mt');$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfkeys').hidden=true;$('gfhint').textContent='Tab: scoreboard · wheel: zoom · A D turn · Esc: menu';$('gfxyz').textContent='';
+  return true;
+}
+function endMatch(){if(ed&&ed.mt){ed.mt=null;ed.pl=null;$('gfedit').classList.remove('mt');for(const id of['gfmtbox','gfmtcard','gfmtmenu','gftags'])if($(id))$(id).replaceChildren();exit()}}
+const q2m=(x,y,z,w)=>[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)];
+function matchFeed(d){
+  const mt=ed&&ed.mt;if(!mt)return;
+  mt.ver=d.ver;mt.seq=d.seq;if(d.me!=null)mt.me=d.me;
+  for(const s of d.snaps||[]){const L=mt.snaps[mt.snaps.length-1];if(L&&s.t<L.t-.5)mt.snaps=[];mt.snaps.push(s)}
+  if(mt.snaps.length>40)mt.snaps.splice(0,mt.snaps.length-40);
+  if(d.meta){const old=mt.meta;mt.meta=d.meta;if(!old||old.hole!==d.meta.hole||(old.phase!=='play'&&d.meta.phase==='play')){mt.fresh=true;mt.snaps=mt.snaps.slice(-1);const p=ed.pl;p.charging=false;p.charge=0;mt.watch=-1;ed.pl.play.hole={num:d.meta.num,par:d.meta.par}}
+    mt.metaAt=performance.now();
+    mt.over=d.meta.phase==='over';matchPanels(true)}
+}
+function matchPose(){ // the balls, a little behind the newest picture so they move smoothly
+  const mt=ed.mt,S=mt.snaps;if(!S.length)return;
+  const last=S[S.length-1];
+  if(mt.fresh){mt.rt=S[0].t;mt.fresh=false}
+  mt.rt=Math.min(mt.rt,last.t-.06);if(mt.rt<last.t-.45)mt.rt=last.t-.2;
+  let a=S[0],b=S[0];for(let i=0;i<S.length;i++){if(S[i].t<=mt.rt){a=S[i];b=S[Math.min(i+1,S.length-1)]}}
+  const f=b.t>a.t?Math.max(0,Math.min(1,(mt.rt-a.t)/(b.t-a.t))):0,n=a.b.length/8,out=[];
+  for(let i=0;i<n;i++){
+    const o=i*8,A=a.b,Bb=b.b,jump=Math.hypot(Bb[o]-A[o],Bb[o+1]-A[o+1],Bb[o+2]-A[o+2])>3,k=jump?1:f;
+    let q=[A[o+3],A[o+4],A[o+5],A[o+6]],r=[Bb[o+3],Bb[o+4],Bb[o+5],Bb[o+6]];if(q[0]*r[0]+q[1]*r[1]+q[2]*r[2]+q[3]*r[3]<0)r=r.map(v=>-v);
+    let u=q.map((v,j)=>v+(r[j]-v)*k);const l=Math.hypot(...u)||1;u=u.map(v=>v/l);
+    const fl=(k>.5?Bb:A)[o+7];
+    out.push({p:[A[o]+(Bb[o]-A[o])*k,A[o+1]+(Bb[o+1]-A[o+1])*k,A[o+2]+(Bb[o+2]-A[o+2])*k],q:q2m(...u),inWater:(fl&4)!==0,state:['aim','roll','sunk','result'][fl&3],gone:fl>=8,sunk:-1});
+  }
+  mt.balls=out;mt.clock=mt.rt;
+  const nf=last.b[mt.me*8+7];if(mt.me>=0&&nf!=null){mt.inWater=(nf&4)!==0;if(!(mt.state==='roll'&&['aim'].includes(['aim','roll','sunk','result'][nf&3])&&performance.now()-(mt.shotAt||0)<400))mt.state=['aim','roll','sunk','result'][nf&3]}
+}
+function matchWatch(){const mt=ed.mt,n=mt.balls.length;if(!n)return;let i=mt.watch<0?mt.me:mt.watch;for(let k=0;k<n;k++){i=(i+1)%n;if(!mt.balls[i].gone&&mt.balls[i].state!=='result')break}mt.watch=i===mt.me?-1:i;say(mt.watch<0?'YOUR BALL':'WATCHING '+(mt.meta&&mt.meta.players[i]?mt.meta.players[i].name:''))}
+function matchUpdate(dt){
+  const mt=ed.mt,p=ed.pl,pl=p.play,e=ed.eng;
+  const turn=((p.keys.has('a')||p.keys.has('ArrowLeft')?1:0)-(p.keys.has('d')||p.keys.has('ArrowRight')?1:0))*dt*(ed.keys.has('shift')?1.6:.7);p.yaw+=turn;
+  mt.rt+=dt;matchPose();
+  const me=mt.balls[mt.me],tgt=mt.balls[mt.watch>=0?mt.watch:mt.me]||me;
+  if(me){pl.ball.p=me.p;pl.ball.q=me.q;pl.ball.inWater=me.inWater}
+  if(p.charging&&p.kbd){p.charge+=p.dir*dt*.9;if(p.charge>=1){p.charge=1;p.dir=-1}if(p.charge<=0){p.charge=0;p.dir=1}}
+  if(pl.state!=='aim'&&p.charging){p.charging=false;p.charge=0}
+  const meta=mt.meta,my=meta&&meta.players[mt.me];
+  if(my){pl.strokes=my.strokes;if(my.msg&&my.msg!==mt.lastMsg){mt.lastMsg=my.msg;say(my.msg)}else if(!my.msg)mt.lastMsg=''}
+  if(tgt){if(mt.fx===0&&mt.fy===0&&mt.fz===0){mt.fx=tgt.p[0];mt.fy=tgt.p[1];mt.fz=tgt.p[2]}const k=Math.min(1,dt*7);mt.fx+=(tgt.p[0]-mt.fx)*k;mt.fy+=(tgt.p[1]-mt.fy)*k;mt.fz+=(tgt.p[2]-mt.fz)*k;
+    if(Math.hypot(tgt.p[0]-mt.fx,tgt.p[1]-mt.fy)>8){mt.fx=tgt.p[0];mt.fy=tgt.p[1];mt.fz=tgt.p[2]}}
+  const f=[Math.cos(p.yaw)*Math.cos(p.pitch),Math.sin(p.yaw)*Math.cos(p.pitch),-Math.sin(p.pitch)];
+  ed.cam={x:mt.fx-f[0]*p.dist,y:mt.fy-f[1]*p.dist,z:mt.fz+.25-f[2]*p.dist,yaw:p.yaw,pitch:-p.pitch};
+  syncCam();e.updateCamera();
+  const pw=pl.state==='aim'?p.charge:0,showBar=meta&&meta.phase==='play'&&(pl.state==='aim'||pl.state==='roll');
+  $('gfpow').style.visibility=showBar?'visible':'hidden';$('gfpow').querySelector('.cl').style.width=(pw*100)+'%';$('gfpow').querySelector('.pn').textContent=Math.round(pw*100)+'%';
+  if(meta){
+    const sec=Math.floor(mt.clock/60)+':'+String(Math.floor(mt.clock%60)).padStart(2,'0');
+    const pb=$('gfplay'),sig=meta.hole+'|'+meta.par+'|'+pl.strokes+'|'+sec+'|'+(my?my.total:0);
+    if(pb.dataset.sig!==sig){pb.dataset.sig=sig;pb.replaceChildren(el('b',null,'HOLE '+meta.hole+' / '+meta.holes),el('span',null,'PAR '+meta.par),el('em',null,'STROKES '+pl.strokes),el('small',null,'TOTAL '+(my?my.total:0)+'  ·  '+sec))}
+    const inf=$('gfinfo');inf.textContent=meta.phase!=='play'?'':pl.state==='aim'?(pl.ball.inWater?'CLICK TO JUMP  HOLD TO JUMP HIGHER':'HOLD LEFT CLICK  MOUSE FORWARD FOR POWER  RELEASE TO HIT  RIGHT CLICK CANCELS'):pl.state==='result'?'YOU ARE DONE  CLICK TO WATCH THE OTHERS  TAB: SCOREBOARD':'';
+  }
+  $('gfhud').textContent='';matchTags();
+  if(mt.showCard!==mt.cardOn)matchPanels(true);
+  if(meta&&meta.phase==='between'){const t=$('gfmtcount');if(t)t.textContent=Math.max(0,Math.ceil(meta.between-(performance.now()-mt.metaAt)/1000))+''}
+}
+function matchTags(){
+  const mt=ed.mt,box=$('gftags');if(!box||!mt.meta)return;
+  const P=mt.meta.players;while(box.children.length>P.length)box.lastChild.remove();
+  while(box.children.length<P.length){const d=el('div','gftag');d.append(el('i'),el('span'));box.append(d)}
+  const vp=ed.eng.vp,w=innerWidth,h=innerHeight;
+  P.forEach((pp,i)=>{const d=box.children[i],B=mt.balls[i];
+    if(!B||B.gone||B.state==='result'||i===mt.me){d.style.display='none';return}
+    const x=B.p[0],y=B.p[2]+.45,z=-B.p[1],X=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],Y=vp[1]*x+vp[5]*y+vp[9]*z+vp[13],W=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];
+    if(W<=.05){d.style.display='none';return}
+    d.style.display='';d.style.transform='translate('+((X/W*.5+.5)*w)+'px,'+((1-(Y/W*.5+.5))*h)+'px) translate(-50%,-100%)';
+    if(d.dataset.n!==pp.name+pp.colour){d.dataset.n=pp.name+pp.colour;d.lastChild.textContent=pp.name;d.firstChild.style.background=pp.colour}});
+}
+function matchRender(){
+  const mt=ed.mt,p=ed.pl,e=ed.eng,c=ed.course,sk=GP.SKIES[c.sky],items=[],lines=[],top=[],used=new Set(),W=mt.world,r=GF.BALLR;
+  e.sky=sk[1].map(v=>v/255);e.size();
+  terrainDraw(items,used,ed.cam,GP.lowZ(c)-.02);skyItems(items,ed.cam);
+  const t=mt.clock;
+  for(const q of c.pieces){const en=entry(q);used.add(en.id);for(const pt of en.parts)items.push({shape:pt.key,m:animM(pt,t),col:pt.col,col2:pt.col2,alpha:pt.alpha,pat:pt.pat,lit:pt.lit})}
+  const P=mt.meta?mt.meta.players:[];
+  mt.balls.forEach((B,i)=>{
+    if(B.gone||B.state==='result')return;const pp=P[i];if(!pp)return;
+    const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
+    if(gh!=null){const dh=Math.max(0,B.p[2]-r-gh);items.push({shape:'cyl',m:M.trs(E(B.p[0],B.p[1],gh+.012),[0,0,0],[r*2.3*(1+dh*.25),.005,r*2.3*(1+dh*.25)]),col:[.04,.06,.04],col2:[.04,.06,.04],lit:0,alpha:Math.max(.12,.5/(1+dh*1.5))})}
+    ballItems(items,B,r,pp.colour);
+  });
+  const me=mt.balls[mt.me];if(me&&p.play.state==='aim'&&p.charge>.005&&mt.watch<0)aimLine(items,W,{p:me.p},p.yaw,p.charge,r);
+  e.draw(items,lines,top);
+  for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
+}
+function matchKey(ev,down,k){
+  const p=ed.pl,mt=ed.mt;
+  if(k==='Tab'){ev.preventDefault();mt.showCard=down||mt.meta&&mt.meta.phase!=='play';matchPanels(true);return true}
+  if(k===' '){ev.preventDefault();if(down&&!ev.repeat){playDown();if(p.charging)p.kbd=true}else if(!down)playUp();return true}
+  if(k==='a'||k==='d'||k==='ArrowLeft'||k==='ArrowRight'){if(down)p.keys.add(k);else p.keys.delete(k);return true}
+  if(!down)return true;
+  if(k==='Escape')return true;
+  return true;
+}
+function matchMenu(on){
+  const mt=ed.mt,m=$('gfmtmenu');mt.menu=on;if(!m)return;m.hidden=!on;if(!on){m.replaceChildren();return}
+  const b1=el('button','primary','Back to the match'),b2=el('button',null,'Leave the match');
+  b1.onclick=()=>{matchMenu(false);$('gfcanvas').focus();try{$('gfcanvas').requestPointerLock()}catch(e){}};
+  b2.onclick=()=>{mt.leave&&mt.leave();endMatch()};
+  m.replaceChildren(el('h3',null,'Minigolf match'),b1,b2);
+}
+function cell(t,c){return el('td',c||null,t)}
+function matchPanels(){
+  const mt=ed&&ed.mt;if(!mt||!mt.meta)return;const m=mt.meta;
+  const card=$('gfmtcard'),box=$('gfmtbox');
+  // the small list in the corner: everyone, with this hole and the total
+  const rows=m.players.map((p,i)=>{const d=el('div','mtr'+(i===mt.me?' me':'')+(p.gone?' gone':'')),dot=el('i');dot.style.background=p.colour;d.append(dot,el('span',null,p.name+(m.teams?'  T'+p.team:'')),el('b',null,p.state==='result'?'✓ '+p.strokes:p.strokes),el('em',null,String(p.total)));return d});
+  box.replaceChildren(...rows);
+  const show=mt.showCard||m.phase!=='play';mt.cardOn=mt.showCard;
+  card.hidden=!show;if(!show){card.replaceChildren();return}
+  const tb=el('table','mtt'),hd=el('tr');hd.append(el('th',null,'Hole'));for(let h=0;h<m.holes;h++)hd.append(el('th',null,String(h+1)));hd.append(el('th',null,'Total'));
+  const pr=el('tr','par');pr.append(el('th',null,'Par'));m.pars.forEach(v=>pr.append(el('td',null,String(v))));pr.append(el('td',null,String(m.pars.reduce((a,b)=>a+b,0))));
+  tb.append(hd,pr);
+  const order=m.players.map((p,i)=>i);if(m.teams)order.sort((a,b)=>m.players[a].team-m.players[b].team||a-b);
+  for(const i of order){const p=m.players[i],tr=el('tr',i===mt.me?'me':''),th=el('th'),dot=el('i');dot.style.background=p.colour;th.append(dot,document.createTextNode(p.name+(m.teams?'  (team '+p.team+')':'')));tr.append(th);
+    for(let h=0;h<m.holes;h++){const v=m.scores[h]&&m.scores[h][i];const cur=h===m.hole-1&&m.phase==='play';tr.append(cell(v?String(v):cur?(p.strokes?String(p.strokes)+'…':'·'):'-',v&&v<=m.pars[h]-1?'bird':v&&v>m.pars[h]?'over':''))}
+    tr.append(cell(String(p.total),'tot'));tb.append(tr)}
+  const kids=[el('h3',null,m.phase==='over'?'Final results':m.phase==='between'?'Hole '+m.hole+' done':'Scoreboard'),tb];
+  if(m.phase==='between'){const c=el('p','mtn');c.append(document.createTextNode('Next hole in '),Object.assign(el('b',null,Math.ceil(m.between)+''),{id:'gfmtcount'}),document.createTextNode(' s'));kids.push(c)}
+  if(m.phase==='over'){
+    const lst=(title,rows,teams)=>{const d=el('div','mtw');d.append(el('h4',null,title));rows.forEach(r=>{const x=el('div','mtr');const dot=el('i');dot.style.background=teams?'#9fc7b4':r.colour;x.append(el('span','rk',r.rank+'.'),dot,el('span',null,r.name+(teams?'  ('+r.players.join(', ')+')':'')),el('b',null,r.strokes+' strokes'),el('em',null,r.time.toFixed(1)+' s'));d.append(x)});return d};
+    kids.push(lst(m.teams?'Players':'Standings',m.board,false));if(m.teams)kids.push(lst('Teams  (a tie goes to the faster team)',m.teamBoard,true));
+    kids.push(el('small','mtn','A tie in strokes goes to whoever got their balls in the cups faster.'));
+    const act=el('div','mtact'),leave=el('button',null,'Leave');leave.onclick=()=>{mt.leave&&mt.leave();endMatch()};
+    if(mt.host){const b=el('button','primary','Back to the lobby');b.onclick=()=>mt.send({do:'again'});act.append(b)}else act.append(el('small',null,'Waiting for the host to go back to the lobby…'));act.append(leave);kids.push(act);
+  }
+  card.replaceChildren(...kids);
+}
+/* ---- the ball: the colour of its player, with a band and two spots that turn as it rolls ---- */
+const BALLC=['#e53935','#fb8c00','#fdd835','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60'];
+function ballColour(){let c=window.golfBallColour;if(!c){try{c=localStorage.getItem('gf:ball')}catch(x){}}return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#f4f4ef'}
+const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function ballItems(items,B,r,colour){
+  const c=hex3(colour||ballColour()),lum=.3*c[0]+.59*c[1]+.11*c[2],mk=lum>.62?[.16,.18,.2]:[.97,.97,.94],D=2*r,q=B.q;
+  const col=j=>{const x=q[j],y=q[3+j],z=q[6+j];return[x*D,z*D,-y*D,0]}, // the ball's own axes in the engine's space
+        [a,b,d]=[col(0),col(1),col(2)],t=E(B.p[0],B.p[1],B.p[2]),m=new Float32Array([...a,...b,...d,t[0],t[1],t[2],1]);
+  items.push({shape:'ball2',m:M.trs(t,[0,0,0],[D,D,D]),col:c,col2:c,lit:1},{shape:'ballband',m,col:mk,col2:mk,lit:1},{shape:'balldots',m,col:mk,col2:mk,lit:1});
+}
+function aimLine(items,W,B,yaw,charge,r){
+    // only the power is drawn: a line that grows from the ball, green near it and redder the harder the shot
+    const Lmax=6,tip=charge*Lmax,cy=Math.cos(yaw),sy=Math.sin(yaw),step=.2,dg=yaw*180/Math.PI;let px=B.p[0],py=B.p[1],pz=B.p[2]-r+.02,pd=0;
+    for(let dist=step;;dist+=step){const dd=Math.min(dist,tip),x=B.p[0]+cy*dd,y=B.p[1]+sy*dd,gh=W.groundAt(x,y,B.p[2]+.4),z=gh!=null?gh+.025:pz,len=dd-pd;
+      if(len>1e-4){const col=powerColor((pd+dd)*.5/Lmax),slope=Math.atan2(z-pz,len)*180/Math.PI;
+        items.push({shape:'box',m:M.trs(E((px+x)/2,(py+y)/2,(pz+z)/2),[0,dg,slope],[len*1.04,.012,.11]),col,col2:col,lit:0})}
+      px=x;py=y;pz=z;pd=dd;if(dist>=tip)break}
+    const col=powerColor(charge);items.push({shape:'cone',m:M.trs(E(px+cy*.2,py+sy*.2,pz+.01),[0,dg,-90],[.04,.45,.34]),col,col2:col,lit:0});
+
+}
 function playRender(){
+  if(ed.mt)return matchRender();
   const p=ed.pl,e=ed.eng,c=ed.course,sk=GP.SKIES[c.sky],dim=sk[2],B=p.play.ball,items=[],lines=[],top=[],used=new Set();
   e.sky=sk[1].map(v=>v/255);e.size();
   const gz=GP.lowZ(c)-.02;
@@ -10316,23 +10554,15 @@ function playRender(){
   if(B.sunk<0||p.play.state!=='result'){
     const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
     if(gh!=null){const dh=Math.max(0,B.p[2]-r-gh);items.push({shape:'cyl',m:M.trs(E(B.p[0],B.p[1],gh+.012),[0,0,0],[r*2.3*(1+dh*.25),.005,r*2.3*(1+dh*.25)]),col:[.04,.06,.04],col2:[.04,.06,.04],lit:0,alpha:Math.max(.12,.5/(1+dh*1.5))})}
-    items.push({shape:'ball',m:M.trs(E(B.p[0],B.p[1],B.p[2]),[0,0,0],[2*r,2*r,2*r]),col:[.97,.97,.95],col2:[.97,.97,.95],lit:1});
+    ballItems(items,B,r);
   }
-  if(p.play.state==='aim'&&p.charge>.005){
-    // only the power is drawn: a line that grows from the ball, green near it and redder the harder the shot
-    const Lmax=6,tip=p.charge*Lmax,cy=Math.cos(p.yaw),sy=Math.sin(p.yaw),step=.2,dg=p.yaw*180/Math.PI;let px=B.p[0],py=B.p[1],pz=B.p[2]-r+.02,pd=0;
-    for(let dist=step;;dist+=step){const dd=Math.min(dist,tip),x=B.p[0]+cy*dd,y=B.p[1]+sy*dd,gh=W.groundAt(x,y,B.p[2]+.4),z=gh!=null?gh+.025:pz,len=dd-pd;
-      if(len>1e-4){const col=powerColor((pd+dd)*.5/Lmax),slope=Math.atan2(z-pz,len)*180/Math.PI;
-        items.push({shape:'box',m:M.trs(E((px+x)/2,(py+y)/2,(pz+z)/2),[0,dg,slope],[len*1.04,.012,.11]),col,col2:col,lit:0})}
-      px=x;py=y;pz=z;pd=dd;if(dist>=tip)break}
-    const col=powerColor(p.charge);items.push({shape:'cone',m:M.trs(E(px+cy*.2,py+sy*.2,pz+.01),[0,dg,-90],[.04,.45,.34]),col,col2:col,lit:0});
-  }
+  if(p.play.state==='aim'&&p.charge>.005)aimLine(items,W,B,p.yaw,p.charge,r);
   e.draw(items,lines,top);
   for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
 }
 bind();
 window.golfEditor={open:(m,ro,onexit)=>{const ok=open(m,ro);if(ok)ed.onexit=onexit;return ok},close,isOpen:()=>!!ed,get state(){return ed},
-  _api:{GP,gzHandles,gzFlags,scaleEdge,selectTool,place,del,make,origin,undo,pickAt,push,add,save,entry,grab,key,sizeKey,comma,semi,stepSize,render:()=>{update(0);render()},startPlay,stopPlay,playKey,gzSel,gzMouse,gzHit,gzDrag,playUp,playDown,playMouse,brushDown,brushUp,brushUpdate,groundHit,get tr(){return ed&&ed.tr},get pl(){return ed&&ed.pl}}};
+  _api:{GP,gzHandles,gzFlags,scaleEdge,selectTool,place,del,make,origin,undo,pickAt,push,add,save,entry,grab,key,sizeKey,comma,semi,stepSize,render:()=>{update(0);render()},startPlay,stopPlay,startMatch,endMatch,matchFeed,setHost:v=>{if(ed&&ed.mt){ed.mt.host=v;matchPanels()}},playKey,gzSel,gzMouse,gzHit,gzDrag,playUp,playDown,playMouse,brushDown,brushUp,brushUpdate,groundHit,get tr(){return ed&&ed.tr},get pl(){return ed&&ed.pl}}};
 })();
 </script>
 <script>
@@ -10342,11 +10572,29 @@ const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let shown=false;
 const isHost=()=>!!(window.boards&&window.boards.owner);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const myName=()=>{try{return String((typeof nick!=='undefined'&&nick)||'Friend').slice(0,20)}catch(e){return'Friend'}};
+const keepColour=()=>{try{return localStorage.getItem('gf:ball')||''}catch(e){return''}};
+const saveColour=c=>{window.golfBallColour=c;try{localStorage.setItem('gf:ball',c)}catch(e){}};
+const TEAMC=['#e5524e','#4a90e2','#4fbf6a','#f2b84b'];
+let maps=[],sess=null,stop=null,polling=false,launched='';
+const note=t=>{$('gfnote').textContent=t||''};
+const send=async data=>{try{const d=await window.golfplay.send(data);sess=d;paint();return true}catch(e){note(e.message||'That did not work.');return false}};
+// a ball that rolls: the colour of its player with a stripe that moves across it
+function ball(colour,size){
+  const b=el('span','gfball'),c=/^#[0-9a-f]{6}$/i.test(colour)?colour:'#cccccc',n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=(.3*n[0]+.59*n[1]+.11*n[2])/255;
+  b.style.setProperty('--c',c);b.style.setProperty('--m',lum>.62?'#2a2f33':'#fbfbf6');if(size)b.style.setProperty('--s',size+'px');return b;
+}
 async function list(){
   const box=$('gflist');box.replaceChildren(el('p',null,'Loading the courses…'));
-  let maps=[];
   try{maps=(await window.golfmaps.list()).maps||[]}catch(e){box.replaceChildren(el('p',null,e.message||'Could not load the courses.'));return}
-  if(!shown)return;
+  paint();
+}
+const mine=()=>sess&&sess.me?sess.lobbies.find(l=>l.id===sess.me):null;
+function paint(){
+  if(!shown)return;const box=$('gflist'),top=$('gfsess'),l=mine();
+  if(l){top.replaceChildren(lobbyPanel(l));box.hidden=true;$('gfcourses').hidden=true;return}
+  box.hidden=false;$('gfcourses').hidden=false;top.replaceChildren(...openSessions());
   box.replaceChildren();
   if(!maps.length){box.append(el('p',null,isHost()?'No courses yet. Press “New course” to build the first one.':'The host has not shared a course yet.'));return}
   for(const m of maps){
@@ -10354,11 +10602,94 @@ async function list(){
     const name=el('strong',null,m.name);if(isHost())name.append(el('span','gfbadge'+(m.public?'':' priv'),m.public?'public':'only you'));
     t.append(name,el('br'),el('small',null,m.holes+' hole'+(m.holes===1?'':'s')));
     const look=el('button',null,'👁 Look around');look.onclick=()=>openMap(m.id,true);
-    row.append(t,el('span','gap'),look);
-    if(isHost()){const ed=el('button','primary','✎ Edit');ed.onclick=()=>openMap(m.id,false);const del=el('button',null,'🗑');del.title='Delete this course';del.setAttribute('aria-label','Delete '+m.name);
+    row.append(t,el('span','gap'));
+    if(m.public&&m.holes>0&&window.golfplay){const go=el('button','primary','▶ Play together');go.onclick=()=>send({do:'create',map:m.id,name:myName(),colour:keepColour()});row.append(go)}
+    row.append(look);
+    if(isHost()){const ed=el('button',null,'✎ Edit');ed.onclick=()=>openMap(m.id,false);const del=el('button',null,'🗑');del.title='Delete this course';del.setAttribute('aria-label','Delete '+m.name);
       del.onclick=async()=>{if(!confirm('Delete the course “'+m.name+'”?'))return;try{await window.golfmaps.remove(m.id)}catch(e){alert(e.message)}list()};row.append(ed,del)}
     box.append(row);
   }
+}
+function openSessions(){
+  const ls=(sess&&sess.lobbies)||[];if(!ls.length)return[];
+  const out=[el('h3','gfh','Open sessions')];
+  for(const l of ls){
+    const row=el('div','gfrow'),t=el('div');t.append(el('strong',null,l.mapName),el('br'),el('small',null,l.players.map(p=>p.name).join(', ')+' · '+l.players.length+'/'+l.max));
+    row.append(t,el('span','gap'));
+    if(l.stage==='lobby'&&l.players.length<l.max){const j=el('button','primary','Join');j.onclick=()=>send({do:'join',id:l.id,name:myName(),colour:keepColour()});row.append(j)}
+    else row.append(el('small',null,l.stage==='play'?'match running':'full'));
+    out.push(row);
+  }
+  return out;
+}
+function lobbyPanel(l){
+  const me=l.players.find(p=>p.you)||{},host=!!me.host,box=el('div','gfl'),live=l.stage==='lobby';
+  const head=el('div','gfrow');const t=el('div');t.append(el('strong',null,l.mapName),el('br'),el('small',null,l.holes+' hole'+(l.holes===1?'':'s')+' · '+l.players.length+' of '+l.max+' players'+(live?'':' · match started')));
+  head.append(t,el('span','gap'));
+  if(!live){const re=el('button','primary','▶ Open the course');re.onclick=()=>{launched=l.id+':'+Date.now();launch(l)};head.append(re)}
+  const leave=el('button',null,'Leave');leave.onclick=()=>{note('');send({do:'leave'})};head.append(leave);box.append(head);
+  // the players
+  const grid=el('div','gfplayers');
+  for(const p of l.players){
+    const c=el('div','gfp'+(p.you?' you':''));c.append(ball(p.colour,30));
+    const n=el('div','gfpn');n.append(el('strong',null,p.name));
+    const tags=[];if(p.host)tags.push('host');if(p.you)tags.push('you');if(tags.length)n.append(el('small',null,tags.join(' · ')));c.append(n);
+    if(l.mode==='teams'&&p.team){const tm=el('span','gfteam','Team '+p.team);tm.style.background=TEAMC[(p.team-1)%4];c.append(tm)}
+    if(host&&!p.you&&live){const k=el('button','gfx','✕');k.title='Remove '+p.name;k.onclick=()=>send({do:'kick',target:p.id});c.append(k)}
+    grid.append(c);
+  }
+  box.append(grid);
+  if(live){
+    // my ball
+    const mb=el('div','gfmine');mb.append(el('h3','gfh','Your ball'));
+    const row=el('div','gfsw'),prev=ball(me.colour,56);prev.classList.add('big');row.append(prev);
+    const pal=el('div','gfpal');
+    for(const c of (sess.palette||[])){const b=el('button','gfsb'+(c===me.colour?' on':''));b.style.background=c;b.title=c;b.setAttribute('aria-label','Ball colour '+c);
+      const used=l.players.some(p=>p.colour===c&&!p.you);if(used)b.disabled=true;b.onclick=async()=>{if(await send({do:'colour',colour:c}))saveColour(c)};pal.append(b)}
+    const cu=el('label','gfcustom','Your own colour ');const ci=document.createElement('input');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(me.colour)?me.colour:'#ffffff';
+    ci.onchange=async()=>{if(await send({do:'colour',colour:ci.value.toLowerCase()}))saveColour(ci.value.toLowerCase())};cu.append(ci);
+    const side=el('div');side.append(pal,cu);row.append(side);mb.append(row);box.append(mb);
+    // the rules: only the one who made the session changes them
+    const rules=el('div','gfmine');rules.append(el('h3','gfh','Rules'+(host?'':' (set by '+((l.players.find(p=>p.host)||{}).name||'the host')+')')));
+    const seg=(label,opts,cur,set)=>{const r=el('div','gfrule');r.append(el('span',null,label));const g=el('span','gfseg');for(const [v,t] of opts){const b=el('button',v===cur?'on':'',t);b.disabled=!host;b.onclick=()=>set(v);g.append(b)}r.append(g);return r};
+    rules.append(seg('Balls',[[false,'Ghost: pass through each other'],[true,'Bump into each other']],l.collide,v=>send({do:'set',collide:v})),
+      seg('Mode',[['all','Everyone at once'],['teams','Teams']],l.mode,v=>send({do:'set',mode:v})));
+    if(l.mode==='teams')rules.append(seg('Teams',[[2,'2'],[3,'3'],[4,'4']],l.teams,v=>send({do:'set',teams:v})),el('small','gfdim','Players are split over the teams in the order they joined. The team with the fewest strokes wins; a tie goes to the team that finished faster.'));
+    box.append(rules);
+    if(host){const go=el('button','primary gfstart','Start the match');go.onclick=async()=>{note('');await send({do:'start'})};box.append(go)}
+    else box.append(el('p','gfdim','Waiting for '+((l.players.find(p=>p.host)||{}).name||'the host')+' to start.'));
+  }else box.append(el('p','gfdim','The match is running.'));
+  return box;
+}
+// the match started: every player opens the course and plays it together
+let matchOn=false,matchCtl=null;
+async function launch(l){
+  let m;try{m=await window.golfmaps.get(l.map)}catch(e){note(e.message||'Could not open the course.');return}
+  if(!window.golfEditor.open(m,true,()=>{matchOn=false;if(matchCtl)matchCtl.abort();list()}))return;
+  const me=l.players.find(p=>p.you);if(me)saveColour(me.colour);
+  const api=window.golfEditor._api;
+  if(!api.startMatch({me:-1,send:d=>window.golfmatch.send(d).catch(()=>{}),leave:()=>{window.golfplay.send({do:'leave'}).catch(()=>{})}})){return}
+  matchOn=true;matchCtl=new AbortController();api.setHost(!!(me&&me.host));
+  let since=0,mv=0;const ctl=matchCtl;
+  while(matchOn&&!ctl.signal.aborted){
+    try{const d=await window.golfmatch.get(since,mv,ctl.signal);if(!matchOn)break;since=d.seq;mv=d.ver;api.matchFeed(d)}
+    catch(e){if(ctl.signal.aborted||!matchOn)break;if(/no match/i.test(e&&e.message||''))break;await sleep(1200)}
+  }
+}
+function apply(d){
+  sess=d;const l=mine();if(l)(l.players.find(p=>p.you)||{}).colour&&saveColour(l.players.find(p=>p.you).colour);
+  if(l&&l.stage==='play'&&launched.split(':')[0]!==l.id&&!window.golfEditor.isOpen()){launched=l.id+':'+Date.now();launch(l)}
+  if(matchOn&&(!l||l.stage!=='play')){window.golfEditor._api.endMatch()}
+  if(matchOn&&l){const me=l.players.find(p=>p.you);window.golfEditor._api.setHost(!!(me&&me.host))}
+  if(!l||l.stage!=='play')launched='';
+  paint();
+}
+async function loop(){
+  if(polling||!window.golfplay)return;polling=true;stop=new AbortController();let v=-1;
+  while(shown){
+    try{const d=await window.golfplay.get(v,stop.signal);if(!shown)break;v=d.v;apply(d)}catch(e){if(!shown)break;await sleep(2500);v=-1}
+  }
+  polling=false;
 }
 async function openMap(id,ro){
   let m;try{m=await window.golfmaps.get(id)}catch(e){alert(e.message||'Could not open the course.');return}
@@ -10371,11 +10702,11 @@ function enter(){
   if(shown)return;shown=true;
   $('home').hidden=true;$('golf_game').hidden=false;$('gfedit').hidden=true;$('gfmenu').hidden=false;
   $('gfnew').hidden=!isHost();$('gfimport').hidden=!isHost();
-  window.room&&window.room.presence&&0;
-  list();
+  list();loop();
 }
 function leave(){
-  shown=false;if(window.golfEditor.isOpen())window.golfEditor.close();
+  if(sess&&sess.me&&window.golfplay)window.golfplay.send({do:'leave'}).catch(()=>{});
+  sess=null;if(stop)stop.abort();shown=false;if(window.golfEditor.isOpen())window.golfEditor.close();
   $('golf_game').hidden=true;$('home').hidden=false;
 }
 $('playgolf').onclick=()=>{if(!window.golfmaps){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
