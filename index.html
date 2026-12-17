@@ -1506,6 +1506,14 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gftools{display:none!important}
 #gfedit.wheelon,#gfedit.wheelon *{cursor:none!important}
 #gfedit.mt #gfxyz,#gfedit.mt #gfkeysbtn,#gfedit.mt #gfhelpbtn,#gfedit.mt #gfname,#gfedit.mt #gfpub{display:none!important}
+#gfdock{position:absolute;left:176px;right:12px;bottom:0;z-index:5;background:#0b1418f2;border:1px solid #ffffff26;border-bottom:0;border-radius:14px 14px 0 0;padding:6px 10px 8px;transition:transform .25s ease}#gfdock[hidden]{display:none}#gfdock.shut{transform:translateY(100%)}
+#gfdock .dtog{position:absolute;right:18px;top:-26px;height:26px;width:56px;border-radius:10px 10px 0 0;border:1px solid #ffffff26;border-bottom:0;background:#0b1418f2;color:#fff;font:800 13px system-ui;cursor:pointer;padding:0}
+#gfdtabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}#gfdtabs .dtab{border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:#0004;color:var(--c);border-radius:9px;padding:3px 12px;font:800 11px system-ui;letter-spacing:.1em;cursor:pointer}#gfdtabs .dtab.on{background:var(--c);color:#0b1418}
+#gfdcards{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scrollbar-width:thin}
+#gfdcards .dcard{flex:none;width:104px;padding:4px;border-radius:10px;border:1px solid #3b4d48;background:#0006;color:#e6f2ee;cursor:grab;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10.5px system-ui;text-align:center}
+#gfdcards .dcard img{width:96px;height:72px;border-radius:7px;background:#223;display:block;pointer-events:none}#gfdcards .dcard .dico{width:96px;height:72px;border-radius:7px;background:#16302a;display:flex;align-items:center;justify-content:center;font-size:34px}
+#gfdcards .dcard span{max-width:100%;line-height:1.15;height:24px;overflow:hidden;display:flex;align-items:center}#gfdcards .dcard.on{border-color:#9dffc3;background:#2c6e4966}#gfdcards .dcard:hover{border-color:#fff8}
+#gfedit.dockon #gfxyz{bottom:170px}#gfedit.dockon #gfhint{bottom:170px}#gfedit.dockon #gfinfo{bottom:228px}
 #gfhole{position:absolute;left:12px;top:316px;width:236px;padding:10px 12px;border-radius:12px;background:#10161af0;border:1px solid #74e88c55;color:#fff;z-index:4}#gfhole[hidden]{display:none}#gfhole h4{margin:0 0 2px;font:800 14px system-ui;letter-spacing:.08em}#gfhole small{display:block;color:#a9bdb6;font:600 11px system-ui;margin-bottom:6px}#gfhole .hleg{margin:6px 0 0}
 #gfhole .hgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}#gfhole button{padding:6px 0;border-radius:8px;border:1px solid #3b4d48;background:#0004;color:#fff;font:800 13px system-ui;cursor:pointer}#gfhole button.both{border-color:#74e88c}#gfhole button.half{border-color:#ffd166;color:#ffe9a8}#gfhole button.on{background:#2c8a58;border-color:#9dffc3}#gfhole button.vh{outline:2px solid #fff}
 #gfhole .hpar{display:flex;gap:4px;align-items:center;margin-top:8px}#gfhole .hpar span{font:800 11px system-ui;color:#9fc7b4;letter-spacing:.1em;margin-right:4px}#gfhole .hpar button{flex:1}
@@ -1571,7 +1579,7 @@ button.lncard:disabled{cursor:default;opacity:1}
       <button id="gfkeysbtn" type="button" title="Show or hide the keys on the side (H)">⌨ Keys (H)</button><button id="gfhelpbtn" type="button">❓ Help</button>
     </div>
     <div id="gftools"></div>
-    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button></span><div id="gfset"></div><div id="gfhole" hidden></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfmtbox"></div><div id="gftags"></div><div id="gfmtcard" hidden></div><div id="gfmtmenu" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
+    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button></span><div id="gfset"></div><div id="gfhole" hidden></div><div id="gfdock" hidden><button type="button" id="gfdockbtn" class="dtog">▼</button><div id="gfdtabs"></div><div id="gfdcards"></div></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfmtbox"></div><div id="gftags"></div><div id="gfmtcard" hidden></div><div id="gfmtmenu" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
     <div id="gfhelp" hidden><h3 style="margin-top:0">Controls</h3><div id="gfhelptext"></div><button id="gfhelpclose" type="button" class="primary">Got it</button></div>
   </div>
@@ -3596,7 +3604,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='6e0c4e94fc'; // replaced when the page is built
+const BUILD='0e4ee049b1'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -8990,7 +8998,7 @@ const WOOD=[[176,108,60],[124,74,42],[146,146,152],[176,64,54],[214,208,196]],WO
 const THEMES=[['FOREST',[104,198,62],[82,170,48]],['OASIS',[190,186,74],[152,150,50]],['HAUNTED',[168,30,30],[116,14,20]],['CANDYLAND',[252,150,240],[204,96,212]],['CHECKMATE',[226,226,232],[50,50,58]],['OLYMPIC',[244,240,228],[222,178,56]],['OCEAN',[74,196,218],[30,106,172]],['SUNSET',[255,168,78],[214,84,62]],['ROYAL',[146,112,214],[84,56,152]],['MINT CHOCOLATE',[128,222,178],[98,64,46]],['AUTUMN',[222,140,52],[132,78,40]]];
 // name, haze colour, how bright the pieces are, the ground colour, the sky's top colour
 const SKIES=[['CLASSIC',[196,222,236],1,[78,122,40],[110,170,236]],['FOREST',[186,214,214],1,[78,122,40],[120,176,222]],['SNOWY FOREST',[206,218,234],1,[214,224,240],[150,176,214]],['DESERT',[244,214,160],1,[206,170,104],[120,176,236]],['CANDYLAND',[250,206,234],1,[244,172,214],[214,150,240]],['HAUNTED NIGHT',[54,46,70],.62,[52,56,46],[18,16,36]],['MUSHROOM NIGHT',[16,46,58],.7,[18,54,48],[8,22,36]]];
-const SNAP=[1,.5,.25,.125,.0625],ROTSTEP=[1,2,3,6];
+const SNAP=[1,.5,.25,.125,.0625,.03125,.015625],ROTSTEP=[1,2,3,6];
 
 const GFtunnel=q=>q.rise<=0?Math.PI*2/8:q.rise>=21?0:Math.PI*2/q.rise;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -9029,7 +9037,7 @@ function parseCourse(text){
   }
   return c;
 }
-const f=v=>String(+v.toFixed(4));
+const f=v=>String(+v.toFixed(6));
 function writeCourse(c){
   const o=['# MINIGOLF course. Sizes and places are in feet. rot is in steps of 15 degrees.','minigolf 3','theme '+c.theme,'sky '+c.sky];
   for(const q of c.pieces)o.push(['piece',q.type,f(q.x),f(q.y),f(q.z),f(q.w),f(q.l),f(q.thick),f(q.rise),f(q.shear),q.rot,q.mat,q.smooth?1:0,q.num,q.par,f(q.ex),f(q.ey),f(q.ez)].join(' '));
@@ -9594,7 +9602,7 @@ window.GF={Terrain,World,Play,footprint,topSlope,scoreName,BALLR,GRAV,HOLER,CUPD
    a crosshair lands on a grid at the "build height", and pieces are placed on it. ---- */
 (()=>{
 const GP=window.GP,GF=window.GF,T=GP.T,{M,V,Engine,rayPlane}=G3;
-const r16=v=>Math.round(v*16)/16;
+const r16=v=>Math.round(v*64)/64;
 const $=id=>document.getElementById(id);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -9603,7 +9611,7 @@ let ed=null,engine=null,uid=0;
 const pc=new WeakMap();
 
 const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you look, up and down too), <kbd>Shift</kbd> faster, <kbd>Space</kbd> up, <kbd>Ctrl</kbd> down. Mouse looks (click the picture once to capture the mouse, <kbd>Esc</kbd> gives it back and opens the menu).','<b>Hold the middle mouse button</b> for the tool wheel: move the mouse over a group, then over an entry, and let go to take it (<kbd>[</kbd> <kbd>]</kbd> and <kbd>1</kbd>–<kbd>0</kbd> still step through tools).','Left click or <kbd>Enter</kbd> builds (first press locks the spot, the second builds). Right click or <kbd>Del</kbd> removes the piece you look at.','<kbd>Q</kbd> <kbd>E</kbd> turn · <kbd>R</kbd> turn step 15/30/45/90 · mouse wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> move the grid height (away from you lowers it) · <kbd>F</kbd> grid height of what you look at.','<kbd>T</kbd> test play: putt the hole you are near (hold click or <kbd>Space</kbd> for power, <kbd>R</kbd> retry, <kbd>N</kbd> next hole) · <kbd>Ctrl Z</kbd> undo · <kbd>F5</kbd> or <kbd>Ctrl S</kbd> save · <kbd>H</kbd> this help · Select a piece with nothing in hand (<kbd>U</kbd>) by clicking it: a <b>gizmo</b> appears. Buttons in the top bar (or the wheel\'s VIEW group): <b>Move</b> (drag an arrow, or the purple square for the floor), <b>Rotate</b> (drag the yellow ring, snaps to the turn step), <b>Scale</b> (drag a cube: red width, green length, blue thickness). Everything snaps to the grid. <kbd>Del</kbd> removes the selected piece, <kbd>Ctrl Z</kbd> undoes. <kbd>U</kbd> lets go of the piece (nothing is previewed, a click builds nothing) · press <kbd>U</kbd> or pick a tool to build again.']],
-['Editing',['<kbd>Tab</kbd> picks a piece up to move it · <kbd>C</kbd> copies the look of the piece you look at.','<kbd>F3</kbd> weld: clicks pick many pieces, <kbd>Ctrl C</kbd> copies, <kbd>Ctrl V</kbd> or click pastes (<kbd>Q</kbd> <kbd>E</kbd> turn it), <kbd>Del</kbd> removes.','<kbd>[</kbd> <kbd>]</kbd> step through tools · <kbd>1</kbd>–<kbd>0</kbd> the first ten tools · <kbd>N</kbd> grid 1, ½, ¼, ⅛, 1/16 · <kbd>M</kbd> material (Shift back).','<kbd>G</kbd> floor colours of the course (Shift back) · <kbd>Y</kbd> skybox · <kbd>-</kbd> <kbd>=</kbd> thickness · <kbd>J</kbd> <kbd>L</kbd> width · <kbd>I</kbd> <kbd>K</kbd> length (grows forward).']],
+['Editing',['The <b>piece bar</b> at the bottom has a picture of every piece, in tabs: click one to take it, or hold the button on one, move into the scene and let go to put it down. The arrow at its right edge hides and shows the bar.','<kbd>Tab</kbd> picks a piece up to move it · <kbd>C</kbd> copies the look of the piece you look at.','<kbd>F3</kbd> weld: clicks pick many pieces, <kbd>Ctrl C</kbd> copies, <kbd>Ctrl V</kbd> or click pastes (<kbd>Q</kbd> <kbd>E</kbd> turn it), <kbd>Del</kbd> removes.','<kbd>[</kbd> <kbd>]</kbd> step through tools · <kbd>1</kbd>–<kbd>0</kbd> the first ten tools · <kbd>N</kbd> grid 1, ½, ¼, ⅛, 1/16, 1/32, 1/64 · <kbd>M</kbd> material (Shift back).','<kbd>G</kbd> floor colours of the course (Shift back) · <kbd>Y</kbd> skybox · <kbd>-</kbd> <kbd>=</kbd> thickness · <kbd>J</kbd> <kbd>L</kbd> width · <kbd>I</kbd> <kbd>K</kbd> length (grows forward).']],
 ['Ground (the ⛰ tools in the list)',['Sculpt, smooth, flatten, paint dirt, paint grass and paint water: hold click to paint, right click does the opposite (lowers, paints the other way, removes water). <kbd>I</kbd> <kbd>K</kbd> brush size · <kbd>=</kbd> <kbd>-</kbd> strength (water: depth of the bed) · water: wheel or <kbd>PgUp</kbd> <kbd>PgDn</kbd> sets the water level.']],
 ['Tools',['<kbd>,</kbd> <kbd>.</kbd> rise (ramps, loops height, how far a moving floor goes, seconds a windmill or mover takes), or the hole number for a tee, cup and sign.','<kbd>P</kbd> par of a tee · <kbd>X</kbd> mirrors diagonals, triangles and the full loop · <kbd>B</kbd> smooth wall · <kbd>;</kbd> <kbd>\'</kbd> narrow the far end of a floor or ramp, shear a wall or diagonal, depth of a cup.','The ◆ entries in the list are ready-made shapes (triangles, bevel traps and cups, ramp walls, diagonal ramp). A trap dish: <kbd>;</kbd> <kbd>\'</kbd> its bowl size, <kbd>,</kbd> <kbd>.</kbd> its depth. A triangle ramp: <kbd>;</kbd> <kbd>\'</kbd> ramp or peak. A tee and a cup with the same number make a hole. A moving floor: click its start, then click its end.','Ctrl Del twice wipes the whole course (Ctrl Z brings it back).']]];
 
@@ -9645,7 +9653,7 @@ function make(x,y,z){
   return q;
 }
 function loadFrom(q){const g=ed.ge;Object.assign(g,{tool:q.type,none:false,w:q.w,l:q.l,thick:q.thick,rise:q.rise,shear:q.shear,taper:[T.FLOOR,T.RAMP,T.SMOOTH,T.TRI].includes(q.type)?q.ex:0,smooth:q.smooth,rot:q.rot,mat:q.mat,num:q.num,par:q.par});palette()}
-const stepSize=()=>GP.SNAP[ed.ge.snap%5];
+const stepSize=()=>GP.SNAP[ed.ge.snap%7];
 function anchor(q){
   const t=q.type;
   if(t===T.TWALL){return anchor({...q,type:GP.twTurn(q)})}
@@ -9816,7 +9824,7 @@ const WHEEL=[
  ['LOOPS',[255,150,90],[[T.LOOP4,'HALF LOOP 4'],[T.LOOP6,'HALF LOOP 6'],[T.FULLLOOP,'FULL LOOP'],[T.TUNNEL,'TUNNEL']]],
  ['MOVING',[230,120,200],[[T.MOVER,'MOVING FLOOR'],[T.WINDMILL,'WINDMILL'],[T.BUMPER,'BUMPER'],[T.WATER,'WATER SQUARE']]],
  ['GROUND',[120,255,220],[['m0','GRASS'],['m1','STONE'],['m2','SAND'],['m3','WOOD'],['m4','ICE'],['b0','SCULPT HILLS'],['b1','SMOOTH GROUND'],['b2','FLATTEN GROUND'],['b3','PAINT DIRT'],['b4','PAINT GRASS'],['b5','PAINT WATER']]],
- ['VIEW',[200,200,255],[['g0','GRID 1'],['g1','GRID 1/2'],['g2','GRID 1/4'],['g3','GRID 1/8'],['g4','GRID 1/16'],['x0','PICK UP'],['x1','COPY'],['x2','WELD'],['x3','NO PIECE'],['x4','GIZMO MOVE'],['x5','GIZMO ROTATE'],['x6','GIZMO SCALE']]]];
+ ['VIEW',[200,200,255],[['g0','GRID 1'],['g1','GRID 1/2'],['g2','GRID 1/4'],['g3','GRID 1/8'],['g4','GRID 1/16'],['g5','GRID 1/32'],['g6','GRID 1/64'],['x0','PICK UP'],['x1','COPY'],['x2','WELD'],['x3','NO PIECE'],['x4','GIZMO MOVE'],['x5','GIZMO ROTATE'],['x6','GIZMO SCALE']]]];
 const WS=()=>Math.max(1.5,Math.min(2.7,innerHeight/330));
 const chipPos=i=>{const a=-Math.PI/2+i*Math.PI/4;return[Math.cos(a)*42,Math.sin(a)*58]};
 const listW=c=>Math.max(92,Math.max(...WHEEL[c][2].map(i=>i[1].length))*6+14);
@@ -9872,7 +9880,7 @@ const gzV={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]
 /* the soft white pointer: the mouse stays captured, but what you aim with and click with is this cursor */
 const isLocked=()=>document.pointerLockElement===$('gfcanvas');
 const curOn=()=>!!(ed&&isLocked()&&!ed.pl&&!ed.ro&&!ed.wh&&!ed.look&&!ed.menu);
-function aimRay(){if(curOn()&&ed.cur){try{return ed.eng.ray(ed.cur.x,ed.cur.y)}catch(e){}}return{o:ed.eng.cam.p,d:ed.eng.forward()}}
+function aimRay(){if((curOn()||ed.dragCard)&&ed.cur){try{return ed.eng.ray(ed.cur.x,ed.cur.y)}catch(e){}}return{o:ed.eng.cam.p,d:ed.eng.forward()}}
 function gzRay(){const r=aimRay(),o=r.o,d=r.d;return{o:[o[0],-o[2],o[1]],d:[d[0],-d[2],d[1]]}} // engine to golf space
 function uiAt(){if(!ed||!ed.cur)return null;const e=document.elementFromPoint(ed.cur.x,ed.cur.y);if(!e||e===$('gfcanvas'))return null;return e.closest('button,input,select,label,summary,[data-esc]')}
 function curShow(){
@@ -9931,17 +9939,17 @@ function scaleEdge(q,s,key,raw,st,f){
   const idx=Math.abs(e[0])>.999?0:Math.abs(e[1])>.999?1:Math.abs(e[2])>.999?2:-1;
   let n;if(idx<0)n=gzSnap(raw,st);else{const c0=P[idx],c=c0+e[idx]*raw;n=(gzSnap(c,st)-c0)*e[idx]}
   if(dim==='w'||dim==='l'){
-    const cur=dim==='w'?s.w:s.l,lim=dim==='w'?40:60,min=.0625;
+    const cur=dim==='w'?s.w:s.l,lim=dim==='w'?40:60,min=.015625;
     if(round){let w=Math.min(12,Math.max(.25,r16(s.w+2*n)));q.w=w;q.l=w;return}
     let nw=Math.min(lim,Math.max(min,cur+n));n=nw-cur;
     if(dim==='w')q.w=r16(nw);else q.l=r16(nw);
     q.x+=e[0]*n/2;q.y+=e[1]*n/2;
   }else{
-    let t=Math.min(8,Math.max(.0625,s.thick+n));n=t-s.thick;q.thick=r16(t);if(sg>0)q.z=s.z+n;
+    let t=Math.min(8,Math.max(.015625,s.thick+n));n=t-s.thick;q.thick=r16(t);if(sg>0)q.z=s.z+n;
   }
 }
 function gzDrag(ray,q){
-  const z=ed.gz,d=z.drag,s=d.s,h=d.h,st=Math.max(.0625,stepSize()),id=d.id;
+  const z=ed.gz,d=z.drag,s=d.s,h=d.h,st=Math.max(.015625,stepSize()),id=d.id;
   if(id==='mx'||id==='my'||id==='mz'){const r=G3.closestOnAxis(ray,h.p,h.e),n=gzSnap(r.t-d.t0,st);q.x=s.x+h.e[0]*n;q.y=s.y+h.e[1]*n;q.z=s.z+h.e[2]*n}
   else if(id==='mp'||id==='mq'||id==='mr'){const hp=G3.rayPlane(ray,[s.x,s.y,s.z],h.n);if(hp){const v=gzV.sub(hp,d.h0),na=gzSnap(gzV.dot(v,h.a),st),nb=gzSnap(gzV.dot(v,h.b),st);
     q.x=s.x+h.a[0]*na+h.b[0]*nb;q.y=s.y+h.a[1]*na+h.b[1]*nb;q.z=s.z+h.a[2]*na+h.b[2]*nb}}
@@ -10012,8 +10020,8 @@ function keysRender(force){
 function keysToggle(){const b=$('gfkeys');b.hidden=!b.hidden;try{localStorage.setItem('gfkeys',b.hidden?'0':'1')}catch(e){}$('gfkeysbtn')&&$('gfkeysbtn').classList.toggle('on',!b.hidden);keysRender(true)}
 
 /* ---- the grid and the turn step: always shown top left, and a big picture that fades when you change them ---- */
-const GRIDN=['1','1/2','1/4','1/8','1/16'];
-function svgGrid(snap,sz,col='#74e8a0'){const n=[1,2,4,8,16][snap%5],c=sz/n;let l='';for(let i=1;i<n;i++){const p=(i*c).toFixed(2);l+=`<path d="M${p} 0V${sz}M0 ${p}H${sz}" />`}
+const GRIDN=['1','1/2','1/4','1/8','1/16','1/32','1/64'];
+function svgGrid(snap,sz,col='#74e8a0'){const n=[1,2,4,8,16,16,16][snap%7],c=sz/n;let l='';for(let i=1;i<n;i++){const p=(i*c).toFixed(2);l+=`<path d="M${p} 0V${sz}M0 ${p}H${sz}" />`}
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" fill="none" stroke="${col}" stroke-width="${n>8?.6:1}"><rect x=".5" y=".5" width="${sz-1}" height="${sz-1}" stroke-width="1.6"/>${l}</svg>`}
 function svgDial(step,sz,col='#ffe08a'){const r=sz/2-3,cx=sz/2,cy=sz/2,rad=a=>a*Math.PI/180;let t='';for(let a=0;a<360;a+=step){const x1=cx+Math.sin(rad(a))*(r-4),y1=cy-Math.cos(rad(a))*(r-4),x2=cx+Math.sin(rad(a))*r,y2=cy-Math.cos(rad(a))*r;t+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}"/>`}
   const ex=cx+Math.sin(rad(step))*(r-2),ey=cy-Math.cos(rad(step))*(r-2);
@@ -10021,11 +10029,11 @@ function svgDial(step,sz,col='#ffe08a'){const r=sz/2-3,cx=sz/2,cy=sz/2,rad=a=>a*
 function setHud(){
   const box=$('gfset');if(!box)return;const g=ed.ge,deg=GP.ROTSTEP[g.rotStep&3]*15,sig=g.snap+'|'+deg+'|'+(ed.pl?1:0)+'|'+(ed.ro?1:0);
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.hidden=!!(ed.pl||ed.ro);
-  box.innerHTML=`<div class="sc">${svgGrid(g.snap,34)}<div><small>GRID</small><b>${GRIDN[g.snap%5]}</b></div></div><div class="sc">${svgDial(deg,34)}<div><small>TURN STEP</small><b>${deg}°</b></div></div>`;
+  box.innerHTML=`<div class="sc">${svgGrid(g.snap,34)}<div><small>GRID</small><b>${GRIDN[g.snap%7]}</b></div></div><div class="sc">${svgDial(deg,34)}<div><small>TURN STEP</small><b>${deg}°</b></div></div>`;
 }
 function showPop(kind){
   const p=$('gfpop');if(!p||!ed)return;const g=ed.ge;
-  if(kind==='grid')p.innerHTML=`${svgGrid(g.snap,140)}<div class="pt">GRID</div><div class="pv">${GRIDN[g.snap%5]}</div><div class="pd">${[0,1,2,3,4].map(i=>`<i class="${i===g.snap%5?'on':''}"></i>`).join('')}</div>`;
+  if(kind==='grid')p.innerHTML=`${svgGrid(g.snap,140)}<div class="pt">GRID</div><div class="pv">${GRIDN[g.snap%7]}</div><div class="pd">${[0,1,2,3,4,5,6].map(i=>`<i class="${i===g.snap%7?'on':''}"></i>`).join('')}</div>`;
   else{const deg=GP.ROTSTEP[g.rotStep&3]*15;p.innerHTML=`${svgDial(deg,140)}<div class="pt">TURN STEP</div><div class="pv">${deg}°</div><div class="pd">${[0,1,2,3].map(i=>`<i class="${i===(g.rotStep&3)?'on':''}"></i>`).join('')}</div>`}
   p.classList.add('on');clearTimeout(showPop.t);showPop.t=setTimeout(()=>p.classList.remove('on'),1100);
 }
@@ -10087,7 +10095,7 @@ function holeWin(){
   box.replaceChildren(...kids);
 }
 function hud(){
-  curShow();holeWin();
+  curShow();holeWin();dockSync();
   if($('gfgz'))$('gfgz').hidden=!!(ed.pl||ed.ro);
   xyz();keysRender();setHud();if($('gfnone')){$('gfnone').classList.toggle('on',!!ed.ge.none);for(const b of document.querySelectorAll('#gfgz [data-gz]'))b.classList.toggle('on',b.dataset.gz===ed.gz.mode&&!!ed.ge.none)}
   const g=ed.ge;if(g.tool>=BR0){const b=g.br||{rad:2.5,str:.5,depth:.6};$('gfhud').textContent=BRN[g.tool-BR0]+'  size '+b.rad.toFixed(1)+' ft  '+(g.tool===BR0+5?'bed '+b.depth.toFixed(1)+'  level '+(b.wlevel==null?'-':b.wlevel.toFixed(3)):'strength '+b.str.toFixed(1))+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';return}
@@ -10136,6 +10144,70 @@ function render(){
   }
   e.draw(items,lines,top);
   for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
+}
+
+
+/* ---- the piece dock: a bar at the bottom with a picture of every piece, in tabs. Click takes a piece, drag one into the scene to put it down ---- */
+let thumbEng=null;const thumbs=new Map();
+function thumbOf(id){
+  const key=id+'|'+ed.course.theme+'|'+ed.course.sky;if(thumbs.has(key))return thumbs.get(key);
+  let url='';
+  try{
+    if(!thumbEng){const host=document.createElement('div');host.style.cssText='position:fixed;left:-400px;top:0;width:128px;height:96px;overflow:hidden;pointer-events:none';const cv=document.createElement('canvas');cv.style.cssText='width:128px;height:96px';host.append(cv);document.body.append(host);thumbEng=new Engine(cv)}
+    let tool=id,set={};
+    if(typeof id==='string'&&id[0]==='p'){[,tool,set]=PRESETS[+id.slice(1)]}else if(typeof id==='string'&&id[0]==='m'){tool=T.FLOOR;set={mat:+id.slice(1)}}
+    const q=GP.newPiece(tool);Object.assign(q,{x:0,y:0,z:0,rot:0,smooth:false});if(tool===T.TUNNEL)q.rise=8;
+    const st={...set};if(st.taper!=null){q.ex=st.taper;delete st.taper}Object.assign(q,st);
+    const parts=GP.parts(q,ed.course.theme,ed.course.sky),items=[],keys=[];let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+    parts.forEach((p,i)=>{const k='t'+i;thumbEng.setMesh(k,p.mesh);keys.push(k);
+      for(let j=0;j<p.mesh.length;j+=6)for(let m=0;m<3;m++){lo[m]=Math.min(lo[m],p.mesh[j+m]);hi[m]=Math.max(hi[m],p.mesh[j+m])}
+      items.push({shape:k,m:animM(p,0),col:p.col,col2:p.col2,alpha:p.alpha,pat:p.pat,lit:p.lit})});
+    const c=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],r=Math.max(.8,V.len(V.sub(hi,lo))/2),f=V.norm([-.8,-.85,-1.3]),dist=r*2.5;
+    const e=thumbEng;e.cam.p=[c[0]-f[0]*dist,c[1]-f[1]*dist,c[2]-f[2]*dist];e.cam.yaw=Math.atan2(f[0],-f[2]);e.cam.pitch=Math.asin(f[1]);e.cam.fov=38*Math.PI/180;e.sky=[.13,.2,.19];
+    e.size();e.draw(items,[],[]);url=e.canvas.toDataURL('image/png');keys.forEach(k=>e.dropMesh(k));
+  }catch(err){url=''}
+  thumbs.set(key,url);return url;
+}
+const DOCKTABS=()=>WHEEL.filter(w=>w[0]!=='VIEW');
+const BRICON={b0:'⛰',b1:'〰',b2:'▬',b3:'🟫',b4:'🟩',b5:'💧'};
+function dockOpen(){let o=true;try{o=localStorage.getItem('gf:dock')!=='0'}catch(e){}return ed&&ed.dock!=null?ed.dock:o}
+function dockToggle(){ed.dock=!dockOpen();try{localStorage.setItem('gf:dock',ed.dock?'1':'0')}catch(e){}dockSync(true)}
+function dockSync(force){
+  const box=$('gfdock');if(!box)return;
+  const show=!ed.pl&&!ed.ro&&!ed.mt,open=dockOpen(),g=ed.ge,tab=ed.dtab||0;
+  box.hidden=!show;$('gfedit').classList.toggle('dockon',show&&open);if(!show)return;
+  box.classList.toggle('shut',!open);$('gfdockbtn').textContent=open?'▼':'▲';$('gfdockbtn').title=open?'Hide the piece bar':'Show the piece bar';
+  const sig=[tab,open,ed.course.theme,ed.course.sky,g.tool,g.none,g.mat].join('|');if(!force&&box.dataset.sig===sig)return;
+  const rebuild=force||box.dataset.tab!==tab+'|'+ed.course.theme+'|'+ed.course.sky+'|'+open;box.dataset.sig=sig;box.dataset.tab=tab+'|'+ed.course.theme+'|'+ed.course.sky+'|'+open;
+  const tabs=$('gfdtabs'),cards=$('gfdcards');
+  if(rebuild||!tabs.children.length){
+    tabs.replaceChildren(...DOCKTABS().map((w,i)=>{const b=el('button','dtab'+(i===tab?' on':''),w[0]);b.type='button';b.style.setProperty('--c','rgb('+w[1].join(',')+')');b.onclick=()=>{ed.dtab=i;dockSync(true);$('gfcanvas').focus()};return b}));
+    cards.replaceChildren();if(!open)return;
+    const w=DOCKTABS()[tab];
+    for(const [id,name] of w[2]){
+      const b=el('button','dcard');b.type='button';b.dataset.card=String(id);b.title=name;
+      const k=String(id);
+      if(k[0]==='b'&&typeof id==='string'){const i=el('div','dico',BRICON[id]||'⛰');b.append(i)}else{const im=document.createElement('img');im.src=thumbOf(id);im.draggable=false;b.append(im)}
+      b.append(el('span',null,name.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase())));
+      b.onmousedown=ev=>{if(document.pointerLockElement)return;ev.preventDefault();startCardDrag(b,ev)};
+      cards.append(b)}
+  }
+  const curId=g.none?null:String(g.tool>=PR0?'p'+(g.tool-PR0):g.tool>=BR0?'b'+(g.tool-BR0):g.tool);
+  for(const b of cards.children){const k=b.dataset.card;b.classList.toggle('on',!!curId&&(k===curId||(k[0]==='m'&&g.tool===T.FLOOR&&+k.slice(1)===g.mat&&false)))}
+}
+function cardId(b){const k=b.dataset.card;return /^[pbm]\d+$/.test(k)?k:+k}
+function startCardDrag(b,ev){
+  if(!ed||ed.ro||ed.pl)return;const id=cardId(b);wheelApply(id);
+  const k=String(id);if(k[0]==='b'||k[0]==='m'||id===T.MOVER){dockSync(true);return say(id===T.MOVER?'CLICK THE START, THEN THE END':'')}
+  ed.dragCard=true;if(ev&&ev.clientX!=null)ed.cur={x:ev.clientX,y:ev.clientY};dockSync(true);
+}
+function endCardDrag(ev){
+  if(!ed||!ed.dragCard)return;ed.dragCard=false;
+  const locked=isLocked();let over=null;
+  if(locked)over=uiAt();else{const e=document.elementFromPoint(ev.clientX,ev.clientY);over=!e||e===$('gfcanvas')?null:e.closest('button,input,select,label,summary,#gfdock,#gfkeys,#gfhole,#gfgz,#gfset')}
+  if(over)return;
+  const g=ed.ge;if(!g.haveHit||g.tool>=BR0||g.tool===T.MOVER)return;
+  g.hold=false;g.weld=false;g.pasting=false;push();built(add(make(g.curX,g.curY,g.curZ)));
 }
 
 /* ---- the controls ---- */
@@ -10239,7 +10311,7 @@ function key(ev){
   if(ctrl&&k==='v'&&g.weld&&g.clip.length){ev.preventDefault();if(g.pasting&&g.haveHit){push();for(let i=0;i<g.clip.length;i++)add(clipAt(i,g.curX,g.curY,g.curZ))}else g.pasting=true;return}
   if(ctrl)return;
   if(g.tool>=BR0&&brushKey(k,shift))return;
-  const ss=GP.SNAP[g.snap],zs=stepSize();
+  const ss=GP.SNAP[g.snap%7],zs=stepSize();
   if(k==='Enter'){ev.preventDefault();place();return}
   if(k==='Delete'||k==='Backspace'){ev.preventDefault();del();return}
   if(k==='['||k===']'){selectTool(g.tool+(k===']'?1:-1));return}
@@ -10259,7 +10331,7 @@ function key(ev){
   if(k==='p'&&t===T.TEE){g.par=g.par>=6?2:g.par+1;say('PAR '+g.par);return}
   if(k==='u'){g.none=!g.none;g.hold=false;g.mvPend=false;say(g.none?'NOTHING SELECTED  U OR A TOOL TO BUILD AGAIN':'BUILDING AGAIN');return}
   if(k==='m'){g.mat=(g.mat+(shift?4:1))%5;return}
-  if(k==='n'){g.snap=(g.snap+1)%5;showPop('grid');return}
+  if(k==='n'){g.snap=(g.snap+1)%7;showPop('grid');return}
   if(k==='g'){push();ed.course.theme=(ed.course.theme+(shift?GP.THEMES.length-1:1))%GP.THEMES.length;say('FLOOR COLOURS  '+GP.THEMES[ed.course.theme][0]);return}
   if(k==='y'){push();ed.course.sky=(ed.course.sky+(shift?GP.SKIES.length-1:1))%GP.SKIES.length;say('SKYBOX  '+GP.SKIES[ed.course.sky][0]);return}
   if(k==='PageUp'){g.curZ=r16(g.curZ+zs);return}if(k==='PageDown'){g.curZ=r16(g.curZ-zs);return}
@@ -10283,16 +10355,16 @@ function bind(){
     if(document.pointerLockElement!==cv){if(ev.button===2){ed.look=true;return}if(ev.button===0&&cv.requestPointerLock){ed.ignoreLock=false;ed.cur={x:ev.clientX,y:ev.clientY};try{cv.requestPointerLock()}catch(e){}return}}
     if(ed.pl){if(ev.button===0)playDown();else if(ev.button===2)playRightDown();return}
     if(ed.ro)return;
-    if(ev.button===0){const t=uiAt();if(t){ev.preventDefault();$('gfcur').classList.add('down');uiClick(t);return}}
+    if(ev.button===0){const t=uiAt();if(t){ev.preventDefault();$('gfcur').classList.add('down');if(t.dataset&&t.dataset.card!=null)startCardDrag(t);else uiClick(t);return}}
     if(ev.button===2){ed.look=true;ed.rm={t:performance.now(),d:0};return}
     if(ed.ge.tool>=BR0){if(ev.button===0)brushDown(ev.shiftKey);return}
     if(ev.button===0&&ed.ge.none&&!ed.ge.weld&&!ed.ge.hold){gzMouse();return}
     if(ev.button===0){$('gfcur').classList.add('down');place()}
   });
-  window.addEventListener('mouseup',ev=>{if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===0&&$('gfcur'))$('gfcur').classList.remove('down');if(ev.button===2&&ed){const m=ed.rm;ed.look=false;ed.rm=null;if(m&&m.d<6&&performance.now()-m.t<400&&!ed.pl&&!ed.ro&&ed.ge&&ed.ge.tool<BR0&&isLocked())del()}if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp();if(ed&&ev.button===0&&ed.gz)ed.gz.down=false});
-  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(curOn()){const c=ed.cur||(ed.cur={x:innerWidth/2,y:innerHeight/2});c.x=Math.max(0,Math.min(innerWidth-1,c.x+ev.movementX));c.y=Math.max(0,Math.min(innerHeight-1,c.y+ev.movementY));curShow();return}if(document.pointerLockElement===cv||ed.look){if(ed.rm)ed.rm.d+=Math.abs(ev.movementX)+Math.abs(ev.movementY);const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
+  window.addEventListener('mouseup',ev=>{if(ev.button===0&&ed&&ed.dragCard)endCardDrag(ev);if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===0&&$('gfcur'))$('gfcur').classList.remove('down');if(ev.button===2&&ed){const m=ed.rm;ed.look=false;ed.rm=null;if(m&&m.d<6&&performance.now()-m.t<400&&!ed.pl&&!ed.ro&&ed.ge&&ed.ge.tool<BR0&&isLocked())del()}if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp();if(ed&&ev.button===0&&ed.gz)ed.gz.down=false});
+  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.dragCard&&!document.pointerLockElement){ed.cur={x:ev.clientX,y:ev.clientY};return}if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(curOn()){const c=ed.cur||(ed.cur={x:innerWidth/2,y:innerHeight/2});c.x=Math.max(0,Math.min(innerWidth-1,c.x+ev.movementX));c.y=Math.max(0,Math.min(innerHeight-1,c.y+ev.movementY));curShow();return}if(document.pointerLockElement===cv||ed.look){if(ed.rm)ed.rm.d+=Math.abs(ev.movementX)+Math.abs(ev.movementY);const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
   document.addEventListener('pointerlockchange',()=>{if(ed&&ed.mt&&document.pointerLockElement===$('gfcanvas')&&ed.mt.menu)matchMenu(false);if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.mt)matchMenu(true);else if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
-  cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();if(ed.pl){ed.pl.dist=Math.max(2,Math.min(14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
+  cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();{const t=ed.cur&&isLocked()?uiAt():null;if(t&&t.closest('#gfdock')){$('gfdcards').scrollLeft+=ev.deltaY+ev.deltaX;return}}if(ed.pl){ed.pl.dist=Math.max(2,Math.min(14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
     if(ed.ge.tool===BR0+5){const b=ed.ge.br;if(b){b.wlevel+=ev.deltaY<0?.125:-.125;say('WATER LEVEL '+b.wlevel.toFixed(3))}return}
     ed.wheel=(ed.wheel||0)+ev.deltaY;const zs=stepSize();while(ed.wheel>=100){ed.ge.curZ=r16(ed.ge.curZ-zs);ed.wheel-=100}while(ed.wheel<=-100){ed.ge.curZ=r16(ed.ge.curZ+zs);ed.wheel+=100}},{passive:false});
   cv.addEventListener('blur',()=>{if(ed){if(ed.wh)wheelClose(false);ed.keys.clear();ed.look=false;if(ed.pl)playUp(true)}});
@@ -10303,7 +10375,7 @@ function bind(){
     else if(a==='save'){if(ed.ro||await save())exit()}
     else if(a==='leave')exit(true);
     else if(a==='clear'){push();ed.course.pieces=[];ed.course.terrain=[];reloadTerr();ed.ge.sel=[];escMenu(false);say('COURSE CLEARED  CTRL Z BRINGS IT BACK')}};
-  $('gfkeysbtn').onclick=keysToggle;
+  $('gfkeysbtn').onclick=keysToggle;$('gfdockbtn').onclick=dockToggle;$('gfdcards').addEventListener('wheel',ev=>{ev.preventDefault();ev.currentTarget.scrollLeft+=ev.deltaY+ev.deltaX},{passive:false});
   $('gfhelpbtn').onclick=()=>{$('gfhelp').hidden=!$('gfhelp').hidden};$('gfhelpclose').onclick=()=>{$('gfhelp').hidden=true};
   $('gfname').oninput=()=>{ed.map.name=$('gfname').value;ed.dirty=true};$('gfpub').onchange=()=>{ed.map.public=$('gfpub').checked;ed.dirty=true};
   $('gfsave').onclick=()=>save();
