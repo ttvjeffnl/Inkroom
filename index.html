@@ -1335,14 +1335,19 @@ button.lncard:disabled{cursor:default;opacity:1}
 @keyframes blspray{0%{transform:rotate(var(--a)) translateY(0);opacity:.95}100%{transform:rotate(var(--a)) translateY(-26px);opacity:0}}
 .rip{transform-box:fill-box;transform-origin:center;animation:blrip 3s ease-in-out infinite}
 @keyframes blrip{50%{transform:scale(1.2);opacity:.2}}
-@media(prefers-reduced-motion:reduce){.fp .aura,.sm,.wv,.sp,.rip,.flow{animation:none}.pawn,#blthief{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.fp .aura,.sm,.wv,.sp,.rip,.flow{animation:none}.pawn,#blthief{transition:none!important}.pawn .pt,.pawn .halo{animation:none!important}}
 .bc.g0,.bc.g1,.bc.path,.bc.bldg,.bc.pond{background:none}
 .bc.feather{z-index:1}
 .bc .ico{position:relative;font-size:.78em}
 .bc.reach{cursor:pointer;box-shadow:inset 0 0 0 3px #ffd25a,inset 0 0 18px #ffd25a99}
 .bc.reach{background:#ffd25a2e;border-radius:10px}.bc.reach:hover{background-color:#ffe9a099}
-.pawn{position:absolute;z-index:3;width:calc(100%*.46/11);aspect-ratio:1;transition:left .45s ease,top .45s ease,transform .3s;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px #000b;display:grid;place-items:center;font-size:.34em;font-weight:900;color:#10201b;pointer-events:none}
-.pawn.turn{box-shadow:0 0 0 3px #ffd25a,0 0 12px #ffd25a}
+.pawn{position:absolute;width:calc(100%*.74/11);aspect-ratio:5/6;transition:left .7s cubic-bezier(.45,0,.2,1),top .7s cubic-bezier(.45,0,.2,1),transform .3s;pointer-events:none;filter:drop-shadow(0 3px 2px #000a)}
+.pawn svg{width:100%;height:100%;display:block;overflow:visible}.pawn .halo{fill:none;stroke:#ffd25a;stroke-width:3;opacity:0}
+.pawn.turn .halo{opacity:1;animation:phalo 1.2s ease-in-out infinite}.pawn.turn .pt{animation:pbob 1.2s ease-in-out infinite}
+.pawn.hop .pt{animation:phop .7s}
+@keyframes phop{0%,100%{transform:translateY(0)}20%{transform:translateY(-14px) rotate(-5deg)}40%{transform:translateY(0)}60%{transform:translateY(-9px) rotate(5deg)}80%{transform:translateY(0)}}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes phalo{0%,100%{stroke-opacity:.9}50%{stroke-opacity:.35}}
 #blpawns{position:absolute;inset:0;pointer-events:none;z-index:3}
 #blthief{position:absolute;z-index:4;width:calc(100%/11);aspect-ratio:1;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;display:grid;place-items:center;font-size:calc(var(--u)*.62);pointer-events:none;filter:drop-shadow(0 3px 3px #000a)}
 #blside{flex:0 1 380px;min-width:280px;display:flex;flex-direction:column;gap:12px}
@@ -1351,7 +1356,16 @@ button.lncard:disabled{cursor:default;opacity:1}
 #blbanner{font-weight:900;font-size:17px;text-align:center;color:#fff3d4;text-shadow:0 2px 4px #000c;min-height:1.3em}
 #blprog{height:12px;border-radius:7px;background:#0007;overflow:hidden;position:relative}
 #blprog i{display:block;height:100%;background:linear-gradient(90deg,#e8b84b,#e4573f);transition:width .6s}
-#bldice{display:flex;gap:10px;justify-content:center;margin:4px 0 8px}
+#bldice{--s:50px;display:flex;gap:20px;justify-content:center;align-items:center;padding:24px 14px 20px;margin:6px 0 10px;border-radius:16px;background:radial-gradient(120% 120% at 50% 35%,#34855a,#1b5034);border:5px solid #7a4f24;box-shadow:inset 0 6px 16px #000c,0 0 0 2px #4a2e12,0 4px 10px #0008;perspective:520px;min-height:92px}
+#bldice[hidden]{display:none}
+.dj{width:var(--s);height:var(--s);position:relative}.dw{width:100%;height:100%;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-26deg)}
+.dc{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.df{position:absolute;inset:0;border-radius:9px;background:linear-gradient(145deg,#fffaf0,#e7d9b8);border:1px solid #cdbd95;display:grid;place-items:center;box-shadow:inset 0 0 9px #0003}.df svg{width:72%;height:72%}
+.f0{transform:translateZ(calc(var(--s)/2))}.f1{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.f2{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.f3{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}.f4{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.dsh{position:absolute;left:6%;right:6%;bottom:-12px;height:12px;border-radius:50%;background:#0008;filter:blur(3px)}
+.dj.keep .dsh{background:#3cc46fdd;box-shadow:0 0 16px #3cc46f}.dj.keep .df{box-shadow:inset 0 0 9px #0003,0 0 0 2px #3cc46f}
+#bldice.blank .df svg{opacity:0}#bldice.blank .df::after{content:'?';font:900 24px/1 system-ui,sans-serif;color:#8a7b57}
 .die{width:62px;height:62px;border-radius:12px;background:linear-gradient(145deg,#fffaf0,#e7d9b8);display:grid;place-items:center;font-size:28px;color:#3a2b1a;box-shadow:0 4px 8px #0008;border:3px solid transparent;font-weight:900;line-height:1}
 .die small{display:block;font-size:11px;text-align:center}
 .die.keep{border-color:#3cc46f;box-shadow:0 0 14px #3cc46f99}
@@ -3448,7 +3462,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='021a61534e'; // replaced when the page is built
+const BUILD='c55beb4099'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -8110,7 +8124,7 @@ function build(map){
   for(const [dx,dy] of [[-70,-82],[70,-82],[-70,82],[70,82]]){const lx=cx+dx,ly=cy+dy;
     top+=`<g filter="url(#bash2)"><circle cx="${lx}" cy="${ly}" r="7" fill="#3a4250"/><circle cx="${lx}" cy="${ly}" r="11" fill="#ffe08a" stroke="#3a4250" stroke-width="3"/></g>`;
     glow+=`<circle cx="${lx}" cy="${ly}" r="62" fill="url(#baaura)"/>`}
-  for(const [lx,ly] of [[505,330],[520,180],[330,420],[620,390],[700,330],[560,60]]){
+  for(const [lx,ly] of [[89,409],[652,387],[758,389],[393,251],[518,136],[415,570],[30,296]]){
     top+=`<g filter="url(#bash2)"><circle cx="${lx}" cy="${ly}" r="5.5" fill="#3a4250"/><circle cx="${lx}" cy="${ly}" r="8.5" fill="#ffe08a" stroke="#3a4250" stroke-width="2.5"/></g>`;
     glow+=`<circle cx="${lx}" cy="${ly}" r="52" fill="url(#baaura)"/>`}
 
@@ -8142,7 +8156,7 @@ const NAMES=['Pip','Nell','Sorrel','Bram','Juniper','Cobb','Tansy','Wick','Marlo
 const ITEMS=['🎩','🧣','👓','☂️','🎀','👑','🧤','🎒','🌸','⌚','🧢','🗝️'];
 const ITEMNAME=['top hat','scarf','spectacles','umbrella','bow','crown','gloves','satchel','flower','watch','cap','key'];
 const PAWN=['#ff6b6b','#4dabf7','#51cf66','#ffd43b'];
-let open_=false,view=null,poll=null,busy=false,lobby=null,looking=false,asked=0,leaving=0,pick=[],accuse=-1,lastRolls=0,lastGame=0,ring=null;
+let open_=false,view=null,poll=null,busy=false,lobby=null,looking=false,asked=0,leaving=0,pick=[],accuse=-1,lastRolls=0,lastGame=0,ring=null,prevKept=[false,false,false];
 const person=id=>{
   if(id===window.account.id)return{n:nick||'You',col:ncolor};
   const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
@@ -8193,8 +8207,26 @@ function describe(e){
   return[e.kind,''];
 }
 
+function pawnSvg(col,ch){
+  return `<svg viewBox="0 0 50 60" aria-hidden="true"><ellipse class="halo" cx="25" cy="54" rx="21" ry="6.5"/><ellipse cx="25" cy="55" rx="15" ry="4" fill="#0007"/><g class="pt">
+<path d="M9 54Q9 31 25 28Q41 31 41 54Z" fill="${col}"/><path d="M25 28Q41 31 41 54H25Z" fill="#0003"/><path d="M17.5 30 25 41 32.5 30Z" fill="#fff"/>
+<circle cx="25" cy="47" r="5.4" fill="#fff" stroke="#0005"/><text x="25" y="50.2" font-size="8.5" font-weight="900" text-anchor="middle" fill="#10201b" font-family="system-ui,sans-serif">${ch.replace(/[<&]/g,'')}</text>
+<circle cx="25" cy="20" r="9" fill="#f3c9a0"/><circle cx="21.5" cy="21" r="1.3" fill="#222"/><circle cx="28.5" cy="21" r="1.3" fill="#222"/><path d="M22 25q3 2 6 0" stroke="#a5603c" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+<ellipse cx="25" cy="13.5" rx="15" ry="3.8" fill="#2b2438"/><path d="M14 13.5Q14 2 25 2Q36 2 36 13.5Z" fill="#3a3050"/><rect x="14.3" y="9.8" width="21.4" height="3.4" fill="${col}"/>
+<circle cx="42" cy="42" r="4.6" fill="#bfe8ff88" stroke="#ffd25a" stroke-width="1.8"/><path d="M45 45.5 49 50" stroke="#ffd25a" stroke-width="2.2" stroke-linecap="round"/></g></svg>`;
+}
+// the dice: real little cubes that tumble into a felt tray (3D with CSS)
+const SIDES=[1,0,0,1,2,0],ORI=[[0,0],[0,-90],[0,-180],[0,90],[-90,0],[90,0]]; // value on front, right, back, left, top, bottom
+const EYE='<svg viewBox="0 0 40 40"><path d="M3 20Q20 3 37 20Q20 37 3 20Z" fill="#fff" stroke="#3a2b1a" stroke-width="2.6"/><circle cx="20" cy="20" r="8" fill="#2d6cc0"/><circle cx="20" cy="20" r="3.8" fill="#10201b"/><circle cx="23" cy="17" r="2" fill="#fff"/></svg>';
+const paw=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#2d6cc0"><ellipse cx="0" cy="5" rx="8" ry="6.4"/><ellipse cx="-9" cy="-4" rx="3.2" ry="4.2"/><ellipse cx="-3.4" cy="-9" rx="3.2" ry="4.4"/><ellipse cx="3.4" cy="-9" rx="3.2" ry="4.4"/><ellipse cx="9" cy="-4" rx="3.2" ry="4.2"/></g>`;
+const FACE=n=>n===0?EYE:n===1?`<svg viewBox="0 0 40 40">${paw(20,22,1.35)}</svg>`:`<svg viewBox="0 0 40 40">${paw(12,12,.8)}${paw(28,29,.8)}</svg>`;
+function makeDie(){
+  const j=el('div','dj'),w=el('div','dw'),c=el('div','dc');
+  SIDES.forEach((val,k)=>{const f=el('div','df f'+k);f.innerHTML=FACE(val);c.append(f)});
+  w.append(c);j.append(el('i','dsh'),w);return j;
+}
 function drawBoard(v){
-  const b=$('blboard');b.replaceChildren();
+  const b=$('blboard');for(const x of [...b.children])if(x.id!=='blpawns')x.remove();
   const art=window.bellArt(v.map);b.insertAdjacentHTML('beforeend',art.base+art.glow);
   const reach=new Set((v.reach||[]).map(p=>p[0]+','+p[1])),ringList=ringCells(),at=ringAt(v.track);
   const used=new Set();
@@ -8218,20 +8250,27 @@ function drawBoard(v){
     b.append(d);
   }
   // pawns and the thief stay in the page between draws, so they glide to their new space
-  let layer=$('blpawns');if(!layer){layer=el('div');layer.id='blpawns'}
-  b.append(layer);
-  const stack={},alive=new Set(),spot=(n,r,c,cells)=>{n.style.left=((c+.5)/cells*100)+'%';n.style.top=((r+.5)/cells*100)+'%'};
+  // (the layer is never detached from the page: moving it would cancel the glide)
+  let layer=$('blpawns');if(!layer){layer=el('div');layer.id='blpawns';b.append(layer)}
+  const total={},stack={},alive=new Set();
+  for(const s of v.seats){const k=s.r+','+s.c;total[k]=(total[k]||0)+1}
+  const spot=(n,r,c,cells)=>{n.style.left=((c+.5)/cells*100)+'%';n.style.top=((r+.5)/cells*100)+'%'};
   v.seats.forEach((s,i)=>{
-    const key=s.r+','+s.c,k=stack[key]=(stack[key]||0)+1,id='blp'+s.id;alive.add(id);
+    const key=s.r+','+s.c,k=stack[key]=(stack[key]||0)+1,n=total[key],id='blp'+s.id;alive.add(id);
     let p=document.getElementById(id);if(!p){p=el('div','pawn');p.id=id;layer.append(p)}
-    p.className='pawn'+(v.turn===s.id?' turn':'');p.textContent=(person(s.id).n[0]||'?').toUpperCase();
-    p.style.background=PAWN[i%4];spot(p,s.r+1,s.c+1,11);
-    const off=[[0,0],[-45,-45],[45,-45],[0,45]][k-1];p.style.transform=`translate(${-50+off[0]}%,${-50+off[1]}%)`;
+    const first=Array.from(person(s.id).n||'?')[0].toUpperCase();
+    if(p.dataset.who!==first+i){p.dataset.who=first+i;p.innerHTML=pawnSvg(PAWN[i%4],first)}
+    const wasTurn=p.classList.contains('turn');
+    p.classList.toggle('turn',v.turn===s.id);
+    spot(p,s.r+1,s.c+1,11);
+    if(p.dataset.pos&&p.dataset.pos!==key){p.classList.remove('hop');void p.offsetWidth;p.classList.add('hop');setTimeout(()=>p.classList.remove('hop'),700)}
+    p.dataset.pos=key;
+    p.style.transform=`translate(${-50+(k-(n+1)/2)*62}%,-66%)`;p.style.zIndex=3+k;
     p.title=who(s.id);
   });
   for(const p of [...layer.querySelectorAll('.pawn')])if(!alive.has(p.id))p.remove();
   let t=$('blthief');if(!t){t=el('div','','🐦‍⬛');t.id='blthief'}
-  const rp=ringList[at];spot(t,rp[0],rp[1],11);layer.append(t);
+  const rp=ringList[at];spot(t,rp[0],rp[1],11);if(!t.parentNode)layer.append(t);
 }
 
 function drawSuspects(v){
@@ -8281,15 +8320,29 @@ function drawSide(v){
   (v.log||[]).slice(-8).reverse().forEach(e=>{const[t,c]=describe(e);lg.append(el('li',c,t))});
   // the turn box
   const dice=$('bldice'),act=$('blact'),hint=$('blhint'),over=$('blover');
-  dice.replaceChildren();act.replaceChildren();over.replaceChildren();
+  act.replaceChildren();over.replaceChildren();
   const rolling=v.stage==='play'&&v.phase!=='declare';
+  dice.hidden=!rolling;dice.classList.toggle('blank',rolling&&!v.rolled);
   if(rolling){
-    v.dice.forEach((d,i)=>{
-      const x=el('div','die'+(v.kept[i]?' keep':'')+(v.rolled&&v.rolls!==lastRolls?' roll':''));
-      if(!v.rolled)x.textContent='?';else if(d===0)x.textContent='👁';else{x.textContent='🐾'.repeat(d);x.style.fontSize=d>1?'20px':'28px'}
-      dice.append(x);
+    let J=[...dice.children];if(J.length!==3){dice.replaceChildren(...[0,1,2].map(makeDie));J=[...dice.children]}
+    const rolledNow=v.rolled&&v.rolls!==lastRolls,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    v.dice.forEach((val,i)=>{
+      const c=J[i].querySelector('.dc'),fresh=rolledNow&&!prevKept[i];
+      if(v.rolled&&(c.dataset.side===undefined||fresh||Number(c.dataset.val)!==val)){
+        const pick=SIDES.map((x,k)=>x===val?k:-1).filter(k=>k>=0);
+        c.dataset.side=pick[Math.floor(Math.random()*pick.length)];c.dataset.val=val;
+      }
+      const side=Number(c.dataset.side||0),[ox,oy]=ORI[side],end=`translateY(0px) rotateX(${ox}deg) rotateY(${oy}deg) rotateZ(0deg)`;
+      c.style.transform=end;
+      if(fresh&&!calm){
+        const d=850+i*130,dx=(Math.random()-.5)*90;
+        c.animate([{transform:`translateY(-30px) rotateX(${ox+720+Math.round(Math.random()*180)}deg) rotateY(${oy+540}deg) rotateZ(${200+Math.round(Math.random()*120)}deg)`},{transform:end}],{duration:d,easing:'cubic-bezier(.2,.7,.3,1)'});
+        J[i].animate([{transform:`translate(${dx}px,-78px)`,easing:'ease-in'},{transform:'translate(0,0)',offset:.42,easing:'ease-out'},{transform:`translate(${-dx/6}px,-24px)`,offset:.62,easing:'ease-in'},{transform:'translate(0,0)',offset:.8,easing:'ease-out'},{transform:'translate(0,-6px)',offset:.9,easing:'ease-in'},{transform:'translate(0,0)'}],{duration:d});
+      }
+      J[i].classList.toggle('keep',!!v.kept[i]);
     });
-  }
+    prevKept=[...v.kept];
+  }else prevKept=[false,false,false];
   lastRolls=v.rolls;
   $('blturn').querySelector('h4').textContent=v.stage==='over'?'The end':myTurn()?'Your turn':v.stage==='play'?`${turnName}'s turn`:'The Bell Thief';
   set($('blbanner'),v.stage==='waiting'?`${v.seats.length} of ${v.max} detectives here`:v.stage==='play'?(myTurn()?'Your turn!':`${turnName} is on the case`):'');
@@ -8324,7 +8377,7 @@ function drawSide(v){
     btn(v.rolled?`Roll again (${left} left)`:'Roll the dice','primary',()=>send({do:'roll'}));
     hint.textContent=v.want==='search'?'You need three footprints. Matching dice are kept.':'You need three eyes. Matching dice are kept.';
   }else if(v.phase==='move'){
-    hint.textContent=`Walk up to ${v.moves} step${v.moves>1?'s':''}: click a gold space. A feather space 🪶 gives evidence.`;
+    hint.textContent=`Walk up to ${v.moves} step${v.moves>1?'s':''}: click a gold space. Walk onto a different feather space 🪶 to get evidence (staying on one gives nothing).`;
     const me_=me();btn('Stay here','',()=>send({do:'move',r:me_.r,c:me_.c}));
   }else if(v.phase==='flip'){
     btn(`Turn over ${v.flip} suspect${v.flip>1?'s':''}`,'primary',()=>{const p=pick.slice();pick=[];send({do:'flip',a:p[0]??-1,b:p[1]??-1})},pick.length!==v.flip);
@@ -8473,7 +8526,7 @@ const HP=[
  ['6. The map: where you can walk',()=>[
    TP('Your detective walks around the town. You can ',TB('walk on'),': roads, the bridge, city streets, and grass. You ',TB('cannot walk through'),': the lake, the river, the pond, the forest and the city buildings.'),
    mini({me:[4,4],tags:[['Fountain: start',4,4],['Forest',0.5,0.9],['River',0.5,3],['Bridge',3,2],['Lake',7,1.5],['City',6.6,7],['Pond',1.6,6.5]]}),
-   TP('The twelve round stone plates with a feather are the ',TB('feather spaces 🪶'),'. Ending your walk on one gives you a piece of evidence.'),
+   TP('The twelve round stone plates with a feather are the ',TB('feather spaces 🪶'),'. Ending your walk on one gives you a piece of evidence, but only if it is a ',TB('different'),' feather space from the one you started on.'),
    TP('You move ',TB('up, down, left and right'),' (not diagonally). Every square is one step.'),
    tip('The river is crossed by the bridge, in the left of the map. Without the bridge, the left side of the town would be cut off.')]],
  ['7. Your turn: step 1, choose what to try',()=>[
@@ -8485,7 +8538,7 @@ const HP=[
    TP('Or you can skip choosing and ',TB('name the thief'),' straight away (page 12). Only do that when you are sure!'),
    tip('After choosing, you roll the dice. Which dice you need depends on what you chose. That is the next page.')]],
  ['8. Rolling the dice',()=>[
-   TP('You have ',TB('three dice'),'. Each die shows one of three things:'),
+   TP('You have ',TB('three dice'),'. They are little cubes that tumble into the green tray in your turn box. Each die shows one of three things:'),
    ex([[die(1),die(2),die(0)]],'One footprint, two footprints, or an eye.'),
    TP(TB('If you chose Search'),' you need ',TB('three footprint dice'),'. ',TB('If you chose Reveal'),' you need ',TB('three eyes'),'.'),
    TP('You may roll up to ',TB('three times'),'. Dice that already show what you need are ',TB('kept automatically'),' (green frame) and only the other dice are rolled again. Example for Search:'),
@@ -8498,10 +8551,11 @@ const HP=[
    mini({me:[4,4],reach:reachCells(window.bellMap,4,4,4)}),
    TP('Now walk to a feather space. From the fountain, three steps takes you to the feather plate in the upper right of the fountain:'),
    mini({me:[4,4],steps:[[3,4],[2,4],[2,5]]}),
-   TP('• ',TB('Landing on a feather space'),' (🪶): the game gives you ',TB('one piece of evidence'),' (the next marker). Every feather space works every time, as long as evidence is left.'),
-   TP('• If you do not end on a feather space you find nothing. Your turn still ends. You can also press ',TB('Stay here'),'.'),
+   TP('• ',TB('Landing on a feather space'),' (🪶): the game gives you ',TB('one piece of evidence'),' (the next marker). Any feather space works, as long as evidence is left and you ',TB('walked there'),' from somewhere else.'),
+   TP('• If you do not end on a feather space, or you stay on the one you already stand on, you find nothing. Your turn still ends. You can also press ',TB('Stay here'),'.'),
+   TP('• So you cannot park on a feather space and search again and again. You have to walk to another one each time.'),
    ex(['A new piece of evidence appears',[evi(0,'yes'),evi(1,'untested'),evi(2,'untested')]],'The thief wears the hat 🎩!'),
-   tip('Plan your steps with your team: if two detectives are near different feather spaces, the one who is closer should search.')]],
+   tip('Plan your steps with your team: stand a few steps away from a feather space you want to reach, and keep the other detectives near different feather spaces.')]],
  ['10. Revealing suspects',()=>[
    TP('If you rolled ',TB('three eyes'),', you may turn ',TB('two face-down magpies'),' face up. (If only one is left face down, you turn that one.)'),
    TP('Click the face-down magpies you want, then press ',TB('Turn over'),'. Your turn ends.'),
