@@ -3608,7 +3608,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c9d0739762'; // replaced when the page is built
+const BUILD='c5eac02bb8'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9002,7 +9002,7 @@ const WOOD=[[176,108,60],[124,74,42],[146,146,152],[176,64,54],[214,208,196]],WO
 const THEMES=[['FOREST',[104,198,62],[82,170,48]],['OASIS',[190,186,74],[152,150,50]],['HAUNTED',[168,30,30],[116,14,20]],['CANDYLAND',[252,150,240],[204,96,212]],['CHECKMATE',[226,226,232],[50,50,58]],['OLYMPIC',[244,240,228],[222,178,56]],['OCEAN',[74,196,218],[30,106,172]],['SUNSET',[255,168,78],[214,84,62]],['ROYAL',[146,112,214],[84,56,152]],['MINT CHOCOLATE',[128,222,178],[98,64,46]],['AUTUMN',[222,140,52],[132,78,40]]];
 // name, haze colour, how bright the pieces are, the ground colour, the sky's top colour
 const SKIES=[['CLASSIC',[196,222,236],1,[78,122,40],[110,170,236]],['FOREST',[186,214,214],1,[78,122,40],[120,176,222]],['SNOWY FOREST',[206,218,234],1,[214,224,240],[150,176,214]],['DESERT',[244,214,160],1,[206,170,104],[120,176,236]],['CANDYLAND',[250,206,234],1,[244,172,214],[214,150,240]],['HAUNTED NIGHT',[54,46,70],.62,[52,56,46],[18,16,36]],['MUSHROOM NIGHT',[16,46,58],.7,[18,54,48],[8,22,36]]];
-const SNAP=[1,.5,.25,.125,.0625,.03125,.015625],ROTSTEP=[1,2,3,6];
+const SNAP=[1,.5,.25,.125,.0625,.03125,.015625],ROTDEG=[1,2,3,5,10,15,30,45,90],ROTSTEP=ROTDEG.map(d=>d/15);
 
 const GFtunnel=q=>q.rise<=0?Math.PI*2/8:q.rise>=21?0:Math.PI*2/q.rise;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -9043,7 +9043,7 @@ function parseCourse(text){
 }
 const f=v=>String(+v.toFixed(6));
 function writeCourse(c){
-  const o=['# MINIGOLF course. Sizes and places are in feet. rot is in steps of 15 degrees.','minigolf 3','theme '+c.theme,'sky '+c.sky];
+  const o=['# MINIGOLF course. Sizes and places are in feet. rot is in steps of 15 degrees (it may have decimals).','minigolf 3','theme '+c.theme,'sky '+c.sky];
   for(const q of c.pieces)o.push(['piece',q.type,f(q.x),f(q.y),f(q.z),f(q.w),f(q.l),f(q.thick),f(q.rise),f(q.shear),q.rot,q.mat,q.smooth?1:0,q.num,q.par,f(q.ex),f(q.ey),f(q.ez),...(q.type===T.MOVER?[f(q.spd||0),f(q.wa||0),f(q.wb||0),q.ride?1:0]:[])].join(' '));
   for(const t of c.terrain||[])o.push(t);
   return o.join('\n')+'\n';
@@ -9168,7 +9168,23 @@ function parts(q,theme,sky){
     case T.LOG:case T.BUMPER:B.cyl(0,0,q.z,q.z+q.thick,q.w/2);push(t===T.BUMPER?[.92,.3,.3]:wood);break;
     case T.FILL:{const pts=[[0,0,q.z+q.thick]];for(let i=0;i<=10;i++){const a=i/10*HALFPI;pts.push([Math.cos(a)*q.w,Math.sin(a)*q.w,q.z+q.thick])}
       B.prism(pts,q.thick);push(wood);break}
-    case T.SIGN:B.box(0,-.07,q.z,q.z+q.thick,.05,.05);push([.45,.32,.2]);B.box(0,-.07,q.z+q.thick*.55,q.z+q.thick,.7,.04);push([.95,.9,.75]);break;
+    case T.SIGN:{ // a painted board on a post (the post is behind it), with the hole number on the front
+      const z1=q.z+q.thick,z0=q.z+q.thick*.55,bh=z1-z0,GL={'0':'111101101101111','1':'010110010010111','2':'111001111100111','3':'111001111001111','4':'101101111001001','5':'111100111001111','6':'111100111101111','7':'111001001001001','8':'111101111101111','9':'111101111001111',H:'101101111101101',O:'111101101101111',L:'100100100100111',E:'111100110100111'};
+      B.box(0,.02,q.z,z1-.05,.05,.05);push([.27,.17,.09]);
+      B.box(0,-.07,z0,z1,.72,.04);push([.36,.23,.12]);
+      const pz0=z0+.05,pz1=z1-.05,ph=pz1-pz0,zc=(pz0+pz1)/2;
+      B.box(0,-.111,pz0,pz1,.64,.011);push([.97,.92,.78]);
+      for(const zz of[pz0+.035,pz1-.035]){B.box(0,-.119,zz-.008,zz+.008,.6,.008);push([.85,.65,.15])}
+      for(const sx of[-.68,.68])for(const zz of[z0+.025,z1-.025]){B.box(sx,-.118,zz-.012,zz+.012,.012,.008);push([.85,.65,.15])}
+      const num=String(Math.max(1,q.num|0)),nh=ph*.9/1.5,pp=nh/5,hh=nh*.3,hp=hh/5,gap=nh*.18;
+      const text=(str,pix,x0,zTop,dx,dz,y0,y1)=>{const w=str.length*4*pix-pix;let x=x0-w/2;
+        for(const ch of str){const g=GL[ch];for(let r=0;r<5;r++){let c=0;while(c<3){if(g[r*3+c]==='1'){let e=c;while(e<3&&g[r*3+e]==='1')e++;
+          B.box(x+(c+e)*pix/2+dx,(y0+y1)/2,zTop-(r+1)*pix+dz,zTop-r*pix+dz,(e-c)*pix/2,(y1-y0)/2);c=e}else c++}}x+=4*pix}};
+      const topN=zc+(nh+hh+gap)/2-hh-gap;
+      text(num,pp,0,topN,.014,-.014,-.126,-.118);push([.66,.58,.4]);
+      text(num,pp,0,topN,0,0,-.131,-.115);push([.08,.38,.2]);
+      text('HOLE',hp,0,topN+gap+hh,0,0,-.128,-.116);push([.5,.31,.12]);
+      break}
     case T.WATER:B.prism([[-hw,-hl,q.z],[hw,-hl,q.z],[hw,hl,q.z],[-hw,hl,q.z]],q.thick);push([.22,.55,.9],{alpha:.7});break;
     case T.WINDMILL:B.cyl(0,0,q.z,q.z+q.thick+.15,.18,16);push([.7,.7,.74]);
       B.rbox(0,0,q.z,q.z+q.thick,q.l/2,q.w/2,0);push(wood,{anim:{t:'rot',pivot:[q.x,q.z,-q.y],axis:[0,1,0],om:Math.PI*2/Math.max(1,q.rise)}});break;
@@ -9221,7 +9237,7 @@ function parts(q,theme,sky){
   return out;
 }
 
-window.GP={bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECES,ROT,NAMES,DEF,MATS,WOOD,WOODNAME,THEMES,SKIES,SNAP,ROTSTEP,newPiece,parseCourse,writeCourse,holes,lowZ,parts,isTurn,isLoop,isObject,hasFlatTop,turnRing,turnSquare,topXY,wallBase,loopR,twTurn,twVar,clamp,smooth,Builder};
+window.GP={bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECES,ROT,NAMES,DEF,MATS,WOOD,WOODNAME,THEMES,SKIES,SNAP,ROTSTEP,ROTDEG,newPiece,parseCourse,writeCourse,holes,lowZ,parts,isTurn,isLoop,isObject,hasFlatTop,turnRing,turnSquare,topXY,wallBase,loopR,twTurn,twVar,clamp,smooth,Builder};
 })();
 </script>
 <script>
@@ -9640,7 +9656,7 @@ const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you 
 ['Tools',['<kbd>,</kbd> <kbd>.</kbd> rise (ramps, loops height, how far a moving floor goes, seconds a windmill or mover takes), or the hole number for a tee, cup and sign.','<kbd>P</kbd> par of a tee · <kbd>X</kbd> mirrors diagonals, triangles and the full loop · <kbd>B</kbd> smooth wall · <kbd>;</kbd> <kbd>\'</kbd> narrow the far end of a floor or ramp, shear a wall or diagonal, depth of a cup.','The ◆ entries in the list are ready-made shapes (triangles, bevel traps and cups, ramp walls, diagonal ramp). A trap dish: <kbd>;</kbd> <kbd>\'</kbd> its bowl size, <kbd>,</kbd> <kbd>.</kbd> its depth. A triangle ramp: <kbd>;</kbd> <kbd>\'</kbd> ramp or peak. A tee and a cup with the same number make a hole. A moving floor: click its start, then click its end.','Ctrl Del twice wipes the whole course (Ctrl Z brings it back).']]];
 
 function newCourse(){return{v:3,theme:0,sky:0,pieces:[],terrain:[]}}
-const ge0=()=>({tool:T.FLOOR,w:3,l:3,thick:.5,rise:0,shear:0,taper:0,smooth:false,mat:0,rot:0,rotStep:0,num:1,par:3,spd:3,wa:0,wb:0,ride:0,snap:0,curZ:0,curX:0,curY:0,hitX:0,hitY:0,haveHit:false,hold:false,holdHX:0,holdHY:0,none:false,mvPend:false,pick:-1,weld:false,sel:[],clip:[],pasting:false,clipRot:0,wipe:0,msg:'',msgT:0});
+const ge0=()=>({tool:T.FLOOR,w:3,l:3,thick:.5,rise:0,shear:0,taper:0,smooth:false,mat:0,rot:0,rotStep:5,num:1,par:3,spd:3,wa:0,wb:0,ride:0,snap:0,curZ:0,curX:0,curY:0,hitX:0,hitY:0,haveHit:false,hold:false,holdHX:0,holdHY:0,none:false,mvPend:false,pick:-1,weld:false,sel:[],clip:[],pasting:false,clipRot:0,wipe:0,msg:'',msgT:0});
 
 function open(map,readonly){
   if(ed)close();
@@ -9976,13 +9992,14 @@ function scaleEdge(q,s,key,raw,st,f){
     let t=Math.min(8,Math.max(.015625,s.thick+n));n=t-s.thick;q.thick=r16(t);if(sg>0)q.z=s.z+n;
   }
 }
+const normRot=v=>{v=((v%24)+24)%24;v=Math.round(v*15*1000)/1000/15;return v>=24-1e-9?0:v};
 function gzDrag(ray,q){
   const z=ed.gz,d=z.drag,s=d.s,h=d.h,st=Math.max(.015625,stepSize()),id=d.id,stT=ed.ge.free?.001:st;
   if(id==='mx'||id==='my'||id==='mz'){const r=G3.closestOnAxis(ray,h.p,h.e),n=gzSnap(r.t-d.t0,stT);q.x=s.x+h.e[0]*n;q.y=s.y+h.e[1]*n;q.z=s.z+h.e[2]*n}
   else if(id==='mp'||id==='mq'||id==='mr'){const hp=G3.rayPlane(ray,[s.x,s.y,s.z],h.n);if(hp){const v=gzV.sub(hp,d.h0),na=gzSnap(gzV.dot(v,h.a),stT),nb=gzSnap(gzV.dot(v,h.b),stT);
     q.x=s.x+h.a[0]*na+h.b[0]*nb;q.y=s.y+h.a[1]*na+h.b[1]*nb;q.z=s.z+h.a[2]*na+h.b[2]*nb}}
   else if(id==='rot'){const hp=G3.rayPlane(ray,[s.x,s.y,s.z],[0,0,1]);if(hp){const a=Math.atan2(hp[1]-s.y,hp[0]-s.x);let da=a-d.a0;while(da>Math.PI)da-=Math.PI*2;while(da<-Math.PI)da+=Math.PI*2;
-    const sp=GP.ROTSTEP[ed.ge.rotStep&3],n=Math.round(da/(GP.ROT*sp))*sp;q.rot=(((s.rot+n)%24)+24)%24}}
+    const sp=GP.ROTSTEP[ed.ge.rotStep%9],n=Math.round(da/(GP.ROT*sp))*sp;q.rot=normRot(s.rot+n)}}
   else if(id[0]==='s'&&(h.kind==='pt'||h.kind==='plane')){
     q.x=s.x;q.y=s.y;q.z=s.z;q.w=s.w;q.l=s.l;q.thick=s.thick;
     const f=gzFlags(s);
@@ -10016,7 +10033,7 @@ function gzDraw(items){
     else if(h.kind==='plane'){const c=gzV.add(h.p,gzV.add(gzV.mul(h.a,.55*S),gzV.mul(h.b,.55*S))),A=dirE(h.a),Nn=dirE(h.n),B=dirE(h.b),k1=.6*S,k2=.03*S,c3=E3(c);
       items.push({shape:'box',m:new Float32Array([A[0]*k1,A[1]*k1,A[2]*k1,0,Nn[0]*k2,Nn[1]*k2,Nn[2]*k2,0,B[0]*k1,B[1]*k1,B[2]*k1,0,c3[0],c3[1],c3[2],1]),...colr(h.id,GZC[h.c]),alpha:.85,over:true})}
     else if(h.kind==='ring'){const n=48;for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+1)/n*Math.PI*2;bar([q.x+Math.cos(a0)*h.R,q.y+Math.sin(a0)*h.R,q.z],[q.x+Math.cos(a1)*h.R,q.y+Math.sin(a1)*h.R,q.z],.09*S,'rot',GZC.r)}
-      const sp=GP.ROTSTEP[ed.ge.rotStep&3],cur=q.rot*GP.ROT;for(let i=0;i<24;i+=sp){const a=i*GP.ROT;bar([q.x+Math.cos(a)*(h.R-.12*S),q.y+Math.sin(a)*(h.R-.12*S),q.z],[q.x+Math.cos(a)*(h.R+.12*S),q.y+Math.sin(a)*(h.R+.12*S),q.z],.03*S,'rot',[.8,.8,.8])}
+      const sp0=GP.ROTSTEP[ed.ge.rotStep%9],sp=sp0<.2?sp0*Math.ceil(.2/sp0-1e-9):sp0,cur=q.rot*GP.ROT;for(let i=0;i<24-1e-9;i+=sp){const a=i*GP.ROT;bar([q.x+Math.cos(a)*(h.R-.12*S),q.y+Math.sin(a)*(h.R-.12*S),q.z],[q.x+Math.cos(a)*(h.R+.12*S),q.y+Math.sin(a)*(h.R+.12*S),q.z],.03*S,'rot',[.8,.8,.8])}
       bar([q.x,q.y,q.z],[q.x-Math.sin(cur)*h.R,q.y+Math.cos(cur)*h.R,q.z],.05*S,'rot',[1,1,1])}
     else{bar(gzV.add(h.p,gzV.mul(h.e,-.0)),[q.x,q.y,q.z],.025*S,h.id,[.8,.8,.8]);items.push({shape:'box',m:M.trs(E3(h.p),[0,0,0],[.34*S,.34*S,.34*S]),...colr(h.id,h.id[1]==='t'?GZC.z:h.id[1]==='w'?GZC.x:GZC.y)})}
   }
@@ -10055,7 +10072,7 @@ function svgDial(step,sz,col='#ffe08a'){const r=sz/2-3,cx=sz/2,cy=sz/2,rad=a=>a*
   const ex=cx+Math.sin(rad(step))*(r-2),ey=cy-Math.cos(rad(step))*(r-2);
   return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" fill="none" stroke="${col}" stroke-width="1.4"><circle cx="${cx}" cy="${cy}" r="${r}" stroke-width="1.6"/>${t}<path d="M${cx} ${cy}L${cx} ${cy-r+2}" stroke="#fff" stroke-width="2"/><path d="M${cx} ${cy-r*.55}A${r*.55} ${r*.55} 0 0 1 ${(cx+Math.sin(rad(step))*r*.55).toFixed(1)} ${(cy-Math.cos(rad(step))*r*.55).toFixed(1)}" stroke="${col}" stroke-width="3"/><path d="M${cx} ${cy}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${col}" stroke-width="2"/></svg>`}
 function setHud(){
-  const box=$('gfset');if(!box)return;const g=ed.ge,deg=GP.ROTSTEP[g.rotStep&3]*15,sig=g.snap+'|'+deg+'|'+(ed.pl?1:0)+'|'+(ed.ro?1:0)+'|'+(g.free?1:0);
+  const box=$('gfset');if(!box)return;const g=ed.ge,deg=GP.ROTDEG[g.rotStep%9],sig=g.snap+'|'+deg+'|'+(ed.pl?1:0)+'|'+(ed.ro?1:0)+'|'+(g.free?1:0);
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.hidden=!!(ed.pl||ed.ro);
   box.innerHTML=`<div class="sc">${svgGrid(g.snap,34)}<div><small>GRID</small><b>${g.free?'OFF':GRIDN[g.snap%7]}</b></div></div><div class="sc">${svgDial(deg,34)}<div><small>TURN STEP</small><b>${deg}°</b></div></div>`;
 }
@@ -10065,7 +10082,7 @@ function showPop(kind){
   return; // the chips at the top left already show the grid and turn step
   const p=$('gfpop');if(!p||!ed)return;const g=ed.ge;
   if(kind==='grid')p.innerHTML=`${svgGrid(g.snap,140)}<div class="pt">GRID</div><div class="pv">${GRIDN[g.snap%7]}</div><div class="pd">${[0,1,2,3,4,5,6].map(i=>`<i class="${i===g.snap%7?'on':''}"></i>`).join('')}</div>`;
-  else{const deg=GP.ROTSTEP[g.rotStep&3]*15;p.innerHTML=`${svgDial(deg,140)}<div class="pt">TURN STEP</div><div class="pv">${deg}°</div><div class="pd">${[0,1,2,3].map(i=>`<i class="${i===(g.rotStep&3)?'on':''}"></i>`).join('')}</div>`}
+  else{const deg=GP.ROTDEG[g.rotStep%9];p.innerHTML=`${svgDial(deg,140)}<div class="pt">TURN STEP</div><div class="pv">${deg}°</div><div class="pd">${[0,1,2,3,4,5,6,7,8].map(i=>`<i class="${i===(g.rotStep%9)?'on':''}"></i>`).join('')}</div>`}
   p.classList.add('on');clearTimeout(showPop.t);showPop.t=setTimeout(()=>p.classList.remove('on'),1100);
 }
 
@@ -10416,10 +10433,12 @@ function key(ev){
   if(k===','||k==='<')return comma(-1);if(k==='.'||k==='>')return comma(1);
   if(k===';'||k===':')return semi(-1);if(k==="'"||k==='"')return semi(1);
   if(!once)return;
-  if(k==='r'){g.rotStep=(g.rotStep+1)&3;showPop('turn');return}
-  const t=g.tool,turnStep=(GP.isTurn(t)||t===T.TWALL||t===T.TRI||t===T.FILL||GP.isLoop(t))?6:GP.ROTSTEP[g.rotStep&3];
-  if(k==='q'){if(g.pasting)g.clipRot=(g.clipRot+1)&3;else g.rot=(g.rot+turnStep)%24;return}
-  if(k==='e'){if(g.pasting)g.clipRot=(g.clipRot+3)&3;else g.rot=(g.rot+24-turnStep)%24;return}
+  if(k==='r'){g.rotStep=(g.rotStep+(shift?8:1))%9;showPop('turn');return}
+  const turnStep=GP.ROTSTEP[g.rotStep%9];
+  if(k==='q'||k==='e'){const sgn=k==='q'?1:-1;
+    if(g.pasting){g.clipRot=(g.clipRot+(sgn>0?1:3))&3;return}
+    if(g.none&&ed.gz&&ed.gz.sel>=0){const q=gzSel();if(q){push();q.rot=normRot(q.rot+sgn*turnStep);say('TURN '+(+(q.rot*15).toFixed(2))+'°');return}}
+    g.rot=normRot(g.rot+sgn*turnStep);return}
   if(k==='x'){if(t===T.DIAG||t===T.FULLLOOP){g.shear=-g.shear;say('MIRRORED')}else if(t===T.TRI&&g.taper>.5){g.shear=g.shear<0?0:-1;say(g.shear<0?'MIRRORED':'NOT MIRRORED')}else say('X MIRRORS DIAGONALS, TRIANGLES AND THE FULL LOOP');return}
   if(k==='b'&&t===T.WALL){g.smooth=!g.smooth;say(g.smooth?'SMOOTH CLIMB':'STRAIGHT CLIMB');return}
   if(k==='p'&&t===T.TEE){g.par=g.par>=6?2:g.par+1;say('PAR '+g.par);return}
