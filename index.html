@@ -2013,6 +2013,13 @@ body.hubopen #adminfloat{display:none!important}
 .hxpcols{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}.hxpl{flex:1;min-width:300px}.hxpr{width:300px}.hxpl h4{margin:6px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
 .hxprow{display:flex;align-items:center;gap:14px}.hxprow .hbav{width:64px;height:64px}.hxpbio{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:10px;resize:vertical;outline:none}
 .hxptag{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.hxpm{position:fixed;inset:0;z-index:130;background:#000a;display:flex;align-items:center;justify-content:center;padding:20px}
+.hxpmw{position:relative;width:min(440px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#1a2623;border:1px solid #3b4d48;border-radius:14px;box-shadow:0 20px 60px #000c}
+.hxpmx{position:absolute;top:12px;right:12px;z-index:5;width:34px;height:34px;border-radius:8px;border:0;background:#0007;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.hxpmx:hover{background:#000a}
+.hxpmw .hxcardp{width:100%;border:0;border-radius:0}.hxpmw .hxcardp .ban{height:150px}.hxpmw .hxcardp .pf{height:56px}
+.hxpmw .hxcardp .pf .hbav{width:96px;height:96px;top:-56px;left:22px;font-size:36px;box-shadow:0 0 0 7px #1a2623}
+.hxpmw .hxcardp .info{padding:0 24px 26px}.hxpmw .hxcardp h3{font-size:24px}.hxpmw .unl{font-size:15px}
+.hxpmact{margin:16px 0 4px}.hxpmact button{padding:9px 20px;border-radius:8px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#2c3d39;color:var(--ink)}.hxpmact .primary{background:#5865f2;color:#fff}.hxpmact button:hover{filter:brightness(1.12)}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4070,7 +4077,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='b7d0717d91'; // replaced when the page is built
+const BUILD='a57195bfbf'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13172,7 +13179,7 @@ function personMenu(ev,id){
   ev.preventDefault();ev.stopPropagation();closeCtx();
   const m=el('div','hbctx'),anchor=ev.currentTarget||ev.target;
   const item=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)};
-  item('Profile',()=>openCard(id,anchor,'right'));
+  item('Profile',()=>profileModal(id));
   if(id!==window.uid()&&window.dm)item('Message',()=>openDm(id));
   if(id!==window.uid())item('Mention',()=>mentionUser(id));
   if(!dmMode&&srvs().length&&(id===window.uid()?hasPerm('nick'):hasPerm('manage_nicks')))item('Change Nickname',()=>nickDialog(id));
@@ -14561,9 +14568,10 @@ const noteGet=id=>{try{return localStorage.getItem(noteKey(id))||''}catch(e){ret
 const noteSet=(id,t)=>{try{t?localStorage.setItem(noteKey(id),t):localStorage.removeItem(noteKey(id))}catch(e){}};
 // "username • [server tag]" under the big name
 function unameLine(id,m){
-  const l=el('div','unl'),mine=id===window.uid();
-  l.append(el('span',null,mine?(window.net&&window.net.username)||m.n||'':(m.n||'')));
-  const tg=tagChipFor(id);if(tg){l.append(el('span','dotsep','•'),tg)}
+  const l=el('div','unl'),mine=id===window.uid(),un=mine?(window.net&&window.net.username)||m.n||'':(m.n||''),tg=tagChipFor(id);
+  if(un&&(un!==who(id).n||tg))l.append(el('span',null,un));
+  if(tg){if(l.children.length)l.append(el('span','dotsep','•'));l.append(tg)}
+  if(!l.children.length)l.style.display='none'
   return l;
 }
 function cardSections(info,id,m,preview){
@@ -14623,6 +14631,24 @@ function profileTab(box){
   }
   paintPv();
   const stop=setInterval(()=>{if(!box.isConnected){clearInterval(stop);return}if(!document.activeElement||document.activeElement.tagName!=='TEXTAREA')paintPv()},3000);
+}
+
+/* ---- the full profile window (right-click a person > Profile) ---- */
+function profileModal(id){
+  document.getElementById('hxpm')?.remove();
+  const m=window.folk.get(id)||{id},mine=id===window.uid();
+  const ov=el('div','hxpm');ov.id='hxpm';
+  const win=el('div','hxpmw'),x=el('button','hxpmx','✕');x.type='button';x.title='Close';x.setAttribute('aria-label','Close');
+  const card=profilePreview(id);card.classList.add('big');
+  const info=card.querySelector('.info'),ul=info.querySelector('.unl');
+  const act=el('div','hxpmact'),b=el('button',mine?'':'primary',mine?'Edit Profile':'Message');b.type='button';
+  b.onclick=()=>{close();if(mine){window.hubSettings&&window.hubSettings.open('profile')}else openDm(id)};
+  if(mine||window.dm)act.append(b);
+  if(act.children.length)ul.after(act);
+  const close=()=>{ov.remove();document.removeEventListener('keydown',esc,true)};
+  const esc=e=>{if(e.key==='Escape'&&!document.querySelector('.hbmodal')){e.stopPropagation();close()}};
+  x.onclick=close;ov.onmousedown=e=>{if(e.target===ov)close()};document.addEventListener('keydown',esc,true);
+  win.append(x,card);ov.append(win);document.body.append(ov);
 }
 
 
@@ -14866,7 +14892,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={profileTab,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
+window.hubApi={profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state,pw:!!V.pw,pwErr:V.pwErr||"",jb:[...V.peers.values()].map(p=>p.st||null)});
 })();
