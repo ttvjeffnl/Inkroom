@@ -3916,7 +3916,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='07b2efa217'; // replaced when the page is built
+const BUILD='f5ddbfb886'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9252,6 +9252,13 @@ const SHAPES={
     for(const sg of[1,-1])for(let j=0;j<b;j++){const ph0=j/b*Math.PI*2,ph1=(j+1)/b*Math.PI*2,P=(th,ph)=>[Math.sin(th)*Math.cos(ph)*R,Math.sin(th)*Math.sin(ph)*R,sg*Math.cos(th)*R];
       t.push([P(0,0),P(cap,ph0),P(cap,ph1)])}
     return build(t)},
+  // a ring of shallow dimples over the whole ball: they turn with it so you can see it roll
+  balldimples(){const t=[],R=.5035,N=72,ga=Math.PI*(3-Math.sqrt(5)),rad=.075;
+    for(let i=0;i<N;i++){const z=1-2*(i+.5)/N,rr=Math.sqrt(1-z*z),ph=i*ga,c=[rr*Math.cos(ph),rr*Math.sin(ph),z];
+      let u=[-c[1],c[0],0];const ul=Math.hypot(...u);if(ul<.2)u=[1,0,0];else u=u.map(v=>v/ul);const w=[c[1]*u[2]-c[2]*u[1],c[2]*u[0]-c[0]*u[2],c[0]*u[1]-c[1]*u[0]];
+      const P=k=>{const a=k/6*Math.PI*2,p=[0,1,2].map(j=>c[j]+(u[j]*Math.cos(a)+w[j]*Math.sin(a))*rad),l=Math.hypot(...p);return p.map(v=>v/l*R)},C=c.map(v=>v*R*1.002);
+      for(let k=0;k<6;k++)t.push([C,P(k),P(k+1)])}
+    return build(t)},
   cone(){const t=[],n=14;for(let i=0;i<n;i++){const a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;
       t.push([[0,.5,0],[Math.cos(b)*.5,-.5,Math.sin(b)*.5],[Math.cos(a)*.5,-.5,Math.sin(a)*.5]]);t.push([[0,-.5,0],[Math.cos(a)*.5,-.5,Math.sin(a)*.5],[Math.cos(b)*.5,-.5,Math.sin(b)*.5]])}
     return build(t)}
@@ -11307,7 +11314,7 @@ function matchRender(){
   mt.balls.forEach((B,i)=>{
     if(B.gone||B.state==='result')return;const pp=P[i];if(!pp)return;
     const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
-    if(gh!=null){const dh=Math.max(0,B.p[2]-r-gh);items.push({shape:'cyl',m:M.trs(E(B.p[0],B.p[1],gh+.012),[0,0,0],[r*2.3*(1+dh*.25),.005,r*2.3*(1+dh*.25)]),col:[.04,.06,.04],col2:[.04,.06,.04],lit:0,alpha:Math.max(.12,.5/(1+dh*1.5))})}
+    if(gh!=null)shadowItem(items,W,B,r,gh);
     ballItems(items,B,r,pp.colour);
   });
   const me=mt.balls[mt.me];if(me&&p.play.state==='aim'&&p.charge>.005&&mt.watch<0)aimLine(items,W,{p:me.p},p.yaw,p.charge,r);
@@ -11361,11 +11368,21 @@ function matchPanels(){
 const BALLC=['#e53935','#fb8c00','#fdd835','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60'];
 function ballColour(){let c=window.golfBallColour;if(!c){try{c=localStorage.getItem('gf:ball')}catch(x){}}return /^#[0-9a-f]{6}$/i.test(c||'')?c:'#f4f4ef'}
 const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+// the ball's shadow lies on the floor under it, tilted to follow the slope or bevel
+function shadowItem(items,W,B,r,gh){
+  const x=B.p[0],y=B.p[1],e=.3,zr=gh+.5,g=(a,b)=>{const v=W.groundAt(a,b,zr);return v==null?gh:v};
+  let nx=-(g(x+e,y)-g(x-e,y))/(2*e),ny=-(g(x,y+e)-g(x,y-e))/(2*e),nz=1;const nl=Math.hypot(nx,ny,nz);nx/=nl;ny/=nl;nz/=nl;
+  let t1=[nz,0,-nx];{const l=Math.hypot(t1[0],t1[1],t1[2])||1;t1=t1.map(v=>v/l)}   // n x (0,1,0)
+  const t2=[ny*t1[2]-nz*t1[1],nz*t1[0]-nx*t1[2],nx*t1[1]-ny*t1[0]];
+  const dh=Math.max(0,B.p[2]-r-gh),sc=r*2.3*(1+dh*.25),en=v=>[v[0],v[2],-v[1]],a=en(t1).map(v=>v*sc),b=en([nx,ny,nz]).map(v=>v*.005),d=en(t2).map(v=>v*sc),
+    t=E(x+nx*.012,y+ny*.012,gh+nz*.012),m=new Float32Array([...a,0,...b,0,...d,0,t[0],t[1],t[2],1]);
+  items.push({shape:'cyl',m,col:[.04,.06,.04],col2:[.04,.06,.04],lit:0,alpha:Math.max(.12,.5/(1+dh*1.5))});
+}
 function ballItems(items,B,r,colour){
   const c=hex3(colour||ballColour()),lum=.3*c[0]+.59*c[1]+.11*c[2],mk=lum>.62?[.16,.18,.2]:[.97,.97,.94],D=2*r,q=B.q;
   const col=j=>{const x=q[j],y=q[3+j],z=q[6+j];return[x*D,z*D,-y*D,0]}, // the ball's own axes in the engine's space
         [a,b,d]=[col(0),col(1),col(2)],t=E(B.p[0],B.p[1],B.p[2]),m=new Float32Array([...a,...b,...d,t[0],t[1],t[2],1]);
-  items.push({shape:'ball2',m:M.trs(t,[0,0,0],[D,D,D]),col:c,col2:c,lit:1},{shape:'ballband',m,col:mk,col2:mk,lit:1},{shape:'balldots',m,col:mk,col2:mk,lit:1});
+  items.push({shape:'ball2',m:M.trs(t,[0,0,0],[D,D,D]),col:c,col2:c,lit:1},{shape:'ballband',m,col:mk,col2:mk,lit:1},{shape:'balldots',m,col:mk,col2:mk,lit:1},{shape:'balldimples',m,col:c.map(v=>v*.8),col2:c.map(v=>v*.8),lit:1});
 }
 function aimLine(items,W,B,yaw,charge,r){
     // only the power is drawn: a line that grows from the ball, green near it and redder the harder the shot
@@ -11388,7 +11405,7 @@ function playRender(){
   const r=GF.BALLR,W=p.world;
   if(B.sunk<0||p.play.state!=='result'){
     const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
-    if(gh!=null){const dh=Math.max(0,B.p[2]-r-gh);items.push({shape:'cyl',m:M.trs(E(B.p[0],B.p[1],gh+.012),[0,0,0],[r*2.3*(1+dh*.25),.005,r*2.3*(1+dh*.25)]),col:[.04,.06,.04],col2:[.04,.06,.04],lit:0,alpha:Math.max(.12,.5/(1+dh*1.5))})}
+    if(gh!=null)shadowItem(items,W,B,r,gh);
     ballItems(items,B,r);
   }
   if(p.play.state==='aim'&&p.charge>.005)aimLine(items,W,B,p.yaw,p.charge,r);
