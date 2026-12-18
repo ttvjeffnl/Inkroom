@@ -3916,7 +3916,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='6a467f6dc0'; // replaced when the page is built
+const BUILD='c64d682cd9'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9377,6 +9377,7 @@ const THEMES=[['FOREST',[104,198,62],[82,170,48]],['OASIS',[190,186,74],[152,150
 const SKIES=[['CLASSIC',[196,222,236],1,[78,122,40],[110,170,236]],['FOREST',[186,214,214],1,[78,122,40],[120,176,222]],['SNOWY FOREST',[206,218,234],1,[214,224,240],[150,176,214]],['DESERT',[244,214,160],1,[206,170,104],[120,176,236]],['CANDYLAND',[250,206,234],1,[244,172,214],[214,150,240]],['HAUNTED NIGHT',[54,46,70],.62,[52,56,46],[18,16,36]],['MUSHROOM NIGHT',[16,46,58],.7,[18,54,48],[8,22,36]]];
 const SNAP=[1,.5,.25,.125,.0625,.03125,.015625],ROTDEG=[1,2,3,5,10,15,30,45,90],ROTSTEP=ROTDEG.map(d=>d/15);
 
+const GP_arms=q=>{const n=Math.round(q.ex||2);return n>=4?4:n===3?3:2};
 const GFmill=q=>(q.rise<=0?Math.PI*2/8:q.rise>=21?0:Math.PI*2/q.rise)*(q.spd<0?-1:1);
 const GFtunnel=q=>(q.rise<=0?Math.PI*2/8:q.rise>=21?0:Math.PI*2/q.rise)*(q.spd<0?-1:1);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
@@ -9534,14 +9535,17 @@ function clipX(poly,xc,keepLess){const out=[],inside=p=>keepLess?p[0]<=xc:p[0]>=
 const millDims=q=>{const L=Math.max(1,Math.min(3.2,q.ex||1.7)),hubZ=L+.12,H=Math.max(hubZ+.9,q.ey||4),bw=Math.max(3,q.w),bd=Math.max(1.4,Math.min(2.4,q.l-2)),yf=-q.l/2+1.2;
   return{L,hubZ,H,bw,bd,yf,yc:yf+bd/2,ow:.42,ah:1.25,ys:yf-.5}};
 // the tunnel wall: boxes in the piece's own frame
-const pipeDims=q=>{const n=Math.max(1,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(n-1,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,zE=q.z+t;return{n,t,hl,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
+const pipeDims=q=>{const n=Math.max(1,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(n-1,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,zE=base+t;return{n,t,hl,base,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
 function pipeBoxes(q){
-  const d=pipeDims(q),hw=q.w/2,top=q.z+d.n,zE=d.zE,y0=d.hl,yi=y0+.2,ye=y0+.5,yo=(yi+ye)/2,ho=(ye-yi)/2,ow=d.ow;
-  const solid=[{cx:0,cy:(y0+yi)/2,z0:q.z,z1:top,hx:hw,hy:(yi-y0)/2,xs:[-1,1],ys:[-1]}];
-  const outer=[{cx:-(hw+ow)/2,cy:yo,z0:q.z,z1:top,hx:(hw-ow)/2,hy:ho,xs:[-1],ys:[1]},{cx:(hw+ow)/2,cy:yo,z0:q.z,z1:top,hx:(hw-ow)/2,hy:ho,xs:[1],ys:[1]}];
-  if(zE>q.z+1e-6)outer.push({cx:0,cy:yo,z0:q.z,z1:zE,hx:ow,hy:ho,xs:[],ys:[1]});
+  // the floor with the hole is the top; the wall and the tube hang below it, down to the ground (q.z - n)
+  const d=pipeDims(q),hw=q.w/2,hl=d.hl,base=d.base,top=q.z+.35,zE=d.zE,y0=d.hl,yi=y0+.2,ye=y0+.5,yo=(yi+ye)/2,ho=(ye-yi)/2,ow=d.ow;
+  const solid=[{cx:0,cy:(y0+yi)/2,z0:base,z1:top,hx:hw,hy:(yi-y0)/2,xs:[-1,1],ys:[-1]}];
+  const outer=[{cx:-(hw+ow)/2,cy:yo,z0:base,z1:top,hx:(hw-ow)/2,hy:ho,xs:[-1],ys:[1]},{cx:(hw+ow)/2,cy:yo,z0:base,z1:top,hx:(hw-ow)/2,hy:ho,xs:[1],ys:[1]}];
+  if(zE>base+1e-6)outer.push({cx:0,cy:yo,z0:base,z1:zE,hx:ow,hy:ho,xs:[],ys:[1]});
   if(zE+d.oh<top-1e-6)outer.push({cx:0,cy:yo,z0:zE+d.oh,z1:top,hx:ow,hy:ho,xs:[],ys:[1]});
-  return{solid,outer,ledge:{cx:0,cy:ye+.3,z0:zE-.1,z1:zE,hx:.4,hy:.3},rails:[-1,1].map(sg=>({cx:sg*.37,cy:ye+.3,z0:zE,z1:zE+.14,hx:.035,hy:.3})),d,top};
+  // two legs at the front corners hold the floor up, so the tube stays visible between them
+  const lg=.16,legTop=q.z-q.thick,posts=legTop>base+1e-6?[-1,1].map(sg=>({cx:sg*(hw-lg),cy:-hl+lg,z0:base,z1:legTop,hx:lg,hy:lg})):[];
+  return{solid,outer,posts,ledge:{cx:0,cy:ye+.3,z0:zE-.1,z1:zE,hx:.4,hy:.3},rails:[-1,1].map(sg=>({cx:sg*.37,cy:ye+.3,z0:zE,z1:zE+.14,hx:.035,hy:.3})),d,top};
 }
 
 // the parts of a piece to draw: [{mesh:Float32Array, col, col2, alpha, pat}]
@@ -9607,19 +9611,31 @@ function parts(q,theme,sky){
       B.quad(inner(a0),outer(a0,b0),outer(a1,b1),inner(a1))}
     B.prism([[-hw,-hl,z],[hw,-hl,z],[hw,hl,z],[-hw,hl,z]],q.thick,true,null,true);floorParts();
     // the hole: its wall and its bottom
-    let hz=hAt(hr);const dep=hole?CUPDEPTH:.3,N2=20;
+    let hz=hAt(hr);const dep=hole?CUPDEPTH:t===T.PIPE?Math.max(.1,hz-(z-q.thick)):.3,N2=20;
     for(let i=0;i<N2;i++){const a0=i/N2*Math.PI*2,a1=(i+1)/N2*Math.PI*2,x0=hr*Math.cos(a0),y0=hr*Math.sin(a0),x1=hr*Math.cos(a1),y1=hr*Math.sin(a1);
-      B.quad([x1,y1,hz],[x0,y0,hz],[x0,y0,hz-dep],[x1,y1,hz-dep]);B.tri([0,0,hz-dep],[x1,y1,hz-dep],[x0,y0,hz-dep])}
+      B.quad([x1,y1,hz],[x0,y0,hz],[x0,y0,hz-dep],[x1,y1,hz-dep]);if(t!==T.PIPE)B.tri([0,0,hz-dep],[x1,y1,hz-dep],[x0,y0,hz-dep])}
     push(t===T.PIPE?[.09,.07,.06]:[.94,.94,.92]);
     for(let i=0;i<N2;i++){const a0=i/N2*Math.PI*2,a1=(i+1)/N2*Math.PI*2,r0=hr,r1=hr+.04,z2=hz+.005;B.quad([r0*Math.cos(a0),r0*Math.sin(a0),z2],[r1*Math.cos(a0),r1*Math.sin(a0),z2],[r1*Math.cos(a1),r1*Math.sin(a1),z2],[r0*Math.cos(a1),r0*Math.sin(a1),z2])}
     push(t===T.PIPE?[.86,.68,.28]:[.99,.99,.97],{lit:0});
     if(hole){B.box(0,0,hz,hz+1.8,.025,.025);push([.95,.95,.95]);B.box(.28,0,hz+1.35,hz+1.8,.28,.01);push([.92,.2,.2])}
     if(t===T.PIPE){
       const P=pipeBoxes(q),d=P.d;
-      stoneBlocks(B,push,dim,[...P.solid,...P.outer],seed0);
+      stoneBlocks(B,push,dim,[...P.solid,...P.outer,...P.posts],seed0);
       B.box(0,d.hl+.25,P.top,P.top+.04,hw+.02,.27);push(BR_CAP.map(v=>v*dim));
-      B.box(0,d.hl+.2+.005,d.zE,d.zE+d.oh,d.ow,.005);push([.17,.12,.09].map(v=>v*dim));
       for(const b of[P.ledge,...P.rails])B.box(b.cx,b.cy,b.z0,b.z1,b.hx,b.hy);push(BR_CAP.map(v=>v*dim));
+      // the tube: down from under the hole, then along to the opening in the wall
+      const rt=.27,zc=d.zE+d.oh/2,zs=z-q.thick,yEnd=d.hl+.5,NT=16,ring=(a)=>[Math.cos(a)*rt,Math.sin(a)*rt];
+      const tubeCol=[.16,.19,.2].map(v=>v*dim),rimCol=[.5,.5,.52].map(v=>v*dim);
+      if(zs>zc+.02){const pts=[];for(let i=0;i<NT;i++){const a=i/NT*Math.PI*2;pts.push([Math.cos(a)*rt,Math.sin(a)*rt,zs])}B.prism(pts,zs-zc,true,null,true);push(tubeCol)}
+      {const zz=Math.min(zc,zs-.02);const pts=[];for(let i=0;i<NT;i++){const a=i/NT*Math.PI*2,[ux,uz]=ring(a);pts.push([ux,uz])}
+       for(let i=0;i<NT;i++){const j=(i+1)%NT,[x0,z0_]=pts[i],[x1,z1_]=pts[j];
+         B.quad([x0,0,zz+z0_],[x1,0,zz+z1_],[x1,yEnd,zz+z1_],[x0,yEnd,zz+z0_]);B.quad([x0,0,zz+z0_],[x0,yEnd,zz+z0_],[x1,yEnd,zz+z1_],[x1,0,zz+z1_])}
+       push(tubeCol)}
+      // a metal ring where the tube meets the opening, and a ring round the hole in the floor
+      {const zz=Math.min(zc,zs-.02),rr=rt+.05;for(let i=0;i<NT;i++){const a=i/NT*Math.PI*2,b=(i+1)/NT*Math.PI*2;
+         B.quad([Math.cos(a)*rr,yEnd-.06,zz+Math.sin(a)*rr],[Math.cos(b)*rr,yEnd-.06,zz+Math.sin(b)*rr],[Math.cos(b)*rr,yEnd+.02,zz+Math.sin(b)*rr],[Math.cos(a)*rr,yEnd+.02,zz+Math.sin(a)*rr]);
+         B.quad([Math.cos(a)*rr,yEnd-.06,zz+Math.sin(a)*rr],[Math.cos(a)*rr,yEnd+.02,zz+Math.sin(a)*rr],[Math.cos(b)*rr,yEnd+.02,zz+Math.sin(b)*rr],[Math.cos(b)*rr,yEnd-.06,zz+Math.sin(b)*rr])}
+       push(rimCol)}
     }
     return out;
   }
@@ -9678,8 +9694,9 @@ function parts(q,theme,sky){
       text('HOLE',hp,0,topN+gap+hh,0,0,-.128,-.116);push([.5,.31,.12]);
       break}
     case T.WATER:B.prism([[-hw,-hl,q.z],[hw,-hl,q.z],[hw,hl,q.z],[-hw,hl,q.z]],q.thick);push([.22,.55,.9],{alpha:.7});break;
-    case T.WINDMILL:B.cyl(0,0,q.z,q.z+q.thick+.15,.18,16);push([.7,.7,.74]);
-      B.rbox(0,0,q.z,q.z+q.thick,q.l/2,q.w/2,0);push(wood,{anim:{t:'rot',pivot:[q.x,q.z,-q.y],axis:[0,1,0],om:Math.PI*2/Math.max(1,q.rise)*(q.spd<0?-1:1)}});break;
+    case T.WINDMILL:{B.cyl(0,0,q.z,q.z+q.thick+.15,.18,16);push([.7,.7,.74]);
+      const N=GP_arms(q);for(let k=0;k<N;k++){const a=k*Math.PI*2/N;B.rbox(Math.cos(a)*q.l/4,Math.sin(a)*q.l/4,q.z,q.z+q.thick,q.l/4+(N===2?.004:0),q.w/2,a)}
+      push(wood,{anim:{t:'rot',pivot:[q.x,q.z,-q.y],axis:[0,1,0],om:Math.PI*2/Math.max(1,q.rise)*(q.spd<0?-1:1)}});break}
     case T.TWALL:{const R=turnRing(twTurn(q)),sg=R.mir?-1:1,Rr=(twVar(q)&4)?R.r1+q.w/2:R.r0-q.w/2,d=HALFPI/12;
       for(let i=0;i<12;i++){const am=d*(i+.5),rm=Rr*Math.cos(d/2),bx=sg*(R.mx+rm*Math.cos(am)),by=R.my+rm*Math.sin(am),hl2=Rr*Math.sin(d/2)+q.w/2*Math.tan(d/2)+.01;
         B.rbox(bx,by,q.z,q.z+q.thick,q.w/2,hl2,Math.atan2(sg*Math.sin(am),Math.cos(am)))}
@@ -9729,7 +9746,7 @@ function parts(q,theme,sky){
   return out;
 }
 
-window.GP={millDims,pipeDims,pipeBoxes,bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECES,ROT,NAMES,DEF,MATS,WOOD,WOODNAME,THEMES,SKIES,SNAP,ROTSTEP,ROTDEG,newPiece,parseCourse,writeCourse,holes,lowZ,parts,isTurn,isLoop,isObject,hasFlatTop,turnRing,turnSquare,topXY,wallBase,loopR,twTurn,twVar,clamp,smooth,Builder};
+window.GP={arms:GP_arms,millDims,pipeDims,pipeBoxes,bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECES,ROT,NAMES,DEF,MATS,WOOD,WOODNAME,THEMES,SKIES,SNAP,ROTSTEP,ROTDEG,newPiece,parseCourse,writeCourse,holes,lowZ,parts,isTurn,isLoop,isObject,hasFlatTop,turnRing,turnSquare,topXY,wallBase,loopR,twTurn,twVar,clamp,smooth,Builder};
 })();
 </script>
 <script>
@@ -9967,15 +9984,17 @@ class World{
         case T.SIGN:cylC(p,lx,ly,.07,q.z,q.z+q.thick,c,s,3,.1,.5,0);break;
         case T.TRI:if(q.ex>.5)break;{const len=Math.hypot(q.w,q.l),ang=Math.atan2(q.l,-q.w),ca=Math.cos(ang),sa=Math.sin(ang),u=lx*ca+ly*sa,vv=-lx*sa+ly*ca;
           boxC(p,u,vv,len/2,.14,q.z,q.z+.45,c*ca-s*sa,s*ca+c*sa,2,.02,.62)}break;
-        case T.WINDMILL:{const period=Math.max(1,q.rise),om=TWO/period*(q.spd<0?-1:1),th=om*this.simT,ct=Math.cos(th),st=Math.sin(th),bx=lx*ct+ly*st,by=-lx*st+ly*ct,vx=-om*ly,vy=om*lx,[wvx,wvy]=rot2(c,s,vx,vy);
-          boxC(p,bx,by,q.l/2,q.w/2,q.z,q.z+q.thick,c*ct-s*st,s*ct+c*st,2,.1,.7,wvx,wvy);cylC(p,lx,ly,.18,q.z,q.z+q.thick+.15,c,s,3,.1,.6,0);break}
+        case T.WINDMILL:{const period=Math.max(1,q.rise),om=TWO/period*(q.spd<0?-1:1),th=om*this.simT,ct=Math.cos(th),st=Math.sin(th),bx=lx*ct+ly*st,by=-lx*st+ly*ct,vx=-om*ly,vy=om*lx,[wvx,wvy]=rot2(c,s,vx,vy),cb=c*ct-s*st,sb=s*ct+c*st,N=GP.arms(q);
+          for(let k=0;k<N;k++){const a=k*TWO/N,ca=Math.cos(a),sa=Math.sin(a),ax=bx*ca+by*sa-q.l/4,ay=-bx*sa+by*ca;
+            boxC(p,ax,ay,q.l/4+(N===2?.004:0),q.w/2,q.z,q.z+q.thick,cb*ca-sb*sa,sb*ca+cb*sa,2,.1,.7,wvx,wvy)}
+          cylC(p,lx,ly,.18,q.z,q.z+q.thick+.15,c,s,3,.1,.6,0);break}
         case T.BRICK:boxC(p,lx,ly,q.ride?.03:q.w/2,q.l/2,q.z,q.z+q.thick,c,s,2,.02,.62);break;
         case T.MILL:{const D=GP.millDims(q),z0=q.z,om=tunnelOm(q),th=om*this.simT,hw=D.bw/2,pw=(hw-D.ow)/2;
           boxC(p,lx+(hw+D.ow)/2,ly-D.yc,pw,D.bd/2,z0,z0+D.H,c,s,2,.02,.62);boxC(p,lx-(hw+D.ow)/2,ly-D.yc,pw,D.bd/2,z0,z0+D.H,c,s,2,.02,.62);
           boxC(p,lx,ly-D.yc,D.ow,D.bd/2,z0+D.ah,z0+D.H,c,s,2,.02,.62);
           for(let a=0;a<4;a++)armC(p,lx,ly,D.ys,z0+D.hubZ,th+a*HALFPI,D.L,-.05,.4,.05,om,c,s,.1,.5);
           break}
-        case T.PIPE:{const P=GP.pipeBoxes(q);for(const b of[...P.solid,...P.outer,P.ledge,...P.rails])boxC(p,lx-b.cx,ly-b.cy,b.hx,b.hy,b.z0,b.z1,c,s,2,.02,.62);break}
+        case T.PIPE:{const P=GP.pipeBoxes(q);for(const b of[...P.solid,...P.outer,...P.posts,P.ledge,...P.rails])boxC(p,lx-b.cx,ly-b.cy,b.hx,b.hy,b.z0,b.z1,c,s,2,.02,.62);break}
         case T.TUNNEL:{
           const Rin=Math.max(1.2,q.w/2-.05),cz=Rin,hl=q.l/2;if(Math.abs(ly)>hl+r)break;
           const ax=lx,az=p[2]-(q.z+cz),d=Math.hypot(ax,az),om=tunnelOm(q),th=om*this.simT;let ang=Math.atan2(az,ax)-th;while(ang>Math.PI)ang-=TWO;while(ang<-Math.PI)ang+=TWO;
@@ -10124,6 +10143,13 @@ class Play{
   update(dt){
     const w=this.w,B=this.ball;this.t+=dt;this.msgT=Math.max(0,this.msgT-dt);
     if(this.state==='result'){w.simT+=dt;return}
+    if(this.state==='tube'){
+      const u=this.tube;u.t+=dt;w.simT+=dt;const f=Math.min(1,u.t/u.dur),d=f*u.len;let lx=0,ly=0,z=u.z0;
+      if(d<u.down){z=u.z0-d}else{z=u.zz;ly=d-u.down}
+      B.p=[u.q.x+lx*u.c-ly*u.sn,u.q.y+lx*u.sn+ly*u.c,z];
+      if(f>=1){B.p=[u.q.x-u.ly*u.sn,u.q.y+u.ly*u.c,u.zz];B.v=[-2.4*u.sn,2.4*u.c,0];B.q=[1,0,0,0,1,0,0,0,1];this.state='roll';this.rest=0;this.tube=null}
+      return;
+    }
     if(this.jumping){if(B.v[2]<=.5)this.jumping=false;else if(!this.held){B.v[2]*=.35;B.v[0]*=.6;B.v[1]*=.6;this.jumping=false}}
     let remain=Math.min(dt,.05),guard=0;B.hit=0;
     while(remain>1e-6&&guard++<60){const h=Math.min(STEP,remain);w.step(B,h);remain-=h}
@@ -10138,8 +10164,9 @@ class Play{
     }
     if(this.state==='roll'){
       if(B.sunk>=0){this.state='sunk';this.sinkT=0;B.v[0]*=.2;B.v[1]*=.2}
-      else if(B.warp){const q=w.pieces[B.warp-1],[c,sn]=w.cs[B.warp-1],ex=GP.pipeDims(q),lx=0,ly=ex.hl+.5+.3,zz=ex.zE+BALLR+.01;B.warp=0;
-        B.p=[q.x+lx*c-ly*sn,q.y+lx*sn+ly*c,zz];B.v=[-2.4*sn,2.4*c,0];B.w=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];B.skid=0;this.events.push('sink')}
+      else if(B.warp){const q=w.pieces[B.warp-1],[c,sn]=w.cs[B.warp-1],ex=GP.pipeDims(q),ly=ex.hl+.5+.3,zz=ex.zE+BALLR+.01,z0=Math.max(B.p[2],zz);B.warp=0;
+        // the ball rolls down the tube: the pipe hides it, then it comes out of the wall
+        const down=Math.max(0,z0-zz),len=down+ly,spd=3.6;this.tube={q,c,sn,down,ly,z0,zz,len,dur:Math.max(.5,len/spd),t:0};this.state='tube';B.v=[0,0,0];B.w=[0,0,0];B.skid=0;this.events.push('sink')}
       else if(B.pit){B.pit=false;this.strokes++;B.p=this.last.slice();B.v=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say('IN THE TRAP  +1 STROKE');this.state='aim';this.events.push('sink')}
       else if(B.p[2]<w.lowZ-6||B.terrT>.6||B.waterT>3)this.outOfBounds(B.waterT>3);
       else{const sp=Math.hypot(...B.v);
@@ -10198,7 +10225,7 @@ function selectTool(t,silent){
   if(t>=BR0&&t<BR0+6){const g=ed.ge;Object.assign(g,{tool:t,hold:false,mvPend:false,none:false});if(!silent)say(BRN[t-BR0]+'  I K SIZE  = - STRENGTH  CLICK PAINTS, RIGHT CLICK UNDOES IT THE OTHER WAY');palette();return}
   const g=ed.ge,n=(t+GP.COUNT)%GP.COUNT,d=GP.newPiece(n);
   Object.assign(g,{tool:n,w:d.w,l:d.l,thick:d.thick,rise:n===T.TUNNEL?8:d.rise,shear:d.shear,taper:0,smooth:false,mat:d.mat,hold:false,mvPend:false,none:false});
-  if(n===T.MILL){g.xa=1.7;g.xb=4}else if(n===T.PIPE){g.xa=1;g.xb=3}
+  if(n===T.MILL){g.xa=1.7;g.xb=4}else if(n===T.PIPE){g.xa=1;g.xb=3}else if(n===T.WINDMILL){g.xa=2}
   if(!silent)say(GP.NAMES[n]);palette();
 }
 function make(x,y,z){
@@ -10208,6 +10235,7 @@ function make(x,y,z){
   if(g.tool===T.WALL||g.tool===T.BRICK)q.ride=g.flat?1:0;
   if(g.tool===T.TUNNEL||g.tool===T.WINDMILL||g.tool===T.MILL)q.spd=g.tdir?-1:0;
   if(g.tool===T.MILL||g.tool===T.PIPE){q.ex=g.xa;q.ey=g.xb}
+  if(g.tool===T.WINDMILL)q.ex=g.xa||2;
   if(g.tool===T.FLOOR||g.tool===T.RAMP||g.tool===T.SMOOTH||g.tool===T.TRI)q.ex=g.taper;
   return q;
 }
@@ -10728,7 +10756,7 @@ function tunnelWin(box,tgt,isSel,sel,type){
   box.hidden=false;const cfg=SPINCFG[type],gk=k=>isSel?k:(GKEY[k]||k);
   const rd=k=>{const v=isSel?tgt[k]:tgt[gk(k)];return v};
   const rev=cfg.dir&&(isSel?tgt.spd<0:!!tgt.tdir),n=type===T.PIPE?Math.max(1,Math.min(3,Math.round(rd('ey')||3))):0,ex=type===T.PIPE?Math.max(0,Math.min(n-1,Math.round(rd('ex')===undefined?1:rd('ex')))):0;
-  const flat=cfg.flatOpt?(isSel?(tgt.ride?1:0):(tgt.flat?1:0)):0,struct='w'+type+(isSel?1:0)+(rev?1:0)+'|'+n+'|'+ex+'|'+flat;
+  const flat=cfg.flatOpt?(isSel?(tgt.ride?1:0):(tgt.flat?1:0)):0,arms=type===T.WINDMILL?Math.max(2,Math.min(4,Math.round(rd('ex')||2))):0,shape=type===T.PIPE?(tgt.rise<.1?2:tgt.shear>0?1:0):0,struct='w'+type+(isSel?1:0)+(rev?1:0)+'|'+n+'|'+ex+'|'+flat+'|'+arms+'|'+shape;
   const edit=fn=>{if(isSel){if(!ed.mvPush){push();ed.mvPush=true}fn(sel)}else fn(ed.ge)};
   const setK=(o,k,v)=>{o[isSel?k:gk(k)]=v};
   if(box.dataset.struct!==struct){
@@ -10738,10 +10766,12 @@ function tunnelWin(box,tgt,isSel,sel,type){
       kids.push(mkDir(false,'↺  COUNTER-CLOCKWISE'),mkDir(true,'↻  CLOCKWISE'));if(cfg.hint)kids.push(el('small',null,cfg.hint))}
     if(cfg.flatOpt){const b=el('button','mvtog'+(flat?' on':''),flat?'FLAT PLANE: ONE SIDE ONLY':'SOLID WALL');b.type='button';
       b.onclick=()=>{edit(q=>{if(isSel)q.ride=q.ride?0:1;else q.flat=q.flat?0:1});ed.mvPush=false;box.dataset.struct='';$('gfcanvas').focus()};kids.push(b)}
-    if(type===T.PIPE){
+    if(type===T.PIPE||type===T.WINDMILL){
       const mkRow=(label,opts,cur,fn)=>{const row=el('div','mvrow'),lab=el('span',null,label);row.append(lab);const bs=el('div');bs.style.cssText='display:flex;gap:4px;margin-top:4px';
         opts.forEach(([t,v,off])=>{const b=el('button','mvtog'+(cur===v?' on':''),t);b.type='button';b.disabled=!!off;if(off)b.style.opacity='.35';b.onclick=()=>{edit(q=>fn(q,v));ed.mvPush=false;box.dataset.struct='';$('gfcanvas').focus()};bs.append(b)});row.append(bs);return row};
-      kids.push(mkRow('WALL HEIGHT',[['1 TILE',1],['2 TILES',2],['3 TILES',3]],n,(q,v)=>{setK(q,'ey',v);const m=Math.min(Math.round((isSel?q.ex:q.xa)||0),v-1);setK(q,'ex',m)}),
+      if(type===T.WINDMILL)kids.push(mkRow('BLADES',[['2',2],['3',3],['4  CROSS',4]],arms,(q,v)=>setK(q,'ex',v)));
+      if(type===T.PIPE)kids.push(mkRow('FLOOR AROUND THE HOLE',[['FLAT',2],['SMALL BEVEL',1],['FULL 3X3 BEVEL',0]],shape,(q,v)=>{if(v===2){q.shear=.6;q.rise=.02}else if(v===1){q.shear=.75;q.rise=.3}else{q.shear=0;q.rise=.55}}));
+      if(type===T.PIPE)kids.push(mkRow('WALL HEIGHT',[['1 TILE',1],['2 TILES',2],['3 TILES',3]],n,(q,v)=>{setK(q,'ey',v);const m=Math.min(Math.round((isSel?q.ex:q.xa)||0),v-1);setK(q,'ex',m)}),
         mkRow('PIPE COMES OUT AT',(n===1?[['THE WALL',0]]:n===2?[['LOWEST',0],['TOP',1]]:[['LOWEST',0],['MIDDLE',1],['TOP',2]]),ex,(q,v)=>setK(q,'ex',v)));
     }
     for(const sc of cfg.sl){const row=el('div','mvrow'),lab=el('span',null,sc.label),val=el('b'),inp=document.createElement('input');inp.type='range';inp.min=sc.min;inp.max=sc.max;inp.step=sc.step;
