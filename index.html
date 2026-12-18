@@ -57,17 +57,19 @@ h1{margin:0 0 4px;font-size:30px}
 <div id="newer" role="status" hidden>The host has updated the game. Ask for the new Inkroom.html file (the host only needs to reload).</div>
 <main id="gate">
   <h1>Inkroom</h1>
-  <p>Connect to the host’s computer. Pictures and moves are encrypted with the room password before they leave this device.</p>
+  <p>Connect to the host’s computer. Pictures and moves are encrypted with the room key before they leave this device.</p>
   <div id="waiting" hidden><p><b>Waiting for the host to let you in…</b></p><p>Keep this page open. Tell the host if it takes long.</p><button id="giveup" type="button">Cancel</button></div>
   <form id="login">
     <label>Username<input id="gname" maxlength="20" autocomplete="username"></label>
     <label>Password<input id="apass" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label id="totp2" hidden>Code from your authenticator app<input id="totp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
     <label id="again2" hidden>Password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
     <label style="display:none">Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
     <label>Server address<input id="addr" autocomplete="off" spellcheck="false" placeholder="https://….trycloudflare.com" required></label>
-    <label>Room password<input id="pass" type="password"></label>
+    <label>New here? Invite code<input id="pass" type="password" autocomplete="off"></label>
+    <small id="passhint" style="display:block;margin:-6px 0 10px;color:var(--dim)">Paste the code the host gave you. If you have signed in before, leave this empty: your username and password are enough.</small>
     <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
-    <label style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" checked style="width:auto;margin:0"> Remember the room password on this device</label>
+    <label style="display:none"><input id="remember" type="checkbox" checked> remember</label>
     <button id="go" class="primary">Connect</button>
     <p id="loginmsg" role="status"></p>
   </form>
@@ -2663,7 +2665,10 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
         <section data-pane="access">
           <h3>Who can join</h3>
           <label><input id="approve" type="checkbox"> Ask me before someone new gets in</label>
+          <label><input id="needinvite" type="checkbox"> New accounts need an invite code</label>
+          <label><input id="need2fa" type="checkbox"> Helpers and moderators need two-step sign-in to use their powers</label>
           <label>New people start as <select id="freshrole"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
+          <p><button id="seclog" type="button">Show recent failed sign-ins</button></p><pre id="seclist" style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto"></pre>
           <p>A newcomer with the room password still waits at the door until you let them in. They start with the role above, so pick the smallest one. What a role may do is set under Roles.</p>
         </section>
         <section data-pane="theme">
@@ -2673,6 +2678,16 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <p id="xmasmsg" role="status"></p>
         </section>
         <section data-pane="server">
+          <h3>Invite codes</h3>
+          <p>Give each new person their own code. It works once and then it is used up. The code also carries the room key, so only people you give one to can read what is shared. The server never sees a code, and a code is shown only once, when you make it.</p>
+          <form id="invform">
+            <label>For (a name, only you see it)<input id="invnote" maxlength="40" autocomplete="off"></label>
+            <label>Valid for <select id="invhours"><option value="1">1 hour</option><option value="24" selected>1 day</option><option value="168">7 days</option><option value="720">30 days</option></select></label>
+            <button>Create invite code</button>
+          </form>
+          <div id="invnew" hidden><p>Send this code to your friend now. It is not shown again.</p><code id="invcode" style="display:block;font-size:17px;font-weight:700;padding:10px;background:#0b1210;border-radius:8px;user-select:all;word-break:break-all"></code> <button type="button" id="invcopy">Copy</button></div>
+          <p id="invmsg" role="status"></p>
+          <ul id="invlist"></ul>
           <h3>Room password</h3>
           <form id="pwform">
             <label><input id="newpass" type="password" placeholder="New password (16 characters or more)" autocomplete="new-password"></label>
@@ -2680,6 +2695,10 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
             <button>Change password</button>
           </form>
           <p id="pwmsg" role="status"></p>
+          <h3>Remove everyone</h3>
+          <p>Takes away access from everybody except you: their accounts are deleted, they are signed out and every open invite code is cancelled. People you want to keep get a new invite code. They keep what they already saved on their own device, so this is not a new room key.</p>
+          <button type="button" id="revokeall" style="color:#ff8a8a">Remove everyone</button>
+          <p id="revokemsg" role="status"></p>
           <h3>Chat history</h3>
           <p>Deletes every message in the chat for everybody. A copy is kept in data/backups.</p>
           <button type="button" id="chatclear">Clear chat history</button>
@@ -4079,7 +4098,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c2a1e8106a'; // replaced when the page is built
+const BUILD='f5e3479b24'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4100,12 +4119,37 @@ async function derive(password,salt,wrapped){
   token=made.proof;fileKey=raw;
   key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 }
+// ---- invite codes and the vault: the room key travels locked, the server never sees a code or the key ----
+const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function codeFrom(b){let bits='',out='';for(const x of b)bits+=x.toString(2).padStart(8,'0');for(let i=0;i<bits.length;i+=5)out+=B32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];return out.match(/.{1,5}/g).join('-')}
+function codeBytes(s){const t=String(s).toUpperCase().replace(/[^A-Z2-7]/g,'');if(t.length!==26)return null;let bits='';for(const ch of t)bits+=B32.indexOf(ch).toString(2).padStart(5,'0');const u=new Uint8Array(16);for(let i=0;i<16;i++)u[i]=parseInt(bits.slice(i*8,i*8+8),2);return u}
+async function inviteKeys(bytes){
+  const base=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveBits']);
+  const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('inkroom-invite-v1')},base,512));
+  return{h:hex(bits.slice(0,32)),lock:await crypto.subtle.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt'])};
+}
+const lockObj=async(k,o,label)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(label)},k,enc.encode(JSON.stringify(o)))),all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return b64(all)};
+const openObj=async(k,s,label)=>{const all=unb64(s);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.subarray(0,12),additionalData:enc.encode(label)},k,all.subarray(12))))};
+// the vault: the room key, locked with a key made from your own username and password, kept on the server
+let vault=null; // {id, raw}
+async function vaultKeys(name,own){
+  const material=await crypto.subtle.importKey('raw',enc.encode(own.normalize()),'PBKDF2',false,['deriveBits']),n=name.normalize().toLowerCase();
+  const bits=s=>crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(s+n),iterations:600000},material,256);
+  const [i,k]=await Promise.all([bits('inkroom-vaultid:'),bits('inkroom-vaultkey:')]);
+  return{id:hex(new Uint8Array(i)),raw:hex(new Uint8Array(k))};
+}
+const vaultLock=v=>crypto.subtle.importKey('raw',Uint8Array.from(v.raw.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['encrypt','decrypt']);
+async function putVault(v){
+  v=v||vault;if(!v||!token||!fileKey)return;
+  await api('POST','/account',JSON.stringify({do:'vault',vid:v.id,wrapped:await lockObj(await vaultLock(v),{p:token,f:b64(fileKey)},'vault')}));
+}
 async function changePassword(password){
   const salt=hex(crypto.getRandomValues(new Uint8Array(16))),made=await stretch(password,salt),iv=crypto.getRandomValues(new Uint8Array(12));
   const locked=new Uint8Array(await crypto.subtle.encrypt({...fileLabel,iv},made.lock,fileKey)),all=new Uint8Array(12+locked.length);all.set(iv);all.set(locked,12);
   changing=true;
   try{await api('POST','/password',JSON.stringify({salt,token:made.proof,wrapped:b64(all)}));token=made.proof}
   finally{setTimeout(()=>changing=false,3000)}
+  try{await putVault()}catch(e){} // the host's own saved sign-in gets the new password too
 }
 // "label" ties each encrypted item to its purpose, so the server cannot swap one for another.
 async function seal(bytes,label){
@@ -4145,8 +4189,8 @@ async function keep(id,bytes){
 async function forget(id){try{const db=await shelf;if(!db)return;const t=db.transaction(['data','meta'],'readwrite');t.objectStore('data').delete(id);t.objectStore('meta').delete(id)}catch(e){}}
 
 /* this browser's own identity: it is how the host can let you in, or not */
-let device='';
-try{device=localStorage.getItem('jig:device')||''}catch(e){}
+let device='',secret='',sessPrev='',totpCode='';
+try{device=localStorage.getItem('jig:device')||'';sessPrev=localStorage.getItem('jig:sess')||''}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(device)){device=hex(crypto.getRandomValues(new Uint8Array(32)));try{localStorage.setItem('jig:device',device)}catch(e){}}
 let signedIn=false;
 // back to the sign-in screen, saying why
@@ -4423,7 +4467,7 @@ async function recallRoom(saved,own){
 // say so when nothing needs typing
 function roomHint(){
   let address=$('addr').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//.test(address))address='https://'+address;
-  $('pass').placeholder=savedRoom(address,$('gname').value.trim())?'Saved here. Leave empty to use it.':'';
+  $('pass').placeholder=savedRoom(address,$('gname').value.trim())?'Saved here. Leave empty to use it.':'INK-XXXXX-XXXXX-…';
 }
 for(const id of ['addr','gname'])$(id).addEventListener('input',roomHint);
 roomHint();
@@ -4458,7 +4502,7 @@ async function takeSettings(resumed){
   savedSettings=sealed?JSON.stringify(Object.fromEntries(Object.entries(theirs).sort())):'';
   if(resumed||JSON.stringify(readSettings())===JSON.stringify(Object.fromEntries(Object.entries(theirs).sort())))return false;
   try{
-    sessionStorage.setItem('jig:resume',JSON.stringify({base,token,file:b64(fileKey),device,userKey,dm:dmHex,username,owner}));
+    sessionStorage.setItem('jig:resume',JSON.stringify({base,token,file:b64(fileKey),device,secret,userKey,dm:dmHex,vault,username,owner}));
     for(const k of Object.keys(readSettings()))localStorage.removeItem(k);
     for(const [k,v] of Object.entries(theirs))if(personal(k))localStorage.setItem(k,String(v));
   }catch(e){return false}
@@ -4492,30 +4536,56 @@ $('login').onsubmit=async e=>{
     owner=info.owner;
     if(info.v!==BUILD)throw new Error(owner?'This page is older than the server. Reload it.':website?'This website and the host’s server are different versions. Reload the page. If this stays, the host needs to update one of them.':'Your Inkroom.html file does not match the host’s server. Ask the host for the newest one.');
     if(!info.ready){
-      if(!owner)throw new Error('The host has not chosen a password yet.');
-      if(password.length<16){$('again').hidden=false;throw new Error('First time: choose a password of at least 16 characters (several random words work well).')}
-      if($('again').hidden||$('pass2').value!==password){$('again').hidden=false;throw new Error('Type the same password again to confirm it. It cannot be recovered if lost.')}
+      if(!owner)throw new Error('The host has not set up this server yet.');
+      // the very first time: the room key is made here at random. Nobody has to type or remember it; it is kept
+      // locked with the host's own username and password, like everybody else's
+      if(!password)password=hex(crypto.getRandomValues(new Uint8Array(24)));
     }
-    if(info.ready&&!password){
+    const typed=password.trim(),isCode=/^INK-/i.test(typed),code=isCode?codeBytes(typed.replace(/^INK-/i,'')):null;
+    if(isCode&&!code)throw new Error('That invite code is not complete. It looks like INK-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X.');
+    let fromVault=false,inviteH='';
+    const vk=await vaultKeys(name,own);
+    if(info.ready&&code){
+      say('Opening your invite…');
+      const ik=await inviteKeys(code);let got;
+      try{got=await (await api('POST','/invite/redeem',JSON.stringify({h:ik.h}))).json()}catch(x){throw new Error(x&&x.status===429?x.message:'That invite code is not valid, or it has run out. Ask the host for a new one.')}
+      let o;try{o=await openObj(ik.lock,got.wrapped,'invite')}catch(x){throw new Error('That invite code is not valid.')}
+      token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);inviteH=ik.h;
+    }else if(info.ready&&!password){
       const saved=savedRoom(base,name);
-      if(!saved)throw new Error('Type the room password this time. It is remembered after that.');
-      try{password=await recallRoom(saved,own);recalled=true}catch(x){throw new Error('That is not the password for this username. (If it is, type the room password as well.)')}
-    }
-    await derive(password,info.salt,info.wrapped);
+      if(saved){
+        try{password=await recallRoom(saved,own);recalled=true}catch(x){throw new Error('That is not the password for this username.')}
+        await derive(password,info.salt,info.wrapped);
+      }else{
+        say('Looking for your saved sign-in…');let got;
+        try{got=await (await api('POST','/vault/get',JSON.stringify({vid:vk.id}))).json()}catch(x){throw new Error(x&&x.status===429?x.message:'No saved sign-in was found for that username and password. Check them. If this is your first time here, type the invite code from the host.')}
+        let o;try{o=await openObj(await vaultLock(vk),got.wrapped,'vault')}catch(x){throw new Error('No saved sign-in was found for that username and password.')}
+        token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);fromVault=true;
+      }
+    }else await derive(password,info.salt,info.wrapped);
     if(!info.ready)await api('POST','/setup',JSON.stringify({token}));
     say('Checking your account…');
     const keys=await accountKeys(name,own);
-    const enter=create=>api('POST','/account',JSON.stringify({do:'enter',user:keys.user,secret:keys.secret,create}));
+    totpCode=($('totp')&&$('totp').value||'').trim();
+    const enter=create=>api('POST','/account',JSON.stringify({do:'enter',user:keys.user,secret:keys.secret,create,invite:inviteH||undefined,prev:/^[a-f0-9]{64}$/.test(sessPrev)?sessPrev:undefined,totp:totpCode||undefined}));
     let made=false,answer;
     try{answer=await (await enter(false)).json()}catch(x){
+      if(x.status===401&&x.message==='totp'){$('totp2').hidden=false;$('totp').focus();throw new Error('Type the 6-digit code from your authenticator app, then sign in again. A recovery code works too.')}
+      if(x.message==='wrong code')throw new Error('That code is not right. Wait for a new one and try again.');
       if(x.message==='wrong')throw new Error('That is not the password for this username.');
+      if(x.status===403&&!inviteH)throw new Error('New accounts need an invite code. Ask the host for one and type it in the invite field.');
+      if(x.status===403&&inviteH)throw new Error('That invite code has been used up or has run out. Ask the host for a new one.');
       if(x.status!==404)throw x.status===429?new Error(x.message):x;
       if($('apass2').value!==own){$('again2').hidden=false;throw new Error('There is no account called “'+name+'” yet. To make it, type your own password again.')}
       answer=await (await enter(true)).json();made=true;
     }
     if(answer.carried)try{localStorage.removeItem('jig:device')}catch(x){}
-    device=keys.secret;userKey=keys.user;dmHex=keys.dm;username=name;
-    if(!$('remember').checked)forgetRoom(base,name);else if(!recalled)await rememberRoom(base,name,own,password);
+    secret=keys.secret;device=answer.session||keys.secret;sessPrev=device;try{localStorage.setItem('jig:sess',device)}catch(x){}
+    userKey=keys.user;dmHex=keys.dm;username=name;
+    vault={id:vk.id,raw:vk.raw};
+    if(!fromVault)try{await putVault()}catch(x){}
+    if(inviteH&&!made&&!answer.created)try{await api('POST','/account',JSON.stringify({do:'spend',invite:inviteH}))}catch(x){}
+    if(code||fromVault){}else if(!$('remember').checked)forgetRoom(base,name);else if(!recalled)await rememberRoom(base,name,own,password);
     try{localStorage.setItem('jig:user',name)}catch(x){}
     // a new account keeps the colour picked here; an existing one has its own
     const fresh=answer.created||made;
@@ -4523,7 +4593,7 @@ $('login').onsubmit=async e=>{
     await comeIn(fresh?colour:'');
   }catch(x){
     if(x&&x.code==='invalid_argument'&&recalled){forgetRoom(base,name);roomHint();say('The room password has changed. Ask the host and type the new one.')}
-    else say(x&&x.code==='invalid_argument'?'Wrong room password.':(x&&x.message)||'Could not connect.')}
+    else say(x&&x.status===403&&/invite/i.test(x.message||'')?x.message:x&&x.code==='invalid_argument'?'Wrong room password.':(x&&x.message)||'Could not connect.')}
   button.disabled=false;
 };
 async function comeIn(colour){
@@ -4531,6 +4601,10 @@ async function comeIn(colour){
     $('nick').value=(!colour&&kept)||username;$('ncolor').value=colour||keptColour||ncolor;saveWho();
     window.account=await doorstep(await join());signedIn=true;
     await poll();
+    try{ // a sign-in from another device since you were last here is worth a notice
+      const sk='jig:seen:'+username,was=Number(localStorage.getItem(sk)||0);localStorage.setItem(sk,String(Math.floor(Date.now()/1000)));
+      if(was)window.net.devices().then(d=>{const n=d.filter(s=>!s.me&&s.made>was);if(n.length)setTimeout(()=>window.hubToast&&window.hubToast('New sign-in on your account: '+n.map(s=>s.agent||'a browser').join(', ')+'. Not you? Open Settings, sign it out and change your password.',true),2500)}).catch(()=>{});
+    }catch(x){}
     try{if(!local)localStorage.setItem('jig:server',base)}catch(x){}
     $('pass').value=$('pass2').value=$('apass').value=$('apass2').value='';
     $('gate').hidden=true;$('home').hidden=false;
@@ -4553,17 +4627,36 @@ async function comeIn(colour){
       leaderboard:async()=>(await api('GET','/leaderboard')).json(),
       stats:body=>api('POST','/stats',JSON.stringify(body)),
       roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
-      settings:(open,fresh,quota)=>api('POST','/settings',JSON.stringify({open,fresh,quota})),
+      settings:(open,fresh,quota,invite,need2)=>api('POST','/settings',JSON.stringify({open,fresh,quota,invite,need2})),
+      devices:async()=>(await api('POST','/account',JSON.stringify({do:'devices'}))).json(),
+      signOutDevice:ref=>api('POST','/account',JSON.stringify({do:'signout',ref})),
+      signOutOthers:async()=>(await api('POST','/account',JSON.stringify({do:'signout-others'}))).json(),
+      kick:id=>api('POST','/account',JSON.stringify({do:'kick',id})),
+      security:async()=>(await api('GET','/security')).json(),
+      totp:{
+        status:async()=>(await api('POST','/account',JSON.stringify({do:'totp-status'}))).json(),
+        start:async()=>(await api('POST','/account',JSON.stringify({do:'totp-start'}))).json(),
+        on:async code=>(await api('POST','/account',JSON.stringify({do:'totp-on',totp:code}))).json(),
+        off:code=>api('POST','/account',JSON.stringify({do:'totp-off',totp:code})),
+        reset:id=>api('POST','/account',JSON.stringify({do:'totp-reset',id}))
+      },
+      revokeAll:async()=>(await api('POST','/revokeall')).json(),
       hubUsed:async()=>{const r=await api('GET','/hubfile?used=1');return r.json()},
       password:changePassword,
       reset:id=>api('POST','/account',JSON.stringify({do:'reset',id})),
       get username(){return username},
       async ownPassword(now,next){
-        if((await accountKeys(username,now)).secret!==device)throw new Error('The current password is not right.');
+        if((await accountKeys(username,now)).secret!==secret)throw new Error('The current password is not right.');
         const keys=await accountKeys(username,next);
         const relock=await window.dm.relock(keys.dm); // the private-message key is locked with the password
         try{await api('POST','/account',JSON.stringify({do:'password',secret:keys.secret}))}catch(e){await relock.undo();throw e}
-        device=keys.secret;
+        secret=keys.secret;
+        try{const nv=await vaultKeys(username,next),old=vault;await putVault(nv);vault=nv;if(old&&old.id!==nv.id)await api('POST','/account',JSON.stringify({do:'unvault',vid:old.id}))}catch(e){}
+      },
+      invite:{
+        async create(note,hours){const tok=crypto.getRandomValues(new Uint8Array(16)),ik=await inviteKeys(tok);await api('POST','/invite',JSON.stringify({do:'create',h:ik.h,wrapped:await lockObj(ik.lock,{p:token,f:b64(fileKey)},'invite'),note:String(note||'').slice(0,60),hours}));return 'INK-'+codeFrom(tok)},
+        list:async()=>(await api('POST','/invite',JSON.stringify({do:'list'}))).json(),
+        revoke:ref=>api('POST','/invite',JSON.stringify({do:'revoke',ref}))
       },
       cleanup:async keep=>(await api('POST','/cleanup',JSON.stringify({keep}))).json(),
       purge:()=>api('POST','/purge'),
@@ -4615,6 +4708,24 @@ async function comeIn(colour){
         await api('POST','/dmkey',JSON.stringify({pub:r.pub,wrapped:await dmw.lock(pk,newHex),mode:'rewrap'}));
         const old=dmHex;dmHex=newHex;
         return{undo:async()=>{dmHex=old;try{await api('POST','/dmkey',JSON.stringify({pub:r.pub,wrapped:r.wrapped,mode:'rewrap'}))}catch(e){}}};
+      },
+      // a recovery key: a second lock on the private key that does not depend on the password
+      recCode:()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{8}/g).join('-'),
+      recKey:async code=>{const h=String(code||'').replace(/[^0-9a-fA-F]/g,'');if(h.length!==64)throw new Error('That is not a recovery key. It has 64 letters and numbers.');return crypto.subtle.importKey('raw',Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['encrypt','decrypt'])},
+      async recStatus(){try{const r=await (await api('GET','/dmkey')).json();return{has:!!r.rec}}catch(e){return{has:false}}},
+      async recCreate(){
+        const r=await (await api('GET','/dmkey')).json();if(!r.pub||!r.wrapped)throw new Error('Private messages are not set up yet.');
+        let pk;try{pk=await dmw.unlock(r.wrapped)}catch(e){throw new Error('Your private messages are locked right now. Restore them with your old recovery key first.')}
+        const code=dmw.recCode(),k=await dmw.recKey(code);
+        await api('POST','/dmkey',JSON.stringify({pub:r.pub,wrapped:b64(await sealWith(k,pk,'dmrec:'+window.account.id)),mode:'recovery'}));
+        return code;
+      },
+      async recRestore(code){
+        const r=await (await api('GET','/dmkey')).json();if(!r.rec)throw new Error('There is no recovery key for this account.');
+        const k=await dmw.recKey(code);let pk;
+        try{pk=await openWith(k,unb64(r.rec),'dmrec:'+window.account.id)}catch(e){throw new Error('That recovery key does not fit. Check it and try again.')}
+        await api('POST','/dmkey',JSON.stringify({pub:r.pub,wrapped:await dmw.lock(pk),mode:'rewrap'}));
+        dmw.me=null;dmw.pend=null;dmw.pairs.clear();dmBoardKey.clear();await dmw.ready();
       },
       async pair(other){
         const me=await dmw.ready(),theirs=window.folk&&window.folk.get(other);
@@ -4738,7 +4849,7 @@ addEventListener('load',async()=>{
   if(!r)return;
   $('go').disabled=true;$('loginmsg').textContent='Bringing your settings…';
   try{
-    base=r.base;token=r.token;fileKey=unb64(r.file);device=r.device;userKey=r.userKey;dmHex=r.dm||'';username=r.username;owner=r.owner;
+    base=r.base;token=r.token;fileKey=unb64(r.file);device=r.device;secret=r.secret||'';userKey=r.userKey;dmHex=r.dm||'';vault=r.vault||null;username=r.username;owner=r.owner;
     key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);
     $('addr').value=base;$('gname').value=username;
     await takeSettings(true);
@@ -13827,11 +13938,20 @@ async function openDm(other){
   try{localStorage.setItem('hub:lastdm:'+window.uid(),other)}catch(e){}
   openChan('dm:'+other);
 }
+async function recoveryDialog(after){
+  const st=await window.dm.recStatus().catch(()=>({has:false}));
+  const again=el('button',null,'Start again');again.type='button';again.style.cssText='margin-right:auto;color:#ff8a8a';
+  again.onclick=async()=>{if(!await window.hubConfirm('Start again with new keys? Your old private chats will stay unreadable for good.','Start again'))return;try{await window.dm.reset();document.querySelector('.hbmodal')?.remove();if(window.hubToast)window.hubToast('Private messages are set up again.')}catch(x){alert('That did not work.')}};
+  dialog('Your private messages are locked',card=>{
+    card.append(el('p',null,st.has?'They are locked with an older password. Paste your recovery key to open them again.':'They are locked with an older password and this account has no recovery key, so the old chats cannot be opened. You can start again with new keys.'));
+    let inp=null;
+    if(st.has){inp=el('input');inp.type='text';inp.placeholder='XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX';inp.style.fontFamily='ui-monospace,Consolas,monospace';inp.autocomplete='off';inp.spellcheck=false;card.append(inp)}
+    return async()=>{if(!inp)throw new Error('There is no recovery key to use. Press Start again if you want new keys.');await window.dm.recRestore(inp.value);if(window.hubToast)window.hubToast('Your private messages are open again.');if(after)after()};
+  },st.has?'Restore':'Close',again);
+}
 function dmProblem(e){
-  if(e&&e.locked){
-    window.hubConfirm('Your private messages are locked with an older password, so they cannot be opened. You can start again with new keys, but your old private chats will then stay unreadable. Start again?','Start again').then(async ok=>{
-      if(!ok)return;try{await window.dm.reset();if(window.hubToast)window.hubToast('Private messages are set up again.')}catch(x){alert('That did not work.')}});
-  }else alert((e&&e.message)||'Private messages could not be opened.');
+  if(e&&e.locked)recoveryDialog();
+  else alert((e&&e.message)||'Private messages could not be opened.');
 }
 const dmLock=id=>{const b=el('button','hbdmlock','🔒 Encrypted');b.type='button';b.title='Only you two can read this chat. Click to compare the safety code.';b.onclick=ev=>{ev.stopPropagation();dmVerify(id)};return b};
 async function dmVerify(id){
@@ -14981,6 +15101,8 @@ function accountTab(box){
     go.disabled=false;
   };
   f.append(a,b,c,go,msg);box.append(f);
+  securitySection(box);
+  recoverySection(box);
   if(window.account&&window.account.host){
     box.append(el('h3',null,'Room password (host)'));
     const f2=el('div','hxform'),n=inp('New room password'),r=inp('Repeat it'),m2=el('small','hxnote'),g2=el('button',null,'Change the room password');g2.type='button';
@@ -14993,6 +15115,73 @@ function accountTab(box){
     };
     f2.append(n,r,g2,m2);box.append(f2);
   }
+}
+// the recovery key for private chats: a second way back in that does not depend on the password
+function securitySection(box){
+  const N=()=>window.net;
+  box.append(el('h3',null,'Devices'));
+  box.append(el('small','hxnote','Every browser you signed in on is listed here. If you do not recognise one, sign it out and change your password.'));
+  const list=el('div','hxlist'),paintDev=async()=>{
+    list.replaceChildren();let d=[];try{d=await N().devices()}catch(e){list.append(el('small','hxnote','Could not load the list.'));return}
+    for(const x of d){
+      const r=el('div','hxform'),b=el('button',null,x.me?'This device':'Sign out');b.type='button';b.disabled=x.me;
+      b.onclick=async()=>{try{await N().signOutDevice(x.ref)}catch(e){}paintDev()};
+      r.append(el('span',null,(x.agent||'A browser')+' · last used '+new Date(x.last*1000).toLocaleString()+(x.ip?' · '+x.ip:'')),b);list.append(r);
+    }
+  };
+  const out=el('button',null,'Sign out all other devices');out.type='button';out.onclick=async()=>{try{const r=await N().signOutOthers();if(window.hubToast)window.hubToast(r.signedOut+' devices signed out.')}catch(e){}paintDev()};
+  box.append(list,out);paintDev();
+  box.append(el('h3',null,'Two-step sign-in'));
+  box.append(el('small','hxnote','With an authenticator app (Aegis, Google Authenticator, Bitwarden and others) a stolen password alone is no longer enough to sign in as you.'));
+  const st=el('small','hxnote'),row=el('div','hxform'),on=el('button','primary','Set up'),off=el('button',null,'Turn off');on.type=off.type='button';
+  const paint=async()=>{try{const s=await N().totp.status();st.textContent=s.on?'Two-step sign-in is on. You have '+s.codes+' recovery codes left.':'Two-step sign-in is off.';st.style.color=s.on?'#3ec36a':'';on.hidden=s.on;off.hidden=!s.on}catch(e){st.textContent='Could not load.'}};
+  on.onclick=async()=>{
+    let s;try{s=await N().totp.start()}catch(e){alert((e&&e.message)||'That did not work.');return}
+    const link='otpauth://totp/Inkroom:'+encodeURIComponent(N().username)+'?secret='+s.secret+'&issuer=Inkroom&digits=6&period=30';
+    api().dialog('Set up two-step sign-in',card=>{
+      card.append(el('p',null,'In your authenticator app choose "enter a setup key" and type this key (time based, 6 digits):'));
+      const c=el('div',null,s.secret.match(/.{1,4}/g).join(' '));c.style.cssText='font:700 16px ui-monospace,Consolas,monospace;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:12px;user-select:all;margin:8px 0';card.append(c);
+      const a=el('a',null,'On a phone? Tap here to add it to an app');a.href=link;card.append(a,el('p',null,'Then type the 6-digit code the app shows:'));
+      const i=document.createElement('input');i.type='text';i.inputMode='numeric';i.autocomplete='off';i.maxLength=8;card.append(i);
+      return async()=>{
+        const r=await N().totp.on(i.value);paint();
+        api().dialog('Your recovery codes',c2=>{
+          c2.append(el('p',null,'Save these now. Each works once if you lose your phone. They are only shown this once.'));
+          const t=el('div',null,r.codes.join('\n'));t.style.cssText='white-space:pre;font:700 15px ui-monospace,Consolas,monospace;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:12px;user-select:all';c2.append(t);return async()=>{}},'I have saved them');
+      };
+    },'Turn on');
+  };
+  off.onclick=()=>api().dialog('Turn off two-step sign-in',card=>{
+    card.append(el('p',null,'Type a current code (or a recovery code) to turn it off.'));
+    const i=document.createElement('input');i.type='text';i.autocomplete='off';card.append(i);
+    return async()=>{await N().totp.off(i.value);paint()};
+  },'Turn off');
+  row.append(on,off,st);box.append(row);paint();
+}
+function recoverySection(box){
+  box.append(el('h3',null,'Private messages: recovery key'));
+  box.append(el('small','hxnote','Your private chats are locked with your password. If you ever lose it and the host has to give you a new one, the old private chats can only be opened again with a recovery key. Keep it somewhere safe (a password manager is best). Anyone who has it can read your private chats.'));
+  const st=el('small','hxnote'),row=el('div','hxform'),mk=el('button','primary','Create recovery key'),rs=el('button',null,'Restore with a recovery key');mk.type=rs.type='button';
+  const paint=async()=>{const s=await window.dm.recStatus();st.textContent=s.has?'You have a recovery key. Making a new one makes the old one stop working.':'You have no recovery key yet.';st.style.color=s.has?'#3ec36a':'';mk.textContent=s.has?'Make a new recovery key':'Create recovery key'};
+  mk.onclick=async()=>{
+    let code;try{code=await window.dm.recCreate()}catch(e){alert((e&&e.message)||'That did not work.');return}
+    paint();
+    api().dialog('Your recovery key',card=>{
+      card.append(el('p',null,'Write this down or save it now. It is only shown once and Inkroom cannot show it again.'));
+      const c=el('div',null,code);c.style.cssText='font:700 16px ui-monospace,Consolas,monospace;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:12px;word-break:break-all;user-select:all;margin:8px 0';card.append(c);
+      const r=el('div');r.style.cssText='display:flex;gap:8px';
+      const cp=el('button',null,'Copy');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent='Copied'}catch(e){}};
+      const dl=el('button',null,'Download as a file');dl.type='button';dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Inkroom recovery key for private messages\n\n'+code+'\n\nKeep this file safe. Anyone who has it can read your private chats.\n'],{type:'text/plain'}));a.download='Inkroom-recovery-key.txt';a.click()};
+      r.append(cp,dl);card.append(r);
+      return async()=>{};
+    },'I have saved it');
+  };
+  rs.onclick=()=>api().dialog('Restore with a recovery key',card=>{
+    card.append(el('p',null,'Paste the recovery key you saved. Your private chats are opened with it and locked with your current password again.'));
+    const i=document.createElement('input');i.type='text';i.autocomplete='off';i.spellcheck=false;i.placeholder='XXXXXXXX-XXXXXXXX-…';i.style.fontFamily='ui-monospace,Consolas,monospace';card.append(i);
+    return async()=>{await window.dm.recRestore(i.value);if(window.hubToast)window.hubToast('Your private messages are open again.')};
+  },'Restore');
+  row.append(mk,rs,st);box.append(row);paint();
 }
 let current=null;const ov=()=>current;
 
@@ -19972,6 +20161,9 @@ function detail(m){
     const go=smallButton(banning===m.id?'Click again to ban':'Ban',()=>{
       if(banning===m.id){banning='';act(m.id,'ban',undefined,Number(len.value))}else{banning=m.id;setTimeout(()=>{if(banning===m.id){banning='';adminDraw(true)}},4000);adminDraw(true)}});go.dataset.ban=m.id;
     row.append(len,go,kick);mc.append(row);
+    if(host){const so=smallButton('Sign them out of all devices',()=>window.net.kick(m.id).then(()=>toast(m.n+' was signed out everywhere'),x=>toast(x.message||'That did not work.')));
+      const t0=smallButton('Reset their two-step sign-in',()=>window.net.totp.reset(m.id).then(()=>toast('Two-step sign-in is off for '+m.n),x=>toast(x.message||'That did not work.')));
+      mc.append(el('p',''),so,t0)}
     if(host){const forgot=smallButton(forgetting===m.id?'Click again: their next password becomes the new one':'Forgot their password',()=>{
       if(forgetting===m.id){forgetting='';window.net.reset(m.id).then(()=>toast(m.n+' can now sign in with a new password'),x=>toast(x.message||'That did not work.'));adminDraw(true)}
       else{forgetting=m.id;setTimeout(()=>{if(forgetting===m.id){forgetting='';adminDraw(true)}},5000);adminDraw(true)}});forgot.dataset.forgot=m.id;mc.append(el('p',''),forgot)}
@@ -20062,9 +20254,11 @@ function hostSettings(){
   const host=window.account.host;$('adminopen').hidden=!mod();adminNav();
   if(!host||!window.settings)return;
   if(document.activeElement!==$('approve'))$('approve').checked=!window.settings.open;
+  if(document.activeElement!==$('needinvite'))$('needinvite').checked=window.settings.invite!==false;
+  if(document.activeElement!==$('need2fa'))$('need2fa').checked=!!window.settings.need2fa;
   if(document.activeElement!==$('freshrole'))$('freshrole').value=window.settings.fresh;
   if(document.activeElement!==$('quotagb')&&window.settings.quota)$('quotagb').value=Math.round(window.settings.quota/1073741824*10)/10;
-  quotaUsed();
+  quotaUsed();invList();
   roleEditor();
 }
 function roleEditor(){
@@ -20084,7 +20278,30 @@ $('rolesave').onclick=()=>{
   const can=[...$('roleedit').querySelectorAll('input[data-rolep]')].filter(c=>c.checked).map(c=>c.dataset.rolep);
   window.net.roles($('rolepick').value,can,$('roleapply').checked).then(()=>{$('rolemsg').textContent='Saved. '+($('roleapply').checked?'People with this role changed too.':'New people get this from now on.')},failed);
 };
+$('needinvite').onchange=()=>window.net.settings(undefined,undefined,undefined,$('needinvite').checked).catch(failed);
+$('need2fa').onchange=()=>window.net.settings(undefined,undefined,undefined,undefined,$('need2fa').checked).catch(failed);
+$('seclog').onclick=async()=>{const b=$('seclist');try{const r=await window.net.security();b.textContent=r.length?r.map(e=>new Date(e.at*1000).toLocaleString()+'  '+e.what+'  ('+e.ip+')').join('\n'):'No failed sign-ins so far.'}catch(e){b.textContent=(e&&e.message)||'That did not work.'}};
+$('revokeall').onclick=async()=>{if(!confirm('Remove everyone except you? Their accounts are deleted and all open invite codes are cancelled. This cannot be undone.'))return;try{const r=await window.net.revokeAll();$('revokemsg').textContent=r.removed+' people removed. Make an invite code for each person you want back.';invList(true)}catch(e){$('revokemsg').textContent=(e&&e.message)||'That did not work.'}};
 $('approve').onchange=()=>window.net.settings(!$('approve').checked).catch(failed);
+let invAt=0;
+async function invList(force){
+  if(!force&&Date.now()-invAt<15000)return;invAt=Date.now();
+  try{
+    const list=await window.net.invite.list(),ul=$('invlist');ul.replaceChildren();
+    if(!list.length){const li=document.createElement('li');li.textContent='No open invite codes.';ul.append(li)}
+    for(const i of list){
+      const li=document.createElement('li'),left=Math.max(0,i.exp*1000-Date.now()),days=Math.floor(left/864e5),hrs=Math.floor(left%864e5/36e5),b=document.createElement('button');
+      li.append((i.note||'(no name)')+' · runs out in '+(days?days+' d ':'')+hrs+' h ');b.type='button';b.textContent='Revoke';
+      b.onclick=async()=>{b.disabled=true;try{await window.net.invite.revoke(i.ref);invList(true)}catch(e){b.disabled=false}};li.append(b);ul.append(li);
+    }
+  }catch(e){}
+}
+$('invform').onsubmit=async e=>{
+  e.preventDefault();const msg=$('invmsg');msg.textContent='';
+  try{const code=await window.net.invite.create($('invnote').value.trim(),+$('invhours').value);$('invcode').textContent=code;$('invnew').hidden=false;$('invnote').value='';invList(true)}
+  catch(x){msg.textContent=(x&&x.message)||'That did not work.'}
+};
+$('invcopy').onclick=()=>{try{navigator.clipboard.writeText($('invcode').textContent);$('invcopy').textContent='Copied'}catch(e){}};
 let quotaAt=0;
 async function quotaUsed(){if(Date.now()-quotaAt<15000)return;quotaAt=Date.now();try{const r=await window.net.hubUsed(),gb=x=>(x/1073741824).toFixed(2);$('quotamsg').textContent=`Used now: ${gb(r.used)} GB of ${gb(r.quota)} GB. This covers all files and pictures people put in the Hub. When it is full nobody can add more until you free space or raise the limit.`+(r.all!=null?` Real size of everything in the data folder (chat, drawings, puzzles, backups, Hub files): ${gb(r.all)} GB.`:'')}catch(e){}}
 $('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
