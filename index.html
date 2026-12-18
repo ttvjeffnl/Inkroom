@@ -3916,7 +3916,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c64d682cd9'; // replaced when the page is built
+const BUILD='40f283abbe'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9535,7 +9535,7 @@ function clipX(poly,xc,keepLess){const out=[],inside=p=>keepLess?p[0]<=xc:p[0]>=
 const millDims=q=>{const L=Math.max(1,Math.min(3.2,q.ex||1.7)),hubZ=L+.12,H=Math.max(hubZ+.9,q.ey||4),bw=Math.max(3,q.w),bd=Math.max(1.4,Math.min(2.4,q.l-2)),yf=-q.l/2+1.2;
   return{L,hubZ,H,bw,bd,yf,yc:yf+bd/2,ow:.42,ah:1.25,ys:yf-.5}};
 // the tunnel wall: boxes in the piece's own frame
-const pipeDims=q=>{const n=Math.max(1,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(n-1,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,zE=base+t;return{n,t,hl,base,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
+const pipeDims=q=>{const n=Math.max(2,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(1,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,zE=base+t;return{n,t,hl,base,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
 function pipeBoxes(q){
   // the floor with the hole is the top; the wall and the tube hang below it, down to the ground (q.z - n)
   const d=pipeDims(q),hw=q.w/2,hl=d.hl,base=d.base,top=q.z+.35,zE=d.zE,y0=d.hl,yi=y0+.2,ye=y0+.5,yo=(yi+ye)/2,ho=(ye-yi)/2,ow=d.ow;
@@ -9625,17 +9625,33 @@ function parts(q,theme,sky){
       for(const b of[P.ledge,...P.rails])B.box(b.cx,b.cy,b.z0,b.z1,b.hx,b.hy);push(BR_CAP.map(v=>v*dim));
       // the tube: down from under the hole, then along to the opening in the wall
       const rt=.27,zc=d.zE+d.oh/2,zs=z-q.thick,yEnd=d.hl+.5,NT=16,ring=(a)=>[Math.cos(a)*rt,Math.sin(a)*rt];
-      const tubeCol=[.16,.19,.2].map(v=>v*dim),rimCol=[.5,.5,.52].map(v=>v*dim);
-      if(zs>zc+.02){const pts=[];for(let i=0;i<NT;i++){const a=i/NT*Math.PI*2;pts.push([Math.cos(a)*rt,Math.sin(a)*rt,zs])}B.prism(pts,zs-zc,true,null,true);push(tubeCol)}
-      {const zz=Math.min(zc,zs-.02);const pts=[];for(let i=0;i<NT;i++){const a=i/NT*Math.PI*2,[ux,uz]=ring(a);pts.push([ux,uz])}
-       for(let i=0;i<NT;i++){const j=(i+1)%NT,[x0,z0_]=pts[i],[x1,z1_]=pts[j];
-         B.quad([x0,0,zz+z0_],[x1,0,zz+z1_],[x1,yEnd,zz+z1_],[x0,yEnd,zz+z0_]);B.quad([x0,0,zz+z0_],[x0,yEnd,zz+z0_],[x1,yEnd,zz+z1_],[x1,0,zz+z1_])}
+      const tubeCol=[.16,.19,.2].map(v=>v*dim),rimCol=[.85,.85,.88].map(v=>v*dim);
+      // one smooth pipe: straight down from the hole, a round bend, then straight out to the wall opening
+      {const zz=Math.min(zc,zs-.02),drop=zs+.05-zz,R=Math.max(0,Math.min(.9,drop-.05,yEnd-.3)),path=[];
+       if(R<.15){path.push([0,zs+.05>zz+.01?zs+.05:zz],[0,zz]);if(drop>.12)path.splice(0,2,[0,zs+.05],[0,zz]);path.length=0;path.push([0,zz],[yEnd,zz])}
+       else{path.push([0,zs+.05],[0,zz+R]);const M=12;for(let i=1;i<=M;i++){const a=i/M*Math.PI/2;path.push([R-R*Math.cos(a),zz+R-R*Math.sin(a)])}path.push([yEnd,zz])}
+       const rings=[];
+       for(let i=0;i<path.length;i++){
+         const p=path[i],p0=path[Math.max(0,i-1)],p1=path[Math.min(path.length-1,i+1)];let ty=p1[0]-p0[0],tz=p1[1]-p0[1];const L=Math.hypot(ty,tz)||1;ty/=L;tz/=L;
+         const ny=-tz,nz=ty,ring=[];for(let k=0;k<NT;k++){const a=k/NT*Math.PI*2,cx=Math.cos(a)*rt,cn=Math.sin(a)*rt;ring.push([cx,p[0]+ny*cn,p[1]+nz*cn])}rings.push(ring)}
+       for(let i=0;i+1<rings.length;i++)for(let k=0;k<NT;k++){const j=(k+1)%NT,A=rings[i][k],Bq=rings[i][j],C=rings[i+1][j],D=rings[i+1][k];
+         B.quad(A,Bq,C,D);B.quad(A,D,C,Bq)}
        push(tubeCol)}
-      // a metal ring where the tube meets the opening, and a ring round the hole in the floor
-      {const zz=Math.min(zc,zs-.02),rr=rt+.05;for(let i=0;i<NT;i++){const a=i/NT*Math.PI*2,b=(i+1)/NT*Math.PI*2;
-         B.quad([Math.cos(a)*rr,yEnd-.06,zz+Math.sin(a)*rr],[Math.cos(b)*rr,yEnd-.06,zz+Math.sin(b)*rr],[Math.cos(b)*rr,yEnd+.02,zz+Math.sin(b)*rr],[Math.cos(a)*rr,yEnd+.02,zz+Math.sin(a)*rr]);
-         B.quad([Math.cos(a)*rr,yEnd-.06,zz+Math.sin(a)*rr],[Math.cos(a)*rr,yEnd+.02,zz+Math.sin(a)*rr],[Math.cos(b)*rr,yEnd+.02,zz+Math.sin(b)*rr],[Math.cos(b)*rr,yEnd-.06,zz+Math.sin(b)*rr])}
-       push(rimCol)}
+      // the opening in the wall is round: a stone plate with a round hole fills the square doorway,
+      // and the pipe ends in a thick metal lip with a dark bore
+      {const zz=Math.min(zc,zs-.02),ro=rt+.06,ri=rt-.07,yP=d.hl+.5-.004,half=d.ow,N=16,both=(A,Bq,C,D)=>{B.quad(A,Bq,C,D);B.quad(A,D,C,Bq)};
+       const sq=a=>{const ca=Math.cos(a),sa=Math.sin(a),m=Math.max(Math.abs(ca),Math.abs(sa));return[ca/m*half,sa/m*half]};
+       for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,[sx0,sz0]=sq(a0),[sx1,sz1]=sq(a1);
+         B.quad([Math.cos(a0)*ro,yP,zz+Math.sin(a0)*ro],[Math.cos(a1)*ro,yP,zz+Math.sin(a1)*ro],[sx1,yP,zz+sz1],[sx0,yP,zz+sz0])}
+       push([.92,.86,.8].map(v=>v*dim));
+       const yL=d.hl+.5+.03;
+       for(let i=0;i<NT;i++){const a0=i/NT*Math.PI*2,a1=(i+1)/NT*Math.PI*2;
+         B.quad([Math.cos(a0)*ri,yL,zz+Math.sin(a0)*ri],[Math.cos(a1)*ri,yL,zz+Math.sin(a1)*ri],[Math.cos(a1)*ro,yL,zz+Math.sin(a1)*ro],[Math.cos(a0)*ro,yL,zz+Math.sin(a0)*ro]);
+         both([Math.cos(a0)*ro,yEnd-.1,zz+Math.sin(a0)*ro],[Math.cos(a1)*ro,yEnd-.1,zz+Math.sin(a1)*ro],[Math.cos(a1)*ro,yL,zz+Math.sin(a1)*ro],[Math.cos(a0)*ro,yL,zz+Math.sin(a0)*ro])}
+       push(rimCol);
+       for(let i=0;i<NT;i++){const a0=i/NT*Math.PI*2,a1=(i+1)/NT*Math.PI*2;
+         both([Math.cos(a0)*ri,yL,zz+Math.sin(a0)*ri],[Math.cos(a1)*ri,yL,zz+Math.sin(a1)*ri],[Math.cos(a1)*ri,yL-.5,zz+Math.sin(a1)*ri],[Math.cos(a0)*ri,yL-.5,zz+Math.sin(a0)*ri])}
+       push([.04,.04,.045].map(v=>v*dim))}
     }
     return out;
   }
@@ -10755,7 +10771,7 @@ const GKEY={ex:'xa',ey:'xb'}; // where the next piece's options live
 function tunnelWin(box,tgt,isSel,sel,type){
   box.hidden=false;const cfg=SPINCFG[type],gk=k=>isSel?k:(GKEY[k]||k);
   const rd=k=>{const v=isSel?tgt[k]:tgt[gk(k)];return v};
-  const rev=cfg.dir&&(isSel?tgt.spd<0:!!tgt.tdir),n=type===T.PIPE?Math.max(1,Math.min(3,Math.round(rd('ey')||3))):0,ex=type===T.PIPE?Math.max(0,Math.min(n-1,Math.round(rd('ex')===undefined?1:rd('ex')))):0;
+  const rev=cfg.dir&&(isSel?tgt.spd<0:!!tgt.tdir),n=type===T.PIPE?Math.max(2,Math.min(3,Math.round(rd('ey')||3))):0,ex=type===T.PIPE?Math.max(0,Math.min(1,Math.round(rd('ex')===undefined?1:rd('ex')))):0;
   const flat=cfg.flatOpt?(isSel?(tgt.ride?1:0):(tgt.flat?1:0)):0,arms=type===T.WINDMILL?Math.max(2,Math.min(4,Math.round(rd('ex')||2))):0,shape=type===T.PIPE?(tgt.rise<.1?2:tgt.shear>0?1:0):0,struct='w'+type+(isSel?1:0)+(rev?1:0)+'|'+n+'|'+ex+'|'+flat+'|'+arms+'|'+shape;
   const edit=fn=>{if(isSel){if(!ed.mvPush){push();ed.mvPush=true}fn(sel)}else fn(ed.ge)};
   const setK=(o,k,v)=>{o[isSel?k:gk(k)]=v};
@@ -10771,8 +10787,8 @@ function tunnelWin(box,tgt,isSel,sel,type){
         opts.forEach(([t,v,off])=>{const b=el('button','mvtog'+(cur===v?' on':''),t);b.type='button';b.disabled=!!off;if(off)b.style.opacity='.35';b.onclick=()=>{edit(q=>fn(q,v));ed.mvPush=false;box.dataset.struct='';$('gfcanvas').focus()};bs.append(b)});row.append(bs);return row};
       if(type===T.WINDMILL)kids.push(mkRow('BLADES',[['2',2],['3',3],['4  CROSS',4]],arms,(q,v)=>setK(q,'ex',v)));
       if(type===T.PIPE)kids.push(mkRow('FLOOR AROUND THE HOLE',[['FLAT',2],['SMALL BEVEL',1],['FULL 3X3 BEVEL',0]],shape,(q,v)=>{if(v===2){q.shear=.6;q.rise=.02}else if(v===1){q.shear=.75;q.rise=.3}else{q.shear=0;q.rise=.55}}));
-      if(type===T.PIPE)kids.push(mkRow('WALL HEIGHT',[['1 TILE',1],['2 TILES',2],['3 TILES',3]],n,(q,v)=>{setK(q,'ey',v);const m=Math.min(Math.round((isSel?q.ex:q.xa)||0),v-1);setK(q,'ex',m)}),
-        mkRow('PIPE COMES OUT AT',(n===1?[['THE WALL',0]]:n===2?[['LOWEST',0],['TOP',1]]:[['LOWEST',0],['MIDDLE',1],['TOP',2]]),ex,(q,v)=>setK(q,'ex',v)));
+      if(type===T.PIPE)kids.push(mkRow('WALL HEIGHT',[['2 TILES',2],['3 TILES',3]],n,(q,v)=>{setK(q,'ey',v);const m=Math.min(Math.round((isSel?q.ex:q.xa)||0),1);setK(q,'ex',m)}),
+        mkRow('PIPE COMES OUT AT',[['LOWEST',0],['MIDDLE',1]],ex,(q,v)=>setK(q,'ex',v)));
     }
     for(const sc of cfg.sl){const row=el('div','mvrow'),lab=el('span',null,sc.label),val=el('b'),inp=document.createElement('input');inp.type='range';inp.min=sc.min;inp.max=sc.max;inp.step=sc.step;
       inp.oninput=()=>{edit(q=>setK(q,sc.k,+inp.value));val.textContent=sc.fmt(+inp.value)};inp.onchange=()=>{ed.mvPush=false};
