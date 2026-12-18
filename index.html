@@ -4079,7 +4079,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='1f39d2d96c'; // replaced when the page is built
+const BUILD='c2a1e8106a'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12379,7 +12379,7 @@ function msgNode(c,m,compact){
   const body=el('div','body');
   if(!compact){const h=el('div','who'),n=el('b',null,w.n);n.style.color=w.col;n.style.cursor='pointer';n.onclick=ev=>{ev.stopPropagation();openCard(m.by,n,'right')};n.oncontextmenu=ev=>personMenu(ev,m.by);styleName(n,m.by);h.append(n);{const ri=roleIconOf(m.by);if(ri)h.append(roleIconEl(ri,16));const tc=tagChipFor(m.by);if(tc)h.append(tc)}const r=roleOf(w.m);if(r)h.append(el('span','hbtag',r));h.append(el('time',null,stamp(m.ts)));body.append(h)}
   if(m.r){const q=c.msgs.get(m.r),rp=el('div','hbreply',q?(q.del?'Deleted message':who(q.by).n+': '+q.x.slice(0,80)||'Attachment'):'Earlier message');rp.onclick=()=>{const n=c.nodes.get(m.r);if(n)n.scrollIntoView({block:'center'})};body.append(rp)}
-  if(m.del){const d=el('div','hbdel','This message was deleted.');if(boss())d.append(eraser(c,m.refs));body.append(d)}
+  if(m.del){const d=el('div','hbdel','This message was deleted.');if(boss()||c.dm)d.append(eraser(c,m.refs));body.append(d)}
   else{
     if(m.pin)body.append(el('div','hbpinned','📌 Pinned'));
     if(m.poll)body.append(pollNode(c,m));
@@ -20086,7 +20086,7 @@ $('rolesave').onclick=()=>{
 };
 $('approve').onchange=()=>window.net.settings(!$('approve').checked).catch(failed);
 let quotaAt=0;
-async function quotaUsed(){if(Date.now()-quotaAt<15000)return;quotaAt=Date.now();try{const r=await window.net.hubUsed(),gb=x=>(x/1073741824).toFixed(2);$('quotamsg').textContent=`Used now: ${gb(r.used)} GB of ${gb(r.quota)} GB. This covers all files and pictures people put in the Hub. When it is full nobody can add more until you free space or raise the limit.`}catch(e){}}
+async function quotaUsed(){if(Date.now()-quotaAt<15000)return;quotaAt=Date.now();try{const r=await window.net.hubUsed(),gb=x=>(x/1073741824).toFixed(2);$('quotamsg').textContent=`Used now: ${gb(r.used)} GB of ${gb(r.quota)} GB. This covers all files and pictures people put in the Hub. When it is full nobody can add more until you free space or raise the limit.`+(r.all!=null?` Real size of everything in the data folder (chat, drawings, puzzles, backups, Hub files): ${gb(r.all)} GB.`:'')}catch(e){}}
 $('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
 $('freshrole').onchange=()=>window.net.settings(undefined,$('freshrole').value).catch(failed);
 $('pwform').onsubmit=async e=>{
