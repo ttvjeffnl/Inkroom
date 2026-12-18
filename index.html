@@ -1632,10 +1632,10 @@ body.hubopen #adminfloat{display:none!important}
 .hbvb,#hxfloat .vb{background:none;border:0;color:#b9c7c1;padding:6px;border-radius:8px;cursor:pointer;line-height:0;position:relative}.hbvb:hover,#hxfloat .vb:hover{background:#ffffff14;color:#fff}
 .hblive{background:#e03b3b;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:1px 6px;border-radius:5px;margin-left:6px}.hbvt .hblive{margin:0}.hbvt.live{box-shadow:0 0 0 2px #e03b3b66}
 .hbstm{margin:14px 18px 0;background:#000;border:1px solid #2d3f3a;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.hbstv{position:relative;background:#000;display:flex;justify-content:center}.hbstv canvas{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;object-fit:contain}
+.hbstv{position:relative;background:#000;display:flex;justify-content:center}.hbstv video{display:block;max-width:100%;max-height:70vh;background:#000}.hbstv canvas{display:block;max-width:100%;max-height:70vh;width:auto;height:auto;object-fit:contain}
 .hbstn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#cfe0da;font-size:14px;background:#000a;text-align:center;padding:10px}
 .hbstb{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#14201d;font-size:13px}.hbstb .sp{flex:1}.hbstb input[type=range]{width:90px;accent-color:var(--accent)}.hbstb button{padding:4px 10px;font-size:12px}.hbstx{color:#ff8a8a}.hbsto{display:none}
-.hbstm:fullscreen{margin:0;border-radius:0;border:0;width:100vw;height:100vh;background:#000}.hbstm:fullscreen .hbstv{flex:1;align-items:center}.hbstm:fullscreen canvas{max-height:100%}
+.hbstm:fullscreen{margin:0;border-radius:0;border:0;width:100vw;height:100vh;background:#000}.hbstm:fullscreen .hbstv{flex:1;align-items:center}.hbstm:fullscreen canvas,.hbstm:fullscreen video{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}.hbstm:fullscreen{position:relative}.hbstm:fullscreen .hbstv{min-height:0;height:100%}.hbstm:fullscreen .hbstb{position:absolute;left:0;right:0;bottom:0;background:#000c;opacity:0;transition:opacity .25s}.hbstm:fullscreen:hover .hbstb{opacity:1}
 .hbstm.mini{position:fixed;right:14px;bottom:14px;width:300px;margin:0;z-index:125;box-shadow:0 8px 24px #000a;cursor:pointer}.hbstm.mini canvas{max-height:200px}.hbstm.mini .hbstb input,.hbstm.mini .hbstb b,.hbstm.mini .hbstb span,.hbstm.mini .hbstb button:not(.hbstx):not(.hbsto){display:none}.hbstm.mini .hbsto{display:inline-block}
 .hbvgrid{display:flex;flex-wrap:wrap;gap:16px;padding:22px 18px}
 .hbvt{width:150px;padding:16px 8px;border-radius:12px;background:#ffffff0a;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;text-align:center}.hbvt:hover{background:#ffffff14}.hbvt small{color:var(--dim)}
@@ -3972,7 +3972,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='1c61656b00'; // replaced when the page is built
+const BUILD='f5f0c30da4'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12935,9 +12935,9 @@ async function joinVoice(id){
     msg:m=>{
       if(V.ch!==id)return;
       if(m.no){alert(m.no);leaveVoice();return}
-      if(m.ok){for(const p of m.peers){addPeer(p);vpatch(id,p.id,{m:!!p.m,d:!!p.d,sm:!!p.sm,sd:!!p.sd,sh:!!p.sh})}V.smut=V.sdeaf=false;vpatch(id,window.uid(),{m:quiet(),d:V.deaf});V.ws.say({m:V.muted||V.deaf,d:V.deaf});capture(id);voiceNote('');renderMe()}
-      else if(m.join){addPeer(m.join);vpatch(id,m.join.id,{m:false,d:false,sm:false,sd:false,sh:false})}
-      else if(m.leave){dropPeer(m.leave);vpatch(id,m.leave,null);if(WV&&WV.id===m.leave)unwatch('The stream ended.')}
+      if(m.ok){for(const p of m.peers){addPeer(p);vpatch(id,p.id,{m:!!p.m,d:!!p.d,sm:!!p.sm,sd:!!p.sd,sh:!!p.sh})}V.smut=V.sdeaf=false;vpatch(id,window.uid(),{m:quiet(),d:V.deaf});V.ws.say({m:V.muted||V.deaf,d:V.deaf});capture(id);voiceNote('');renderMe();cue('join',true)}
+      else if(m.join){cue('join');addPeer(m.join);vpatch(id,m.join.id,{m:false,d:false,sm:false,sd:false,sh:false})}
+      else if(m.leave){cue('leave');dropPeer(m.leave);vpatch(id,m.leave,null);if(WV&&WV.id===m.leave)unwatch('The stream ended.')}
       else if(m.st&&m.st.id){
         if(m.st.id===window.uid()){V.smut=!!m.st.sm;V.sdeaf=!!m.st.sd;if(V.track)V.track.enabled=!quiet();applyVolume();renderMe();floating();if(vview)renderVoiceMain()}
         if(WV&&WV.id===m.st.id&&!m.st.sh)unwatch('The stream ended.');
@@ -13116,8 +13116,26 @@ function sendChunk(chunk){
   const ch=V.ch,me=window.uid();
   V.chain=V.chain.then(async()=>{try{const sealed=await window.hub.voice.seal(buf,ch,me);if(V.ws&&V.ch===ch)V.ws.send(sealed)}catch(e){}});
 }
+/* soft two-note cues: rising when someone comes in, falling when they go; your own are a little fuller */
+let cueCtx=null;
+function cue(kind,mine){
+  try{
+    if(deafNow())return;
+    if(!cueCtx||cueCtx.state==='closed'){cueCtx=new AudioContext();const p=window.hubPrefs.get();if(cueCtx.setSinkId&&p.spk)cueCtx.setSinkId(p.spk).catch(()=>{})}
+    const c=cueCtx;if(c.state!=='running')c.resume().catch(()=>{});
+    const up=kind==='join',f=up?[523.25,783.99]:[659.25,440],t0=c.currentTime+0.02,vol=(window.hubPrefs.get().spkVol/100)*(mine?0.16:0.1);
+    f.forEach((hz,i)=>{
+      const o=c.createOscillator(),o2=c.createOscillator(),g=c.createGain(),t=t0+i*0.11;
+      o.type='sine';o2.type='sine';o.frequency.value=hz;o2.frequency.value=hz*2;
+      const g2=c.createGain();g2.gain.value=0.18;o2.connect(g2);g2.connect(g);o.connect(g);g.connect(c.destination);
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+0.015);g.gain.exponentialRampToValueAtTime(0.0001,t+0.32);
+      o.start(t);o2.start(t);o.stop(t+0.35);o2.stop(t+0.35);
+    });
+  }catch(e){}
+}
 async function leaveVoice(note){
   stopShare();unwatch();
+  if(V.ch)cue('leave',true);
   V.starting++;const was=V.ch;V.ch=null;if(was)vpatch(was,window.uid(),null);
   try{V.ws&&V.ws.close()}catch(e){}V.ws=null;
   try{V.reader&&V.reader.cancel()}catch(e){}V.reader=null;
@@ -13342,6 +13360,7 @@ function stopShare(note){
   try{S.venc&&S.venc.close()}catch(e){}try{S.aenc&&S.aenc.close()}catch(e){}
   try{S.last&&S.last.close()}catch(e){}
   try{S.ws&&S.ws.close()}catch(e){}
+  if(S.self){try{S.self.querySelector('video').srcObject=null}catch(e){}S.self.remove()}
   if(V.ws&&V.ch===S.ch){try{V.ws.say({sh:false})}catch(e){}vpatch(S.ch,S.me,{sh:false})}
   floating();renderMe();if(vview)renderVoiceMain();
   if(note&&typeof note==='string')voiceNote(note);
@@ -13355,7 +13374,7 @@ function watch(sharer){
   if(!screenOK()){alert('Watching a screen needs a newer browser: Chrome, Edge or Brave on a computer.');return}
   const W=WV={id:sharer,ch:V.ch,ws:null,canvas:document.createElement('canvas'),parts:new Map(),chain:Promise.resolve(),cfg:'',dec:null,adec:null,wait:true,ctx:null,gain:null,next:0,vol:1,stage:null,live:false,note:'Connecting…'};
   W.g=W.canvas.getContext('2d');
-  try{W.ctx=new AudioContext();W.gain=W.ctx.createGain();W.gain.connect(W.ctx.destination);const p=window.hubPrefs.get();if(W.ctx.setSinkId&&p.spk)W.ctx.setSinkId(p.spk).catch(()=>{});W.ctx.resume().catch(()=>{});watchVol()}catch(e){W.ctx=null}
+  try{W.ctx=new AudioContext();W.gain=W.ctx.createGain();W.gain.connect(W.ctx.destination);W.an=W.ctx.createAnalyser();W.gain.connect(W.an);const p=window.hubPrefs.get();if(W.ctx.setSinkId&&p.spk)W.ctx.setSinkId(p.spk).catch(()=>{});W.ctx.resume().catch(()=>{});watchVol()}catch(e){W.ctx=null}
   W.ws=window.hub.screen.open(W.ch,sharer,{
     msg:m=>{if(WV!==W)return;if(m.no){unwatch(m.no)}else if(m.end){unwatch('The stream ended.')}},
     bin:b=>screenPiece(W,b),
@@ -13374,7 +13393,7 @@ function unwatch(note){
   if(note&&typeof note==='string')voiceNote(note);
   if(vview)renderVoiceMain();
 }
-function watchVol(){const W=WV;if(W&&W.gain)W.gain.gain.value=deafNow()?0:W.vol}
+function watchVol(){const W=WV;if(W&&W.gain)W.gain.gain.value=deafNow()?0:W.vol*W.vol}
 function askKey(W){try{W.ws&&W.ws.say({k:1})}catch(e){}W.wait=true}
 function screenPiece(W,b){
   if(b.length<SHDR)return;
@@ -13465,6 +13484,21 @@ function stageEl(W){
   vw.ondblclick=()=>fs.click();
   st.append(vw,bar);W.stage=st;return st;
 }
+// what the sharer sees of their own share: the live picture (no sound, so there is no echo) and how many are watching
+function selfEl(){
+  const S=SH;if(!S)return null;
+  if(S.self)return S.self;
+  const st=el('div','hbstm'),vw=el('div','hbstv'),v=document.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;
+  try{v.srcObject=new MediaStream(S.stream.getVideoTracks())}catch(e){}
+  v.play&&v.play().catch(()=>{});vw.append(v);
+  const bar=el('div','hbstb'),nm=el('b',null,'You are sharing your screen'),n=el('span','hbstw');
+  const fs=el('button',null,'Full screen');fs.type='button';fs.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else st.requestFullscreen&&st.requestFullscreen().catch(()=>{})};
+  const stop=el('button','hbstx','Stop sharing');stop.type='button';stop.onclick=e=>{e.stopPropagation();stopShare()};
+  bar.append(nm,el('span','sp'),n,fs,stop);vw.ondblclick=()=>fs.click();
+  st.append(vw,bar);st.classList.add('self');S.self=st;S.selfN=n;return st;
+}
+function selfTick(){const S=SH;if(S&&S.selfN)S.selfN.textContent=S.viewers?S.viewers+' watching':'Nobody is watching yet'}
+setInterval(selfTick,500);
 function placeStage(){
   const W=WV;if(!W)return;
   const st=stageEl(W),inline=vview===W.ch&&isOpen;
@@ -13592,6 +13626,7 @@ function renderVoiceMain(){
   if(!here){const j=el('button','primary','Join voice');j.type='button';j.onclick=()=>joinVoice(vview);bar.append(el('span',null,list.length?`${list.length} in this channel`:'Nobody is here yet'),j)}
   else{bar.append(el('span',null,'You are connected. Everything you say or share is sealed before it leaves your browser.'),voiceBtn('mic','hbvb'),voiceBtn('deaf','hbvb'),shareBtn('hbvb'),hangBtn('hbvb'))}
   out.push(bar);
+  if(SH&&SH.ch===vview){const se=selfEl();if(se){out.push(se);selfTick()}}
   if(WV&&WV.ch===vview)out.push(stageEl(WV));
   const grid=el('div','hbvgrid');
   for(const p of list){
@@ -13799,7 +13834,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec)})};
+window.hubApi={createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state});
 })();
@@ -19449,8 +19484,8 @@ function avatarEditor(file,host,done){
   cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};
   ok.onclick=async()=>{
     ok.disabled=true;ok.textContent='Saving…';
-    const out=document.createElement('canvas');out.width=out.height=192;draw(out,192);
-    out.toBlob(async b=>{try{await window.net.setAvatar(b);URL.revokeObjectURL(url);setTimeout(done,1500)}catch(e){ok.disabled=false;ok.textContent='Could not save, try again'}},'image/jpeg',.88);
+    const out=document.createElement('canvas');out.width=out.height=512;draw(out,512);
+    out.toBlob(async b=>{try{await window.net.setAvatar(b);URL.revokeObjectURL(url);setTimeout(done,1500)}catch(e){ok.disabled=false;ok.textContent='Could not save, try again'}},'image/jpeg',.9);
   };
 }
 function close(){$('prof').hidden=true}
