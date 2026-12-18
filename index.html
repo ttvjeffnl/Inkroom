@@ -1828,10 +1828,32 @@ body.hubopen #adminfloat{display:none!important}
 .hxtop2{margin-bottom:10px}.hxsrvh{display:flex;align-items:center;gap:12px;margin:22px 0 6px}.hxsrvh b{flex:1;font-size:17px}
 .hxch .hxacts{display:flex;gap:6px;flex:none}.hxch .hxacts button{padding:4px 10px;font-size:12px}
 .hxtable{background:#ffffff08;border-radius:10px;overflow:hidden;margin-top:12px}
-.hxtr{display:grid;grid-template-columns:minmax(150px,2fr) repeat(5,minmax(70px,1fr));align-items:center;padding:9px 14px;border-top:1px solid #ffffff10;gap:6px}
+.hxtr{display:grid;grid-template-columns:minmax(150px,2fr) repeat(6,minmax(64px,1fr));align-items:center;padding:9px 14px;border-top:1px solid #ffffff10;gap:6px}
 .hxth{border-top:0;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.hxtr .hxwho{display:flex;gap:10px;align-items:center;min-width:0}.hxtr .hxwho b{font-weight:600}.hxtr .hxwho small{color:var(--dim);margin-left:4px}
 .hxtr>span:not(.hxwho){display:flex;justify-content:center}
 @media(max-width:700px){.hxs{flex-direction:column}.hxs nav{width:auto;flex-direction:row;padding:12px 56px 6px 12px;min-width:0;overflow-x:auto}.hxs nav h4{display:none}.hxs nav button{white-space:nowrap}.hxsbody{padding:12px 14px 60px}.hxgrid2{grid-template-columns:1fr}.hxsplit{flex-direction:column}.hxsub{flex-direction:row;width:auto;border:0}.hxtr{grid-template-columns:minmax(100px,2fr) repeat(5,minmax(44px,1fr));font-size:12px}}
+
+.hbctx{position:fixed;z-index:140;min-width:200px;background:#101917;border:1px solid #2d3f3a;border-radius:8px;padding:6px;box-shadow:0 8px 24px #000a}
+.hbctx>button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:7px 10px;border-radius:5px;font:inherit;font-size:14px;cursor:pointer}
+.hbctx>button:hover{background:var(--accent);color:#111}.hbctx>button.red{color:#ff8a8a}.hbctx>button.red:hover{background:#c0392b;color:#fff}
+.hbctx hr{border:0;border-top:1px solid #ffffff14;margin:5px 2px}
+.hbctxv{padding:4px 10px 6px}.hbctxv label{display:block;font-size:12px;font-weight:700;color:var(--dim);margin-bottom:6px;text-transform:none}.hbctxv input{width:100%;accent-color:var(--accent)}
+.hbctx .hbctxm{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;font-size:14px;cursor:pointer;margin:0}.hbctxm input{width:18px;height:18px;accent-color:var(--accent)}
+.hbpinbtn{background:none;border:0;color:var(--dim);font-size:14px;cursor:pointer;padding:2px 8px;border-radius:6px}.hbpinbtn:hover{background:#ffffff12;color:var(--ink)}
+.hbpinpop{position:fixed;z-index:140;width:min(380px,92vw);max-height:60vh;overflow:auto;background:#101917;border:1px solid #2d3f3a;border-radius:10px;padding:10px;box-shadow:0 8px 24px #000a}
+.hbpinpop h4{margin:2px 4px 8px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.hbpinrow{padding:8px 10px;border-radius:8px;background:#ffffff0a;margin-bottom:6px;cursor:pointer}.hbpinrow:hover{background:#ffffff14}.hbpinrow small{color:var(--dim)}
+.hbpinrow .tx{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}.hbpinrow button{background:none;border:0;color:#ff8a8a;padding:0;font-size:12px;cursor:pointer}
+.hbpinned{font-size:11px;color:#f0b84a;margin-bottom:2px}.hbflash{animation:hbfl 1.6s}@keyframes hbfl{0%,60%{background:#f0b84a33}100%{background:none}}
+.hbcreate{position:relative;width:min(480px,100%)}.hbcreate h3{font-size:20px;margin:0}.hbsubt{color:var(--dim);margin:2px 0 14px}.hbsec{font-size:12px;font-weight:700;margin:14px 0 8px;color:var(--ink)}
+.hbx{position:absolute;right:12px;top:10px;background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer;padding:4px 8px}
+.hbcreate .hbtype{display:flex;margin:4px 0;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;margin:4px 0;background:#ffffff08;cursor:pointer}.hbcreate .hbtype.on{background:#ffffff16}.hbtype input{accent-color:var(--accent);width:18px;height:18px}
+.hbtype b{font-size:15px}.hbtype .ic{display:inline-block;width:20px;text-align:center}.hbtype small{display:block;color:var(--dim);margin-top:2px;font-size:12.5px}
+.hbname{display:flex;align-items:center;gap:8px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:0 12px}.hbname:focus-within{border-color:var(--accent)}.hbname .pf{color:var(--dim)}
+.hbcreate .hbname input{flex:1;width:auto;margin:0;background:none;border:0;border-radius:0;box-shadow:none;color:var(--ink);font:inherit;padding:11px 0;outline:none}
+.hbpriv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.hbpriv small{display:block;color:var(--dim);margin-top:2px;font-size:12.5px}
+.hbcreate .hbsw{flex:none;width:42px;height:24px;border-radius:12px;border:0;background:#4a5c57;position:relative;cursor:pointer;padding:0}.hbcreate .hbsw i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}.hbcreate .hbsw.on{background:#3ba55d!important}.hbcreate .hbtype b{display:flex;align-items:center;gap:8px}.hbcreate .hbtype b .ic{width:auto}.hbcreate .hbsw.on i{left:21px}
+.hbcreate .ppl{max-height:160px;overflow:auto;margin-top:10px}.hbcreate .acts{margin-top:18px}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -3881,7 +3903,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='49593396f8'; // replaced when the page is built
+const BUILD='991677364f'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11488,7 +11510,9 @@ const inSrv=c=>srvOf(c)===curSrv;
 const may=p=>window.may&&window.may(p);
 const boss=()=>window.account&&(window.account.host||(window.account.can||[]).includes('manage'));
 const modEntry=e=>e.h||(e.can||[]).some(p=>p==='moderate'||p==='manage');
+const pinEntry=e=>modEntry(e)||(e.can||[]).includes('pin');
 const iAmMod=()=>may('moderate')||boss();
+const canPin=()=>iAmMod()||may('pin');
 
 /* ---- who is who ---- */
 const who=id=>{const m=window.folk&&window.folk.get(id);return m?{n:m.n||'Someone',col:/^#[0-9a-f]{6}$/i.test(m.col)?m.col:'#9fb0a8',m}:{n:id===window.uid?.()?'You':'Someone',col:'#9fb0a8',m:null}};
@@ -11636,7 +11660,7 @@ function embeds(list){
     let m=u.match(YT),card=el('div','hbemb');
     if(m){
       card.append(el('b',null,'▶ YouTube video'),el('small',null,host+' · click to load the player (YouTube will see your address)'));
-      card.onclick=()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='no-referrer';f.className='hbyt';card.replaceWith(f)};
+      card.onclick=()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.className='hbyt';card.replaceWith(f)};
     }else if(IMGURL.test(u)){
       card.append(el('b',null,'🖼 Picture from '+host),el('small',null,'Click to load it (the site will see your address)'));
       card.onclick=()=>{const i=el('img','hbimg');i.referrerPolicy='no-referrer';i.src=u;i.onclick=()=>lightbox(u);i.onerror=()=>{card.textContent='Could not load the picture'};card.replaceWith(i)};
@@ -11797,6 +11821,7 @@ function apply(c,e){
       if(op.t==='m'){c.msgs.set(e.s,{...base,r:+op.r||0});c.order.push(e.s)}
       else if(op.t==='e'){const m=c.msgs.get(op.m);if(m&&!m.del&&m.by===e.by){m.x=base.x;m.edited=1;m.ver++;m.refs.push(e.s)}}
       else if(op.t==='d'){const m=c.msgs.get(op.m);if(m&&!m.del&&(m.by===e.by||modEntry(e))){m.del=1;m.x='';m.a=[];m.ver++;m.refs.push(e.s)}}
+      else if(op.t==='pn'){const m=c.msgs.get(op.m);if(m&&!m.del&&pinEntry(e)){m.pin=op.on?1:0;m.pinAt=e.s;m.ver++;m.refs.push(e.s)}}
       else if(op.t==='rx'&&EMO.includes(op.e)){const m=c.msgs.get(op.m);if(m){const s=m.rx.get(op.e)||new Set();op.on?s.add(e.by):s.delete(e.by);m.rx.set(op.e,s);m.ver++;m.refs.push(e.s)}}
       else if(op.t==='x'&&(e.h||(e.can||[]).includes('manage')))purged(c,op.ms)
     }else{
@@ -11804,7 +11829,7 @@ function apply(c,e){
       else if(op.t==='p'){const t=c.threads.get(+op.th);if(t&&!t.del&&(!t.lock||modEntry(e))){const p={...base,th:t.s};t.posts.push(p);c.posts.set(e.s,p);t.last=e.s;t.lastTs=base.ts;t.lastBy=e.by;t.ver++}}
       else if(op.t==='e'){const p=c.posts.get(op.m);if(p&&!p.del&&p.by===e.by){p.x=base.x;if(op.title&&c.threads.get(p.s)===p)p.title=String(op.title).slice(0,120);p.edited=1;p.ver++;p.refs.push(e.s)}}
       else if(op.t==='d'){const p=c.posts.get(op.m);if(p&&!p.del&&(p.by===e.by||modEntry(e))){p.del=1;p.x='';p.a=[];p.ver++;p.refs.push(e.s);const t=c.threads.get(p.s);if(t===p){for(const q of t.posts){q.del=1;q.x='';q.a=[]}}}}
-      else if((op.t==='pin'||op.t==='lock')&&modEntry(e)){const t=c.threads.get(+op.th);if(t){t[op.t]=op.on?1:0;t.ver++;t.refs.push(e.s)}}
+      else if((op.t==='pin'||op.t==='lock')&&(op.t==='pin'?pinEntry(e):modEntry(e))){const t=c.threads.get(+op.th);if(t){t[op.t]=op.on?1:0;t.ver++;t.refs.push(e.s)}}
       else if(op.t==='x'&&(e.h||(e.can||[]).includes('manage')))purged(c,op.ms)
     }
   }
@@ -11846,16 +11871,18 @@ function msgNode(c,m,compact){
   const av0=compact?null:avatar(m.by);if(av0){av0.style.cursor='pointer';av0.onclick=ev=>{ev.stopPropagation();openCard(m.by,av0,'right')}}
   row.append(compact?el('div','when',new Date(m.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):av0);
   const body=el('div','body');
-  if(!compact){const h=el('div','who'),n=el('b',null,w.n);n.style.color=w.col;n.style.cursor='pointer';n.onclick=ev=>{ev.stopPropagation();openCard(m.by,n,'right')};h.append(n);const r=roleOf(w.m);if(r)h.append(el('span','hbtag',r));h.append(el('time',null,stamp(m.ts)));body.append(h)}
+  if(!compact){const h=el('div','who'),n=el('b',null,w.n);n.style.color=w.col;n.style.cursor='pointer';n.onclick=ev=>{ev.stopPropagation();openCard(m.by,n,'right')};n.oncontextmenu=ev=>personMenu(ev,m.by);h.append(n);const r=roleOf(w.m);if(r)h.append(el('span','hbtag',r));h.append(el('time',null,stamp(m.ts)));body.append(h)}
   if(m.r){const q=c.msgs.get(m.r),rp=el('div','hbreply',q?(q.del?'Deleted message':who(q.by).n+': '+q.x.slice(0,80)||'Attachment'):'Earlier message');rp.onclick=()=>{const n=c.nodes.get(m.r);if(n)n.scrollIntoView({block:'center'})};body.append(rp)}
   if(m.del){const d=el('div','hbdel','This message was deleted.');if(boss())d.append(eraser(c,m.refs));body.append(d)}
   else{
+    if(m.pin)body.append(el('div','hbpinned','📌 Pinned'));
     if(m.x){const t=rich(m.x);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);const eb=embeds(t.links);if(eb)body.append(eb)}
     const a=atts(m.a,'chan');if(a)body.append(a);
     if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'',e+' '+s.size);b.type='button';b.onclick=()=>send(c,{t:'rx',m:m.s,e,on:s.has(window.uid())?0:1}).catch(()=>{});rx.append(b)}if(rx.children.length)body.append(rx)}
     const tools=el('div','hbtools'),tb=(t,tip,fn)=>{const b=el('button',null,t);b.type='button';b.title=tip;b.onclick=fn;tools.append(b)};
     tb('😀','React',ev=>{ev.stopPropagation();const pick=el('div','hbtools');pick.style.display='flex';pick.style.right='60px';for(const e of EMO){const b=el('button',null,e);b.type='button';b.onclick=()=>{pick.remove();send(c,{t:'rx',m:m.s,e,on:m.rx.get(e)?.has(window.uid())?0:1}).catch(()=>{})};pick.append(b)}row.append(pick);setTimeout(()=>document.addEventListener('click',()=>pick.remove(),{once:true}),0)});
     if(may('chat'))tb('↩','Reply',()=>{c.reply=m;c.comp?.replying(m);c.comp?.focus()});
+    if(canPin())tb('📌',m.pin?'Unpin this message':'Pin this message',()=>send(c,{t:'pn',m:m.s,on:m.pin?0:1}).catch(()=>alert('That did not go through.')));
     if(m.by===window.uid())tb('✎','Edit',()=>editInline(c,m,body));
     if(m.by===window.uid()||iAmMod())tb('🗑','Delete',()=>{if(confirm('Delete this message?')){send(c,{t:'d',m:m.s}).catch(()=>{});if(m.by===window.uid()||iAmMod())for(const f of m.a){window.hub.del(f.id);if(f.p)window.hub.del(f.p.id)}}});
     row.append(tools);
@@ -11906,7 +11933,7 @@ function renderForum(c){
     const t=c.threads.get(c.thread),out=[],back=el('button',null,'← All threads');back.type='button';back.style.margin='10px 14px';back.onclick=()=>{c.thread=0;render(c)};out.push(back);
     const head=el('div');head.style.cssText='padding:0 16px 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap';const h=el('h3',null,t.title);h.style.margin='0';head.append(h);
     if(t.pin)head.append(el('span','hbtag pin','Pinned'));if(t.lock)head.append(el('span','hbtag','Locked'));
-    if(iAmMod()){for(const[k,l]of[['pin',t.pin?'Unpin':'Pin'],['lock',t.lock?'Unlock':'Lock']]){const b=el('button',null,l);b.type='button';b.style.cssText='padding:2px 10px;font-size:12px';b.onclick=()=>send(c,{t:k,th:t.s,on:t[k]?0:1}).catch(()=>{});head.append(b)}}
+    if(iAmMod()||canPin()){for(const[k,l]of[['pin',t.pin?'Unpin':'Pin'],['lock',t.lock?'Unlock':'Lock']].filter(([k])=>k==='pin'||iAmMod())){const b=el('button',null,l);b.type='button';b.style.cssText='padding:2px 10px;font-size:12px';b.onclick=()=>send(c,{t:k,th:t.s,on:t[k]?0:1}).catch(()=>{});head.append(b)}}
     out.push(head,postNode(c,t,true,t));for(const p of t.posts)out.push(postNode(c,p,false,t));
     sc.replaceChildren(...out);
     if(may('chat')&&(!t.lock||iAmMod()))comp.append(keep('t'+t.s,()=>composer({placeholder:'Write a reply',label:'Reply',send:async d=>{await send(c,{t:'p',th:t.s,x:d.x,a:d.a})},done:()=>{setTimeout(()=>{sc.scrollTop=sc.scrollHeight},120)}})));
@@ -11934,8 +11961,28 @@ function renderForum(c){
 }
 
 /* ---- the whole middle ---- */
+
+/* ---- pinned messages ---- */
+function closeCtx(){document.querySelectorAll('.hbctx,.hbpinpop').forEach(n=>n.remove())}
+function pinPanel(c,anchor){
+  closeCtx();
+  const pop=el('div','hbpinpop'),list=[...c.msgs.values()].filter(m=>m.pin&&!m.del).sort((a,b)=>b.pinAt-a.pinAt);
+  pop.append(el('h4',null,'Pinned messages'));
+  if(!list.length)pop.append(el('div','hbempty',canPin()?'Nothing is pinned yet. Use the 📌 button on a message.':'Nothing is pinned yet.'));
+  for(const m of list){
+    const r=el('div','hbpinrow'),w=who(m.by),n=el('b',null,w.n);n.style.color=w.col;
+    const t=el('div','tx',(m.x||'Attachment').slice(0,160));
+    r.append(n,el('small',null,' '+stamp(m.ts)),t);
+    if(canPin()){const u=el('button',null,'Unpin');u.type='button';u.onclick=ev=>{ev.stopPropagation();send(c,{t:'pn',m:m.s,on:0}).catch(()=>{});r.remove()};r.append(u)}
+    r.onclick=()=>{pop.remove();const nd=c.nodes.get(m.s);if(nd){nd.scrollIntoView({block:'center'});nd.classList.add('hbflash');setTimeout(()=>nd.classList.remove('hbflash'),1600)}};
+    pop.append(r);
+  }
+  document.body.append(pop);const rc=anchor.getBoundingClientRect();pop.style.top=(rc.bottom+6)+'px';pop.style.right=Math.max(8,innerWidth-rc.right)+'px';
+  setTimeout(()=>document.addEventListener('click',function f(e){if(pop.contains(e.target))return;pop.remove();document.removeEventListener('click',f)}),0);
+}
 function heading(c,info){
   $('hxhead').replaceChildren(el('span',null,(c.kind==='forum'?'▤ ':'# ')+(info.t||'')),...(info.private?[el('small',null,'🔒 private')]:[]),...(info.ro?[el('small',null,'📢 only moderators post')]:[]),...(info.nsfw?[el('small',null,'🔞 NSFW')]:[]),el('span','sp'));
+  if(c.kind==='text'){const n=[...c.msgs.values()].filter(m=>m.pin&&!m.del).length,b=el('button','hbpinbtn','📌'+(n?' '+n:''));b.type='button';b.title='Pinned messages';b.onclick=ev=>{ev.stopPropagation();pinPanel(c,b)};$('hxhead').append(b)}
   $('hxtitle').textContent=info.t||'Hub';
 }
 function render(c,first){
@@ -11979,6 +12026,48 @@ function dialog(title,build,ok,extra){
   const close=()=>m.remove();cancel.onclick=close;m.onmousedown=e=>{if(e.target===m)close()};
   go.onclick=async()=>{go.disabled=true;try{await get();close()}catch(e){go.disabled=false;alert((e&&e.message)||'That did not work.')}};
   const first=card.querySelector('input[type=text]');if(first)first.focus();
+}
+
+/* ---- "Create Channel": one window with the type, the name and Private ---- */
+function createChannel(cat){
+  const home=cat?chans.find(c=>c.id===cat):null;
+  const m=el('div','hbmodal'),card=el('div','card hbcreate');
+  const x=el('button','hbx','✕');x.type='button';x.setAttribute('aria-label','Close');x.onclick=()=>m.remove();
+  card.append(x,el('h3',null,'Create Channel'));if(home)card.append(el('div','hbsubt','in '+(home.t||'')));
+  card.append(el('div','hbsec','Channel type'));
+  let kind='text';const rows=[];
+  for(const[k,ic,t,d]of[['text','#','Text','Send messages, images, GIFs, emoji, opinions, and puns'],['voice','🔊','Voice','Hang out together with voice'],['forum','▤','Forum','Create a space for organized discussions']]){
+    const r=el('label','hbtype'),rd=el('input');rd.type='radio';rd.name='hbctype';rd.checked=k===kind;rd.onchange=()=>{kind=k;sync()};
+    const tx=el('div');const h=el('b');h.append(el('span','ic',ic),' '+t);tx.append(h,el('small',null,d));r.append(rd,tx);card.append(r);rows.push([r,rd])}
+  const sync=()=>{for(const[r,rd]of rows)r.classList.toggle('on',rd.checked);prefix.textContent=kind==='voice'?'🔊':kind==='forum'?'▤':'#'};
+  card.append(el('div','hbsec','Channel name'));
+  const nb=el('div','hbname'),prefix=el('span','pf','#'),name=el('input');name.type='text';name.maxLength=40;name.placeholder='new-channel';nb.append(prefix,name);card.append(nb);
+  const pr=el('div','hbpriv'),pt=el('div');pt.append(el('b',null,'🔒 Private Channel'),el('small',null,'Only selected members will be able to view this channel.'));
+  const sw=el('button','hbsw');sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');sw.append(el('i'));pr.append(pt,sw);card.append(pr);
+  const ppl=el('div','ppl');ppl.hidden=true;const list=[];
+  for(const p of[...(window.folk?.values()||[])].filter(p=>p.status==='in'&&!p.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)))){const l=el('label','opt'),cb=el('input');cb.type='checkbox';cb.dataset.id=p.id;l.append(cb,p.n);ppl.append(l);list.push(cb)}
+  let priv=false;sw.onclick=()=>{priv=!priv;sw.classList.toggle('on',priv);sw.setAttribute('aria-checked',priv?'true':'false');ppl.hidden=!priv};card.append(ppl);
+  const acts=el('div','acts'),cancel=el('button',null,'Cancel'),go=el('button','primary','Create Channel');cancel.type=go.type='button';cancel.onclick=()=>m.remove();go.disabled=true;
+  name.oninput=()=>{go.disabled=!name.value.trim()};
+  const create=async()=>{
+    const t=name.value.trim();if(!t)return;go.disabled=true;
+    try{
+      const sealed=await window.hub.sealName(t);
+      const r=await window.hub.op({do:'add',kind,name:sealed,cat:cat||'',srv:curSrv,ro:false,nsfw:false,private:priv});
+      if(priv)await window.hub.op({do:'edit',id:r.id,members:list.filter(c=>c.checked).map(c=>c.dataset.id)});
+      m.remove();if(kind!=='voice'){await refetch();openChan(r.id)}else await refetch();
+    }catch(e){go.disabled=false;alert((e&&e.message)||'That did not work.')}
+  };
+  go.onclick=create;name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();create()}};
+  acts.append(cancel,go);card.append(acts);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);sync();name.focus();
+}
+function catMenu(ev,cat){
+  ev.preventDefault();ev.stopPropagation();closeCtx();
+  const m=el('div','hbctx'),item=(t,fn,red)=>{const b=el('button',red?'red':null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)};
+  item('Create Channel',()=>createChannel(cat.id));m.append(el('hr'));
+  item('Edit Category',()=>chanDialog(cat));item('Delete Category',()=>removeChan(cat),true);
+  document.body.append(m);const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,ev.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-h-6,ev.clientY))+'px';
+  const off=e=>{if(m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',off,true)};setTimeout(()=>document.addEventListener('mousedown',off,true),0);
 }
 function chanDialog(info,kind,cat){
   const isCat=(info?info.kind:kind)==='cat';
@@ -12040,7 +12129,7 @@ function renderSide(){
   for(const cat of here.filter(c=>c.kind==='cat')){
     const kids=here.filter(c=>c.cat===cat.id);if(!kids.length&&!manager)continue;
     const h=el('div','hbcat');h.append(el('b',null,(cat.private?'🔒 ':'')+(cat.t||'')));
-    if(manager){for(const[k,sym,tip]of[['text','＋ #','Add a text channel'],['forum','＋ ▤','Add a forum'],['voice','＋ 🔊','Add a voice channel']]){const b=el('button',null,sym);b.type='button';b.title=tip;b.style.fontSize='12px';b.onclick=e=>{e.stopPropagation();chanDialog(null,k,cat.id)};h.append(b)}
+    if(manager){const b=el('button',null,'＋');b.type='button';b.title='Create Channel';b.style.fontSize='16px';b.onclick=e=>{e.stopPropagation();createChannel(cat.id)};h.append(b);h.oncontextmenu=ev=>catMenu(ev,cat);
       const g=el('button',null,'⚙');g.type='button';g.title='Change this category';g.onclick=e=>{e.stopPropagation();chanDialog(cat)};const x=el('button',null,'🗑');x.type='button';x.title='Delete this category';x.onclick=e=>{e.stopPropagation();removeChan(cat)};h.append(g,x)}
     const collapsed=cat.collapsed;h.onclick=()=>{cat.collapsed=!cat.collapsed;renderSide()};h.prepend(el('span',null,collapsed?'▸':'▾'));
     drop(h,cat.id);side.append(h);
@@ -12146,7 +12235,7 @@ function renderWho(){
   const stOf=m=>m.id===mine?(myStat==='invisible'?'off':myStat==='online'&&Date.now()-lastActive>6e5?'idle':myStat):(theirs[m.id]||'online');
   const here=m=>online.has(m.id)&&stOf(m)!=='off';
   const on=all.filter(here),off=all.filter(m=>!here(m));
-  const line=(m,isOn)=>{const r=el('div','hbpl'+(isOn?'':' off')),av=avatar(m.id,'s');av.append(dot(isOn?stOf(m):'off'));const t=el('div');const b=el('b',null,m.n);b.style.color=who(m.id).col;t.append(b);const ro=statusText(m)||roleOf(m);if(ro)t.append(el('span','r',ro));r.append(av,t);r.onclick=ev=>{ev.stopPropagation();openCard(m.id,r,'left')};return r};
+  const line=(m,isOn)=>{const r=el('div','hbpl'+(isOn?'':' off')),av=avatar(m.id,'s');av.append(dot(isOn?stOf(m):'off'));const t=el('div');const b=el('b',null,m.n);b.style.color=who(m.id).col;t.append(b);const ro=statusText(m)||roleOf(m);if(ro)t.append(el('span','r',ro));r.append(av,t);r.onclick=ev=>{ev.stopPropagation();openCard(m.id,r,'left')};r.oncontextmenu=ev=>personMenu(ev,m.id);return r};
   box.replaceChildren(el('div','hbh','Online — '+on.length),...on.map(m=>line(m,true)),el('div','hbh','Offline — '+off.length),...off.map(m=>line(m,false)));
 }
 function profileCard(m,isOn){
@@ -12164,7 +12253,7 @@ async function take(v){
     if(ch.kind==='srv'){ch.extv={};if(ch.ext){try{if(!names.has(ch.ext))names.set(ch.ext,await window.hub.openName(ch.ext));const o=JSON.parse(names.get(ch.ext));if(o&&typeof o==='object')ch.extv=o}catch(e){}}}}
   const keep=new Map(chans.map(c=>[c.id,c.collapsed]));
   chans=v.chans;sig=v.sig;for(const c of chans)if(keep.get(c.id))c.collapsed=true;
-  used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};voiceBy=v.vc||{};
+  used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};voiceBy=vmerge(v.vc||{});
   if(!sentStat){try{myStat=localStorage.getItem(sk())||'online'}catch(e){}paintStat();pushStat()}
   {const list=srvs();if(!list.some(x=>x.id===curSrv)){let want='';try{want=localStorage.getItem('hub:srv:'+window.uid())||''}catch(e){}curSrv=list.some(x=>x.id===want)?want:(list[0]?list[0].id:'')}}
   loadReads();let changed=false;for(const c of chans)if(isCh(c)&&reads[c.id]==null){reads[c.id]=c.seq;changed=true}if(changed)saveReads();
@@ -12347,6 +12436,20 @@ window.hubPrefs={
 const V={ch:null,ws:null,peers:new Map(),bySlot:new Map(),ctx:null,master:null,stream:null,track:null,enc:null,reader:null,seq:0,chain:Promise.resolve(),loud:new Map(),muted:false,deaf:false,starting:0,gate:0};
 try{V.muted=localStorage.getItem('hub:vm')==='1';V.deaf=localStorage.getItem('hub:vd')==='1'}catch(e){}
 let vview=null,voiceBy={};
+const vover=new Map(); // what we just learned straight from the voice connection, until the channel list catches up
+function vpatch(ch,id,st){
+  const list=voiceBy[ch]=(voiceBy[ch]||[]).slice();const i=list.findIndex(p=>p.id===id);
+  if(st===null){if(i>=0)list.splice(i,1);vover.set(id,{gone:1,t:Date.now()})}
+  else{const e={...(i>=0?list[i]:{id}),...st};if(i>=0)list[i]=e;else list.push(e);vover.set(id,{...st,t:Date.now()})}
+  voiceBy[ch]=list;renderSide();if(vview===ch)renderVoiceMain();
+}
+function vmerge(vc){
+  const now=Date.now();
+  for(const[id,o]of[...vover]){if(now-o.t>4000){vover.delete(id);continue}
+    for(const ch of Object.keys(vc)){const l=vc[ch]||[],i=l.findIndex(p=>p.id===id);if(i>=0){if(o.gone)l.splice(i,1);else{if('m' in o)l[i].m=o.m;if('d' in o)l[i].d=o.d}}}}
+  return vc;
+}
+
 const vsave=()=>{try{localStorage.setItem('hub:vm',V.muted?'1':'0');localStorage.setItem('hub:vd',V.deaf?'1':'0')}catch(e){}};
 const voiceOK=()=>!!(window.AudioEncoder&&window.AudioDecoder&&window.MediaStreamTrackProcessor&&window.EncodedAudioChunk&&navigator.mediaDevices);
 const quiet=()=>V.muted||V.deaf;
@@ -12368,9 +12471,10 @@ async function joinVoice(id){
     msg:m=>{
       if(V.ch!==id)return;
       if(m.no){alert(m.no);leaveVoice();return}
-      if(m.ok){for(const p of m.peers)addPeer(p);V.ws.say({m:quiet(),d:V.deaf});capture(id);voiceNote('');renderMe()}
-      else if(m.join)addPeer(m.join);
-      else if(m.leave)dropPeer(m.leave);
+      if(m.ok){for(const p of m.peers)addPeer(p);vpatch(id,window.uid(),{m:quiet(),d:V.deaf});V.ws.say({m:quiet(),d:V.deaf});capture(id);voiceNote('');renderMe()}
+      else if(m.join){addPeer(m.join);vpatch(id,m.join.id,{m:false,d:false})}
+      else if(m.leave){dropPeer(m.leave);vpatch(id,m.leave,null)}
+      else if(m.st&&m.st.id)vpatch(id,m.st.id,{m:!!m.st.m,d:!!m.st.d});
     },
     bin:hear,
     close:why=>{if(V.ch===id)leaveVoice(why)}
@@ -12403,6 +12507,32 @@ function applyVolume(){if(V.master)V.master.gain.value=V.deaf?0:window.hubPrefs.
 addEventListener('keydown',e=>{const p=window.hubPrefs.get();if(p.ptt&&p.pttKey&&e.code===p.pttKey&&!e.repeat)V.pttDown=true});
 addEventListener('keyup',e=>{const p=window.hubPrefs.get();if(p.ptt&&p.pttKey&&e.code===p.pttKey){V.pttDown=false;V.pttUntil=Date.now()+p.pttRel}});
 addEventListener('blur',()=>{V.pttDown=false});
+
+/* ---- right-click menu on a person ---- */
+const UV_KEY='hub:uv';
+function uvAll(){try{return JSON.parse(localStorage.getItem(UV_KEY)||'{}')||{}}catch(e){return{}}}
+function uvGet(id){const o=uvAll()[id]||{};return{v:typeof o.v==='number'?o.v:100,m:!!o.m}}
+function uvSet(id,v){const all=uvAll();all[id]=v;try{localStorage.setItem(UV_KEY,JSON.stringify(all))}catch(e){}applyPeerVol(id)}
+function applyPeerVol(id){const p=V.peers.get(id);if(p&&p.g){const u=uvGet(id);p.g.gain.value=u.m?0:u.v/100}}
+function peerGain(p){if(!p.g){p.g=V.ctx.createGain();p.g.connect(V.master);const u=uvGet(p.id);p.g.gain.value=u.m?0:u.v/100}return p.g}
+function personMenu(ev,id){
+  ev.preventDefault();ev.stopPropagation();closeCtx();
+  const m=el('div','hbctx'),anchor=ev.currentTarget||ev.target;
+  const item=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)};
+  item('Profile',()=>openCard(id,anchor,'right'));
+  if(id!==window.uid()){
+    m.append(el('hr'));
+    const u=uvGet(id),vl=el('div','hbctxv');vl.append(el('label',null,'User Volume'));
+    const r=el('input');r.type='range';r.min=0;r.max=200;r.value=u.v;r.oninput=()=>uvSet(id,{...uvGet(id),v:+r.value});vl.append(r);m.append(vl);
+    m.append(el('hr'));
+    const mu=el('label','hbctxm',''),cb=el('input');cb.type='checkbox';cb.checked=u.m;cb.onchange=()=>uvSet(id,{...uvGet(id),m:cb.checked});mu.append(el('span',null,'Mute'),cb);m.append(mu);
+  }
+  m.onclick=e=>e.stopPropagation();document.body.append(m);
+  const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,ev.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-h-6,ev.clientY))+'px';
+  const off=e=>{if(m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)};
+  const esc=e=>{if(e.key==='Escape'){m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)}};
+  setTimeout(()=>{document.addEventListener('mousedown',off,true);document.addEventListener('keydown',esc,true)},0);
+}
 function addPeer(p){
   dropPeer(p.id);
   const peer={id:p.id,slot:p.slot,next:0,last:-1,chain:Promise.resolve(),dec:null};
@@ -12427,7 +12557,7 @@ function play(p,ad){
     if(!V.ctx||V.deaf)return;
     let s=0;for(let i=0;i<n;i+=4)s+=f[i]*f[i];if(Math.sqrt(s/Math.ceil(n/4))>0.012)V.loud.set(p.id,Date.now());
     const buf=V.ctx.createBuffer(1,n,48000);buf.copyToChannel(f,0);
-    const src=V.ctx.createBufferSource();src.buffer=buf;src.connect(V.master);
+    const src=V.ctx.createBufferSource();src.buffer=buf;src.connect(peerGain(p));
     const now=V.ctx.currentTime;if(p.next<now+0.02||p.next>now+0.6)p.next=now+0.09; // a small cushion; a late backlog is dropped
     src.start(p.next);p.next+=n/48000;
   }catch(e){}
@@ -12469,7 +12599,7 @@ function sendChunk(chunk){
   V.chain=V.chain.then(async()=>{try{const sealed=await window.hub.voice.seal(buf,ch,me);if(V.ws&&V.ch===ch)V.ws.send(sealed)}catch(e){}});
 }
 async function leaveVoice(note){
-  V.starting++;const was=V.ch;V.ch=null;
+  V.starting++;const was=V.ch;V.ch=null;if(was)vpatch(was,window.uid(),null);
   try{V.ws&&V.ws.close()}catch(e){}V.ws=null;
   try{V.reader&&V.reader.cancel()}catch(e){}V.reader=null;
   try{V.enc&&V.enc.close()}catch(e){}V.enc=null;
@@ -12482,6 +12612,7 @@ async function leaveVoice(note){
 function setVoiceState(){
   vsave();if(V.track)V.track.enabled=!quiet();applyVolume();
   if(V.ws)V.ws.say({m:quiet(),d:V.deaf});
+  if(V.ch)vpatch(V.ch,window.uid(),{m:quiet(),d:V.deaf});
   renderMe();floating();if(vview)renderVoiceMain();
 }
 const toggleMute=()=>{if(V.deaf){V.deaf=false;V.muted=false}else V.muted=!V.muted;setVoiceState()};
@@ -12514,7 +12645,7 @@ function voiceRow(ch){
   for(const p of voiceBy[ch.id]||[]){
     const row=el('div','hbvp'),av=avatar(p.id,'s');av.dataset.vid=p.id;av.style.cssText+=';width:22px;height:22px';
     const nm=el('span',null,who(p.id).n);row.append(av,nm);if(p.d)row.append(el('span','st','🔕'));else if(p.m)row.append(el('span','st','🔇'));
-    row.onclick=ev=>{ev.stopPropagation();openCard(p.id,row,'right')};wrap.append(row);
+    row.onclick=ev=>{ev.stopPropagation();openCard(p.id,row,'right')};row.oncontextmenu=ev=>personMenu(ev,p.id);wrap.append(row);
   }
   return wrap;
 }
@@ -12538,7 +12669,7 @@ function renderVoiceMain(){
   for(const p of list){
     const t=el('div','hbvt'),av=avatar(p.id);av.dataset.vid=p.id;av.style.cssText+=';width:84px;height:84px;font-size:30px';
     const b=el('b',null,who(p.id).n);b.style.color=who(p.id).col;t.append(av,b);if(p.d)t.append(el('small',null,'🔕 deafened'));else if(p.m)t.append(el('small',null,'🔇 muted'));
-    t.onclick=ev=>{ev.stopPropagation();openCard(p.id,t,'right')};grid.append(t);
+    t.onclick=ev=>{ev.stopPropagation();openCard(p.id,t,'right')};t.oncontextmenu=ev=>personMenu(ev,p.id);grid.append(t);
   }
   if(!list.length)grid.append(el('div','hbempty','Be the first to join.'));
   out.push(grid);
@@ -12558,7 +12689,7 @@ $('hxback').onclick=close;
 $('hxl').onclick=()=>{$('hxcols').classList.toggle('l');$('hxcols').classList.remove('r')};
 $('hxr').onclick=()=>{$('hxcols').classList.toggle('r');$('hxcols').classList.remove('l')};
 $('playhub').onclick=()=>enter();
-addEventListener('keydown',e=>{if(e.key==='Escape'){const l=$('hxlight');if(l){l.remove();return}const m=document.querySelector('.hbmodal');if(m){m.remove();return}}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeCtx();const l=$('hxlight');if(l){l.remove();return}const m=document.querySelector('.hbmodal');if(m){m.remove();return}}});
 addEventListener('jig:people',()=>{if(isOpen){renderWho();renderSide()}});
 setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
 // drop files anywhere on the middle to attach them
@@ -12569,7 +12700,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf};
+window.hubApi={createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state});
 })();
@@ -12825,7 +12956,7 @@ function structure(box){
 function people(box){
   box.append(el('h2',null,'People & permissions'));
   box.append(el('small','hxnote','What each person may do in the Hub. The big permission settings (games and so on) stay in the lobby\'s Admin panel.'));
-  const COLS=[['see_hub','Use the Hub'],['chat','Write'],['nsfw','NSFW'],['moderate','Moderate'],['manage','Helper']];
+  const COLS=[['see_hub','Use the Hub'],['chat','Write'],['nsfw','NSFW'],['pin','Pin messages'],['moderate','Moderate'],['manage','Helper']];
   const tab=el('div','hxtable'),head=el('div','hxtr hxth');head.append(el('span',null,'Person'));for(const[,l]of COLS)head.append(el('span',null,l));tab.append(head);
   const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host).sort((a,b)=>(b.host?1:0)-(a.host?1:0)||String(a.n).localeCompare(String(b.n)));
   for(const m of all){
