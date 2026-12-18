@@ -61,11 +61,11 @@ h1{margin:0 0 4px;font-size:30px}
   <div id="waiting" hidden><p><b>Waiting for the host to let you in…</b></p><p>Keep this page open. Tell the host if it takes long.</p><button id="giveup" type="button">Cancel</button></div>
   <form id="login">
     <label>Username<input id="gname" maxlength="20" autocomplete="username"></label>
-    <label>Your own password<input id="apass" type="password" autocomplete="current-password" maxlength="100"></label>
-    <label id="again2" hidden>Your own password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
+    <label>Password<input id="apass" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label id="again2" hidden>Password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
     <label>Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
     <label>Server address<input id="addr" autocomplete="off" spellcheck="false" placeholder="https://….trycloudflare.com" required></label>
-    <label>Room password (from the host)<input id="pass" type="password"></label>
+    <label>Room password<input id="pass" type="password"></label>
     <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
     <label style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" checked style="width:auto;margin:0"> Remember the room password on this device</label>
     <button id="go" class="primary">Connect</button>
@@ -3873,7 +3873,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2cfe65f4b9'; // replaced when the page is built
+const BUILD='852d3cbff5'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12647,12 +12647,17 @@ function voiceTab(box){
   box.append(grid);
   const fill=async()=>{
     let list=[];try{list=await navigator.mediaDevices.enumerateDevices()}catch(e){}
+    // the browser hides device names until the microphone has been allowed once
+    if(!list.some(x=>x.kind==='audioinput'&&x.label)){
+      try{const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(k=>k.stop());list=await navigator.mediaDevices.enumerateDevices()}catch(e){}
+    }
     const mk=(sel,kind,cur,label)=>{sel.replaceChildren();const d=el('option',null,'Default');d.value='';sel.append(d);let n=0;
       for(const x of list.filter(x=>x.kind===kind&&x.deviceId&&x.deviceId!=='default'&&x.deviceId!=='communications')){n++;const o=el('option',null,x.label||label+' '+n);o.value=x.deviceId;if(x.deviceId===cur)o.selected=true;sel.append(o)}};
     mk(ms,'audioinput',p().mic,'Microphone');mk(ss,'audiooutput',p().spk,'Speaker');
     if(!(window.AudioContext&&AudioContext.prototype.setSinkId)){ss.disabled=true;ss.title='This browser cannot choose where sound goes'}
   };
   ms.onchange=()=>P().set({mic:ms.value});ss.onchange=()=>P().set({spk:ss.value});fill();
+  try{navigator.mediaDevices.addEventListener('devicechange',fill)}catch(e){}
   // mic test
   const bar=el('div','hxmeter');for(let i=0;i<40;i++)bar.append(el('i'));
   const tb=el('button','primary','Mic Test');tb.type='button';
@@ -12706,7 +12711,7 @@ function voiceTab(box){
     kr.replaceChildren();if(!p().ptt)return;
     const b=el('button',null,p().pttName?'Key: '+p().pttName:'Set the key');b.type='button';
     b.onclick=()=>{b.textContent='Press a key…';const on=e=>{e.preventDefault();e.stopPropagation();document.removeEventListener('keydown',on,true);if(e.key!=='Escape')P().set({pttKey:e.code,pttName:e.key.length===1?e.key.toUpperCase():e.code});keyRow()};document.addEventListener('keydown',on,true)};
-    kr.append(row('Shortcut',p().pttKey?'':'Pick the key you will hold while talking',b),row('Release delay',p().pttRel+' ms after you let go',slider(0,1000,p().pttRel,v=>{P().set({pttRel:v})},50)));
+    kr.append(row('Shortcut',p().pttKey?'Hold this key to talk':'Pick the key you will hold while talking',b))
   }
   keyRow();
   return stopTest;
