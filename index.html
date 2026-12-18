@@ -63,7 +63,7 @@ h1{margin:0 0 4px;font-size:30px}
     <label>Username<input id="gname" maxlength="20" autocomplete="username"></label>
     <label>Password<input id="apass" type="password" autocomplete="current-password" maxlength="100"></label>
     <label id="again2" hidden>Password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
-    <label>Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
+    <label hidden>Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
     <label>Server address<input id="addr" autocomplete="off" spellcheck="false" placeholder="https://….trycloudflare.com" required></label>
     <label>Room password<input id="pass" type="password"></label>
     <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
@@ -1700,7 +1700,15 @@ body.hubopen #adminfloat{display:none!important}
 .hbplus:hover,.hbemo:hover{color:#fff;background:#2c3d39}
 .hbbox{flex:1;min-width:0;display:flex;align-items:flex-end;background:#22302d;border:1px solid #3b4d48;border-radius:10px}
 .hbbox:focus-within{border-color:var(--accent)}
-.hbbox textarea{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;line-height:20px;resize:none;padding:11px 4px 11px 14px;max-height:200px;min-height:20px;outline:none}
+.hbwrap{position:relative;flex:1;min-width:0;display:flex}
+.hbbox textarea,.hbback{font:inherit;line-height:20px;padding:11px 4px 11px 14px;max-height:200px;min-height:20px;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:normal;margin:0;border:0;scrollbar-width:none}
+.hbbox textarea{position:relative;flex:1;min-width:0;width:100%;background:none;color:transparent;caret-color:var(--ink);resize:none;outline:none}
+.hbbox textarea::placeholder{color:var(--dim)}.hbbox textarea::selection{background:#5865f277;color:transparent}
+.hbback{position:absolute;left:0;top:0;right:0;overflow:hidden;color:var(--ink);pointer-events:none}
+.hbback .pvd{color:#8aa39b}.hbback .pvb{-webkit-text-stroke:.55px currentColor}.hbback .pvi{font-style:italic}.hbback .pvu{text-decoration:underline;text-underline-offset:2px}.hbback .pvx{text-decoration:line-through}
+.hbback .pvc{background:#0007;border-radius:3px}.hbback .pvs{background:#ffffff22;border-radius:3px}.hbback .pvl{color:#6cb6ff}
+.hbback .pvq{box-shadow:-6px 0 0 -3px #4d625c;color:#c3d3cd}.hbback .pvsub{color:#8aa39b;font-size:inherit}
+
 .hbemo{flex:none;width:40px;height:42px;background:none;border:0;border-radius:8px;color:#b9c7c1;padding:0;display:flex;align-items:center;justify-content:center}
 .hbsend{flex:none;min-width:72px;border-radius:10px;font-weight:700}
 .hbc .hbchips{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}
@@ -3873,7 +3881,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='852d3cbff5'; // replaced when the page is built
+const BUILD='3962f4a432'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11543,6 +11551,50 @@ function inline(parent,text,depth=0){
     parent.append(node);pos=m.index+m[0].length;
   }
 }
+/* ---- live preview while typing: the marks stay visible (dimmed) and the text shows its style ---- */
+function pvInline(parent,text,depth){
+  const found=RULES.map(()=>undefined);const res=RULES.map(([,re])=>new RegExp(re.source,'g'));
+  const put=(cls,t)=>{const x=document.createElement('span');if(cls)x.className=cls;x.textContent=t;return x};
+  let pos=0;
+  while(pos<text.length){
+    let best=null;
+    for(let k=0;k<RULES.length;k++){
+      const kind=RULES[k][0];
+      if(depth>4&&kind!=='url'&&kind!=='esc')continue;
+      let m=found[k];if(m===null)continue;
+      if(m===undefined||m.index<pos){const g=res[k];g.lastIndex=pos;m=found[k]=g.exec(text)}
+      if(m&&(!best||m.index<best.m.index))best={kind,m};
+    }
+    if(!best){parent.append(text.slice(pos));break}
+    const{kind,m}=best;
+    if(m.index>pos)parent.append(text.slice(pos,m.index));
+    if(kind==='esc'||kind==='url'||kind==='link'){
+      parent.append(put(kind==='esc'?'pvd':'pvl',m[0]));pos=m.index+m[0].length;continue;
+    }
+    const n=(m[0].length-m[1].length)/2,cls={code2:'pvc',code:'pvc',spoil:'pvs',bi:'pvb pvi',b:'pvb',u:'pvu',i:'pvi',s:'pvx'}[kind];
+    const wrap=put(cls);wrap.append(put('pvd',m[0].slice(0,n)));
+    if(kind==='code2'||kind==='code')wrap.append(m[1]);else pvInline(wrap,m[1],depth+1);
+    wrap.append(put('pvd',m[0].slice(m[0].length-n)));
+    parent.append(wrap);pos=m.index+m[0].length;
+  }
+}
+function preview(into,text){
+  const frag=document.createDocumentFragment();
+  const parts=text.split('```');const closed=parts.length%2===1?parts.length:parts.length-1;
+  parts.forEach((part,idx)=>{
+    if(idx>0)frag.append(Object.assign(document.createElement('span'),{className:'pvd',textContent:'```'}));
+    if(idx%2&&idx<closed){const x=document.createElement('span');x.className='pvc pvblock';x.textContent=part;frag.append(x);return}
+    const lines=part.split('\n');
+    lines.forEach((ln,n)=>{
+      const row=document.createElement('span');
+      if(/^(>>> |> )/.test(ln)){row.className='pvq'}
+      else if(/^-# /.test(ln)){row.className='pvsub'}
+      pvInline(row,ln,0);frag.append(row);
+      if(n<lines.length-1)frag.append('\n');
+    });
+  });
+  frag.append('\u200b');into.replaceChildren(frag);
+}
 function rich(text){
   const box=el('div','hbtext');links.length=0;
   const parts=text.split('```');
@@ -11703,8 +11755,8 @@ function composer(opts){
   emo.type='button';emo.title='Emoji';emo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
   emo.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(emo,ta)};
   const send=el('button','primary hbsend',opts.label||'Send');send.type='button';
-  box.append(ta,emo);line.append(att,file,box,send);root.append(chips,line);
-  const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px'};ta.oninput=grow;
+  const wrap=el('div','hbwrap'),back=el('div','hbback');back.setAttribute('aria-hidden','true');wrap.append(back,ta);box.append(wrap,emo);line.append(att,file,box,send);root.append(chips,line);
+  const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px';back.style.height=ta.style.height;preview(back,ta.value);back.scrollTop=ta.scrollTop};ta.oninput=grow;ta.addEventListener('scroll',()=>{back.scrollTop=ta.scrollTop});
   const paint=()=>{chips.hidden=!pending.length;chips.replaceChildren(...pending.map(p=>p.chip))};
   const add=files=>{for(const f of files){
     if(f.size>MAXF){alert(`"${f.name}" is bigger than ${bytes(MAXF)}.`);continue}
