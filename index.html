@@ -63,7 +63,7 @@ h1{margin:0 0 4px;font-size:30px}
     <label>Username<input id="gname" maxlength="20" autocomplete="username"></label>
     <label>Password<input id="apass" type="password" autocomplete="current-password" maxlength="100"></label>
     <label id="again2" hidden>Password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
-    <label hidden>Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
+    <label style="display:none">Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
     <label>Server address<input id="addr" autocomplete="off" spellcheck="false" placeholder="https://….trycloudflare.com" required></label>
     <label>Room password<input id="pass" type="password"></label>
     <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
@@ -3881,7 +3881,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='3962f4a432'; // replaced when the page is built
+const BUILD='49593396f8'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
