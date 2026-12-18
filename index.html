@@ -3916,7 +3916,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f5ddbfb886'; // replaced when the page is built
+const BUILD='fd7e2f0b8b'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9545,7 +9545,7 @@ function clipX(poly,xc,keepLess){const out=[],inside=p=>keepLess?p[0]<=xc:p[0]>=
 const millDims=q=>{const L=Math.max(1,Math.min(3.2,q.ex||1.7)),hubZ=L+.12,H=Math.max(hubZ+.9,q.ey||4),bw=Math.max(3,q.w),bd=Math.max(1.4,Math.min(2.4,q.l-2)),yf=-q.l/2+1.2;
   return{L,hubZ,H,bw,bd,yf,yc:yf+bd/2,ow:.42,ah:1.25,ys:yf-.5}};
 // the tunnel wall: boxes in the piece's own frame
-const pipeDims=q=>{const n=Math.max(2,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(n-2,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,zE=base+t;return{n,t,hl,base,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
+const pipeDims=q=>{const n=Math.max(2,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(n-2,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,rh=(n+.35)/Math.max(1,Math.round((n+.35)/.3)),zE=base+t+(t===0?rh:0);return{n,t,hl,base,zE,rh,wy:hl,wt:.5,ow:.35,oh:.7}};
 function pipeBoxes(q){
   // the floor with the hole is the top; the wall and the tube hang below it, down to the ground (q.z - n)
   const d=pipeDims(q),hw=q.w/2,hl=d.hl,base=d.base,top=q.z+.35,zE=d.zE,y0=d.hl,yi=y0+.2,ye=y0+.5,yo=(yi+ye)/2,ho=(ye-yi)/2,ow=d.ow;
@@ -10660,7 +10660,15 @@ function setHud(){
   if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.hidden=!!(ed.pl||ed.ro);
   box.innerHTML=`<div class="sc">${svgGrid(g.snap,34)}<div><small>GRID</small><b>${g.free?'OFF':GRIDN[g.snap%7]}</b></div></div><div class="sc">${svgDial(deg,34)}<div><small>TURN STEP</small><b>${deg}°</b></div></div>`;
 }
-function toggleFree(){const g=ed.ge;g.free=!g.free;say(g.free?'OFF THE GRID  PIECES GO EXACTLY WHERE YOU POINT':'SNAPPING TO THE GRID');freeBtn()}
+// turning the grid back on snaps the selected piece(s) onto it; pieces that are not selected stay exactly where they are
+function snapSelected(){
+  const ps=ed.course.pieces,ids=new Set(ed.ge.sel||[]);if(ed.gz&&ed.gz.sel>=0)ids.add(ed.gz.sel);
+  const st=Math.max(.015625,stepSize()),sn=v=>Math.round(Math.round(v/st)*st*1000)/1000;let n=0,pushed=false;
+  for(const i of ids){const q=ps[i];if(!q)continue;
+    const a=q.rot*GP.ROT,c=Math.cos(a),s=Math.sin(a),[ax,ay]=anchor(q),ox=c*ax-s*ay,oy=s*ax+c*ay,[nx,ny]=origin(q,q.x+ox,q.y+oy),nz=sn(q.z);
+    if(Math.abs(nx-q.x)>1e-6||Math.abs(ny-q.y)>1e-6||Math.abs(nz-q.z)>1e-6){if(!pushed){push();pushed=true}q.x=nx;q.y=ny;q.z=nz;n++}}
+  return n}
+function toggleFree(){const g=ed.ge;g.free=!g.free;let n=0;if(!g.free&&!ed.ro&&!ed.pl)n=snapSelected();say(g.free?'OFF THE GRID  PIECES GO EXACTLY WHERE YOU POINT':n?'SNAPPING TO THE GRID  SELECTED PIECE SNAPPED BACK ON':'SNAPPING TO THE GRID');freeBtn()}
 function freeBtn(){const b=$('gffree');if(!b)return;const f=!!ed.ge.free;b.textContent=f?'▦ Grid snap: OFF':'▦ Grid snap: ON';b.classList.toggle('on',f)}
 function showPop(kind){
   return; // the chips at the top left already show the grid and turn step
@@ -11086,7 +11094,7 @@ function key(ev){
   if(k==='p'&&t===T.TEE){g.par=g.par>=6?2:g.par+1;say('PAR '+g.par);return}
   if(k==='u'){g.none=!g.none;g.hold=false;g.mvPend=false;say(g.none?'NOTHING SELECTED  U OR A TOOL TO BUILD AGAIN':'BUILDING AGAIN');return}
   if(k==='m'){g.mat=(g.mat+(shift?4:1))%5;return}
-  if(k==='n'){g.snap=(g.snap+1)%7;if(g.free)g.free=false;return}
+  if(k==='n'){g.snap=(g.snap+1)%7;if(g.free){g.free=false;snapSelected();freeBtn()}return}
   if(k==='o'&&!ctrl){toggleFree();return}
   if(k==='g'){push();ed.course.theme=(ed.course.theme+(shift?GP.THEMES.length-1:1))%GP.THEMES.length;say('FLOOR COLOURS  '+GP.THEMES[ed.course.theme][0]);return}
   if(k==='y'){push();ed.course.sky=(ed.course.sky+(shift?GP.SKIES.length-1:1))%GP.SKIES.length;say('SKYBOX  '+GP.SKIES[ed.course.sky][0]);return}
