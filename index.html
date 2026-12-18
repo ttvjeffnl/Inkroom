@@ -1875,9 +1875,11 @@ body.hubopen #adminfloat{display:none!important}
 .hbgl{padding:0 9px;color:var(--dim);cursor:pointer;line-height:0}
 #hxsp{position:fixed;z-index:140;width:min(440px,94vw);max-height:70vh;overflow:auto;background:#101917;border:1px solid #2d3f3a;border-radius:10px;padding:8px;box-shadow:0 8px 24px #000a}
 .hbsug{width:min(340px,94vw)!important}
+.hbcrop{width:min(480px,100%)}.hbcw{display:flex;justify-content:center;margin:6px 0 10px}.hbcv{display:block;cursor:grab;touch-action:none;background:#0b1210;box-shadow:0 0 0 2px #3b4d48}
+.hbzr{display:flex;align-items:center;gap:10px;color:var(--dim)}.hbzr input{flex:1;accent-color:var(--accent)}.hbhint{display:block;color:var(--dim);margin-top:6px}
 .hbsh{font-size:11px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px 4px}
 .hbsr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:7px 8px;border-radius:6px;cursor:pointer}.hbsr:hover{background:#ffffff12}
-.hbsi{color:var(--dim);width:22px;display:inline-flex;justify-content:center;line-height:0}.hbst{display:flex;flex-direction:column;gap:1px}.hbst small{color:var(--dim);font-weight:400}
+.hbsix{color:var(--dim);width:36px;height:36px;flex:none;border-radius:50%;background:#ffffff10;display:inline-flex;align-items:center;justify-content:center;line-height:0}.hbst{display:flex;flex-direction:column;gap:1px}.hbst small{color:var(--dim);font-weight:400}
 .hbsh2{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 8px;border-bottom:1px solid #2c3d39;margin-bottom:4px}.hbsh2 select{background:#0e1715;color:var(--ink);border:1px solid #2d3f3a;border-radius:6px;padding:3px 6px;font-size:12px}
 .hbsrow{padding:8px;border-radius:8px;cursor:pointer;font-size:14px}.hbsrow:hover{background:#ffffff10}.hbstop small{color:var(--dim)}
 .hbsrow .tx{display:block;color:var(--ink);overflow-wrap:anywhere;margin-top:2px;white-space:pre-wrap}.hbsrow mark{background:#f0b23255;color:inherit;border-radius:3px;padding:0 1px}.hbsatt{display:block;color:var(--dim);margin-top:2px}
@@ -3950,7 +3952,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5b5aade0e5'; // replaced when the page is built
+const BUILD='ce687974fb'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12462,6 +12464,34 @@ async function cropped(file,w,h){
   return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('That picture could not be used.')),'image/webp',.86));
 }
 async function storePic(blob){const id=window.hub.newId();await window.hub.put(id,blob);return{id,ch:window.hub.chunks(blob.size),ty:blob.type||'image/webp'}}
+/* the crop window: drag to move the picture, slider or mouse wheel to zoom, then it is cut to the exact size */
+function cropDialog(file,w,h,round){
+  return new Promise(async res=>{
+    let bm;try{bm=await createImageBitmap(file)}catch(e){alert('That picture could not be opened.');return res(null)}
+    const m=el('div','hbmodal'),card=el('div','card hbcrop');m.style.zIndex=136;
+    const VW=Math.max(160,Math.min(420,innerWidth-80)),VH=Math.round(VW*h/w),k=VW/w;
+    const cv=document.createElement('canvas');cv.width=VW;cv.height=VH;cv.className='hbcv';cv.style.cssText=`width:${VW}px;height:${VH}px;border-radius:${round?'50%':'10px'}`;
+    const zoom=document.createElement('input');zoom.type='range';zoom.min='0';zoom.max='100';zoom.value='0';
+    const zr=el('div','hbzr');zr.append(el('span',null,'−'),zoom,el('span',null,'+'));
+    const acts=el('div','acts'),cancel=el('button',null,'Cancel'),go=el('button','primary','Use this picture');cancel.type=go.type='button';acts.append(cancel,go);
+    const wrap=el('div','hbcw');wrap.append(cv);
+    card.append(el('h3',null,round?'Adjust the picture':'Adjust the banner'),wrap,zr,el('small','hbhint','Drag the picture to move it. Use the slider or the mouse wheel to zoom.'),acts);m.append(card);document.body.append(m);
+    const base=Math.max(w/bm.width,h/bm.height);let s=base,ox=(w-bm.width*s)/2,oy=(h-bm.height*s)/2;
+    const clamp=()=>{ox=Math.min(0,Math.max(w-bm.width*s,ox));oy=Math.min(0,Math.max(h-bm.height*s,oy))};
+    const draw=(c,kk)=>{const g=c.getContext('2d');g.fillStyle='#0b1210';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(bm,ox*kk,oy*kk,bm.width*s*kk,bm.height*s*kk)};
+    const setZoom=(ns,fx,fy)=>{ns=Math.min(base*6,Math.max(base,ns));const cx=(fx-ox)/s,cy=(fy-oy)/s;s=ns;ox=fx-cx*s;oy=fy-cy*s;clamp();zoom.value=String(Math.round((s/base-1)/5*100));draw(cv,k)};
+    zoom.oninput=()=>setZoom(base*(1+zoom.value/100*5),w/2,h/2);
+    cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();setZoom(s*Math.exp(-e.deltaY*.0015),(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*h)},{passive:false});
+    let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+    cv.onpointermove=e=>{if(!drag)return;const q=w/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*q;oy=drag.oy+(e.clientY-drag.y)*q;clamp();draw(cv,k)};
+    cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};
+    draw(cv,k);
+    const done=b=>{m.remove();document.removeEventListener('keydown',key,true);res(b)};
+    const key=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}};document.addEventListener('keydown',key,true);
+    cancel.onclick=()=>done(null);m.onmousedown=e=>{if(e.target===m)done(null)};
+    go.onclick=()=>{go.disabled=true;const out=document.createElement('canvas');out.width=w;out.height=h;draw(out,1);out.toBlob(b=>{if(b)done(b);else{go.disabled=false;alert('That picture could not be used.')}},'image/webp',.86)};
+  });
+}
 /* a picture chooser for a dialog: shows what is there, lets you pick a new one or remove it */
 function picField(card,label,have,w,h,round){
   card.append(el('label',null,label));
@@ -12472,7 +12502,7 @@ function picField(card,label,have,w,h,round){
   if(have)picInto(pv,have);
   rm.hidden=!have;
   pick.onclick=()=>file.click();
-  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{st.blob=await cropped(f,w,h);st.gone=false;pv.style.backgroundImage=`url(${URL.createObjectURL(st.blob)})`;rm.hidden=false}catch(e){alert('That picture could not be opened.')}};
+  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{const cb=await cropDialog(f,w,h,round);if(!cb)return;st.blob=cb;st.gone=false;pv.style.backgroundImage=`url(${URL.createObjectURL(st.blob)})`;rm.hidden=false}catch(e){alert('That picture could not be opened.')}};
   rm.onclick=()=>{st.blob=null;st.gone=true;pv.style.backgroundImage='';rm.hidden=true};
   row.append(pv,pick,rm,file);card.append(row);
   // gives back what to store: a new picture, nothing, or the old one unchanged
@@ -12617,6 +12647,16 @@ function renderMe(){
 
 /* ---- the small profile card: banner, status, bio ---- */
 function closeCard(){$('hxcard')?.remove();$('hxstatmenu')?.remove()}
+// the big picture: click a profile picture to see it large in the middle of the screen
+async function avatarZoom(id){
+  const m=who(id).m;if(!m||!m.av||!window.avatarURL)return;
+  let u=window.avatarNow?window.avatarNow(m.id,m.av):null;if(!u){try{u=await window.avatarURL(m.id,m.av)}catch(e){}}if(!u)return;
+  $('hxlight')?.remove();
+  const d=el('div');d.id='hxlight';d.style.zIndex=100003;const i=el('img');i.src=u;i.alt=who(id).n;
+  i.style.cssText='width:min(78vh,78vw);height:min(78vh,78vw);object-fit:cover;border-radius:12px;box-shadow:0 10px 50px #000c;background:#111';
+  const n=el('div',null,who(id).n);n.style.cssText='position:absolute;bottom:4vh;left:0;right:0;text-align:center;color:#fff;font-weight:700;font-size:18px;text-shadow:0 2px 8px #000';
+  d.append(i,n);d.onclick=()=>d.remove();document.body.append(d);
+}
 function openCard(id,anchor,where){
   if($('hxcard')&&$('hxcard').dataset.id===id&&where==='above'){closeCard();return}
   closeCard();
@@ -12627,6 +12667,7 @@ function openCard(id,anchor,where){
   const pf=el('div','pf'),av=avatar(id);
   const online=mine?effective():(new Set(window.hubOnline?window.hubOnline():[]).has(id)?(theirs[id]||'online'):'off');
   av.append(dot(online==='invisible'?'off':online));pf.append(av);
+  if(m.av){av.style.cursor='zoom-in';av.title='View picture';av.onclick=e=>{e.stopPropagation();avatarZoom(id)}}
   const info=el('div','info'),n=el('h3',null,m.n||'Someone');n.style.color=w.col;info.append(n);
   const st=statusText(m),role=roleOf(m);
   const sub=mine?role:(st||role);if(sub)info.append(el('div','role',sub));
@@ -13084,8 +13125,9 @@ function toolsInit(){
   document.addEventListener('mousedown',ev=>{const p=$('hxsp');if(p&&!p.contains(ev.target)&&!bar.contains(ev.target))closeP()});
   addEventListener('resize',place);
   const FILT=[['from:','From a specific user','from: user','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v2h16v-2c0-3.3-4.7-5-8-5z'],['in:','Sent in a specific channel','in: channel','M5.4 21l1-4H3v-2h3.9l1-4H4V9h4.3l1-4h2l-1 4h4l1-4h2l-1 4H20v2h-3.9l-1 4H20v2h-4.4l-1 4h-2l1-4h-4l-1 4h-2zm5-10-1 4h4l1-4h-4z'],['has:','Includes a specific type of data','has: link, embed or file','M16.5 6v11.5a4 4 0 0 1-8 0V5a2.5 2.5 0 0 1 5 0v10.5a1 1 0 0 1-2 0V6H10v9.5a2.5 2.5 0 0 0 5 0V5a4 4 0 0 0-8 0v12.5a5.5 5.5 0 0 0 11 0V6h-1.5z'],['mentions:','Mentions a specific user','mentions: user','M12 2a10 10 0 1 0 5 18.6l-1-1.7A8 8 0 1 1 20 12v1.2a1.8 1.8 0 0 1-3.6 0V12a4.4 4.4 0 1 0-1.3 3.1 3.8 3.8 0 0 0 6.9-1.9V12A10 10 0 0 0 12 2zm0 12.4a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z']];
+  const HAS=[['image','a picture','M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z'],['video','a video','M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z'],['link','a web link','M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z'],['file','any attached file','M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z'],['embed','a link that shows a preview','M19 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H5V8h14v10zM10 9.5v7l5.5-3.5L10 9.5z']];
   const MORE=[['before:','Before a date','before: yyyy-mm-dd'],['after:','After a date','after: yyyy-mm-dd'],['during:','On a date','during: yyyy-mm-dd'],['pinned:','Only pinned messages','pinned: true']];
-  const row=(ic,t,sub,fn)=>{const r=el('button','hbsr');r.type='button';const i=el('span','hbsi');if(ic)i.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+ic+'"/></svg>';const x=el('span','hbst');x.append(el('b',null,t),el('small',null,sub||''));r.append(i,x);r.onmousedown=e=>e.preventDefault();r.onclick=fn;return r};
+  const row=(ic,t,sub,fn)=>{const r=el('button','hbsr');r.type='button';const i=el('span','hbsix');if(!ic)i.hidden=true;else i.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+ic+'"/></svg>';const x=el('span','hbst');x.append(el('b',null,t),el('small',null,sub||''));r.append(i,x);r.onmousedown=e=>e.preventDefault();r.onclick=fn;return r};
   const lastTok=()=>{const v=inp.value,m=/(\S*)$/.exec(v);return m?m[1]:''};
   const setTok=t=>{inp.value=inp.value.replace(/(\S*)$/,t);inp.oninput();inp.focus()};
   const space=v=>/\s/.test(v)?'"'+v+'"':v;
@@ -13097,14 +13139,14 @@ function toolsInit(){
     p.className='hbsug';p.replaceChildren();
     if(m){
       const k=m[1].toLowerCase(),v=m[2].replace(/^"/,'').toLowerCase();let opts=[];
-      if(k==='from'||k==='mentions')opts=users().filter(n=>n.toLowerCase().includes(v)).map(n=>[n,'']);
-      else if(k==='in')opts=chanNames().filter(n=>n.toLowerCase().includes(v)).map(n=>[n,'']);
-      else if(k==='has')opts=[['link','a web link'],['embed','a link that shows a preview'],['file','any attached file'],['image','a picture'],['video','a video']].filter(o=>o[0].includes(v));
+      if(k==='from'||k==='mentions')opts=users().filter(n=>n.toLowerCase().includes(v)).map(n=>[n,'',FILT[0][3]]);
+      else if(k==='in')opts=chanNames().filter(n=>n.toLowerCase().includes(v)).map(n=>[n,'',FILT[1][3]]);
+      else if(k==='has')opts=HAS.filter(o=>o[0].includes(v));
       else if(k==='pinned')opts=[['true','pinned messages only']];
       else opts=[['today',''],['yesterday',''],[new Date().toISOString().slice(0,10),'a date (yyyy-mm-dd)']].filter(o=>o[0].includes(v));
-      p.append(el('div','hbsh',({from:'From a user',mentions:'Mentioning a user',in:'In a channel',has:'Has',before:'Before',after:'After',during:'During',pinned:'Pinned'})[k]));
+      p.append(el('div','hbsh',({from:'From a user',mentions:'Mentioning a user',in:'In a channel',has:'Message contains',before:'Before',after:'After',during:'During',pinned:'Pinned'})[k]));
       if(!opts.length)p.append(el('div','hbempty','Nothing matches.'));
-      for(const [o,sub] of opts.slice(0,8))p.append(row(null,o,sub,()=>setTok(k+':'+space(o)+' ')));
+      for(const [o,sub,ic] of opts.slice(0,8))p.append(row(ic||null,o,sub,()=>setTok(k+':'+space(o)+' ')));
       return;
     }
     p.append(el('div','hbsh','Filters'));
@@ -18844,6 +18886,7 @@ function avatarEditor(file,host,done){
   img.onerror=()=>{box.prepend(el('p','This picture could not be opened.'))};img.src=url;
   let ps=1;img.addEventListener('load',()=>{ps=scale()});
   zoom.oninput=()=>{const cx=(120-ox)/ps,cy=(120-oy)/ps;ps=scale();ox=120-cx*ps;oy=120-cy*ps;clamp();draw(cv,240)}; // zooming keeps the middle fixed
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom.value=String(Math.min(100,Math.max(0,+zoom.value-e.deltaY*.08)));zoom.oninput()},{passive:false});
   let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
   cv.onpointermove=e=>{if(!drag)return;const k=240/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;clamp();draw(cv,240)};
   cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};
