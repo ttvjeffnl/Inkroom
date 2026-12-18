@@ -3916,7 +3916,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='40f283abbe'; // replaced when the page is built
+const BUILD='07b2efa217'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9499,11 +9499,14 @@ function stoneBlocks(B,push,dim,boxes,seed){
   const col=c=>c.map(v=>Math.min(1,v*dim*1.7)),recs=[];
   for(const b of boxes)B.box(b.cx,b.cy,b.z0,b.z1,b.hx,b.hy);
   push(col(BR_MORTAR));
-  boxes.forEach((b,bi)=>{const H=b.z1-b.z0,rows=Math.max(1,Math.round(H/.3)),rh=H/rows,g=.035;
-    const face=(axis,sg,len,fi)=>{for(let j=0;j<rows;j++){let pos=-len/2-((j&1)?.28:0),i=0;
-      while(pos<len/2-.02){const bl=.4+.3*hash4(seed,bi*8+fi,j,i),a=Math.max(pos,-len/2)+g/2,e=Math.min(pos+bl,len/2)-g/2;
-        if(e-a>.09)recs.push({b,axis,sg,a,e,z0:b.z0+j*rh+.015,z1:b.z0+(j+1)*rh-.015,ci:Math.floor(hash4(seed,bi*8+fi,j,i+77)*BR_COLS.length)});
-        pos+=bl;i++}}};
+  // boxes of one wall can share a grid (b.G={z0,z1,x0,x1,id}) so the courses and bricks line up across the doorway
+  boxes.forEach((b,bi)=>{const G=b.G,gi=G?G.id:bi,gz0=G?G.z0:b.z0,H=(G?G.z1:b.z1)-gz0,rows=Math.max(1,Math.round(H/.3)),rh=H/rows,g=.035;
+    const face=(axis,sg,len,fi)=>{const lo=axis==='y'&&G?G.x0:-len/2,hi=axis==='y'&&G?G.x1:len/2,bl0=axis==='y'?b.cx-b.hx:-len/2,bl1=axis==='y'?b.cx+b.hx:len/2,off=axis==='y'?(G?0:b.cx):b.cy;
+      for(let j=0;j<rows;j++){let pos=lo-((j&1)?.28:0),i=0;const za=Math.max(gz0+j*rh+.015,b.z0),zb=Math.min(gz0+(j+1)*rh-.015,b.z1);
+        while(pos<hi-.02){const bl=.4+.3*hash4(seed,gi*8+fi,j,i),a=Math.max(pos,lo)+g/2,e=Math.min(pos+bl,hi)-g/2,
+            a2=axis==='y'&&G?Math.max(a,bl0):a,e2=axis==='y'&&G?Math.min(e,bl1):e;
+          if(e2-a2>.09&&zb-za>.09)recs.push({b,axis,sg,a:a2-(axis==='y'&&G?b.cx:0),e:e2-(axis==='y'&&G?b.cx:0),z0:za,z1:zb,ci:Math.floor(hash4(seed,gi*8+fi,j,i+77)*BR_COLS.length)});
+          pos+=bl;i++}}};
     (b.xs||[-1,1]).forEach(sg=>face('x',sg,b.hy*2,sg<0?0:1));(b.ys||[-1,1]).forEach(sg=>face('y',sg,b.hx*2,sg<0?2:3))});
   BR_COLS.forEach((cl,ci)=>{
     for(const r of recs){if(r.ci!==ci)continue;const b=r.b;
@@ -9535,14 +9538,18 @@ function clipX(poly,xc,keepLess){const out=[],inside=p=>keepLess?p[0]<=xc:p[0]>=
 const millDims=q=>{const L=Math.max(1,Math.min(3.2,q.ex||1.7)),hubZ=L+.12,H=Math.max(hubZ+.9,q.ey||4),bw=Math.max(3,q.w),bd=Math.max(1.4,Math.min(2.4,q.l-2)),yf=-q.l/2+1.2;
   return{L,hubZ,H,bw,bd,yf,yc:yf+bd/2,ow:.42,ah:1.25,ys:yf-.5}};
 // the tunnel wall: boxes in the piece's own frame
-const pipeDims=q=>{const n=Math.max(2,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(1,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,zE=base+t;return{n,t,hl,base,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
+const pipeDims=q=>{const n=Math.max(2,Math.min(3,Math.round(q.ey||3))),t=Math.max(0,Math.min(n-2,Math.round(q.ex===undefined?1:q.ex))),hl=q.l/2,base=q.z-n,zE=base+t;return{n,t,hl,base,zE,wy:hl,wt:.5,ow:.35,oh:.7}};
 function pipeBoxes(q){
   // the floor with the hole is the top; the wall and the tube hang below it, down to the ground (q.z - n)
   const d=pipeDims(q),hw=q.w/2,hl=d.hl,base=d.base,top=q.z+.35,zE=d.zE,y0=d.hl,yi=y0+.2,ye=y0+.5,yo=(yi+ye)/2,ho=(ye-yi)/2,ow=d.ow;
-  const solid=[{cx:0,cy:(y0+yi)/2,z0:base,z1:top,hx:hw,hy:(yi-y0)/2,xs:[-1,1],ys:[-1]}];
-  const outer=[{cx:-(hw+ow)/2,cy:yo,z0:base,z1:top,hx:(hw-ow)/2,hy:ho,xs:[-1],ys:[1]},{cx:(hw+ow)/2,cy:yo,z0:base,z1:top,hx:(hw-ow)/2,hy:ho,xs:[1],ys:[1]}];
-  if(zE>base+1e-6)outer.push({cx:0,cy:yo,z0:base,z1:zE,hx:ow,hy:ho,xs:[],ys:[1]});
-  if(zE+d.oh<top-1e-6)outer.push({cx:0,cy:yo,z0:zE+d.oh,z1:top,hx:ow,hy:ho,xs:[],ys:[1]});
+  const yc=(y0+yi)/2,hy=(yi-y0)/2;
+  const Gs={id:5,z0:base,z1:top,x0:-hw,x1:hw},Go={id:6,z0:base,z1:top,x0:-hw,x1:hw};
+  const solid=[{cx:-(hw+ow)/2,cy:yc,z0:base,z1:top,hx:(hw-ow)/2,hy,xs:[-1],ys:[-1],G:Gs},{cx:(hw+ow)/2,cy:yc,z0:base,z1:top,hx:(hw-ow)/2,hy,xs:[1],ys:[-1],G:Gs}];
+  if(zE>base+1e-6)solid.push({cx:0,cy:yc,z0:base,z1:zE,hx:ow,hy,xs:[],ys:[-1],G:Gs});
+  if(zE+d.oh<top-1e-6)solid.push({cx:0,cy:yc,z0:zE+d.oh,z1:top,hx:ow,hy,xs:[],ys:[-1],G:Gs});
+  const outer=[{cx:-(hw+ow)/2,cy:yo,z0:base,z1:top,hx:(hw-ow)/2,hy:ho,xs:[-1],ys:[1],G:Go},{cx:(hw+ow)/2,cy:yo,z0:base,z1:top,hx:(hw-ow)/2,hy:ho,xs:[1],ys:[1],G:Go}];
+  if(zE>base+1e-6)outer.push({cx:0,cy:yo,z0:base,z1:zE,hx:ow,hy:ho,xs:[],ys:[1],G:Go});
+  if(zE+d.oh<top-1e-6)outer.push({cx:0,cy:yo,z0:zE+d.oh,z1:top,hx:ow,hy:ho,xs:[],ys:[1],G:Go});
   // two legs at the front corners hold the floor up, so the tube stays visible between them
   const lg=.16,legTop=q.z-q.thick,posts=legTop>base+1e-6?[-1,1].map(sg=>({cx:sg*(hw-lg),cy:-hl+lg,z0:base,z1:legTop,hx:lg,hy:lg})):[];
   return{solid,outer,posts,ledge:{cx:0,cy:ye+.3,z0:zE-.1,z1:zE,hx:.4,hy:.3},rails:[-1,1].map(sg=>({cx:sg*.37,cy:ye+.3,z0:zE,z1:zE+.14,hx:.035,hy:.3})),d,top};
@@ -9639,10 +9646,12 @@ function parts(q,theme,sky){
        push(tubeCol)}
       // the opening in the wall is round: a stone plate with a round hole fills the square doorway,
       // and the pipe ends in a thick metal lip with a dark bore
-      {const zz=Math.min(zc,zs-.02),ro=rt+.06,ri=rt-.07,yP=d.hl+.5-.004,half=d.ow,N=16,both=(A,Bq,C,D)=>{B.quad(A,Bq,C,D);B.quad(A,D,C,Bq)};
+      {const zz=Math.min(zc,zs-.02),ro=rt+.06,ri=rt-.07,yP=d.hl+.5-.004,yQ=d.hl+.004,half=d.ow,N=16,both=(A,Bq,C,D)=>{B.quad(A,Bq,C,D);B.quad(A,D,C,Bq)};
        const sq=a=>{const ca=Math.cos(a),sa=Math.sin(a),m=Math.max(Math.abs(ca),Math.abs(sa));return[ca/m*half,sa/m*half]};
-       for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,[sx0,sz0]=sq(a0),[sx1,sz1]=sq(a1);
-         B.quad([Math.cos(a0)*ro,yP,zz+Math.sin(a0)*ro],[Math.cos(a1)*ro,yP,zz+Math.sin(a1)*ro],[sx1,yP,zz+sz1],[sx0,yP,zz+sz0])}
+       // a stone plate with a round hole (the pipe's own size) on each face of the wall
+       for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2,[sx0,sz0]=sq(a0),[sx1,sz1]=sq(a1),c0=[Math.cos(a0)*rt,Math.sin(a0)*rt],c1=[Math.cos(a1)*rt,Math.sin(a1)*rt];
+         B.quad([c0[0],yP,zz+c0[1]],[c1[0],yP,zz+c1[1]],[sx1,yP,zz+sz1],[sx0,yP,zz+sz0]);
+         B.quad([c0[0],yQ,zz+c0[1]],[sx0,yQ,zz+sz0],[sx1,yQ,zz+sz1],[c1[0],yQ,zz+c1[1]])}
        push([.92,.86,.8].map(v=>v*dim));
        const yL=d.hl+.5+.03;
        for(let i=0;i<NT;i++){const a0=i/NT*Math.PI*2,a1=(i+1)/NT*Math.PI*2;
@@ -10771,7 +10780,7 @@ const GKEY={ex:'xa',ey:'xb'}; // where the next piece's options live
 function tunnelWin(box,tgt,isSel,sel,type){
   box.hidden=false;const cfg=SPINCFG[type],gk=k=>isSel?k:(GKEY[k]||k);
   const rd=k=>{const v=isSel?tgt[k]:tgt[gk(k)];return v};
-  const rev=cfg.dir&&(isSel?tgt.spd<0:!!tgt.tdir),n=type===T.PIPE?Math.max(2,Math.min(3,Math.round(rd('ey')||3))):0,ex=type===T.PIPE?Math.max(0,Math.min(1,Math.round(rd('ex')===undefined?1:rd('ex')))):0;
+  const rev=cfg.dir&&(isSel?tgt.spd<0:!!tgt.tdir),n=type===T.PIPE?Math.max(2,Math.min(3,Math.round(rd('ey')||3))):0,ex=type===T.PIPE?Math.max(0,Math.min(n-2,Math.round(rd('ex')===undefined?1:rd('ex')))):0;
   const flat=cfg.flatOpt?(isSel?(tgt.ride?1:0):(tgt.flat?1:0)):0,arms=type===T.WINDMILL?Math.max(2,Math.min(4,Math.round(rd('ex')||2))):0,shape=type===T.PIPE?(tgt.rise<.1?2:tgt.shear>0?1:0):0,struct='w'+type+(isSel?1:0)+(rev?1:0)+'|'+n+'|'+ex+'|'+flat+'|'+arms+'|'+shape;
   const edit=fn=>{if(isSel){if(!ed.mvPush){push();ed.mvPush=true}fn(sel)}else fn(ed.ge)};
   const setK=(o,k,v)=>{o[isSel?k:gk(k)]=v};
@@ -10787,8 +10796,8 @@ function tunnelWin(box,tgt,isSel,sel,type){
         opts.forEach(([t,v,off])=>{const b=el('button','mvtog'+(cur===v?' on':''),t);b.type='button';b.disabled=!!off;if(off)b.style.opacity='.35';b.onclick=()=>{edit(q=>fn(q,v));ed.mvPush=false;box.dataset.struct='';$('gfcanvas').focus()};bs.append(b)});row.append(bs);return row};
       if(type===T.WINDMILL)kids.push(mkRow('BLADES',[['2',2],['3',3],['4  CROSS',4]],arms,(q,v)=>setK(q,'ex',v)));
       if(type===T.PIPE)kids.push(mkRow('FLOOR AROUND THE HOLE',[['FLAT',2],['SMALL BEVEL',1],['FULL 3X3 BEVEL',0]],shape,(q,v)=>{if(v===2){q.shear=.6;q.rise=.02}else if(v===1){q.shear=.75;q.rise=.3}else{q.shear=0;q.rise=.55}}));
-      if(type===T.PIPE)kids.push(mkRow('WALL HEIGHT',[['2 TILES',2],['3 TILES',3]],n,(q,v)=>{setK(q,'ey',v);const m=Math.min(Math.round((isSel?q.ex:q.xa)||0),1);setK(q,'ex',m)}),
-        mkRow('PIPE COMES OUT AT',[['LOWEST',0],['MIDDLE',1]],ex,(q,v)=>setK(q,'ex',v)));
+      if(type===T.PIPE)kids.push(mkRow('WALL HEIGHT',[['2 TILES',2],['3 TILES',3]],n,(q,v)=>{setK(q,'ey',v);const m=Math.min(Math.round((isSel?q.ex:q.xa)||0),v-2);setK(q,'ex',m)}),
+        mkRow('PIPE COMES OUT AT',n===2?[['LOWEST',0]]:[['LOWEST',0],['MIDDLE',1]],ex,(q,v)=>setK(q,'ex',v)));
     }
     for(const sc of cfg.sl){const row=el('div','mvrow'),lab=el('span',null,sc.label),val=el('b'),inp=document.createElement('input');inp.type='range';inp.min=sc.min;inp.max=sc.max;inp.step=sc.step;
       inp.oninput=()=>{edit(q=>setK(q,sc.k,+inp.value));val.textContent=sc.fmt(+inp.value)};inp.onchange=()=>{ed.mvPush=false};
