@@ -3972,7 +3972,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='cc986b7f45'; // replaced when the page is built
+const BUILD='edcf3508d5'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12928,7 +12928,10 @@ async function joinVoice(id){
   const mine=++V.starting;
   if(!await openMic()){alert('The microphone could not be used. Allow it in the address bar of the browser, or pick another one in Settings > Voice, then try again.');return}
   if(mine!==V.starting){closeMic();return}
-  V.ctx=new AudioContext({sampleRate:48000});V.master=V.ctx.createGain();V.master.connect(V.ctx.destination);applyVolume();applyOutput();
+  V.ctx=new AudioContext({sampleRate:48000,latencyHint:0.05});V.master=V.ctx.createGain();V.master.connect(V.ctx.destination);applyVolume();applyOutput();
+  V.pw=false;{const code='('+playProc.toString()+')()';
+    try{const u=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));await V.ctx.audioWorklet.addModule(u);URL.revokeObjectURL(u);V.pw=true}
+    catch(e){try{await V.ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(code));V.pw=true}catch(e2){V.pwErr=String(e2)}}}
   try{await V.ctx.resume()}catch(e){}
   V.ch=id;V.peers.clear();V.bySlot.clear();V.seq=0;
   V.ws=window.hub.voice.open(id,{
@@ -12976,7 +12979,7 @@ function closeMic(){
   if(V.stream)V.stream.getTracks().forEach(t=>t.stop());V.stream=V.track=null;
 }
 /* which AI noise remover is on: 'off', 'ai1' (standard) or 'ai2' (strong) */
-function aiMode(p){return p.profile==='studio'?'off':p.profile==='isolation'?'ai2':(p.ai==='ai1'||p.ai==='ai2'?p.ai:'off')}
+function aiMode(p){return p.profile==='studio'?'off':p.profile==='isolation'?((navigator.hardwareConcurrency||4)>=6?'ai2':'ai1'):(p.ai==='ai1'||p.ai==='ai2'?p.ai:'off')}
 window.hubAiMode=()=>aiMode(window.hubPrefs.get());
 async function restartMic(){
   if(!V.ch)return;const id=V.ch;
@@ -12998,6 +13001,14 @@ function uvAll(){try{return JSON.parse(localStorage.getItem(UV_KEY)||'{}')||{}}c
 function uvGet(id){const o=uvAll()[id]||{};return{v:typeof o.v==='number'?o.v:100,m:!!o.m}}
 function uvSet(id,v){const all=uvAll();all[id]=v;try{localStorage.setItem(UV_KEY,JSON.stringify(all))}catch(e){}applyPeerVol(id)}
 function applyPeerVol(id){const p=V.peers.get(id);if(p&&p.g){const u=uvGet(id);p.g.gain.value=u.m?0:u.v/100}}
+function peerNode(p){
+  if(p.node||p.nodeBad||!V.pw)return p.node;
+  try{
+    const n=new AudioWorkletNode(V.ctx,'inkplay',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});
+    n.port.onmessage=e=>{p.st=e.data};n.connect(peerGain(p));p.node=n;
+  }catch(e){p.nodeBad=true}
+  return p.node;
+}
 function peerGain(p){if(!p.g){p.g=V.ctx.createGain();p.g.connect(V.master);const u=uvGet(p.id);p.g.gain.value=u.m?0:u.v/100}return p.g}
 function personMenu(ev,id){
   ev.preventDefault();ev.stopPropagation();closeCtx();
@@ -13042,6 +13053,47 @@ function personMenu(ev,id){
   const esc=e=>{if(e.key==='Escape'){m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)}};
   setTimeout(()=>{document.addEventListener('mousedown',off,true);document.addEventListener('keydown',esc,true)},0);
 }
+/* steady playback: every talker has a small jitter buffer inside an audio worklet, so sound that arrives a little late
+   or in bursts is smoothed out instead of leaving gaps and clicks. It grows the cushion when the line is shaky and
+   shrinks it again when things are calm; every start and stop is faded, never cut. */
+function playProc(){
+  class P extends AudioWorkletProcessor{
+    constructor(){
+      super();this.cap=96000;this.b=new Float32Array(this.cap);this.w=0;this.r=0;this.fill=0;
+      this.min=2880;this.max=14400;this.target=this.min;this.play=false;this.g=0;this.calm=0;this.under=0;this.dryAt=-1e9;this.lost=0;this.tick=0;
+      this.port.onmessage=e=>{
+        const d=e.data;if(!d||!d.length)return;
+        if(!this.play&&this.fill===0&&currentFrame-this.dryAt<19200&&this.dryAt>0){this.under++;this.target=Math.min(this.max,this.target+960);this.calm=0}
+        for(let i=0;i<d.length;i++){
+          if(this.fill===this.cap){this.r=(this.r+1)%this.cap;this.fill--;this.lost++}
+          this.b[this.w]=d[i];this.w=(this.w+1)%this.cap;this.fill++;
+        }
+        const over=this.fill-this.target-9600;
+        if(this.play&&over>0){this.r=(this.r+over)%this.cap;this.fill-=over;this.g=0} // far ahead: jump forward, softly
+      };
+    }
+    process(inp,out){
+      const o=out[0][0],N=o.length;
+      if(!this.play&&this.fill>=this.target){this.play=true;this.g=0}
+      if(this.play){
+        const end=this.fill<N+96;
+        for(let i=0;i<N;i++){
+          if(this.fill>0){
+            let x=this.b[this.r];this.r=(this.r+1)%this.cap;this.fill--;
+            if(this.g<1)this.g=Math.min(1,this.g+1/96);
+            let k=this.g;if(end&&this.fill<96)k*=this.fill/96;
+            o[i]=x*k;
+          }else{o[i]=0}
+        }
+        if(this.fill===0){this.play=false;this.dryAt=currentFrame+N}
+      }else{for(let i=0;i<N;i++)o[i]=0}
+      this.calm+=N;if(this.calm>960000){this.calm=0;this.target=Math.max(this.min,this.target-480)}
+      this.tick+=N;if(this.tick>=48000){this.tick=0;this.port.postMessage({fill:this.fill,target:this.target,under:this.under,lost:this.lost})}
+      return true;
+    }
+  }
+  registerProcessor('inkplay',P);
+}
 // a decoder that hits an error closes for good: make a fresh one, so that person is heard (and shown talking) again
 function mkDec(peer){
   try{
@@ -13055,7 +13107,7 @@ function addPeer(p){
   if(!mkDec(peer))return;
   V.peers.set(p.id,peer);V.bySlot.set(p.slot,peer);
 }
-function dropPeer(id){const p=V.peers.get(id);if(!p)return;try{p.dec.close()}catch(e){}V.peers.delete(id);if(V.bySlot.get(p.slot)===p)V.bySlot.delete(p.slot)}
+function dropPeer(id){const p=V.peers.get(id);if(!p)return;try{p.dec.close()}catch(e){}try{p.node&&p.node.disconnect()}catch(e){}V.peers.delete(id);if(V.bySlot.get(p.slot)===p)V.bySlot.delete(p.slot)}
 function hear(b){
   const p=V.bySlot.get(b[0]);if(!p||deafNow()||b.length<30)return;
   if(b.age>250)return; // this sound waited while the page was held up: it is old now, skip it instead of playing it all at once
@@ -13075,6 +13127,8 @@ function play(p,ad){
     V.rx=(V.rx||0)+1;const n=ad.numberOfFrames,f=new Float32Array(n);ad.copyTo(f,{planeIndex:0,format:'f32-planar'});ad.close();
     if(!V.ctx||deafNow())return;
     let s=0;for(let i=0;i<n;i+=4)s+=f[i]*f[i];if(Math.sqrt(s/Math.ceil(n/4))>0.012)V.loud.set(p.id,Date.now());
+    const node=peerNode(p);
+    if(node){node.port.postMessage(f,[f.buffer]);return}
     const buf=V.ctx.createBuffer(1,n,48000);buf.copyToChannel(f,0);
     const src=V.ctx.createBufferSource();src.buffer=buf;src.connect(peerGain(p));
     const now=V.ctx.currentTime;if(p.next>now+0.35){return} // too far behind: drop it, never stack sounds on top of each other
@@ -13124,7 +13178,7 @@ let cueCtx=null;
 function cue(kind,mine){
   try{
     if(deafNow())return;
-    if(!cueCtx||cueCtx.state==='closed'){cueCtx=new AudioContext();const p=window.hubPrefs.get();if(cueCtx.setSinkId&&p.spk)cueCtx.setSinkId(p.spk).catch(()=>{})}
+    if(!cueCtx||cueCtx.state==='closed'){cueCtx=new AudioContext({latencyHint:'playback'});const p=window.hubPrefs.get();if(cueCtx.setSinkId&&p.spk)cueCtx.setSinkId(p.spk).catch(()=>{})}
     const c=cueCtx;if(c.state!=='running')c.resume().catch(()=>{});
     const up=kind==='join',f=up?[523.25,783.99]:[659.25,440],t0=c.currentTime+0.02,vol=(window.hubPrefs.get().spkVol/100)*(mine?0.16:0.1);
     f.forEach((hz,i)=>{
@@ -13896,7 +13950,7 @@ registry();
 window.hubOpen=()=>isOpen;
 window.hubApi={createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
-window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state});
+window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state,pw:!!V.pw,pwErr:V.pwErr||"",jb:[...V.peers.values()].map(p=>p.st||null)});
 })();
 </script>
 <script>
