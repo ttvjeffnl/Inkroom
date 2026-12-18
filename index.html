@@ -3972,7 +3972,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f5f0c30da4'; // replaced when the page is built
+const BUILD='cc986b7f45'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12943,6 +12943,7 @@ async function joinVoice(id){
         if(WV&&WV.id===m.st.id&&!m.st.sh)unwatch('The stream ended.');
         vpatch(id,m.st.id,{m:!!m.st.m,d:!!m.st.d,sm:!!m.st.sm,sd:!!m.st.sd,sh:!!m.st.sh});
       }
+      else if(m.kick){leaveVoice('A moderator disconnected you from voice.')}
       else if(m.mv){const to=m.mv;if(vview)vview=to;joinVoice(to).then(()=>{if(vview)renderVoiceMain()})}
     },
     bin:hear,
@@ -13025,6 +13026,8 @@ function personMenu(ev,id){
       cb.onchange=()=>{window.hub.op({do:'vmod',who:id,[fld]:cb.checked}).catch(e=>alert((e&&e.message)||'That did not work.'))};
       l.append(el('span',null,lab),cb);m.append(l);
     }
+    const dcb=el('button','red','Disconnect');dcb.type='button';
+    dcb.onclick=e=>{e.stopPropagation();m.remove();window.hub.op({do:'vmod',who:id,dc:true}).catch(e=>alert((e&&e.message)||'That did not work.'))};m.append(dcb);
     const others=chans.filter(c=>c.kind==='voice'&&c.id!==chId&&inSrv(c));
     if(others.length){
       const mv=el('button',null,'Move to  ›');mv.type='button';const sub=el('div','hbmove');sub.hidden=true;
@@ -13388,12 +13391,27 @@ function unwatch(note){
   try{W.ws&&W.ws.close()}catch(e){}
   try{W.dec&&W.dec.close()}catch(e){}try{W.adec&&W.adec.close()}catch(e){}
   try{W.ctx&&W.ctx.close()}catch(e){}
+  try{W.pop&&W.pop.close()}catch(e){}
   if(W.stage)W.stage.remove();
   if(document.fullscreenElement&&W.stage&&document.fullscreenElement===W.stage)document.exitFullscreen().catch(()=>{});
   if(note&&typeof note==='string')voiceNote(note);
   if(vview)renderVoiceMain();
 }
-function watchVol(){const W=WV;if(W&&W.gain)W.gain.gain.value=deafNow()?0:W.vol*W.vol}
+// stream volume goes 0 to 200%: below 100% a curve (so lowering is audible), above it a plain boost
+const SA=(()=>{let o={on:true,str:50};try{Object.assign(o,JSON.parse(localStorage.getItem('inkroom-stream')||'{}'))}catch(e){}return o})();
+const saveSA=()=>{try{localStorage.setItem('inkroom-stream',JSON.stringify(SA))}catch(e){}};
+function watchVol(){
+  const W=WV;if(!W||!W.gain)return;
+  const v=W.vol,base=W.mute||deafNow()?0:(v<=1?v*v:v),att=W.att?1-SA.str/100:1;
+  try{W.gain.gain.setTargetAtTime(base*att,W.ctx.currentTime,0.12)}catch(e){W.gain.gain.value=base*att}
+}
+// while other people talk the stream gets quieter (if switched on)
+setInterval(()=>{
+  const W=WV;if(!W)return;
+  const now=Date.now(),me=window.uid();let talk=false;
+  if(SA.on&&V.ch===W.ch)for(const [id,t] of V.loud){if(id!==me&&now-t<500){talk=true;break}}
+  if(talk!==!!W.att){W.att=talk;watchVol()}
+},150);
 function askKey(W){try{W.ws&&W.ws.say({k:1})}catch(e){}W.wait=true}
 function screenPiece(W,b){
   if(b.length<SHDR)return;
@@ -13476,12 +13494,12 @@ function stageEl(W){
   if(W.stage)return W.stage;
   const st=el('div','hbstm'),vw=el('div','hbstv'),note=el('div','hbstn',W.note);note.hidden=!W.note;vw.append(W.canvas,note);
   const bar=el('div','hbstb'),nm=el('b',null,who(W.id).n+'\u2019s screen');
-  const vol=document.createElement('input');vol.type='range';vol.min='0';vol.max='100';vol.value=String(Math.round(W.vol*100));vol.title='Stream volume';vol.oninput=()=>{W.vol=vol.value/100;watchVol()};
+  const vol=document.createElement('input');vol.type='range';vol.min='0';vol.max='200';vol.value=String(Math.round(W.vol*100));vol.title='Stream volume';vol.oninput=()=>{W.vol=vol.value/100;watchVol()};W.barVol=vol;
   const fs=el('button',null,'Full screen');fs.type='button';fs.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else st.requestFullscreen&&st.requestFullscreen().catch(()=>{})};
   const stop=el('button','hbstx','Stop watching');stop.type='button';stop.onclick=e=>{e.stopPropagation();unwatch()};
   const open=el('button',null,'Open');open.type='button';open.className='hbsto';open.onclick=e=>{e.stopPropagation();openVoice(W.ch)};
   bar.append(nm,el('span','sp'),el('span',null,'\ud83d\udd0a'),vol,open,fs,stop);
-  vw.ondblclick=()=>fs.click();
+  vw.ondblclick=()=>fs.click();vw.oncontextmenu=ev=>streamMenu(ev,W);
   st.append(vw,bar);W.stage=st;return st;
 }
 // what the sharer sees of their own share: the live picture (no sound, so there is no echo) and how many are watching
@@ -13499,6 +13517,48 @@ function selfEl(){
 }
 function selfTick(){const S=SH;if(S&&S.selfN)S.selfN.textContent=S.viewers?S.viewers+' watching':'Nobody is watching yet'}
 setInterval(selfTick,500);
+/* right click on the picture: mute, volume up to 200%, pop out, attenuation */
+function popOut(W){
+  if(W.pop&&!W.pop.closed){W.pop.close();W.pop=null;return}
+  const w=window.open('','inkroom-stream-'+W.id,'popup=yes,width=960,height=560');
+  if(!w){alert('Your browser blocked the new window. Allow pop-ups for this page and try again.');return}
+  w.document.title=who(W.id).n+'\u2019s screen';
+  w.document.body.style.cssText='margin:0;background:#000;overflow:hidden';
+  const v=w.document.createElement('video');v.muted=true;v.autoplay=true;v.playsInline=true;v.style.cssText='width:100vw;height:100vh;object-fit:contain;background:#000;display:block';
+  try{v.srcObject=W.canvas.captureStream(30)}catch(e){w.close();alert('This browser cannot pop the stream out.');return}
+  v.ondblclick=()=>{if(w.document.fullscreenElement)w.document.exitFullscreen();else v.requestFullscreen&&v.requestFullscreen().catch(()=>{})};
+  w.document.body.append(v);v.play&&v.play().catch(()=>{});
+  w.addEventListener('pagehide',()=>{if(W.pop===w)W.pop=null});W.pop=w;
+}
+function streamMenu(ev,W){
+  ev.preventDefault();ev.stopPropagation();closeCtx();
+  const m=el('div','hbctx');m.style.minWidth='250px';
+  const item=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b);return b};
+  item('Stop Watching',()=>unwatch());
+  m.append(el('hr'));
+  const mu=el('label','hbctxm',''),mc=el('input');mc.type='checkbox';mc.checked=!!W.mute;mc.onchange=()=>{W.mute=mc.checked;watchVol()};mu.append(el('span',null,'Mute'),mc);m.append(mu);
+  const slider=(label,min,max,get,set)=>{
+    const vl=el('div','hbctxv');vl.append(el('label',null,label));
+    const r=el('input');r.type='range';r.min=min;r.max=max;r.value=get();const bub=el('div','hbbub');
+    const span=max-min,put=()=>{bub.textContent=r.value+'%';const f=(+r.value-min)/span;bub.style.left=`calc(${f*100}% + ${8-f*16}px)`};put();
+    r.oninput=()=>{set(+r.value);put()};
+    const on=()=>bub.classList.add('on'),off=()=>bub.classList.remove('on');r.onpointerdown=on;r.onpointerup=off;r.onfocus=on;r.onblur=off;r.onmouseenter=on;r.onmouseleave=()=>{if(document.activeElement!==r)off()};
+    const sl=el('div','hbslw');sl.append(bub,r);vl.append(sl);m.append(vl);return r;
+  };
+  slider('Stream Volume',0,200,()=>Math.round(W.vol*100),v=>{W.vol=v/100;if(W.barVol)W.barVol.value=String(v);watchVol()});
+  m.append(el('hr'));
+  item(W.pop&&!W.pop.closed?'Close Pop Out':'Pop Out Stream',()=>popOut(W));
+  m.append(el('hr'));
+  const at=el('label','hbctxm',''),ac=el('input');ac.type='checkbox';ac.checked=SA.on;
+  const tx=el('span',null,'Stream Attenuation');const sm=el('small',null,'Automatically reduce stream volume when people are talking.');sm.style.cssText='display:block;font-weight:400;color:var(--dim);font-size:12px;max-width:190px';
+  const tw=el('div');tw.append(tx,sm);ac.onchange=()=>{SA.on=ac.checked;saveSA();watchVol()};at.append(tw,ac);m.append(at);
+  slider('Stream Attenuation Strength',0,100,()=>SA.str,v=>{SA.str=v;saveSA();watchVol()});
+  m.onclick=e=>e.stopPropagation();(document.fullscreenElement||document.body).append(m);
+  const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,ev.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-h-6,ev.clientY))+'px';
+  const off=e=>{if(m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)};
+  const esc=e=>{if(e.key==='Escape'){m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)}};
+  setTimeout(()=>{document.addEventListener('mousedown',off,true);document.addEventListener('keydown',esc,true)},0);
+}
 function placeStage(){
   const W=WV;if(!W)return;
   const st=stageEl(W),inline=vview===W.ch&&isOpen;
