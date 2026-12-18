@@ -1970,6 +1970,12 @@ body.hubopen #adminfloat{display:none!important}
 .hbpa{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin:5px 0;padding:9px 12px;border-radius:8px;border:1px solid #3b4d48;background:#16201d;color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow:hidden}.hbpa:disabled{cursor:default}
 .hbpa i{position:absolute;left:0;top:0;bottom:0;background:#3a5a52;opacity:.55;transition:width .25s}.hbpa .t,.hbpa .n{position:relative}.hbpa .n{color:var(--dim);font-size:12.5px}.hbpa.me{border-color:var(--accent)}.hbpa.win{border-color:#3ec36a}.hbpa.me .t::before{content:'✓ '}
 .hbpf{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:12.5px;margin-top:8px}.hbpf button{background:none;border:0;color:#9ec8ff;cursor:pointer;font:inherit}
+.hssx{display:flex!important;align-items:center;justify-content:center;padding:0!important;line-height:1;font-size:0!important}.hssx::before,.hssx::after{content:'';position:absolute;width:16px;height:2px;background:currentColor;border-radius:1px;transform:rotate(45deg)}.hssx::after{transform:rotate(-45deg)}
+.hssesc{top:60px!important}
+.hssrw{display:flex;gap:28px;align-items:flex-start}.hssrlist{width:230px;flex:none;border-right:1px solid #2a3a36;padding-right:14px;position:sticky;top:0;max-height:calc(100vh - 160px);overflow:auto}.hsse{flex:1;min-width:0;max-width:760px}
+.hssrlh{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid #2a3a36}.hssrlh .hssback{margin:0;padding:0;font-weight:700;font-size:15px;color:var(--ink)}
+.hssplus{width:32px;height:32px;border-radius:8px;border:0;background:none;color:#fff;font-size:26px;line-height:1;cursor:pointer}.hssplus:hover{background:#ffffff18}.hssplus:disabled{opacity:.3}
+.hssrli{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hssrli:hover{background:#ffffff0f}.hssrli.on{background:#ffffff1c}.hssrli.lock{opacity:.7}.hssrli .hssdot{flex:none}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -2633,6 +2639,8 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <button type="button" id="chatclear">Clear chat history</button>
           <p id="chatclearmsg" role="status"></p>
           <h3>Disk space</h3>
+          <label>Most the Hub may use for files <input id="quotagb" type="number" min="0.1" max="100000" step="0.1" style="width:90px"> GB <button type="button" id="quotago">Save</button></label>
+          <p id="quotamsg" role="status"></p>
           <button type="button" id="cleandisk">Free up disk space</button> <button type="button" id="emptybin" hidden>Delete them now</button>
           <p id="cleanmsg" role="status">Unused pictures are set aside automatically and deleted after 14 days.</p>
           <h3>Wipe statistics</h3>
@@ -4025,7 +4033,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='400b35585e'; // replaced when the page is built
+const BUILD='845dd22d4d'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4499,7 +4507,8 @@ async function comeIn(colour){
       leaderboard:async()=>(await api('GET','/leaderboard')).json(),
       stats:body=>api('POST','/stats',JSON.stringify(body)),
       roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
-      settings:(open,fresh)=>api('POST','/settings',JSON.stringify({open,fresh})),
+      settings:(open,fresh,quota)=>api('POST','/settings',JSON.stringify({open,fresh,quota})),
+      hubUsed:async()=>{const r=await api('GET','/hubfile?used=1');return r.json()},
       password:changePassword,
       reset:id=>api('POST','/account',JSON.stringify({do:'reset',id})),
       get username(){return username},
@@ -13128,7 +13137,9 @@ function personMenu(ev,id){
   if(id!==window.uid()&&window.dm)item('Message',()=>openDm(id));
   if(id!==window.uid())item('Mention',()=>mentionUser(id));
   if(!dmMode&&srvs().length&&(id===window.uid()?hasPerm('nick'):hasPerm('manage_nicks')))item('Change Nickname',()=>nickDialog(id));
-  if(id!==window.uid()){
+  let roleDone=0;
+  const inVoice0=Object.entries(voiceBy).find(([,l])=>(l||[]).some(p=>p.id===id));
+  if(id!==window.uid()&&inVoice0){
     m.append(el('hr'));
     const u=uvGet(id),vl=el('div','hbctxv');vl.append(el('label',null,'User Volume'));
     const r=el('input');r.type='range';r.min=0;r.max=200;r.value=u.v;const bub=el('div','hbbub');
@@ -13148,6 +13159,7 @@ function personMenu(ev,id){
       cb.onchange=()=>{window.hub.op({do:'vmod',who:id,[fld]:cb.checked}).catch(e=>alert((e&&e.message)||'That did not work.'))};
       l.append(el('span',null,lab),cb);m.append(l);
     }
+    roleSub(m,id);roleDone=1;
     if(boss()||may('moderate')||hasPerm('move')){
     const dcb=el('button','red','Disconnect');dcb.type='button';
     dcb.onclick=e=>{e.stopPropagation();m.remove();window.hub.op({do:'vmod',who:id,dc:true}).catch(e=>alert((e&&e.message)||'That did not work.'))};m.append(dcb);}
@@ -13159,6 +13171,7 @@ function personMenu(ev,id){
       m.append(mv,sub);
     }
   }
+  if(!roleDone)roleSub(m,id);
   m.onclick=e=>e.stopPropagation();document.body.append(m);
   const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,ev.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-h-6,ev.clientY))+'px';
   const off=e=>{if(m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)};
@@ -13979,7 +13992,7 @@ function openSrvSettings(sv,tab){
     if(dirty&&dirty()&&!await confirmBox('You have unsaved changes. Leave without saving them?','Leave'))return;
     const t=tabs.find(x=>x[0]===id)||tabs[0];current=t[0];dirty=null;
     for(const b of nav.querySelectorAll('.hssb'))b.classList.toggle('on',b.dataset.id===current);
-    inner.replaceChildren();
+    inner.replaceChildren();inner.style.maxWidth='';
     const api={setDirty:f=>{dirty=f},go:show,refresh:()=>show(current),sv:()=>chans.find(c=>c.id===sv.id)||sv};
     t[2](inner,api);
   };
@@ -14179,14 +14192,21 @@ function rolesTab(box,api,openId){
   if(openId){const r=roleList.find(x=>x.id===openId);if(r)roleEditor(box,api,r)}
 }
 
-function roleEditor(box,api,role){
+function roleEditor(box0,api,role){
+  const outer=box0._o||box0;outer.replaceChildren();outer.style.maxWidth='1240px';
+  const wrap=el('div','hssrw'),lp=el('div','hssrlist'),box=el('div','hsse');box._o=outer;wrap.append(lp,box);outer.append(wrap);
   const sv=api.sv(),srv=sv.id,isEvery=role.every;
   const st={name:role.t,c:role.x.c||'',c2:role.x.c2||'',style:role.x.st||'solid',ic:role.x.ic||null,perms:new Set(role.perms),hoist:!!role.hoist,mention:!!role.mention,icBlob:null,icGone:false};
   const orig=JSON.stringify([st.name,st.c,st.c2,st.style,st.ic&&st.ic.id,[...st.perms].sort(),st.hoist,st.mention]);
-  box.replaceChildren();
-  const back=el('button','hssback','‹ Back');back.type='button';
-  back.onclick=async()=>{if(changed()&&!await confirmBox('You have unsaved changes. Leave without saving them?','Leave'))return;api.setDirty(null);api.refresh()};
-  box.append(back,el('h2',null,isEvery?'Edit default permissions — @everyone':'Edit Role — '+role.t));
+  const back=el('button','hssback','← Back'),plus=el('button','hssplus','+');back.type=plus.type='button';plus.title='Create Role';plus.disabled=!(boss()||hasPerm('manage_roles',srv));
+  const leave=async()=>!(changed()&&!await confirmBox('You have unsaved changes. Leave without saving them?','Leave'));
+  back.onclick=async()=>{if(!await leave())return;api.setDirty(null);outer.style.maxWidth='';api.refresh()};
+  plus.onclick=async()=>{if(!await leave())return;try{const r=await window.hub.op({do:'role_add',srv,name:await window.hub.sealName('new role'),ext:await sealJson({c:ROLE_COLORS[8],st:'solid'}),perms:[]});await refetch();api.setDirty(null);const fresh=roleList.find(x=>x.id===r.id);if(fresh)roleEditor(box,api,fresh)}catch(e){sayErr(e)}};
+  const lh=el('div','hssrlh');lh.append(back,plus);lp.append(lh);
+  for(const r of[...rolesOf(srv),...(everyoneOf(srv)?[{...everyoneOf(srv),t:'@everyone',x:{}}]:[])]){
+    const b=el('button','hssrli'+(r.id===role.id?' on':'')+(canEditRole(srv,r)?'':' lock'));b.type='button';b.append(roleDot(r));if(!canEditRole(srv,r)){b.append(el('span','hssk','🔒'))}b.append(roleLabel(r));
+    b.onclick=async()=>{if(r.id===role.id)return;if(!canEditRole(srv,r)){alert('This role is above your own, so you cannot change it.');return}if(!await leave())return;api.setDirty(null);roleEditor(box,api,r)};lp.append(b)}
+  box.append(el('h2',null,isEvery?'Edit default permissions — @everyone':'Edit Role — '+role.t));
   const tabs=el('div','hsstabs'),pane=el('div','hssi2');box.append(tabs,pane);
   let cur=isEvery?'perm':'display';
   const hist=[];
@@ -14198,7 +14218,7 @@ function roleEditor(box,api,role){
   const bar=el('div','hssbar'),sbtn=el('button','primary','Save Changes'),rbtn=el('button','hssrs','Reset');sbtn.type=rbtn.type='button';
   bar.append(el('span',null,'Careful — you have unsaved changes!'),rbtn,sbtn);bar.hidden=true;box.append(bar);
   check=()=>{bar.hidden=!changed()};api.setDirty(changed);
-  rbtn.onclick=()=>roleEditor(box,api,role);
+  rbtn.onclick=()=>{api.setDirty(null);roleEditor(box,api,role)};
   sbtn.onclick=async()=>{
     sbtn.disabled=true;
     try{
@@ -14460,6 +14480,22 @@ function pollNode(c,m){
 function pollLeft(end){const s=Math.max(0,end-Date.now());if(s<6e4)return'in under a minute';if(s<36e5)return'in '+Math.round(s/6e4)+' min';if(s<864e5)return'in '+Math.round(s/36e5)+' h';return'in '+Math.round(s/864e5)+' days'}
 // polls that run out while the channel is open are redrawn
 setInterval(()=>{if(!isOpen||!cur||cur.kind!=='text')return;let n=0;for(const m of cur.msgs.values())if(m.poll&&!m.poll.over&&m.poll.end&&Date.now()>=m.poll.end&&!m.poll.shown){m.poll.shown=1;m.ver++;n++}if(n)render(cur,false)},5000);
+
+/* ---- "Roles ›" in a person's context menu: give or take roles ---- */
+function roleSub(m,id){
+  const srv=vsrvId()||curSrv;if(!srv||dmMode)return;
+  const may=rolesOf(srv).filter(r=>canEditRole(srv,r));if(!may.length)return;
+  const btn=el('button',null,'Roles  ›');btn.type='button';const sub=el('div','hbmove');sub.hidden=true;
+  const mine=()=>memRoles.get(srv+'|'+id)||[];
+  btn.onclick=e=>{e.stopPropagation();sub.hidden=!sub.hidden};
+  for(const r of may){
+    const l=el('label','hbctxm'),cb=el('input');cb.type='checkbox';cb.checked=mine().includes(r.id);
+    const nm=el('span');nm.append(roleDot(r),' ',roleLabel(r));
+    cb.onchange=async()=>{const have=mine(),next=cb.checked?[...new Set([...have,r.id])]:have.filter(x=>x!==r.id);try{await window.hub.op({do:'role_set',srv,who:id,roles:next});await refetch()}catch(e){cb.checked=!cb.checked;sayErr(e)}};
+    l.onclick=e=>e.stopPropagation();l.append(nm,cb);sub.append(l);
+  }
+  m.append(btn,sub);
+}
 
 
 /* the voice rows in the channel list, and the room itself in the middle */
@@ -19816,6 +19852,8 @@ function hostSettings(){
   if(!host||!window.settings)return;
   if(document.activeElement!==$('approve'))$('approve').checked=!window.settings.open;
   if(document.activeElement!==$('freshrole'))$('freshrole').value=window.settings.fresh;
+  if(document.activeElement!==$('quotagb')&&window.settings.quota)$('quotagb').value=Math.round(window.settings.quota/1073741824*10)/10;
+  quotaUsed();
   roleEditor();
 }
 function roleEditor(){
@@ -19836,6 +19874,9 @@ $('rolesave').onclick=()=>{
   window.net.roles($('rolepick').value,can,$('roleapply').checked).then(()=>{$('rolemsg').textContent='Saved. '+($('roleapply').checked?'People with this role changed too.':'New people get this from now on.')},failed);
 };
 $('approve').onchange=()=>window.net.settings(!$('approve').checked).catch(failed);
+let quotaAt=0;
+async function quotaUsed(){if(Date.now()-quotaAt<15000)return;quotaAt=Date.now();try{const r=await window.net.hubUsed(),gb=x=>(x/1073741824).toFixed(2);$('quotamsg').textContent=`Used now: ${gb(r.used)} GB of ${gb(r.quota)} GB. This covers all files and pictures people put in the Hub. When it is full nobody can add more until you free space or raise the limit.`}catch(e){}}
+$('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
 $('freshrole').onchange=()=>window.net.settings(undefined,$('freshrole').value).catch(failed);
 $('pwform').onsubmit=async e=>{
   e.preventDefault();const a=$('newpass').value,say=t=>$('pwmsg').textContent=t;
