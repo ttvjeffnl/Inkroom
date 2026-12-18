@@ -2020,6 +2020,8 @@ body.hubopen #adminfloat{display:none!important}
 .hxpmw .hxcardp .pf .hbav{width:96px;height:96px;top:-56px;left:22px;font-size:36px;box-shadow:0 0 0 7px #1a2623}
 .hxpmw .hxcardp .info{padding:0 24px 26px}.hxpmw .hxcardp h3{font-size:24px}.hxpmw .unl{font-size:15px}
 .hxpmact{margin:16px 0 4px}.hxpmact button{padding:9px 20px;border-radius:8px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#2c3d39;color:var(--ink)}.hxpmact .primary{background:#5865f2;color:#fff}.hxpmact button:hover{filter:brightness(1.12)}
+.hbfly{max-height:min(420px,calc(100vh - 16px))!important;min-width:250px}.hbctx .hbsub .ar{display:flex;color:var(--dim)}.hbctx .hbsub:hover .ar{color:inherit}
+.hbfr{padding:9px 10px}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4077,7 +4079,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a57195bfbf'; // replaced when the page is built
+const BUILD='1f39d2d96c'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -14539,13 +14541,14 @@ setInterval(()=>{if(!isOpen||!cur||cur.kind!=='text')return;let n=0;for(const m 
 function roleSub(m,id){
   const srv=vsrvId()||curSrv;if(!srv||dmMode)return;
   const may=rolesOf(srv).filter(r=>canEditRole(srv,r));if(!may.length)return;
-  const btn=el('button','hbsub','Roles');btn.type='button';btn.append(el('span','ar','›'));
+  const btn=el('button','hbsub');btn.type='button';btn.append(el('span',null,'Roles'));const ar=el('span','ar');ar.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';btn.append(ar);
   const mine=()=>memRoles.get(srv+'|'+id)||[];
-  let fly=null;
+  let fly=null,tm=0;
+  const later=()=>{clearTimeout(tm);tm=setTimeout(shut,260)},keep=()=>clearTimeout(tm);
   const shut=()=>{if(fly){fly.remove();fly=null;btn.classList.remove('on')}};
   const open=e=>{
-    e&&e.stopPropagation();if(fly){shut();return}
-    btn.classList.add('on');fly=el('div','hbctx hbfly');fly.onclick=ev=>ev.stopPropagation();
+    e&&e.stopPropagation();clearTimeout(tm);if(fly)return;
+    btn.classList.add('on');fly=el('div','hbctx hbfly');fly.onclick=ev=>ev.stopPropagation();fly.onmouseenter=keep;fly.onmouseleave=later;
     for(const r of may){
       const l=el('label','hbfr'),cb=el('input');cb.type='checkbox';cb.checked=mine().includes(r.id);
       const dot=roleDot(r),nm=roleLabel(r);nm.style.color='';
@@ -14554,12 +14557,13 @@ function roleSub(m,id){
     }
     document.body.append(fly);
     const a=m.getBoundingClientRect(),w=fly.offsetWidth,h=fly.offsetHeight;
-    let x=a.right+4;if(x+w>innerWidth-6)x=Math.max(6,a.left-w-4);
+    let x=a.right-2;if(x+w>innerWidth-6)x=Math.max(6,a.left-w+2);
     fly.style.left=x+'px';fly.style.top=Math.max(6,Math.min(innerHeight-h-6,btn.getBoundingClientRect().top))+'px';
     const ob=new MutationObserver(()=>{if(!m.isConnected){shut();ob.disconnect()}});ob.observe(document.body,{childList:true});
   };
-  btn.onclick=open;
-  m.append(btn);
+  btn.onclick=open;btn.onmouseenter=()=>open();btn.onmouseleave=later;
+  if(m.lastElementChild&&m.lastElementChild.tagName!=='HR')m.append(el('hr'));
+  m.append(btn,el('hr'));
 }
 
 /* ---- profile: card sections (bio, member since, note) and the editor tab ---- */
