@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube-nocookie.com">
 <title>Inkroom</title>
 <meta name="claude:search" content="A shared drawing room for friends: whiteboard with layers and paint tools, pixel wall, jigsaw puzzles and a guessing game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -3872,7 +3873,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='3118917c6f'; // replaced when the page is built
+const BUILD='2cfe65f4b9'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11507,11 +11508,16 @@ const links=[];
 function spoilerNode(){const s=el('span','hbsp');s.tabIndex=0;s.title='Spoiler: click to show';s.onclick=()=>{s.classList.toggle('on')};return s}
 function inline(parent,text,depth=0){
   let pos=0;
+  // each rule's next match is remembered, so a rule that has no match is not searched for again
+  const found=RULES.map(()=>undefined);const res=RULES.map(([,re])=>new RegExp(re.source,'g'));
   while(pos<text.length){
     let best=null;
-    for(const[kind,re]of RULES){
+    for(let k=0;k<RULES.length;k++){
+      const kind=RULES[k][0];
       if(depth>4&&kind!=='url'&&kind!=='esc')continue;
-      const g=new RegExp(re.source,'g');g.lastIndex=pos;const m=g.exec(text);
+      let m=found[k];
+      if(m===null)continue;
+      if(m===undefined||m.index<pos){const g=res[k];g.lastIndex=pos;m=found[k]=g.exec(text)}
       if(m&&(!best||m.index<best.m.index))best={kind,m};
     }
     if(!best){parent.append(text.slice(pos));break}
@@ -11554,13 +11560,13 @@ function rich(text){
 }
 function blocks(box,text){
   const lines=text.split('\n');let para=[],list=null,quote=null;
-  const flush=()=>{if(para.length){const d=el('div','hbpar');inline(d,para.join('\n'));box.append(d);para=[]}list=null;quote=null};
+  const flush=()=>{if(quote&&quote._t){inline(quote,quote._t.join('\n'));quote._t=null}if(para.length){const d=el('div','hbpar');inline(d,para.join('\n'));box.append(d);para=[]}list=null;quote=null};
   for(let n=0;n<lines.length;n++){
     const ln=lines[n];let m;
     if((m=ln.match(/^(#{1,3}) (.+)$/))){flush();const h=el('div','hbh'+m[1].length);inline(h,m[2]);box.append(h)}
     else if((m=ln.match(/^-# (.+)$/))){flush();const h=el('div','hbsub');inline(h,m[1]);box.append(h)}
     else if(ln.startsWith('>>> ')){flush();const q=el('blockquote');inline(q,[ln.slice(4),...lines.slice(n+1)].join('\n'));box.append(q);break}
-    else if(ln.startsWith('> ')){if(!quote){flush();quote=el('blockquote');box.append(quote);quote._t=[]}quote._t.push(ln.slice(2));quote.textContent='';inline(quote,quote._t.join('\n'))}
+    else if(ln.startsWith('> ')){if(!quote){flush();quote=el('blockquote');box.append(quote);quote._t=[]}quote._t.push(ln.slice(2))}
     else if((m=ln.match(/^\s{0,3}([-*]) (.+)$/))){if(!list||list.tagName!=='UL'){flush();list=el('ul');box.append(list)}const li=el('li');inline(li,m[2]);list.append(li)}
     else if((m=ln.match(/^\s{0,3}(\d{1,3})\. (.+)$/))){if(!list||list.tagName!=='OL'){flush();list=el('ol');list.start=+m[1];box.append(list)}const li=el('li');inline(li,m[2]);list.append(li)}
     else{if(list||quote){flush()}para.push(ln)}
