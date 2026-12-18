@@ -1854,6 +1854,13 @@ body.hubopen #adminfloat{display:none!important}
 .hbpriv{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}.hbpriv small{display:block;color:var(--dim);margin-top:2px;font-size:12.5px}
 .hbcreate .hbsw{flex:none;width:42px;height:24px;border-radius:12px;border:0;background:#4a5c57;position:relative;cursor:pointer;padding:0}.hbcreate .hbsw i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}.hbcreate .hbsw.on{background:#3ba55d!important}.hbcreate .hbtype b{display:flex;align-items:center;gap:8px}.hbcreate .hbtype b .ic{width:auto}.hbcreate .hbsw.on i{left:21px}
 .hbcreate .ppl{max-height:160px;overflow:auto;margin-top:10px}.hbcreate .acts{margin-top:18px}
+.hbslw{position:relative;padding-top:2px}.hbbub{position:absolute;bottom:26px;transform:translateX(-50%);background:#1b2724;border:1px solid #3b4d48;border-radius:6px;padding:4px 10px;font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .1s;box-shadow:0 4px 12px #0008}.hbbub.on{opacity:1}
+.hbctx{overflow:visible}.hbmsgmenu{min-width:230px}.hbquick{display:flex;gap:6px;padding:4px 4px 8px}.hbquick button{flex:1;font-size:22px;background:#ffffff10;border:0;border-radius:8px;padding:6px 0;cursor:pointer;line-height:1.2}.hbquick button:hover{background:#ffffff22}
+.hbctx .hbmi{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.hbctx .hbmi .ic{width:20px;text-align:center}.hbctx .hbmi .tx{flex:1}.hbctx .hbmi .arr{color:var(--dim)}
+.hbsub2{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px 6px}.hbsub2 button{font-size:20px;background:none;border:0;border-radius:6px;padding:4px 6px;cursor:pointer}.hbsub2 button:hover{background:#ffffff1c}
+.hbtools .hbic,.hbctx .hbic{display:inline-flex;align-items:center;justify-content:center;width:20px}.hbtools button{color:var(--dim)}.hbtools button:hover{color:var(--ink)}.hbtools .hbq{font-size:16px;padding:3px 7px}
+.hbtools .hbdelq{display:none;color:#ff6b6b}body.hbshift .hbtools .hbdelq{display:inline-block}body.hbshift .hbtools .hbdelq:hover{background:#c0392b33;color:#ff8a8a}
+.hbctx>button.red .hbic{color:#ff8a8a}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -3903,7 +3910,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='991677364f'; // replaced when the page is built
+const BUILD='c33180de4a'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11500,6 +11507,30 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const MAXF=300e6,EMO=['👍','❤️','😂','😮','😢','🎉'];
 const STAT={online:['Online',''],idle:['Idle',''],dnd:['Do Not Disturb','Shows a red mark next to your name'],invisible:['Invisible','You will appear offline in the Hub']};
+
+const IC={
+  pencil:'M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+  reply:'M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z',
+  pin:'M16 9V4h1V2H7v2h1v5c0 1.66-1.34 3-3 3v2h5.97v7h2.06v-7H19v-2c-1.66 0-3-1.34-3-3z',
+  trash:'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  copy:'M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z',
+  smile:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.4 3 4.4 3s3.5-1 4.4-3H7.6z'
+};
+const icon=n=>{const x=el('span','hbic');x.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="'+IC[n]+'"/></svg>';return x};
+let shiftDown=false;
+addEventListener('keydown',e=>{if(e.key==='Shift'&&!shiftDown){shiftDown=true;document.body.classList.add('hbshift')}});
+addEventListener('keyup',e=>{if(e.key==='Shift'){shiftDown=false;document.body.classList.remove('hbshift')}});
+addEventListener('blur',()=>{shiftDown=false;document.body.classList.remove('hbshift')});
+const reactWith=(c,m,e)=>send(c,{t:'rx',m:m.s,e,on:m.rx.get(e)?.has(window.uid())?0:1}).catch(()=>{});
+const mayDel=m=>m.by===window.uid()||iAmMod();
+function deleteMsg(c,m,ask){
+  if(ask&&!confirm('Delete this message?'))return;
+  send(c,{t:'d',m:m.s}).catch(()=>{});for(const f of m.a){window.hub.del(f.id);if(f.p)window.hub.del(f.p.id)}
+}
+const EMO_KEY='hub:emo';
+function emoCounts(){try{return JSON.parse(localStorage.getItem(EMO_KEY)||'{}')||{}}catch(e){return{}}}
+function emoBump(e){const o=emoCounts();o[e]=(o[e]||0)+1;try{localStorage.setItem(EMO_KEY,JSON.stringify(o))}catch(x){}}
+function emoTop(n){const o=emoCounts();return EMO.map((e,i)=>[e,o[e]||0,i]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,n).map(x=>x[0])}
 const dot=(st,inline)=>el('span','hbdot'+(st&&st!=='online'?' '+st:'')+(inline?' inline':''));
 let myStat='online',theirs={},lastActive=Date.now(),sentStat='';
 let curSrv='',isOpen=false,chans=[],sig='',names=new Map(),cur=null,reads={},started=false,manager=false,used=null,seeded=false,showAll=false;
@@ -11848,6 +11879,7 @@ async function purge(c,list){
 }
 const eraser=(c,list)=>{const b=el('button',null,'Remove completely');b.type='button';b.style.cssText='margin-left:10px;padding:1px 8px;font-size:12px';b.onclick=()=>purge(c,list);return b};
 async function send(c,op){
+  if(op&&op.t==='rx'&&op.on)emoBump(op.e);
   const r=await window.boards.send(c.board,[{...op,ts:Date.now()}]);if(r&&r.later)await r.later;
 }
 async function loop(c){
@@ -11879,15 +11911,16 @@ function msgNode(c,m,compact){
     if(m.x){const t=rich(m.x);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);const eb=embeds(t.links);if(eb)body.append(eb)}
     const a=atts(m.a,'chan');if(a)body.append(a);
     if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'',e+' '+s.size);b.type='button';b.onclick=()=>send(c,{t:'rx',m:m.s,e,on:s.has(window.uid())?0:1}).catch(()=>{});rx.append(b)}if(rx.children.length)body.append(rx)}
-    const tools=el('div','hbtools'),tb=(t,tip,fn)=>{const b=el('button',null,t);b.type='button';b.title=tip;b.onclick=fn;tools.append(b)};
-    tb('😀','React',ev=>{ev.stopPropagation();const pick=el('div','hbtools');pick.style.display='flex';pick.style.right='60px';for(const e of EMO){const b=el('button',null,e);b.type='button';b.onclick=()=>{pick.remove();send(c,{t:'rx',m:m.s,e,on:m.rx.get(e)?.has(window.uid())?0:1}).catch(()=>{})};pick.append(b)}row.append(pick);setTimeout(()=>document.addEventListener('click',()=>pick.remove(),{once:true}),0)});
-    if(may('chat'))tb('↩','Reply',()=>{c.reply=m;c.comp?.replying(m);c.comp?.focus()});
-    if(canPin())tb('📌',m.pin?'Unpin this message':'Pin this message',()=>send(c,{t:'pn',m:m.s,on:m.pin?0:1}).catch(()=>alert('That did not go through.')));
-    if(m.by===window.uid())tb('✎','Edit',()=>editInline(c,m,body));
-    if(m.by===window.uid()||iAmMod())tb('🗑','Delete',()=>{if(confirm('Delete this message?')){send(c,{t:'d',m:m.s}).catch(()=>{});if(m.by===window.uid()||iAmMod())for(const f of m.a){window.hub.del(f.id);if(f.p)window.hub.del(f.p.id)}}});
+    const tools=el('div','hbtools'),tb=(ic,tip,fn,cls)=>{const b=el('button',cls||null);b.type='button';b.title=tip;if(ic.startsWith('<')||IC[ic])b.append(icon(ic));else b.textContent=ic;b.onclick=fn;tools.append(b);return b};
+    for(const e of emoTop(3))tb(e,'React with '+e,ev=>{ev.stopPropagation();reactWith(c,m,e)},'hbq');
+    tb('smile','Add reaction',ev=>{ev.stopPropagation();closeCtx();const pick=el('div','hbtools');pick.style.display='flex';pick.style.right='14px';pick.style.top='18px';for(const e of EMO){const b=el('button',null,e);b.type='button';b.onclick=()=>{pick.remove();reactWith(c,m,e)};pick.append(b)}row.append(pick);setTimeout(()=>document.addEventListener('click',()=>pick.remove(),{once:true}),0)});
+    if(m.by===window.uid())tb('pencil','Edit message',()=>editInline(c,m,body));
+    if(may('chat'))tb('reply','Reply',()=>{c.reply=m;c.comp?.replying(m);c.comp?.focus()});
+    if(canPin())tb('pin',m.pin?'Unpin message':'Pin message',()=>send(c,{t:'pn',m:m.s,on:m.pin?0:1}).catch(()=>alert('That did not go through.')));
+    if(mayDel(m))tb('trash','Delete message (hold Shift)',()=>deleteMsg(c,m,false),'hbdelq');
     row.append(tools);
   }
-  row.append(body);return row;
+  row.append(body);if(!m.del)row.oncontextmenu=ev=>msgMenu(ev,c,m,row);return row;
 }
 function editInline(c,m,body){
   const open=body.querySelector('.hbedit');if(open){open.focus();return}
@@ -11963,6 +11996,28 @@ function renderForum(c){
 /* ---- the whole middle ---- */
 
 /* ---- pinned messages ---- */
+
+function msgMenu(ev,c,m,row){
+  if(ev.target.closest&&ev.target.closest('a,video,input,textarea'))return;
+  ev.preventDefault();closeCtx();
+  const mn=el('div','hbctx hbmsgmenu');
+  const top=el('div','hbquick');
+  for(const e of emoTop(4)){const b=el('button',null,e);b.type='button';b.title='React with '+e;b.onclick=x=>{x.stopPropagation();mn.remove();send(c,{t:'rx',m:m.s,e,on:m.rx.get(e)?.has(window.uid())?0:1}).catch(()=>{})};top.append(b)}
+  mn.append(top);
+  const item=(ic,t,fn,sub)=>{const b=el('button','hbmi');b.type='button';b.append(ic.length>2?icon(ic):el('span','ic',ic),el('span','tx',t));if(sub)b.append(el('span','arr','›'));b.onclick=e=>{e.stopPropagation();if(sub)return;mn.remove();fn()};mn.append(b);return b};
+  const ar=item('smile','Add Reaction',null,true);
+  const subm=el('div','hbsub2');subm.hidden=true;
+  for(const e of EMO){const b=el('button',null,e);b.type='button';b.onclick=x=>{x.stopPropagation();mn.remove();send(c,{t:'rx',m:m.s,e,on:m.rx.get(e)?.has(window.uid())?0:1}).catch(()=>{})};subm.append(b)}
+  ar.onclick=e=>{e.stopPropagation();subm.hidden=!subm.hidden};mn.append(subm);
+  mn.append(el('hr'));
+  if(m.by===window.uid())item('pencil','Edit Message',()=>{const bd=row.querySelector('.body');if(bd)editInline(c,m,bd)});
+  if(may('chat'))item('reply','Reply',()=>{c.reply=m;c.comp?.replying(m);c.comp?.focus()});
+  if(m.x)item('copy','Copy Text',()=>{try{navigator.clipboard.writeText(m.x)}catch(e){}});
+  if(canPin())item('pin',m.pin?'Unpin Message':'Pin Message',()=>send(c,{t:'pn',m:m.s,on:m.pin?0:1}).catch(()=>alert('That did not go through.')));
+  if(mayDel(m)){mn.append(el('hr'));const d=item('trash','Delete Message',()=>deleteMsg(c,m,true));d.classList.add('red')}
+  document.body.append(mn);const w=mn.offsetWidth,h=mn.offsetHeight;mn.style.left=Math.max(6,Math.min(innerWidth-w-6,ev.clientX))+'px';mn.style.top=Math.max(6,Math.min(innerHeight-h-6,ev.clientY))+'px';
+  const off=e=>{if(mn.contains(e.target))return;mn.remove();document.removeEventListener('mousedown',off,true)};setTimeout(()=>document.addEventListener('mousedown',off,true),0);
+}
 function closeCtx(){document.querySelectorAll('.hbctx,.hbpinpop').forEach(n=>n.remove())}
 function pinPanel(c,anchor){
   closeCtx();
@@ -12523,7 +12578,11 @@ function personMenu(ev,id){
   if(id!==window.uid()){
     m.append(el('hr'));
     const u=uvGet(id),vl=el('div','hbctxv');vl.append(el('label',null,'User Volume'));
-    const r=el('input');r.type='range';r.min=0;r.max=200;r.value=u.v;r.oninput=()=>uvSet(id,{...uvGet(id),v:+r.value});vl.append(r);m.append(vl);
+    const r=el('input');r.type='range';r.min=0;r.max=200;r.value=u.v;const bub=el('div','hbbub');
+    const put=()=>{bub.textContent=r.value+'%';bub.style.left=`calc(${(+r.value/200)*100}% + ${8-(+r.value/200)*16}px)`};put();
+    r.oninput=()=>{uvSet(id,{...uvGet(id),v:+r.value});put()};
+    const on=()=>bub.classList.add('on'),offb=()=>bub.classList.remove('on');r.onpointerdown=on;r.onpointerup=offb;r.onfocus=on;r.onblur=offb;r.onmouseenter=on;r.onmouseleave=()=>{if(document.activeElement!==r)offb()};
+    const sl=el('div','hbslw');sl.append(bub,r);vl.append(sl);m.append(vl);
     m.append(el('hr'));
     const mu=el('label','hbctxm',''),cb=el('input');cb.type='checkbox';cb.checked=u.m;cb.onchange=()=>uvSet(id,{...uvGet(id),m:cb.checked});mu.append(el('span',null,'Mute'),cb);m.append(mu);
   }
