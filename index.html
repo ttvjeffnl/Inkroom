@@ -1647,19 +1647,19 @@ body.hubopen #adminfloat{display:none!important}
 .hxfp input[type=range]{width:90px;accent-color:#6f86ff}.hxfp small{width:36px;text-align:right;color:var(--dim)}.hxfc{display:flex;gap:2px}
 #hxfloat .hxfm{font-size:13px;line-height:1;padding:4px 5px}#hxfloat .hxfm.on{background:#f23f4333}
 #hxcard{position:fixed;z-index:85;width:300px;max-height:calc(100vh - 16px);overflow:auto;background:#1a2623;border:1px solid #3b4d48;border-radius:12px;box-shadow:0 14px 40px #000b}
-#hxcard .ban{height:96px;background:#3a5650 center/cover no-repeat;position:relative}
-#hxcard .addst{position:absolute;left:104px;top:106px;z-index:2;display:flex;align-items:center;gap:6px;background:#22302dee;border:1px solid #3b4d48;border-radius:20px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;max-width:176px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#hxcard .addst:hover{background:#2c3d39}
-#hxcard .pf{position:relative;height:42px}
-#hxcard .pf .hbav{position:absolute;left:14px;top:-48px;width:80px;height:80px;font-size:30px;box-shadow:0 0 0 6px #1a2623;border-radius:50%}
-#hxcard .pf .hbav .hbdot{width:22px;height:22px;right:-2px;bottom:-2px;box-shadow:0 0 0 5px #1a2623}
-#hxcard .info{padding:0 16px 14px}#hxcard h3{margin:0;font-size:20px}#hxcard .role{color:var(--dim);font-size:13px;margin-top:2px}
-#hxcard .bio{margin-top:10px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#hxcard .full{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;background:none;border:0;padding:0}#hxcard .full:hover{text-decoration:underline}
-#hxcard .menu{margin:0 12px 12px;background:#ffffff0c;border-radius:10px;padding:2px 0}
-#hxcard .menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:11px 14px;font-size:14px;color:var(--ink)}
-#hxcard .menu button+button{border-top:1px solid #ffffff12;border-radius:0}#hxcard .menu button:hover{background:#ffffff10}
-#hxcard .menu .sp{flex:1}#hxcard .menu .chev{color:var(--dim)}
+#hxcard .ban,.hxcardp .ban{height:96px;background:#3a5650 center/cover no-repeat;position:relative}
+#hxcard .addst,.hxcardp .addst{position:absolute;left:104px;top:106px;z-index:2;display:flex;align-items:center;gap:6px;background:#22302dee;border:1px solid #3b4d48;border-radius:20px;padding:6px 12px;font-size:13px;color:var(--ink);cursor:pointer;max-width:176px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#hxcard .addst:hover,.hxcardp .addst:hover{background:#2c3d39}
+#hxcard .pf,.hxcardp .pf{position:relative;height:42px}
+#hxcard .pf .hbav,.hxcardp .pf .hbav{position:absolute;left:14px;top:-48px;width:80px;height:80px;font-size:30px;box-shadow:0 0 0 6px #1a2623;border-radius:50%}
+#hxcard .pf .hbav .hbdot,.hxcardp .pf .hbav .hbdot{width:22px;height:22px;right:-2px;bottom:-2px;box-shadow:0 0 0 5px #1a2623}
+#hxcard .info,.hxcardp .info{padding:0 16px 14px}#hxcard h3,.hxcardp h3{margin:0;font-size:20px}#hxcard .role,.hxcardp .role{color:var(--dim);font-size:13px;margin-top:2px}
+#hxcard .bio,.hxcardp .bio{margin-top:10px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hxcard .full,.hxcardp .full{display:inline-block;margin-top:10px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;background:none;border:0;padding:0}#hxcard .full:hover,.hxcardp .full:hover{text-decoration:underline}
+#hxcard .menu,.hxcardp .menu{margin:0 12px 12px;background:#ffffff0c;border-radius:10px;padding:2px 0}
+#hxcard .menu button,.hxcardp .menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:11px 14px;font-size:14px;color:var(--ink)}
+#hxcard .menu button+button,.hxcardp .menu button+button{border-top:1px solid #ffffff12;border-radius:0}#hxcard .menu button:hover,.hxcardp .menu button:hover{background:#ffffff10}
+#hxcard .menu .sp,.hxcardp .menu .sp{flex:1}#hxcard .menu .chev,.hxcardp .menu .chev{color:var(--dim)}
 #hxmain{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 .hbcat{display:flex;align-items:center;gap:4px;margin:12px 4px 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);cursor:pointer;user-select:none}
 .hbcat b{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2005,6 +2005,14 @@ body.hubopen #adminfloat{display:none!important}
 .hxmkt{position:relative;height:26px;margin:0 9px}.hxmkt i{position:absolute;top:8px;width:2px;height:10px;background:#5b6b66;transform:translateX(-1px)}.hxmkt .hxrange{position:absolute;left:-9px;width:calc(100% + 18px);top:5px;margin:0}
 .hxradio{padding:6px 12px}.hxradio button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);font:inherit;padding:8px 4px;cursor:pointer;text-align:left}.hxradio i{width:22px;height:22px;border-radius:50%;border:2px solid #7d8b86;box-sizing:border-box;flex:none}.hxradio .on i{background:#4f6ef7;border-color:#4f6ef7;box-shadow:inset 0 0 0 5px #4f6ef7,inset 0 0 0 9px #fff}
 .hxreset{margin-top:20px;background:none;border:1px solid #ffffff30;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
+.hxcardp{width:300px;background:#1a2623;border:1px solid #3b4d48;border-radius:12px;overflow:hidden}.hxcardp .pf .hbav{position:absolute;left:14px;top:-48px;width:80px;height:80px}
+#hxcard .unl,.hxcardp .unl{display:flex;align-items:center;gap:7px;margin-top:3px;font-size:14px}.unl .dotsep{color:var(--dim)}
+#hxcard .bio,.hxcardp .bio{display:block;-webkit-line-clamp:unset;overflow:visible;margin-top:0;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.csec{margin-top:16px}.csec h5{margin:0 0 5px;font-size:12px;font-weight:700;color:var(--ink)}.csec .since{font-size:14px}
+.cnote{width:100%;box-sizing:border-box;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:13.5px;font-style:italic;resize:none;padding:0;overflow:hidden}.cnote:focus{background:#0003;border-radius:6px;padding:4px 6px;font-style:normal}
+.hxpcols{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}.hxpl{flex:1;min-width:300px}.hxpr{width:300px}.hxpl h4{margin:6px 0 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.hxprow{display:flex;align-items:center;gap:14px}.hxprow .hbav{width:64px;height:64px}.hxpbio{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:10px;resize:vertical;outline:none}
+.hxptag{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4062,7 +4070,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='da3f0e3d6a'; // replaced when the page is built
+const BUILD='b7d0717d91'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12211,7 +12219,7 @@ function composer(opts){
   let title=null;
   if(opts.title){title=el('input','title');title.placeholder='Thread title';title.maxLength=120;root.append(title)}
   const rep=el('div','rep');rep.hidden=true;root.append(rep);
-  const ta=el('textarea');ta.rows=1;ta.placeholder=opts.placeholder||'Write a message';ta.maxLength=4000;
+  const ta=el('textarea');ta.rows=1;ta.placeholder=opts.placeholder||'Write a message';ta.maxLength=MSG_MAX;
   const line=el('div','hbline'),att=el('button','hbplus','+'),emo=el('button','hbemo'),file=el('input'),box=el('div','hbbox');
   att.type='button';att.title='Attach pictures, videos or files';file.type='file';file.multiple=true;file.hidden=true;
   emo.type='button';emo.title='Emoji';emo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
@@ -12295,7 +12303,7 @@ function fresh(ch){return{id:ch.id,kind:ch.kind,thread:!!ch.thread,dm:ch.dm?ch.w
 function apply(c,e){
   for(const op of(Array.isArray(e.ops)?e.ops:[e.ops])){
     if(!op||typeof op!=='object')continue;
-    const base={s:e.s,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,4000),a:Array.isArray(op.a)&&(c.dm||stampHas(e,'attach'))?op.a.slice(0,10):[],ts:+op.ts||0,ver:0,del:0,edited:0,rx:new Map()};
+    const base={s:e.s,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,MSG_MAX),a:Array.isArray(op.a)&&(c.dm||stampHas(e,'attach'))?op.a.slice(0,10):[],ts:+op.ts||0,ver:0,del:0,edited:0,rx:new Map()};
     if(c.dm){base.dm=1;for(const f of base.a)if(f&&typeof f==='object'){if(f.id)window.hub.bind(f.id,c.board);if(f.p&&f.p.id)window.hub.bind(f.p.id,c.board)}}
     if(c.kind==='text'){
       if(op.t==='m'){c.msgs.set(e.s,{...base,r:+op.r||0});c.order.push(e.s)}
@@ -12761,6 +12769,7 @@ function cropDialog(file,w,h,round){
   });
 }
 /* a picture chooser for a dialog: shows what is there, lets you pick a new one or remove it */
+const MSG_MAX=5000; // longest message (Discord: 2000, or 4000 with Nitro)
 function picField(card,label,have,w,h,round){
   card.append(el('label',null,label));
   const row=el('div');row.style.cssText='display:flex;gap:10px;align-items:center';
@@ -12952,9 +12961,10 @@ function openCard(id,anchor,where){
   const st=statusText(m),role=roleOf(m);
   const sub=mine?role:(st||role);if(sub)info.append(el('div','role',sub));
   if(!dmMode){const rs=personRoles(id);if(rs.length){const rr=el('div','hbroles');for(const r of rs){const ch=el('span','hbrole');ch.append(roleDot(r),r.t);rr.append(ch)}info.append(rr)}}
-  if(m.bio){info.append(el('div','bio',m.bio));const f=el('button','full','View Full Bio');f.type='button';f.onclick=()=>{closeCard();window.openProfile&&window.openProfile(id)};info.append(f)}
+  info.append(unameLine(id,m));
   box.append(ban,pf,info);
   if(!mine&&window.dm){const mb2=el('button','hbdmmsg','Message');mb2.type='button';mb2.onclick=()=>{closeCard();openDm(id)};info.append(mb2)}
+  cardSections(info,id,m);
   if(mine){
     const pill=el('button','addst');pill.type='button';pill.append(st?'✎ '+st:'＋ Add Status');pill.onclick=()=>{closeCard();statusDialog()};
     ban.after(pill);pill.style.top='';pill.style.position='absolute';
@@ -14545,6 +14555,76 @@ function roleSub(m,id){
   m.append(btn);
 }
 
+/* ---- profile: card sections (bio, member since, note) and the editor tab ---- */
+const noteKey=id=>'jig:hubnote:'+id;
+const noteGet=id=>{try{return localStorage.getItem(noteKey(id))||''}catch(e){return''}};
+const noteSet=(id,t)=>{try{t?localStorage.setItem(noteKey(id),t):localStorage.removeItem(noteKey(id))}catch(e){}};
+// "username • [server tag]" under the big name
+function unameLine(id,m){
+  const l=el('div','unl'),mine=id===window.uid();
+  l.append(el('span',null,mine?(window.net&&window.net.username)||m.n||'':(m.n||'')));
+  const tg=tagChipFor(id);if(tg){l.append(el('span','dotsep','•'),tg)}
+  return l;
+}
+function cardSections(info,id,m,preview){
+  const sec=(t,body)=>{const d=el('div','csec');d.append(el('h5',null,t));d.append(body);info.append(d);return d};
+  if(m.bio)sec('Bio',el('div','bio',m.bio));
+  if(m.joined)sec('Member Since',el('div','since',new Date(m.joined).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));
+  const ta=document.createElement('textarea');ta.className='cnote';ta.maxLength=256;ta.rows=1;ta.placeholder='Click to add a note';ta.value=noteGet(id);
+  const fit=()=>{ta.style.height='auto';ta.style.height=Math.min(120,ta.scrollHeight)+'px'};
+  ta.oninput=fit;ta.onblur=()=>noteSet(id,ta.value.trim().slice(0,256));
+  ta.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ta.blur()}e.stopPropagation()};
+  sec('Note (only visible to you)',ta);setTimeout(fit,0);
+}
+// the same card, used as the live preview in the settings window
+function profilePreview(id,over){
+  const m={...(window.folk.get(id)||{id}),...(over||{})},c=m.card||{},w=who(id);
+  const box=el('div','hxcardp'),ban=el('div','ban');ban.style.background=`linear-gradient(135deg,${w.col},#1a2623)`;
+  if(over&&over.bannerURL)ban.style.background=`center/cover no-repeat url(${over.bannerURL})`;
+  else if(c.b&&!(over&&over.noBanner))fileURL({id:c.b.id,ch:c.b.ch||1,ty:c.b.ty}).then(u=>{ban.style.background=`center/cover no-repeat url(${u})`}).catch(()=>{});
+  const pf=el('div','pf'),av=avatar(id);pf.append(av);
+  const info=el('div','info'),n=el('h3',null,w.n||'You');n.style.color=w.col;styleName(n,id);info.append(n,unameLine(id,m));
+  cardSections(info,id,m,true);box.append(ban,pf,info);return box;
+}
+function profileTab(box){
+  const id=window.uid(),m=window.folk.get(id)||{},c=m.card||{};
+  box.append(el('h2',null,'Profile'),el('p','hxnote','This is how other people see you in the Hub.'));
+  const cols=el('div','hxpcols'),left=el('div','hxpl'),right=el('div','hxpr');cols.append(left,right);box.append(cols);
+  // avatar
+  left.append(el('h4',null,'Avatar'));
+  const ar=el('div','hxprow'),ab=el('button','primary','Change Avatar');ab.type='button';ab.onclick=()=>{window.openProfile&&window.openProfile()};ar.append(avatar(id),ab);left.append(ar);
+  left.append(el('hr'));
+  // banner
+  const bn=picField(left,'Banner',c.b,600,240,false);
+  left.append(el('hr'));
+  left.append(el('label',null,'Bio'));
+  const wrap=el('div');wrap.style.position='relative';
+  const ta=document.createElement('textarea');ta.maxLength=300;ta.rows=5;ta.value=m.bio||'';ta.placeholder='Write a little about yourself';ta.className='hxpbio';
+  const cnt=el('small','hxnote',ta.value.length+' / 300');ta.oninput=()=>{cnt.textContent=ta.value.length+' / 300';paintPv()};
+  wrap.append(ta);left.append(wrap,cnt);
+  // server tags
+  const tagged=srvList().filter(s=>s.tagv);
+  if(tagged.length){
+    left.append(el('hr'),el('h4',null,'Server Tag'));
+    for(const sv of tagged){
+      const r=el('div','hxptag'),t=el('div');t.append(tagChip(sv.tagv),el('span',null,' '+(sv.t||'')));
+      const on=wearMap[id]===sv.id;
+      r.append(t,swt(on,async v=>{try{await window.hub.op({do:'wear',id:v?sv.id:''});await refetch();paintPv()}catch(e){sayErr(e)}}));left.append(r);
+    }
+    left.append(el('small','hxnote','Only one server tag can be shown at a time.'));
+  }
+  const save=el('button','primary','Save Changes'),msg=el('small','hxnote');save.type='button';save.style.marginTop='16px';left.append(save,msg);
+  save.onclick=async()=>{save.disabled=true;try{const b=await bn.result();await window.net.setCard({t:ta.value.trim().slice(0,300),b:b||null});msg.textContent='Saved.';msg.style.color='#3ec36a'}catch(e){msg.textContent=(e&&e.message)||'That did not work.';msg.style.color=''}save.disabled=false;paintPv()};
+  right.append(el('div','hxprevl','Preview'));const pvh=el('div');right.append(pvh);
+  function paintPv(){
+    const over={bio:ta.value.trim()};
+    if(bn.blob)over.bannerURL=URL.createObjectURL(bn.blob);else if(bn.gone)over.noBanner=true;
+    pvh.replaceChildren(profilePreview(id,over));
+  }
+  paintPv();
+  const stop=setInterval(()=>{if(!box.isConnected){clearInterval(stop);return}if(!document.activeElement||document.activeElement.tagName!=='TEXTAREA')paintPv()},3000);
+}
+
 
 /* the voice rows in the channel list, and the room itself in the middle */
 function voiceRow(ch){
@@ -14786,7 +14866,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
+window.hubApi={profileTab,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state,pw:!!V.pw,pwErr:V.pwErr||"",jb:[...V.peers.values()].map(p=>p.st||null)});
 })();
@@ -15052,7 +15132,7 @@ function a11yTab(box){
 }
 
 function openSettings(tab){
-  current=shell('hxset','User Settings',{account:['My Account',accountTab],msg:['Messaging Permissions',messagingTab],voice:['Voice',voiceTab],a11y:['Accessibility',a11yTab]},tab||'account');
+  current=shell('hxset','User Settings',{account:['My Account',accountTab],profile:['Profile',b=>api().profileTab(b)],msg:['Messaging Permissions',messagingTab],voice:['Voice',voiceTab],a11y:['Accessibility',a11yTab]},tab||'account');
 }
 
 /* ---- the host / admin panel ---- */
