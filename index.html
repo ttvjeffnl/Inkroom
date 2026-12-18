@@ -4098,7 +4098,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f5e3479b24'; // replaced when the page is built
+const BUILD='269c63e18c'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4190,6 +4190,7 @@ async function forget(id){try{const db=await shelf;if(!db)return;const t=db.tran
 
 /* this browser's own identity: it is how the host can let you in, or not */
 let device='',secret='',sessPrev='',totpCode='';
+function deviceName(){const u=navigator.userAgent||'';const b=/Edg\//.test(u)?'Edge':/OPR\//.test(u)?'Opera':/Firefox\//.test(u)?'Firefox':/Chrome\//.test(u)?'Chrome':/Safari\//.test(u)?'Safari':'A browser';const o=/Android/.test(u)?'Android':/iPhone|iPad/.test(u)?'iOS':/Windows/.test(u)?'Windows':/Mac OS/.test(u)?'macOS':/Linux/.test(u)?'Linux':'';return o?b+' on '+o:b}
 try{device=localStorage.getItem('jig:device')||'';sessPrev=localStorage.getItem('jig:sess')||''}catch(e){}
 if(!/^[a-f0-9]{64}$/.test(device)){device=hex(crypto.getRandomValues(new Uint8Array(32)));try{localStorage.setItem('jig:device',device)}catch(e){}}
 let signedIn=false;
@@ -4567,7 +4568,8 @@ $('login').onsubmit=async e=>{
     say('Checking your account…');
     const keys=await accountKeys(name,own);
     totpCode=($('totp')&&$('totp').value||'').trim();
-    const enter=create=>api('POST','/account',JSON.stringify({do:'enter',user:keys.user,secret:keys.secret,create,invite:inviteH||undefined,prev:/^[a-f0-9]{64}$/.test(sessPrev)?sessPrev:undefined,totp:totpCode||undefined}));
+    const devLabel=await lockObj(await vaultLock(vk),{a:deviceName()},'device').catch(()=>'');
+    const enter=create=>api('POST','/account',JSON.stringify({do:'enter',user:keys.user,secret:keys.secret,create,invite:inviteH||undefined,prev:/^[a-f0-9]{64}$/.test(sessPrev)?sessPrev:undefined,totp:totpCode||undefined,label:devLabel}));
     let made=false,answer;
     try{answer=await (await enter(false)).json()}catch(x){
       if(x.status===401&&x.message==='totp'){$('totp2').hidden=false;$('totp').focus();throw new Error('Type the 6-digit code from your authenticator app, then sign in again. A recovery code works too.')}
@@ -4628,7 +4630,9 @@ async function comeIn(colour){
       stats:body=>api('POST','/stats',JSON.stringify(body)),
       roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
       settings:(open,fresh,quota,invite,need2)=>api('POST','/settings',JSON.stringify({open,fresh,quota,invite,need2})),
-      devices:async()=>(await api('POST','/account',JSON.stringify({do:'devices'}))).json(),
+      devices:async()=>{const d=await (await api('POST','/account',JSON.stringify({do:'devices'}))).json();let k=null;try{k=await vaultLock(vault)}catch(e){}
+        for(const x of d){x.agent='Another device';if(k&&x.label)try{x.agent=(await openObj(k,x.label,'device')).a||x.agent}catch(e){}delete x.label}
+        return d},
       signOutDevice:ref=>api('POST','/account',JSON.stringify({do:'signout',ref})),
       signOutOthers:async()=>(await api('POST','/account',JSON.stringify({do:'signout-others'}))).json(),
       kick:id=>api('POST','/account',JSON.stringify({do:'kick',id})),
@@ -15126,7 +15130,7 @@ function securitySection(box){
     for(const x of d){
       const r=el('div','hxform'),b=el('button',null,x.me?'This device':'Sign out');b.type='button';b.disabled=x.me;
       b.onclick=async()=>{try{await N().signOutDevice(x.ref)}catch(e){}paintDev()};
-      r.append(el('span',null,(x.agent||'A browser')+' · last used '+new Date(x.last*1000).toLocaleString()+(x.ip?' · '+x.ip:'')),b);list.append(r);
+      r.append(el('span',null,(x.agent||'A browser')+' · last used '+new Date(x.last*1000).toLocaleString()+''),b);list.append(r);
     }
   };
   const out=el('button',null,'Sign out all other devices');out.type='button';out.onclick=async()=>{try{const r=await N().signOutOthers();if(window.hubToast)window.hubToast(r.signedOut+' devices signed out.')}catch(e){}paintDev()};
