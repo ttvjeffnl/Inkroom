@@ -2571,6 +2571,19 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 .wipebox label{display:inline-flex;margin-right:12px}
 button.danger{background:#7a2a24;color:#fff;border:1px solid #c0554b}
 button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
+#dk{background:var(--bg);border:1px solid #3b4d48;border-radius:12px;padding:16px;margin:8px 0 14px}
+#dk h4{margin:18px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.dkhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.dkbig{font-size:26px;font-weight:700}#dkof{color:var(--dim);margin-left:6px}#dkpct{font-weight:700;font-size:15px}
+.dkbar{height:14px;border-radius:8px;background:#26332f;overflow:hidden;display:flex;margin:10px 0}
+.dkbar i{display:block;height:100%;background:#4fb98f;transition:width .4s}
+.dkbar.warn i{background:#e0a84a}.dkbar.full i{background:#e5675f}
+.dkstack b{display:block;height:100%;transition:width .4s;min-width:0}.dkstack b+b{border-left:2px solid var(--bg)}
+.dklist{display:grid;gap:2px}
+.dkrow{display:grid;grid-template-columns:12px 1fr auto 52px;gap:10px;align-items:center;padding:5px 2px;font-size:13px}
+.dkrow em{width:10px;height:10px;border-radius:3px;display:block}.dkrow small{color:var(--dim)}
+.dkrow span:nth-child(3){font-variant-numeric:tabular-nums;font-weight:600}.dkrow span:last-child{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
+.dkset label{margin:4px 0}
 #adminpanes h3{margin:0 0 6px;font-size:16px}
 #adminpanes h3:not(:first-child){margin-top:18px}
 #adminpanes p{color:var(--dim);font-size:13px;margin:6px 0}
@@ -2781,8 +2794,20 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <button type="button" id="chatclear">Clear chat history</button>
           <p id="chatclearmsg" role="status"></p>
           <h3>Disk space</h3>
-          <label>Most the Hub may use for files <input id="quotagb" type="number" min="0.1" max="100000" step="0.1" style="width:90px"> GB <button type="button" id="quotago">Save</button></label>
-          <p id="quotamsg" role="status"></p>
+          <div id="dk">
+            <div class="dkhead"><div><span id="dkused" class="dkbig">…</span><span id="dkof"></span></div><span id="dkpct"></span></div>
+            <div class="dkbar" id="dkbar" role="img" aria-label="Space used by the Hub's files"><i id="dkfill"></i></div>
+            <p id="dkhint" role="status"></p>
+            <div class="dkset"><label>Most the Hub may use for files <input id="quotagb" type="number" min="0.1" max="100000" step="0.1" style="width:90px"> GB <button type="button" id="quotago">Save</button></label></div>
+            <p id="quotamsg" role="status"></p>
+            <h4>Hub files by kind</h4>
+            <div class="dkbar dkstack" id="dkkbar"></div>
+            <div class="dklist" id="dkklist"></div>
+            <button type="button" id="dkscan">Sort files by kind</button> <span id="dkscanmsg" role="status"></span>
+            <h4>Everything in the data folder</h4>
+            <div class="dkbar dkstack" id="dkabar"></div>
+            <div class="dklist" id="dkalist"></div>
+          </div>
           <button type="button" id="cleandisk">Free up disk space</button> <button type="button" id="emptybin" hidden>Delete them now</button>
           <p id="cleanmsg" role="status">Unused pictures are set aside automatically and deleted after 14 days.</p>
           <h3>Wipe statistics</h3>
@@ -4175,7 +4200,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='fadaa12fa9'; // replaced when the page is built
+const BUILD='a795bf91d7'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4738,6 +4763,8 @@ async function comeIn(colour){
       },
       noDM:on=>api('POST','/account',JSON.stringify({do:'nodm',on})),
       revokeAll:async()=>(await api('POST','/revokeall')).json(),
+      hubParts:async()=>(await api('GET','/hubfile?parts=1')).json(),
+      hubSizes:async()=>(await api('GET','/hubfile?sizes=1')).json(),
       hubUsed:async()=>{const r=await api('GET','/hubfile?used=1');return r.json()},
       password:changePassword,
       reset:id=>api('POST','/account',JSON.stringify({do:'reset',id})),
@@ -14162,7 +14189,9 @@ const PERMS=[
     ['manage_channels','Manage Channels','Allows members to create, edit, move or delete channels.'],
     ['manage_roles','Manage Roles','Allows members to create new roles and to edit or delete roles lower than their highest role.'],
     ['manage_server','Manage Server','Allows members to change this server\'s name, picture, banner and description.'],
-    ['manage_events','Manage Events','Allows members to create, edit and delete events in this server.']]],
+    ['manage_events','Manage Events','Allows members to create, edit and delete events in this server.'],
+    ['see_events','View Events','Allows members to open the Events window and see the planned events.'],
+    ['see_members','View Members List','Allows members to open the Members page, with when everybody joined and their roles.']]],
   ['Membership Permissions',[
     ['nick','Change Nickname','Allows members to change their own nickname in this server.'],
     ['manage_nicks','Manage Nicknames','Allows members to change the nicknames of other members.'],
@@ -15260,9 +15289,12 @@ function mbOpen(sv){
 
 /* ---- the two rows above the channels ---- */
 function srvRows(h,sv){
+  const canEv=evCan(sv)||hasPerm('see_events',sv.id),canMb=boss()||hasPerm('see_members',sv.id)||(window.account&&(window.account.can||[]).includes('moderate'));
+  if(!canEv&&!canMb)return;
   const mk=(ico,t,fn)=>{const b=el('button','hbsr');b.type='button';b.innerHTML=ico;b.append(' '+t);b.onclick=fn;return b};
   const box=el('div','hbsrs');
-  box.append(mk(ICO.cal,'Events',()=>evOpen(sv)),mk(ICO.people,'Members',()=>mbOpen(sv)));
+  if(canEv)box.append(mk(ICO.cal,'Events',()=>evOpen(sv)));
+  if(canMb)box.append(mk(ICO.people,'Members',()=>mbOpen(sv)));
   h.append(box);
 }
 
@@ -15342,6 +15374,23 @@ function alertPing(info,m){
   const t=info.dm?who(m.by).n+' sent you a message':who(m.by).n+(all?' mentioned everyone in #':' mentioned you in #')+(info.t||'');
   try{window.hubToast&&window.hubToast(t,true)}catch(e){}
   try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(t,{body:String(m.x||'').slice(0,120),silent:true})}catch(e){}
+}
+
+/* ---- what the files in the Hub are: the host's page opens the messages and sorts every file by kind ---- */
+async function diskKinds(progress){
+  const sizes=await window.net.hubSizes(),seen=new Set(),out={img:0,vid:0,file:0,imgN:0,vidN:0,fileN:0,known:0},list=chans.filter(i=>i.kind==='text'&&!i.dm);
+  const add=(id,k)=>{if(!id||seen.has(id)||!(id in sizes))return;seen.add(id);out[k]+=sizes[id];out[k+'N']++;out.known+=sizes[id]};
+  let n=0;
+  for(const info of list){
+    if(progress)progress(++n,list.length);
+    let since=0;
+    for(let i=0;i<400;i++){
+      let r;try{r=await window.boards.read(info.board||'hub-'+info.id,since,undefined,true)}catch(e){break}
+      for(const e of r.list){since=Math.max(since,e.s);for(const op of(Array.isArray(e.ops)?e.ops:[e.ops])){if(!op||!Array.isArray(op.a))continue;for(const a of op.a){if(!a||typeof a!=='object')continue;const k=a.k==='img'?'img':a.k==='vid'?'vid':'file';add(a.id,k);if(a.p&&a.p.id)add(a.p.id,'img')}}}
+      if(!r.list.length)break;
+    }
+  }
+  out.total=Object.values(sizes).reduce((s,x)=>s+x,0);out.other=Math.max(0,out.total-out.known);return out;
 }
 let scanBusy=false;
 async function scanPings(){
@@ -15507,7 +15556,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),askKey:id=>{const p=V.peers.get(id);if(p)wantKey(p)},screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
+window.hubApi={diskKinds,profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),askKey:id=>{const p=V.peers.get(id);if(p)wantKey(p)},screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state,pw:!!V.pw,pwErr:V.pwErr||"",jb:[...V.peers.values()].map(p=>p.st||null)});
 })();
@@ -20793,8 +20842,51 @@ $('invform').onsubmit=async e=>{
   catch(x){msg.textContent=(x&&x.message)||'That did not work.'}
 };
 $('invcopy').onclick=()=>{try{navigator.clipboard.writeText($('invcode').textContent);$('invcopy').textContent='Copied'}catch(e){}};
-let quotaAt=0;
-async function quotaUsed(){if(Date.now()-quotaAt<15000)return;quotaAt=Date.now();try{const r=await window.net.hubUsed(),gb=x=>(x/1073741824).toFixed(2);$('quotamsg').textContent=`Used now: ${gb(r.used)} GB of ${gb(r.quota)} GB. This covers all files and pictures people put in the Hub. When it is full nobody can add more until you free space or raise the limit.`+(r.all!=null?` Real size of everything in the data folder (chat, drawings, puzzles, backups, Hub files): ${gb(r.all)} GB.`:'')}catch(e){}}
+let quotaAt=0,dkKinds=null;
+const DK_GB=x=>x>=1073741824?(x/1073741824).toFixed(2)+' GB':x>=1048576?(x/1048576).toFixed(1)+' MB':Math.max(0,Math.round(x/1024))+' KB';
+const DK_PART={files:['Hub files','#4fb98f'],chat:['Hub chat text','#6aa9e6'],dm:['Private messages','#a58be6'],games:['Game and room chat','#e6a35f'],pics:['Profile pictures','#e67fb0'],aside:['Pictures set aside','#8d9aa0'],backups:['Backups','#d8c35a'],rest:['Accounts and settings','#5fd0d6']};
+const DK_KIND={img:['Pictures','#e67fb0'],vid:['Videos','#e5675f'],file:['Other files','#6aa9e6'],other:['Profile pictures, emoji, private-message files and the rest','#8d9aa0']};
+function dkStack(bar,list,rows,total){
+  bar.textContent='';rows.textContent='';
+  for(const [lab,col,n,note] of list){
+    const p=total>0?n/total*100:0;
+    if(n>0){const b=document.createElement('b');b.style.width=p+'%';b.style.background=col;b.title=lab+': '+DK_GB(n);bar.append(b)}
+    const r=document.createElement('div');r.className='dkrow';
+    const sw=document.createElement('em');sw.style.background=col;
+    const nm=document.createElement('span');nm.textContent=lab;if(note){const s=document.createElement('small');s.textContent=' · '+note;nm.append(s)}
+    const sz=document.createElement('span');sz.textContent=n>0&&n<1024?'<1 KB':DK_GB(n);
+    const pc=document.createElement('span');pc.textContent=(n>0&&p<1?'<1':Math.round(p))+'%';
+    r.append(sw,nm,sz,pc);rows.append(r);
+  }
+}
+async function quotaUsed(){
+  if(Date.now()-quotaAt<15000)return;quotaAt=Date.now();
+  try{
+    const r=await window.net.hubUsed(),pct=r.quota>0?r.used/r.quota*100:0;
+    $('dkused').textContent=DK_GB(r.used);$('dkof').textContent='of '+DK_GB(r.quota)+' allowed';
+    $('dkpct').textContent=(pct>0&&pct<1?'<1':Math.round(pct))+'%';
+    $('dkfill').style.width=Math.min(100,pct)+'%';
+    $('dkbar').className='dkbar'+(pct>=95?' full':pct>=80?' warn':'');
+    $('dkhint').textContent=pct>=95?'Almost full. People cannot add more files until you free space or raise the limit.':pct>=80?'Getting full. Free up space or raise the limit soon.':'This limit covers all files and pictures people put in the Hub. Chat text is small and is not counted in it.';
+    $('quotamsg').textContent='';
+    const p=await window.net.hubParts(),all=p.parts.reduce((s,x)=>s+x.n,0);
+    dkStack($('dkabar'),p.parts.map(x=>[DK_PART[x.k]?DK_PART[x.k][0]:x.k,DK_PART[x.k]?DK_PART[x.k][1]:'#888',x.n]),$('dkalist'),all);
+    const files=p.parts.find(x=>x.k==='files');
+    if(!dkKinds)dkStack($('dkkbar'),[['Not sorted yet','#8d9aa0',files?files.n:0,'press the button below']],$('dkklist'),files?files.n:0);
+    else dkShowKinds();
+  }catch(e){$('dkused').textContent='?'}
+}
+const dkN=n=>n+(n===1?' file':' files');
+function dkShowKinds(){
+  const k=dkKinds;dkStack($('dkkbar'),[['Pictures',DK_KIND.img[1],k.img,dkN(k.imgN)],['Videos',DK_KIND.vid[1],k.vid,dkN(k.vidN)],['Other files',DK_KIND.file[1],k.file,dkN(k.fileN)],[DK_KIND.other[0],DK_KIND.other[1],k.other]].map(x=>x),$('dkklist'),k.total);
+}
+$('dkscan').onclick=async()=>{
+  if(!window.hubApi||!window.hubApi.diskKinds){$('dkscanmsg').textContent='Open the Hub once first, then try again.';return}
+  $('dkscan').disabled=true;$('dkscanmsg').textContent='Looking…';
+  try{dkKinds=await window.hubApi.diskKinds((i,n)=>{$('dkscanmsg').textContent='Looking at channel '+i+' of '+n+'…'});dkShowKinds();$('dkscanmsg').textContent='Done. Only the host\'s page can do this, because file types are encrypted.'}
+  catch(e){$('dkscanmsg').textContent='That did not work. Try again.'}
+  $('dkscan').disabled=false;
+};
 $('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
 $('freshrole').onchange=()=>window.net.settings(undefined,$('freshrole').value).catch(failed);
 $('pwform').onsubmit=async e=>{
