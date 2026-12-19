@@ -1568,7 +1568,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfball .gbh{display:flex;justify-content:space-between;align-items:center}#gfball .gbh button{background:none;border:0;color:#a9bdb6;cursor:pointer;font-size:15px}
 #gfball .gbn{color:#a9bdb6;font-size:12px;margin:4px 0 8px}#gfball .gbr{margin:10px 0}#gfball .gbr label{display:flex;justify-content:space-between;font-weight:600;font-size:13px}#gfball .gbr small{display:block;color:#a9bdb6;font-size:11.5px;margin:2px 0 4px}
 #gfball .gbr div{display:flex;gap:8px;align-items:center}#gfball input[type=range]{flex:1;accent-color:#ffd25a}#gfball input[type=number]{width:70px}#gfball .gbf{text-align:right;margin-top:6px}
-#gfedit.mt #gfballbtn{display:none!important}#gfhelp b{color:#ffe08a}#gfhelp kbd{background:#27343a;border-radius:4px;padding:0 5px}
+#gfedit.mt #gfballbtn{display:none!important}#gfedit.mt #gfdock,#gfedit.mt #gfmvl,#gfedit.mt #gfgz,#gfedit.mt #gfmover,#gfedit.mt #gfhole,#gfedit.mt #gfball,#gfedit.mt #gfwheel,#gfedit.mt #gffree,#gfedit.mt #gfpop,#gfedit.mt #gfhelp{display:none!important}#gfhelp b{color:#ffe08a}#gfhelp kbd{background:#27343a;border-radius:4px;padding:0 5px}
 </style>
 <section id="golf_game" hidden>
   <div id="gfmenu">
@@ -4218,7 +4218,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5c42637a19'; // replaced when the page is built
+const BUILD='3b7407a779'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11847,7 +11847,7 @@ function startMatch(o){
     jump(yaw){mt.send({do:'jump',yaw});return true},start(){},update(){}};
   let h=false;Object.defineProperty(pl,'held',{get:()=>h,set:v=>{if(h&&!v&&mt.inWater)mt.send({do:'cut'});h=v}});
   ed.mt=mt;ed.pl={world,play:pl,idx:0,yaw:Math.PI/2,pitch:.5,dist:5.5,charge:0,dir:1,charging:false,kbd:false,card:[],resT:0,fx:0,fy:0,fz:0,keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[],match:true};
-  ed.keys.clear();$('gfedit').classList.add('mt');$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfkeys').hidden=true;$('gfhint').textContent='Tab: scoreboard · wheel: zoom · A D turn · Esc: menu';$('gfxyz').textContent='';
+  ed.keys.clear();ed.mvm=null;if($('gfmvl'))$('gfmvl').replaceChildren();if($('gfdock'))$('gfdock').hidden=true;$('gfedit').classList.add('mt');$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfkeys').hidden=true;$('gfhint').textContent='Tab: scoreboard · wheel: zoom · A D turn · Esc: menu';$('gfxyz').textContent='';
   return true;
 }
 function endMatch(){if(ed&&ed.mt){ed.mt=null;ed.pl=null;$('gfedit').classList.remove('mt');for(const id of['gfmtbox','gfmtcard','gfmtmenu','gftags'])if($(id))$(id).replaceChildren();exit()}}
