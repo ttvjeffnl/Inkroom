@@ -2024,6 +2024,76 @@ body.hubopen #adminfloat{display:none!important}
 .hxpmact{margin:16px 0 4px}.hxpmact button{padding:9px 20px;border-radius:8px;border:0;font:inherit;font-weight:600;cursor:pointer;background:#2c3d39;color:var(--ink)}.hxpmact .primary{background:#5865f2;color:#fff}.hxpmact button:hover{filter:brightness(1.12)}
 .hbfly{max-height:min(420px,calc(100vh - 16px))!important;min-width:250px}.hbctx .hbsub .ar{display:flex;color:var(--dim)}.hbctx .hbsub:hover .ar{color:inherit}
 .hbfr{padding:9px 10px}
+
+/* the server menu's windows: notifications, privacy, events, members */
+.hbsrs{display:flex;flex-direction:column;gap:2px;padding:6px 6px 2px}
+.hbsr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--dim);padding:7px 10px;border-radius:7px;font-size:14px;cursor:pointer}
+.hbsr:hover{background:#ffffff12;color:var(--ink)}
+.hbsr svg{flex:none;opacity:.9}
+.hbnt{position:relative;max-width:none!important;width:min(480px,94vw);max-height:86vh;display:flex;flex-direction:column;background:#1d2825;border:1px solid #33433e;border-radius:12px;padding:22px 24px;color:var(--ink)}
+.hbnt>h3{margin:0 40px 12px 0;font-size:20px}
+.hbnt .hbntx{position:absolute!important;right:14px;top:14px;width:32px!important;height:32px;padding:0!important;margin:0!important;border-radius:50%;background:#ffffff10;border:0;color:var(--ink);font-size:16px;cursor:pointer}.hbntx:hover{background:#ffffff22}
+.hbntrad{padding:3px 0!important}.hbntdone{border-radius:10px;font-weight:700}
+.hbntb{overflow:auto;flex:1;padding-right:4px}
+.hbntb hr{border:0;border-top:1px solid #33433e;margin:14px 0}
+.hbntb h4{margin:6px 0;font-size:15px}
+.hbntr{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:10px 0}
+.hbntt{display:flex;flex-direction:column;gap:3px}
+.hbntt small,.hbnts{color:var(--dim);font-size:13px;line-height:1.35}
+.hbntl{display:block;margin:6px 0;font-weight:700}
+.hbnt select,.hbnt input[type=text],.hbnt input[type=date],.hbnt input[type=time],.hbnt textarea,.hbnt input[type=search]{width:100%;box-sizing:border-box;background:#0f1816;color:var(--ink);border:1px solid #33433e;border-radius:8px;padding:9px 10px;font:inherit}
+.hbntrad{display:flex;align-items:center;gap:8px;padding:6px 0}.hbntrad.off{opacity:.45}
+.hbntdone{margin-top:14px;width:100%;padding:11px}
+.hbntt2{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.hbntt2 th{text-align:center;font-weight:700;padding:6px 4px}.hbntt2 th:first-child,.hbntt2 td:first-child{text-align:left}.hbntt2 td{text-align:center;padding:6px 4px;border-top:1px solid #2a3935}
+.hbntt2 td button{background:none;border:0;color:var(--dim);cursor:pointer}
+.hbntempty{margin-top:12px;border:2px dashed #3b4d48;border-radius:8px;padding:22px;text-align:center;color:var(--dim);font-weight:700;font-size:13px}
+.hbntnarrow{width:min(420px,94vw)}
+.hbevwin,.hbmbwin{width:min(620px,94vw)}
+.hbevh,.hbmbh{display:flex;align-items:center;gap:10px}
+.hbevh .primary{margin-left:14px;padding:6px 14px;font-size:14px}
+.hbevempty{text-align:center;padding:40px 10px;color:var(--dim)}.hbevempty b{display:block;color:var(--ink);font-size:20px;margin-bottom:10px}
+.hbevlink{background:none;border:0;color:#6cb6ff;cursor:pointer;font:inherit;padding:0}
+.hbevc{background:#141d1a;border:1px solid #2f3f3a;border-radius:10px;padding:14px;margin:10px 0}
+.hbevi{height:150px;margin:-14px -14px 12px;border-radius:10px 10px 0 0;background:#0b1210 center/cover no-repeat}
+.hbevt{display:flex;align-items:center;gap:8px;color:#9ec3ff;font-weight:700;font-size:13px}.hbevt svg{margin-right:6px;vertical-align:-3px}
+.hbevlive{background:#3ec36a;color:#06240f;border-radius:4px;padding:1px 6px;font-size:11px}
+.hbevn{font-size:18px;font-weight:700;margin:6px 0}
+.hbevl{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px}
+.hbevd{color:var(--dim);font-size:14px;margin-top:6px;white-space:pre-wrap}
+.hbeva{display:flex;gap:8px;margin-top:10px}.hbeva button{padding:5px 12px}
+.hbevwiz{width:min(500px,94vw)}
+.hbevbars{display:flex;gap:6px;margin:-8px 0 16px}
+.hbevbar{flex:1;font-size:12px;color:var(--dim)}.hbevbar i{display:block;height:4px;border-radius:2px;background:#33433e;margin-bottom:5px}.hbevbar.on i{background:#7a8cff}.hbevbar.on{color:var(--ink)}
+.hbevbody{overflow:auto;flex:1}.hbevbody h3{margin:0 0 4px;font-size:22px}.hbevbody label{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+.hbevsub{color:var(--dim);margin:0 0 14px;font-size:14px}
+.hbevopt{display:flex;gap:12px;align-items:center;border:1px solid #33433e;border-radius:8px;padding:12px;margin:8px 0;cursor:pointer}.hbevopt.on{border-color:#7a8cff;background:#7a8cff14}.hbevopt.off{opacity:.45;cursor:default}
+.hbevopt div{display:flex;flex-direction:column;gap:2px}.hbevopt small{color:var(--dim)}
+.hbevsel{margin:0 0 8px}
+.hbevrow{display:flex;gap:12px}.hbevrow>div{flex:1}
+.hbevfoot{display:flex;gap:10px;align-items:center;margin-top:16px}.hbevfoot .sp{flex:1}.hbevback{background:none;border:0;color:var(--ink);cursor:pointer}
+.hbevcen{text-align:center}
+.hbmbon #hxwho{display:none}
+.hbmbpage{position:absolute;inset:0;z-index:6;background:#182320;display:flex;flex-direction:column;min-height:0}
+.hbmbh2{display:flex;align-items:center;gap:10px;padding:0 18px;height:52px;border-bottom:1px solid #2c3d39;flex:none;font-size:17px}
+.hbmbbody{flex:1;overflow:auto;padding:18px}
+.hbmbcard{background:#1d2825;border:1px solid #2f3f3a;border-radius:12px;padding:16px 18px;max-width:1200px}
+.hbmbr .c5{display:flex;align-items:center;gap:7px;font-size:14px}.hbmbdot{width:9px;height:9px;border-radius:50%;background:#6b7a75;display:inline-block}.hbmbdot.on{background:#3ec36a}
+.hbmbtop input{background:#0f1816;color:var(--ink);border:1px solid #33433e;border-radius:8px;padding:9px 10px;font:inherit}.hbnt.hbevwin{width:min(620px,94vw)}.hbnt.hbevwiz{width:min(500px,94vw)}.hbnt.hbntnarrow{width:min(420px,94vw)}
+.hbmbtop{display:flex;gap:10px;align-items:center;margin-bottom:12px}.hbmbtop .sp{flex:1}.hbmbtop input{width:240px!important}
+.hbmbtop button{padding:8px 12px}.hbmbred{background:#ff6b5e;color:#2a0805;border:0;border-radius:8px;font-weight:700}
+.hbmbt{border:1px solid #2f3f3a;border-radius:10px;overflow:hidden}
+.hbmbr{display:grid;grid-template-columns:40px 1.7fr 1fr 1fr 1.7fr 50px;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #26332f}
+.hbmbr.hd{border-top:0;background:#16201d;font-weight:700;font-size:13px}
+.hbmbr:not(.hd):hover{background:#ffffff08}
+.hbmbr .c1{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}.hbmbr .c1 small{display:block;color:var(--dim)}
+.hbmbr .c4 button{background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer}
+.hbmbrole{display:inline-flex;align-items:center;gap:5px;background:#26332f;border-radius:6px;padding:2px 8px;font-size:12px;margin-right:5px}.hbmbrole i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.hbmbmore{font-size:12px;color:var(--dim)}
+.hbmbempty{padding:30px;text-align:center;color:var(--dim)}
+.hbmbf{display:flex;gap:6px;align-items:center;margin-top:12px;color:var(--dim);font-size:14px}.hbmbf .sp{flex:1}
+.hbmbf button{background:none;border:0;color:var(--ink);padding:6px 10px;border-radius:50%;cursor:pointer}.hbmbf button.on{background:#7a8cff;color:#fff}.hbmbf button:disabled{opacity:.4;cursor:default}
+.hbmbf select{width:auto!important;padding:5px 8px!important}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4098,7 +4168,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a2c8bd10fd'; // replaced when the page is built
+const BUILD='8666e5763f'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4659,6 +4729,7 @@ async function comeIn(colour){
         off:code=>api('POST','/account',JSON.stringify({do:'totp-off',totp:code})),
         reset:id=>api('POST','/account',JSON.stringify({do:'totp-reset',id}))
       },
+      noDM:on=>api('POST','/account',JSON.stringify({do:'nodm',on})),
       revokeAll:async()=>(await api('POST','/revokeall')).json(),
       hubUsed:async()=>{const r=await api('GET','/hubfile?used=1');return r.json()},
       password:changePassword,
@@ -12209,7 +12280,7 @@ function mentionsIn(text,ev,list){
   }
   return out;
 }
-const pingsMe=m=>{if(!m||m.del||!m.x||m.by===window.uid())return false;if(m.dm)return true;return mentionsIn(m.x,canEv(m)).some(x=>x.all||(x.role?personRoles(window.uid()).some(r=>r.id===x.id):x.id===window.uid()))};
+const pingsMe=(m,sid)=>{if(!m||m.del||!m.x||m.by===window.uid())return false;if(m.dm)return true;const sup=ntSuppress(sid||curSrv);return mentionsIn(m.x,canEv(m)).some(x=>x.all?!sup.all:x.role?(!sup.roles&&personRoles(window.uid(),sid).some(r=>r.id===x.id)):x.id===window.uid())};
 function mentionify(box,ev){
   const list=mentionList(),me=window.uid(),walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),nodes=[];
   for(let n=walk.nextNode();n;n=walk.nextNode()){if(n.nodeValue.indexOf('@')>=0&&!n.parentElement.closest('code,pre,a'))nodes.push(n)}
@@ -12509,7 +12580,7 @@ async function loop(c){
       for(const e of r.list){if(!e.bad)apply(c,e);c.since=Math.max(c.since,e.s)}
       c.seq=r.seq;
       const wasLive=c.live;
-      if(wasLive&&(!isOpen||document.hidden)){const info=chans.find(x=>x.id===c.id);if(info)for(const e of r.list){const m=c.msgs.get(e.s);if(m&&pingsMe(m))alertPing(info,m)}}if(!c.live&&c.since>=r.seq)c.live=true;
+      if(wasLive&&(!isOpen||document.hidden)){const info=chans.find(x=>x.id===c.id);if(info)for(const e of r.list){const m=c.msgs.get(e.s);if(m&&pingsMe(m,srvOf(info)))alertPing(info,m)}}if(!c.live&&c.since>=r.seq)c.live=true;
       if(c.live){render(c,!wasLive);markRead(c)}
       if(c.live&&!r.list.length&&wasLive)await sleep(30);
     }catch(e){if(ac.signal.aborted)return;if(e&&e.status===404){cur=null;render(null);return}await sleep(2500)}
@@ -12680,6 +12751,7 @@ function render(c,first){
   }
 }
 function openChan(id){
+  mbClose();
   const info=chans.find(x=>x.id===id);if(!info||!isCh(info))return;
   if(cur&&cur.ac)cur.ac.abort();vview=null;
   cur=fresh(info);try{localStorage.setItem('hub:last:'+window.uid(),id)}catch(e){}
@@ -12693,10 +12765,10 @@ function saveReads(){try{localStorage.setItem(rk(),JSON.stringify(reads))}catch(
 function markRead(c){if(c&&isOpen&&reads[c.id]!==c.seq){reads[c.id]=c.seq;saveReads();renderSide();badge()}}
 const MUT_KEY=()=>'hub:muted:'+window.uid(),HM_KEY=()=>'hub:hidemuted:'+window.uid();
 const mutedIds=()=>{try{return new Set(JSON.parse(localStorage.getItem(MUT_KEY())||'[]'))}catch(e){return new Set()}};
-const isMuted=id=>mutedIds().has(id);
+const isMuted=id=>mutedIds().has(id)||ntLevel(id)==='nothing';
 const setMuted=(id,on)=>{const s=mutedIds();on?s.add(id):s.delete(id);try{localStorage.setItem(MUT_KEY(),JSON.stringify([...s]))}catch(e){}};
 const hideMuted=()=>{try{return localStorage.getItem(HM_KEY())==='1'}catch(e){return false}};
-const unread=ch=>isCh(ch)&&ch.seq>(reads[ch.id]??ch.seq)&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id);
+const unread=ch=>isCh(ch)&&ch.seq>(reads[ch.id]??ch.seq)&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id)&&ntLevel(ch.id)==='all';
 function badge(){
   const n=chans.filter(unread).length,b=$('playhub');if(b)b.textContent=n?`Hub (${n})`:'Hub';
   window.hubUnreadText=n?`${n} unread`:'';const c=$('card-hub');if(c&&c.lastChild)c.lastChild.textContent=window.hubUnreadText;
@@ -12865,6 +12937,7 @@ function renderRail(){
   if(boss()){rail.append(el('hr'));const a=el('button','hbsi add','+');a.type='button';a.title='Add a server';a.onclick=()=>srvDialog(null);rail.append(a)}
 }
 function switchSrv(id){
+  mbClose();
   if(id===curSrv&&!dmMode)return;vview=null;dmMode=false;$('hxcols').classList.remove('dmmode');curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
   if(cur&&cur.ac)cur.ac.abort();cur=null;
   const pick=chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));
@@ -12883,6 +12956,7 @@ function renderSrvHead(){
     const g=el('button',null,'⚙');g.type='button';g.title='Server settings';g.onclick=()=>openSrvSettings(sv);row.append(g);
   }
   h.append(row);
+  if(!sv.virtual)srvRows(h,sv);
 }
 
 /* ---- pictures for banners and icons ---- */
@@ -13990,6 +14064,7 @@ const HOME_ICON='<svg width="28" height="28" viewBox="0 0 24 24" fill="currentCo
 const dmOthers=()=>[...window.folk.values()].filter(m=>m.id!==window.uid()&&(m.status==='in'||m.host)).sort((a,b)=>String(who(a.id).n).localeCompare(String(who(b.id).n)));
 function dmClass(on){$('hxcols').classList.toggle('dmmode',on);document.body.classList.toggle('hxdm',on)}
 function openDmHome(){
+  mbClose();
   if(dmMode&&!cur&&!vview)return;
   let last='';try{last=localStorage.getItem('hub:lastdm:'+window.uid())||''}catch(e){}
   if(!dmMode&&last&&chans.some(c=>c.id==='dm:'+last)){openDm(last);return}
@@ -14079,7 +14154,8 @@ const PERMS=[
     ['view','View Channels','Allows members to view channels by default (except private ones).'],
     ['manage_channels','Manage Channels','Allows members to create, edit, move or delete channels.'],
     ['manage_roles','Manage Roles','Allows members to create new roles and to edit or delete roles lower than their highest role.'],
-    ['manage_server','Manage Server','Allows members to change this server\'s name, picture, banner and description.']]],
+    ['manage_server','Manage Server','Allows members to change this server\'s name, picture, banner and description.'],
+    ['manage_events','Manage Events','Allows members to create, edit and delete events in this server.']]],
   ['Membership Permissions',[
     ['nick','Change Nickname','Allows members to change their own nickname in this server.'],
     ['manage_nicks','Manage Nicknames','Allows members to change the nicknames of other members.'],
@@ -14141,8 +14217,9 @@ async function takeRoles(v){
   const nm=new Map();for(const[k,s]of Object.entries(v.nick||{})){const t=await open(s);if(t)nm.set(k,t)}
   nickMap=nm;wearMap=v.wear||{};
   for(const ch of v.chans)if(ch.kind==='srv'){
-    ch.tagv=null;ch.emov=[];
+    ch.tagv=null;ch.emov=[];ch.evv=[];
     if(ch.tag){try{const j=JSON.parse(await open(ch.tag));if(j&&j.t)ch.tagv=j}catch(e){}}
+    if(ch.evt){try{const j=JSON.parse(await open(ch.evt));if(Array.isArray(j))ch.evv=j.filter(e=>e&&e.id&&e.at)}catch(e){}}
     if(ch.emo){try{const j=JSON.parse(await open(ch.emo));if(Array.isArray(j))ch.emov=j.filter(e=>e&&e.n&&e.f&&e.f.id)}catch(e){}}
   }
   for(const ch of v.chans)if(ch.kind==='voice'&&ch.vs){ch.vst=await open(ch.vs)}
@@ -14593,11 +14670,19 @@ function srvMenu(ev,sv){
   ev.preventDefault();ev.stopPropagation();closeCtx();
   const m=el('div','hbctx');m.style.minWidth='230px';
   const item=(t,fn,cls)=>{const b=el('button',cls||null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)};
-  const canSet=boss()||hasPerm('manage_server',sv.id)||hasPerm('manage_roles',sv.id);
+  const canSet=boss()||hasPerm('manage_server',sv.id)||hasPerm('manage_roles',sv.id),canCh=boss()||hasPerm('manage_channels',sv.id),canEv=boss()||hasPerm('manage_events',sv.id);
+  const hr=()=>{if(m.children.length&&m.lastChild.tagName!=='HR')m.append(el('hr'))};
   if(canSet)item('Server Settings',()=>openSrvSettings(sv));
-  if(boss()||hasPerm('manage_channels',sv.id)){item('Create Channel',()=>createChannel(''));}
+  hr();
+  if(canCh){item('Create Channel',()=>createChannel(''));item('Create Category',()=>chanDialog(null,'cat'))}
+  if(canEv)item('Create Event',()=>evWizard(sv));
+  hr();
+  item('Notification Settings',()=>ntDialog(sv));
+  item('Privacy Settings',()=>pvDialog(sv));
+  hr();
   if(boss()||hasPerm('nick',sv.id))item('Change Nickname',()=>nickDialog(window.uid(),sv.id));
   if(sv.tagv){const on=wearMap[window.uid()]===sv.id;item(on?'Hide Server Tag':'Show Server Tag',async()=>{try{await window.hub.op({do:'wear',id:on?'':sv.id});await refetch()}catch(e){sayErr(e)}})}
+  if(m.lastChild&&m.lastChild.tagName==='HR')m.lastChild.remove();
   if(!m.children.length)return;
   document.body.append(m);const r=ev.currentTarget.getBoundingClientRect();m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left))+'px';m.style.top=(r.bottom+4)+'px';
   setTimeout(()=>document.addEventListener('mousedown',function f(e){if(!m.contains(e.target)){m.remove()}document.removeEventListener('mousedown',f,true)},true),0);
@@ -14850,6 +14935,330 @@ function profileModal(id){
   win.append(x,card);ov.append(win);document.body.append(ov);
 }
 
+/* ===== the server menu's extras: events, notification and privacy settings, the members page (joined into hub.js) ===== */
+const ICO={
+  cal:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7zm-2 8h14v9H5v-9z"/></svg>',
+  people:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-7 1.7-7 5v2h14v-2c0-3.3-3.7-5-7-5zm8-1a3 3 0 1 0-1-5.8 5.5 5.5 0 0 1 0 5.6c.3.1.7.2 1 .2zm.5 2c2.6.4 4.5 2.1 4.5 4.5V20h-4v-2c0-1.6-.6-3-1.6-4.1.3-.1.7-.1 1.1-.1z"/></svg>',
+  voice:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l5 4V6L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+  pin:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>'
+};
+
+/* ---- notification settings, kept in this browser, one set for each server ---- */
+const NT_KEY=()=>'hub:notif:'+window.uid();
+const ntAll=()=>{try{return JSON.parse(localStorage.getItem(NT_KEY())||'{}')||{}}catch(e){return{}}};
+function ntGet(sid){const o=ntAll()[sid]||{};return{mute:false,until:0,level:'all',noAll:false,noRoles:false,noEvents:false,...o,over:{...(o.over||{})}}}
+function ntSave(sid,c){const a=ntAll();a[sid]=c;try{localStorage.setItem(NT_KEY(),JSON.stringify(a))}catch(e){}}
+const ntMuted=c=>c.mute&&(!c.until||Date.now()<c.until);
+// what a channel tells this person: 'all', 'mentions' or 'nothing'. A channel's own choice wins over its category's, and that over the server's
+function ntLevel(chId){
+  const info=chans.find(c=>c.id===chId);if(!info||info.dm||info.srv==='@dm')return'all';
+  const c=ntGet(srvOf(info)),ov=c.over[chId]||(info.cat&&c.over[info.cat]);
+  if(ov)return ov==='mute'?'nothing':ov;
+  return ntMuted(c)?'mentions':c.level;
+}
+const ntSuppress=sid=>{const c=ntGet(sid);return{all:c.noAll,roles:c.noRoles}};
+const ntRefresh=()=>{try{renderSide();badge()}catch(e){}};
+
+function ntModal(cls,title,build){
+  const m=el('div','hbmodal'),card=el('div','card hbnt '+(cls||''));
+  const x=el('button','hbntx','✕');x.type='button';x.setAttribute('aria-label','Close');
+  const close=()=>{m.remove();document.removeEventListener('keydown',key,true)};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};document.addEventListener('keydown',key,true);
+  x.onclick=close;m.onmousedown=e=>{if(e.target===m)close()};
+  const h=el('h3',null,title);card.append(x,h);const body=el('div','hbntb');card.append(body);
+  build(body,close,card);m.append(card);document.body.append(m);return{close,card,body};
+}
+function ntRow(body,title,note,on,fn,dis){
+  const r=el('div','hbntr'),t=el('div','hbntt');t.append(el('b',null,title));if(note)t.append(el('small',null,note));
+  const s=swt(on,fn,dis);r.append(t,s);body.append(r);return s;
+}
+
+function ntDialog(sv){
+  const sid=sv.id,name=sv.t||'Server';
+  ntModal('hbntwide','Notification Settings',(body,close,card)=>{
+    const done=el('button','primary hbntdone','Done');done.type='button';done.onclick=close;
+    const DUR=[['15 Minutes',15*60e3],['1 Hour',3600e3],['3 Hours',3*3600e3],['8 Hours',8*3600e3],['24 Hours',24*3600e3],['Until I turn it back on',0]];
+    const paint=()=>{
+      body.replaceChildren();const c=ntGet(sid),muted=ntMuted(c);
+      ntRow(body,'Mute '+name,'Muting a server prevents unread indicators and notifications from appearing unless you are mentioned.',muted,on=>{const d=ntGet(sid);d.mute=on;d.until=on?(d.dur?Date.now()+d.dur:0):0;ntSave(sid,d);ntRefresh();paint()});
+      body.append(el('hr'));
+      const dl=el('label','hbntl','Mute duration'),sel=el('select');for(const[t,v]of DUR)sel.add(new Option(t,String(v)));
+      sel.value=String(c.dur||0);sel.onchange=()=>{const d=ntGet(sid);d.dur=Number(sel.value);if(ntMuted(d))d.until=d.dur?Date.now()+d.dur:0;ntSave(sid,d);ntRefresh()};
+      body.append(dl,sel);
+      if(muted&&c.until)body.append(el('small','hbnts','Muted until '+new Date(c.until).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'.'));
+      body.append(el('hr'),el('h4',null,'Server Notification Settings'));
+      for(const[v,t,h]of[['all','All Messages'],['mentions','Only @mentions'],['nothing','Nothing']]){
+        const l=el('label','hbntrad'+(muted?' off':'')),r=document.createElement('input');r.type='radio';r.name='ntlv';r.checked=c.level===v;r.disabled=muted;
+        r.onchange=()=>{const d=ntGet(sid);d.level=v;ntSave(sid,d);ntRefresh()};l.append(r,document.createTextNode(' '+t));body.append(l);
+      }
+      body.append(el('hr'));
+      ntRow(body,'Suppress @everyone and @here','',c.noAll,on=>{const d=ntGet(sid);d.noAll=on;ntSave(sid,d);ntRefresh()});
+      ntRow(body,'Suppress All Role @mentions','',c.noRoles,on=>{const d=ntGet(sid);d.noRoles=on;ntSave(sid,d);ntRefresh()});
+      body.append(el('hr'));
+      ntRow(body,'Mute New Events','',c.noEvents,on=>{const d=ntGet(sid);d.noEvents=on;ntSave(sid,d)});
+      body.append(el('hr'),el('h4',null,'Select a channel or category…'),el('small','hbnts','Add a channel to override its default notification settings'));
+      const here=chans.filter(x=>srvOf(x)===sid&&!x.dm&&(x.kind==='cat'||x.kind==='text'||x.kind==='voice'||x.kind==='forum')&&!x.thread&&!c.over[x.id]);
+      const pick=el('select');pick.add(new Option('Select a channel or category…',''));
+      for(const x of here)pick.add(new Option((x.kind==='cat'?'▾ ':'# ')+(x.t||x.name||'channel'),x.id));
+      pick.onchange=()=>{if(!pick.value)return;const d=ntGet(sid);d.over[pick.value]=d.level==='nothing'?'nothing':d.level;ntSave(sid,d);ntRefresh();paint()};
+      body.append(pick);
+      const tb=el('table','hbntt2'),hd=el('tr');for(const h of['Channel or Category','All','Mentions','Nothing','Mute',''])hd.append(el('th',null,h));tb.append(hd);
+      const ids=Object.keys(c.over);
+      for(const id of ids){
+        const x=chans.find(y=>y.id===id);if(!x)continue;
+        const tr=el('tr');tr.append(el('td',null,(x.kind==='cat'?'▾ ':'# ')+(x.t||x.name||'channel')));
+        for(const v of['all','mentions','nothing','mute']){const td=el('td'),r=document.createElement('input');r.type='radio';r.name='ov'+id;r.checked=c.over[id]===v;r.onchange=()=>{const d=ntGet(sid);d.over[id]=v;ntSave(sid,d);ntRefresh()};td.append(r);tr.append(td)}
+        const rm=el('td'),b=el('button',null,'✕');b.type='button';b.title='Remove';b.onclick=()=>{const d=ntGet(sid);delete d.over[id];ntSave(sid,d);ntRefresh();paint()};rm.append(b);tr.append(rm);tb.append(tr);
+      }
+      if(tb.rows.length>1)body.append(tb);else{const e=el('div','hbntempty','Add a channel to override its default notification settings');body.append(e)}
+    };
+    paint();card.append(done);
+  });
+}
+
+/* ---- privacy settings ---- */
+function pvDialog(sv){
+  ntModal('hbntnarrow','Privacy Settings—'+(sv.t||'Server'),(body,close,card)=>{
+    const me=window.folk&&window.folk.get(window.uid());
+    ntRow(body,'Direct Messages','Allow DMs from other members. Turn it off and nobody new can start a private chat with you. Chats you already have, and the host and moderators, are not affected.',!(me&&me.nodm),async on=>{
+      try{await window.net.noDM(!on)}catch(e){alert((e&&e.message)||'That did not work.')}
+    });
+    const done=el('button','primary hbntdone','Done');done.type='button';done.onclick=close;card.append(done);
+  });
+}
+
+/* ---- events ---- */
+const EV_REP=[['none','Does not repeat'],['day','Every day'],['week','Every week'],['2week','Every other week'],['month','Every month'],['year','Every year']];
+const EV_LEN=2*3600e3;
+const evOf=sv=>Array.isArray(sv&&sv.evv)?sv.evv:[];
+const evCan=sv=>boss()||hasPerm('manage_events',sv.id);
+// the next start of an event that is on now or still to come (0: it is over)
+function evNext(e,now){
+  now=now||Date.now();if(!e||!e.at)return 0;
+  if(!e.rep||e.rep==='none')return e.at+EV_LEN>=now?e.at:0;
+  const d=new Date(e.at);
+  for(let i=0;i<4000;i++){
+    if(d.getTime()+EV_LEN>=now)return d.getTime();
+    if(e.rep==='day')d.setDate(d.getDate()+1);else if(e.rep==='week')d.setDate(d.getDate()+7);else if(e.rep==='2week')d.setDate(d.getDate()+14);
+    else if(e.rep==='month')d.setMonth(d.getMonth()+1);else d.setFullYear(d.getFullYear()+1);
+  }
+  return 0;
+}
+function evWhen(t){
+  const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const day=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);
+  if(day===0)return'Today at '+tm;if(day===1)return'Tomorrow at '+tm;
+  return d.toLocaleDateString([],{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})+' at '+tm;
+}
+function evWhere(sv,e){
+  if(e.loc&&e.loc.k==='voice'){const c=chans.find(x=>x.id===e.loc.ch);return{icon:ICO.voice,t:c?(c.t||c.name||'Voice channel'):'Voice channel (gone)'}}
+  return{icon:ICO.pin,t:(e.loc&&e.loc.x)||'Somewhere else'};
+}
+async function evSave(sv,list){
+  await window.hub.op({do:'edit',id:sv.id,evt:await window.hub.sealName(JSON.stringify(list))});await refetch();
+}
+function evCard(sv,e,close){
+  const t=evNext(e),card=el('div','hbevc');
+  if(e.img&&e.img.id){const im=el('div','hbevi');picInto(im,e.img);card.append(im)}
+  const top=el('div','hbevt'),w=el('span','hbevw',evWhen(t));w.prepend(document.createRange().createContextualFragment(ICO.cal));
+  const live=Date.now()>=t;if(live){const b=el('span','hbevlive','LIVE');top.append(b)}
+  top.append(w);card.append(top,el('div','hbevn',e.t||'Event'));
+  if(e.rep&&e.rep!=='none')card.append(el('div','hbevd',(EV_REP.find(x=>x[0]===e.rep)||[])[1]||''));
+  const wh=evWhere(sv,e),l=el('div','hbevl');l.innerHTML=wh.icon;l.append(' '+wh.t);card.append(l);
+  if(e.d)card.append(el('div','hbevd',e.d));
+  if(evCan(sv)){
+    const r=el('div','hbeva'),ed=el('button',null,'Edit'),dl=el('button',null,'Delete');ed.type=dl.type='button';
+    ed.onclick=()=>{close();evWizard(sv,e)};
+    dl.onclick=async()=>{if(!await confirmBox('Delete the event "'+(e.t||'')+'"?','Delete'))return;try{if(e.img&&e.img.id)window.hub.del(e.img.id);await evSave(sv,evOf(sv).filter(x=>x.id!==e.id));close();evOpen(sv)}catch(x){alert((x&&x.message)||'That did not work.')}};
+    r.append(ed,dl);card.append(r);
+  }
+  return card;
+}
+function evOpen(sv){
+  sv=srvList().find(x=>x.id===sv.id)||sv;
+  ntModal('hbevwin','',(body,close,card)=>{
+    const h=card.querySelector('h3');h.className='hbevh';h.innerHTML=ICO.cal;h.append(' Events');
+    if(evCan(sv)){const c=el('button','primary','Create Event');c.type='button';c.onclick=()=>{close();evWizard(sv)};h.append(c)}
+    const list=evOf(sv).map(e=>({e,t:evNext(e)})).filter(x=>x.t).sort((a,b)=>a.t-b.t);
+    if(!list.length){
+      const em=el('div','hbevempty');em.append(el('b',null,'There are no upcoming events.'),el('p',null,'Schedule an event for any planned activity in your server.'));
+      const p=el('p',null,'You can give other people permission to create events in ');
+      if(boss()){const a=el('button','hbevlink','Server Settings > Roles');a.type='button';a.onclick=()=>{close();openSrvSettings(sv,'roles')};p.append(a,'.')}else p.append('Server Settings > Roles.');
+      em.append(p);body.append(em);return;
+    }
+    for(const x of list)body.append(evCard(sv,x.e,close));
+  });
+}
+// create or change an event: where, what, review
+function evWizard(sv,old){
+  const S=old?{...old,loc:{...(old.loc||{})},dt:new Date(old.at)}:{id:'e'+Math.random().toString(36).slice(2,10),t:'',d:'',rep:'none',loc:{k:'',ch:'',x:''},dt:new Date(Date.now()+3600e3)};
+  const pad=n=>String(n).padStart(2,'0');
+  if(!old){S.dt.setMinutes(0,0,0)}
+  const voices=chans.filter(c=>srvOf(c)===sv.id&&c.kind==='voice');
+  let step=0,img=null;
+  const m=el('div','hbmodal'),card=el('div','card hbnt hbevwiz');m.append(card);
+  const key=e=>{if(e.key==='Escape'&&!document.querySelector('.hbmodal ~ .hbmodal')){e.stopPropagation();close()}};
+  const close=()=>{m.remove();document.removeEventListener('keydown',key,true)};document.addEventListener('keydown',key,true);
+  const draw=()=>{
+    card.replaceChildren();
+    const bars=el('div','hbevbars');for(const[i,t]of['Location','Event Info','Review'].entries()){const b=el('div','hbevbar'+(i<=step?' on':''));b.append(el('i'),el('span',null,t));bars.append(b)}card.append(bars);
+    const body=el('div','hbevbody'),foot=el('div','hbevfoot');card.append(body,foot);
+    const cancel=el('button',null,'Cancel');cancel.type='button';cancel.onclick=close;
+    const back=el('button','hbevback','Back');back.type='button';back.onclick=()=>{step--;draw()};
+    const next=el('button','primary',step===2?(old?'Save Event':'Create Event'):'Next');next.type='button';
+    if(step>0)foot.append(back);foot.append(el('span','sp'),cancel,next);
+    if(step===0){
+      body.append(el('h3',null,'Where is your event?'),el('p','hbevsub','So no one gets lost on where to go.'));
+      const opt=(k,title,sub,disabled)=>{
+        const l=el('label','hbevopt'+(S.loc.k===k?' on':'')+(disabled?' off':'')),r=document.createElement('input');r.type='radio';r.name='evloc';r.checked=S.loc.k===k;r.disabled=!!disabled;
+        r.onchange=()=>{S.loc.k=k;draw()};const t=el('div');t.append(el('b',null,title),el('small',null,sub));l.append(r,t);body.append(l);return l;
+      };
+      opt('voice','Voice Channel',voices.length?'Hang out with voice, video, screenshare and Go Live.':'There are no voice channels yet.',!voices.length);
+      if(S.loc.k==='voice'){const sel=el('select');sel.add(new Option('Select a voice channel…',''));for(const v of voices)sel.add(new Option(v.t||v.name||'Voice',v.id));sel.value=S.loc.ch||'';sel.onchange=()=>{S.loc.ch=sel.value;ok()};sel.className='hbevsel';body.append(sel)}
+      opt('other','Somewhere Else','Text channel, external link, or in-person location.');
+      if(S.loc.k==='other'){const i=el('input');i.type='text';i.maxLength=80;i.placeholder='Where is it?';i.value=S.loc.x||'';i.oninput=()=>{S.loc.x=i.value;ok()};i.className='hbevsel';body.append(i)}
+    }
+    if(step===1){
+      body.append(el('h3',null,"What's your event about?"),el('p','hbevsub','Fill out the details of your event.'));
+      body.append(el('label',null,'Event Topic *'));const t=el('input');t.type='text';t.maxLength=80;t.placeholder="What's your event?";t.value=S.t;t.oninput=()=>{S.t=t.value;ok()};body.append(t);
+      const row=el('div','hbevrow'),a=el('div'),b=el('div');
+      a.append(el('label',null,'Start Date *'));const dd=el('input');dd.type='date';dd.value=S.dt.getFullYear()+'-'+pad(S.dt.getMonth()+1)+'-'+pad(S.dt.getDate());dd.onchange=()=>{const[y,mo,d]=dd.value.split('-').map(Number);if(y){S.dt.setFullYear(y,mo-1,d)}ok()};a.append(dd);
+      b.append(el('label',null,'Start Time *'));const tt=el('input');tt.type='time';tt.value=pad(S.dt.getHours())+':'+pad(S.dt.getMinutes());tt.onchange=()=>{const[h,mi]=tt.value.split(':').map(Number);if(!isNaN(h))S.dt.setHours(h,mi,0,0);ok()};b.append(tt);
+      row.append(a,b);body.append(row);
+      body.append(el('label',null,'Event Frequency *'));const fr=el('select');for(const[v,tx]of EV_REP)fr.add(new Option(tx,v));fr.value=S.rep||'none';fr.onchange=()=>{S.rep=fr.value};body.append(fr);
+      body.append(el('label',null,'Description'));const d=el('textarea');d.rows=3;d.maxLength=600;d.placeholder='Tell people a little more about your event.';d.value=S.d||'';d.oninput=()=>{S.d=d.value};body.append(d);
+      img=picField(body,'Cover Image',S.img,800,320,false);
+    }
+    if(step===2){
+      body.append(el('div','hbevprev'));const pv=body.lastChild;
+      const ev={...S,at:S.dt.getTime()};pv.append(evCardPreview(sv,ev,img));
+      body.append(el('h3','hbevcen','Here is a preview of your event.'),el('p','hbevsub hbevcen','This event will show up in the Events window. Anyone with the server can see it.'));
+    }
+    function ok(){
+      let good=true;
+      if(step===0)good=(S.loc.k==='voice'&&!!S.loc.ch)||(S.loc.k==='other'&&!!String(S.loc.x||'').trim());
+      if(step===1)good=!!S.t.trim()&&!isNaN(S.dt.getTime());
+      next.disabled=!good;
+    }
+    ok();
+    next.onclick=async()=>{
+      if(step<2){step++;draw();return}
+      next.disabled=true;
+      try{
+        let cover=S.img||null;if(img){cover=await img.result()}
+        const e={id:S.id,t:S.t.trim(),d:(S.d||'').trim(),rep:S.rep||'none',at:S.dt.getTime(),loc:S.loc.k==='voice'?{k:'voice',ch:S.loc.ch}:{k:'other',x:String(S.loc.x).trim()}};
+        if(cover)e.img=cover;
+        const list=evOf(sv).filter(x=>x.id!==e.id);list.push(e);
+        await evSave(sv,list);close();evOpen(sv);
+      }catch(x){next.disabled=false;alert((x&&x.message)||'That did not work.')}
+    };
+  };
+  document.body.append(m);draw();
+}
+// the review page shows the new picture before it is stored
+function evCardPreview(sv,e,pic){
+  const c=evCard({...sv,id:'~'},e,()=>{});c.querySelector('.hbeva')?.remove();
+  if(pic&&pic.blob){let im=c.querySelector('.hbevi');if(!im){im=el('div','hbevi');c.prepend(im)}im.style.backgroundImage=`url(${URL.createObjectURL(pic.blob)})`}
+  return c;
+}
+// a toast when an event you may care about begins
+function evTick(){
+  if(!isOpen&&!window.account)return;
+  const seen=(()=>{try{return JSON.parse(localStorage.getItem('hub:evseen')||'{}')}catch(e){return{}}})();let ch=false;
+  const now=Date.now();
+  for(const sv of srvs()){
+    const c=ntGet(sv.id);if(c.noEvents||ntMuted(c))continue;
+    for(const e of evOf(sv)){
+      const t=evNext(e,now);if(!t||t>now||now-t>10*60e3)continue;
+      const k=e.id+'@'+t;if(seen[k])continue;seen[k]=now;ch=true;
+      try{window.hubToast&&window.hubToast('Event starting: '+(e.t||'Event')+' ('+(sv.t||'Server')+')',true)}catch(x){}
+    }
+  }
+  if(ch){for(const k of Object.keys(seen))if(now-seen[k]>864e5)delete seen[k];try{localStorage.setItem('hub:evseen',JSON.stringify(seen))}catch(e){}}
+}
+setInterval(evTick,30000);
+
+/* ---- the members page ---- */
+function mbAgo(ms){
+  if(!ms)return'';const s=(Date.now()-ms)/1000,d=s/86400;
+  if(d<1)return'Today';if(d<2)return'Yesterday';if(d<30)return Math.floor(d)+' days ago';
+  if(d<365){const m=Math.floor(d/30);return m+(m===1?' month ago':' months ago')}
+  const y=Math.floor(d/365);return y+(y===1?' year ago':' years ago');
+}
+let mbPage=null;
+function mbClose(){if(!mbPage)return;mbPage.remove();mbPage=null;document.body.classList.remove('hbmbon');const r=$('hxrail');if(r)r.querySelector('.hbmbsel')?.classList.remove('hbmbsel')}
+// the members page takes the place of the chat; the list on the right is not needed while it is open
+function mbOpen(sv){
+  mbClose();
+  const main=$('hxmain');if(!main)return;
+  const S={q:'',sort:'name',per:12,page:0,sel:new Set()};
+  const page=el('div','hbmbpage');mbPage=page;document.body.classList.add('hbmbon');
+  const head=el('div','hbmbh2');head.innerHTML=ICO.people;head.append(el('b',null,'Members'));
+  const body=el('div','hbmbbody');page.append(head,body);main.append(page);
+  const card=el('div','hbmbcard');body.append(card);
+  const top=el('div','hbmbtop');top.append(el('b',null,'Recent Members'));
+  const q=el('input');q.type='search';q.placeholder='Search by name';q.oninput=()=>{S.q=q.value.toLowerCase();S.page=0;paint()};
+  const sort=el('button',null,'⇅ Sort');sort.type='button';
+  sort.onclick=ev=>{ev.stopPropagation();const mn=el('div','hbctx');for(const[k,t]of[['name','Name A–Z'],['new','Newest first'],['old','Oldest first'],['online','Online first']]){const b=el('button',S.sort===k?'on':null,(S.sort===k?'✓ ':'')+t);b.type='button';b.onclick=()=>{S.sort=k;mn.remove();paint()};mn.append(b)}
+    document.body.append(mn);const r=sort.getBoundingClientRect();mn.style.left=Math.max(6,r.right-mn.offsetWidth)+'px';mn.style.top=(r.bottom+4)+'px';setTimeout(()=>document.addEventListener('mousedown',function f(e){if(!mn.contains(e.target))mn.remove();document.removeEventListener('mousedown',f,true)},true),0)};
+  const rm=el('button','hbmbred','Remove selected');rm.type='button';rm.hidden=true;
+  top.append(el('span','sp'),q,sort,rm);card.append(top);
+  const tbl=el('div','hbmbt'),foot=el('div','hbmbf');card.append(tbl,foot);
+  const manager=()=>boss()||(window.account&&(window.account.can||[]).includes('moderate'));
+  rm.onclick=async()=>{
+    const ids=[...S.sel].filter(id=>{const m=window.folk.get(id);return m&&!m.host&&id!==window.uid()});if(!ids.length)return;
+    if(!await confirmBox('Remove '+ids.length+(ids.length===1?' person':' people')+' from the server? They can come back with a new invite.','Remove'))return;
+    for(const id of ids)try{await window.net.member(id,'remove')}catch(e){}
+    S.sel.clear();paint();
+  };
+  const live=setInterval(()=>{if(mbPage!==page){clearInterval(live);return}paint()},4000); // joins, leaves and who is online change while it is open
+  function paint(){
+    if(mbPage!==page)return;
+    tbl.replaceChildren();foot.replaceChildren();
+    const online=new Set(window.hubOnline?window.hubOnline():[]);online.add(window.uid());
+    let list=[...window.folk.values()].filter(m=>m.id&&(m.status==='in'||m.host)&&!m.peer);
+    const nm=m=>who(m.id).n;
+    if(S.q)list=list.filter(m=>nm(m).toLowerCase().includes(S.q));
+    list.sort(S.sort==='name'?(a,b)=>nm(a).localeCompare(nm(b)):S.sort==='new'?(a,b)=>(b.joined||0)-(a.joined||0):S.sort==='old'?(a,b)=>(a.joined||1e15)-(b.joined||1e15):(a,b)=>(online.has(b.id)-online.has(a.id))||nm(a).localeCompare(nm(b)));
+    const pages=Math.max(1,Math.ceil(list.length/S.per));if(S.page>=pages)S.page=pages-1;
+    const hd=el('div','hbmbr hd'),all=document.createElement('input');all.type='checkbox';
+    const view=list.slice(S.page*S.per,S.page*S.per+S.per);
+    all.checked=view.length>0&&view.every(m=>S.sel.has(m.id));all.onchange=()=>{for(const m of view)all.checked?S.sel.add(m.id):S.sel.delete(m.id);paint()};
+    const c0=el('div','c0');c0.append(all);hd.append(c0,el('div','c1','Name'),el('div','c2','Member Since'),el('div','c5','Status'),el('div','c3','Roles'),el('div','c4'));tbl.append(hd);
+    for(const m of view){
+      const r=el('div','hbmbr'),cb=document.createElement('input');cb.type='checkbox';cb.checked=S.sel.has(m.id);cb.onchange=()=>{cb.checked?S.sel.add(m.id):S.sel.delete(m.id);rm.hidden=!(manager()&&S.sel.size);rm.textContent='Remove selected ('+S.sel.size+')'};
+      const c0=el('div','c0');c0.append(cb);
+      const w=who(m.id),c1=el('div','c1'),av=avatar(m.id,'s'),tx=el('div'),b=el('b',null,w.n);b.style.color=w.col;
+      const tg=typeof tagChipFor==='function'?tagChipFor(m.id):null;
+      tx.append(b);if(tg)b.after(tg);tx.append(el('small',null,m.banned?'Banned':''));c1.append(av,tx);c1.onclick=()=>openCard(m.id,c1,'right');
+      const c2=el('div','c2',mbAgo(m.joined)||'—');if(m.joined)c2.title=new Date(m.joined).toLocaleDateString([],{dateStyle:'long'});
+      const on=online.has(m.id),c5=el('div','c5'),dot=el('i','hbmbdot'+(on?' on':''));c5.append(dot,on?'Online':'Offline');
+      const c3=el('div','c3'),rs=personRoles(m.id,sv.id).filter(x=>!x.every);
+      const chip=x=>{const s=el('span','hbmbrole');const d=el('i');d.style.background=(x.x&&/^#[0-9a-f]{6}$/i.test(x.x.c||''))?x.x.c:'#7c8a85';s.append(d,x.t);return s};
+      if(roleOf(m))c3.append(el('span','hbmbrole',roleOf(m)));
+      for(const x of rs.slice(0,2))c3.append(chip(x));if(rs.length>2)c3.append(el('span','hbmbmore','+'+(rs.length-2)));
+      const c4=el('div','c4'),dots=el('button',null,'⋮');dots.type='button';dots.title='More';dots.onclick=ev=>{ev.stopPropagation();personMenu(ev,m.id)};c4.append(dots);
+      r.append(c0,c1,c2,c5,c3,c4);tbl.append(r);
+    }
+    if(!view.length)tbl.append(el('div','hbmbempty','Nobody matches that.'));
+    rm.hidden=!(manager()&&S.sel.size);rm.textContent='Remove selected ('+S.sel.size+')';
+    const pp=el('select');for(const n of[12,24,48])pp.add(new Option(String(n),String(n)));pp.value=String(S.per);pp.onchange=()=>{S.per=Number(pp.value);S.page=0;paint()};
+    foot.append(el('span',null,'Showing '),pp,el('span',null,' members of '+list.length),el('span','sp'));
+    const prev=el('button',null,'‹ Previous');prev.type='button';prev.disabled=S.page===0;prev.onclick=()=>{S.page--;paint()};foot.append(prev);
+    for(let i=0;i<pages&&i<8;i++){const b=el('button',i===S.page?'on':null,String(i+1));b.type='button';b.onclick=()=>{S.page=i;paint()};foot.append(b)}
+    const nx=el('button',null,'Next ›');nx.type='button';nx.disabled=S.page>=pages-1;nx.onclick=()=>{S.page++;paint()};foot.append(nx);
+  }
+  paint();
+}
+
+/* ---- the two rows above the channels ---- */
+function srvRows(h,sv){
+  const mk=(ico,t,fn)=>{const b=el('button','hbsr');b.type='button';b.innerHTML=ico;b.append(' '+t);b.onclick=fn;return b};
+  const box=el('div','hbsrs');
+  box.append(mk(ICO.cal,'Events',()=>evOpen(sv)),mk(ICO.people,'Members',()=>mbOpen(sv)));
+  h.append(box);
+}
+
 
 /* the voice rows in the channel list, and the room itself in the middle */
 function voiceRow(ch){
@@ -14918,7 +15327,7 @@ async function pullChan(c){
 function pingCount(info){
   const c=cur&&cur.id===info.id?cur:scache.get(info.id);if(!c)return 0;
   const rd=reads[info.id]??info.seq,key=c.since+'|'+rd+'|'+c.msgs.size;const m=pingMemo.get(info.id);if(m&&m.k===key)return m.n;
-  let n=0;for(const x of c.msgs.values())if(x.s>rd&&pingsMe(x))n++;pingMemo.set(info.id,{k:key,n});return n;
+  let n=0;for(const x of c.msgs.values())if(x.s>rd&&pingsMe(x,srvOf(info)))n++;pingMemo.set(info.id,{k:key,n});return n;
 }
 function alertPing(info,m){
   if(isMuted(info.id))return;
@@ -14939,7 +15348,7 @@ async function scanPings(){
       if(scanned.get(info.id)===info.seq)continue;
       const first=!pingSeen.has(info.id),base=pingSeen.get(info.id)||0,c=chanObj(info);
       await pullChan(c);scanned.set(info.id,info.seq);
-      let top=base;for(const m of c.msgs.values()){if(m.s>top)top=m.s;if(!first&&m.s>base&&pingsMe(m))alertPing(info,m)}
+      let top=base;for(const m of c.msgs.values()){if(m.s>top)top=m.s;if(!first&&m.s>base&&pingsMe(m,srvOf(info)))alertPing(info,m)}
       pingSeen.set(info.id,Math.max(top,info.seq));
     }
   }finally{scanBusy=false;if(isOpen)renderSide()}
