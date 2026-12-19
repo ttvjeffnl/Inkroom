@@ -4098,7 +4098,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='269c63e18c'; // replaced when the page is built
+const BUILD='933e1be394'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4127,6 +4127,21 @@ async function inviteKeys(bytes){
   const base=await crypto.subtle.importKey('raw',bytes,'HKDF',false,['deriveBits']);
   const bits=new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('inkroom-invite-v1')},base,512));
   return{h:hex(bits.slice(0,32)),lock:await crypto.subtle.importKey('raw',bits.slice(32),'AES-GCM',false,['encrypt','decrypt'])};
+}
+// a call key (32 random bytes) gives one key for sound and one for the screen
+async function callKeys(raw,gen){
+  const base=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey']);
+  const sub=n=>crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('inkroom-call-'+n)},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  return{gen,raw,a:await sub('audio'),s:await sub('screen')};
+}
+// the first byte says which generation of the key sealed the frame, so a rotation never loses a sound
+async function sealCall(k,gen,bytes,label){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(label)},k,bytes)),all=new Uint8Array(13+ct.length);
+  all[0]=gen&255;all.set(iv,1);all.set(ct,13);return all;
+}
+async function openCall(keys,which,all,label){
+  for(const k of keys){if(k&&(k.gen&255)===all[0]){try{return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.subarray(1,13),additionalData:enc.encode(label)},k[which],all.subarray(13)))}catch(e){}}}
+  throw new Error('no key');
 }
 const lockObj=async(k,o,label)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(label)},k,enc.encode(JSON.stringify(o)))),all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return b64(all)};
 const openObj=async(k,s,label)=>{const all=unb64(s);return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.subarray(0,12),additionalData:enc.encode(label)},k,all.subarray(12))))};
@@ -4702,7 +4717,7 @@ async function comeIn(colour){
       async reset(){
         const kp=await crypto.subtle.generateKey(ECDH,true,['deriveBits']),pk=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey)),pub=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
         await api('POST','/dmkey',JSON.stringify({pub,wrapped:await dmw.lock(pk),mode:'reset'}));
-        dmw.me=null;dmw.pend=null;dmw.pairs.clear();dmBoardKey.clear();
+        dmw.me=null;dmw.pend=null;dmw.pairs.clear();dmw.callKeys.clear();dmBoardKey.clear();
       },
       // a new password: lock the key again with it (undo() puts the old lock back if the change fails)
       async relock(newHex){
@@ -4729,7 +4744,18 @@ async function comeIn(colour){
         const k=await dmw.recKey(code);let pk;
         try{pk=await openWith(k,unb64(r.rec),'dmrec:'+window.account.id)}catch(e){throw new Error('That recovery key does not fit. Check it and try again.')}
         await api('POST','/dmkey',JSON.stringify({pub:r.pub,wrapped:await dmw.lock(pk),mode:'rewrap'}));
-        dmw.me=null;dmw.pend=null;dmw.pairs.clear();dmBoardKey.clear();await dmw.ready();
+        dmw.me=null;dmw.pend=null;dmw.pairs.clear();dmw.callKeys.clear();dmBoardKey.clear();await dmw.ready();
+      },
+      // the key two people share for wrapping call keys (not the one for their private chat)
+      callKeys:new Map(),
+      async callKey(other){
+        const me=await dmw.ready(),theirs=window.folk&&window.folk.get(other);
+        if(!theirs||!theirs.dm)throw Object.assign(new Error('They have not set up private messages yet.'),{nokey:true});
+        const had=dmw.callKeys.get(other);if(had&&had.dm===theirs.dm)return had.key;
+        const pub=await crypto.subtle.importKey('raw',unb64(theirs.dm),ECDH,false,[]),bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},me.priv,256);
+        const base=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']),ids=[window.account.id,other].sort();
+        const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('inkroom-call-v1:'+ids.join('-'))},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+        dmw.callKeys.set(other,{dm:theirs.dm,key});return key;
       },
       async pair(other){
         const me=await dmw.ready(),theirs=window.folk&&window.folk.get(other);
@@ -4808,8 +4834,8 @@ async function comeIn(colour){
       used:async()=>(await api('GET','/hubfile?used=1')).json(),
       // voice: every sound is sealed with the room key before it leaves this browser
       screen:{
-        seal:(bytes,ch,id)=>seal(bytes,`screen:${ch}:${id}`),
-        unseal:(bytes,ch,id)=>open(bytes,`screen:${ch}:${id}`),
+        seal:(bytes,ch,id,k)=>sealCall(k.s,k.gen,bytes,`screen:${ch}:${id}`),
+        unseal:(bytes,ch,id,keys)=>openCall(keys,'s',bytes,`screen:${ch}:${id}`),
         open(ch,share,h){
           let ws;try{ws=new WebSocket(base.replace(/^http/,'ws')+'/voice')}catch(e){h.close('Could not connect.');return null}
           ws.binaryType='arraybuffer';let up=false;
@@ -4820,8 +4846,13 @@ async function comeIn(colour){
         }
       },
       voice:{
-        seal:(bytes,ch,id)=>seal(bytes,`voice:${ch}:${id}`),
-        unseal:(bytes,ch,id)=>open(bytes,`voice:${ch}:${id}`),
+        // every sender makes a fresh key for each call and hands it to each person in it, locked so that only that
+        // person can open it. A new one is made whenever somebody joins or leaves
+        newKey:gen=>callKeys(crypto.getRandomValues(new Uint8Array(32)),gen),
+        async wrap(other,k,ch){return b64(await sealWith(await dmw.callKey(other),k.raw,`callkey:${ch}:${window.account.id}:${other}:${k.gen}`))},
+        async unwrap(other,w,ch,gen){return callKeys(await openWith(await dmw.callKey(other),unb64(w),`callkey:${ch}:${other}:${window.account.id}:${gen}`),gen)},
+        seal:(bytes,ch,id,k)=>sealCall(k.a,k.gen,bytes,`voice:${ch}:${id}`),
+        unseal:(bytes,ch,id,keys)=>openCall(keys,'a',bytes,`voice:${ch}:${id}`),
         open(ch,h){
           let ws;try{ws=new WebSocket(base.replace(/^http/,'ws')+'/voice')}catch(e){h.close('Voice could not connect.');return null}
           ws.binaryType='arraybuffer';let up=false;
@@ -13215,14 +13246,15 @@ async function joinVoice(id){
     try{const u=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));await V.ctx.audioWorklet.addModule(u);URL.revokeObjectURL(u);V.pw=true}
     catch(e){try{await V.ctx.audioWorklet.addModule('data:text/javascript;base64,'+btoa(code));V.pw=true}catch(e2){V.pwErr=String(e2)}}}
   try{await V.ctx.resume()}catch(e){}
-  V.ch=id;V.peers.clear();V.bySlot.clear();V.seq=0;
+  V.ch=id;V.peers.clear();V.bySlot.clear();V.seq=0;V.ep=crypto.getRandomValues(new Uint32Array(1))[0];V.key=null;V.kq=Promise.resolve();V.asked=new Map();rotateKey();
   V.ws=window.hub.voice.open(id,{
     msg:m=>{
       if(V.ch!==id)return;
       if(m.no){alert(m.no);leaveVoice();return}
+      if(m.k){gotKey(m.k);return}
       if(m.ok){for(const p of m.peers){addPeer(p);vpatch(id,p.id,{m:!!p.m,d:!!p.d,sm:!!p.sm,sd:!!p.sd,sh:!!p.sh})}V.smut=V.sdeaf=false;vpatch(id,window.uid(),{m:quiet(),d:V.deaf});V.ws.say({m:V.muted||V.deaf,d:V.deaf});capture(id);voiceNote('');renderMe();cue('join',true)}
-      else if(m.join){cue('join');addPeer(m.join);vpatch(id,m.join.id,{m:false,d:false,sm:false,sd:false,sh:false})}
-      else if(m.leave){cue('leave');dropPeer(m.leave);vpatch(id,m.leave,null);if(WV&&WV.id===m.leave)unwatch('The stream ended.')}
+      else if(m.join){cue('join');addPeer(m.join);rotateKey();vpatch(id,m.join.id,{m:false,d:false,sm:false,sd:false,sh:false})}
+      else if(m.leave){cue('leave');dropPeer(m.leave);rotateKey();vpatch(id,m.leave,null);if(WV&&WV.id===m.leave)unwatch('The stream ended.')}
       else if(m.st&&m.st.id){
         if(m.st.id===window.uid()){V.smut=!!m.st.sm;V.sdeaf=!!m.st.sd;if(V.track)V.track.enabled=!quiet();applyVolume();renderMe();floating();if(vview)renderVoiceMain()}
         if(WV&&WV.id===m.st.id&&!m.st.sh)unwatch('The stream ended.');
@@ -13389,6 +13421,32 @@ function mkDec(peer){
     d.configure({codec:'opus',sampleRate:48000,numberOfChannels:1});peer.dec=d;return true;
   }catch(e){return false}
 }
+/* call keys: nobody who only has the room key can hear a call */
+function rotateKey(){
+  const ch=V.ch;
+  V.kq=V.kq.then(async()=>{
+    if(V.ch!==ch||!V.ws)return;
+    const k=await window.hub.voice.newKey(((V.key?V.key.gen:0)+1)>>>0);
+    if(V.ch!==ch)return;V.key=k;
+    for(const p of [...V.peers.values()])await sendKey(p.id,k);
+  }).catch(()=>{});
+}
+async function sendKey(id,k){
+  const ch=V.ch;
+  try{const w=await window.hub.voice.wrap(id,k,ch);if(V.ch===ch&&V.ws)V.ws.say({k:{to:id,g:k.gen,w}})}
+  catch(e){if(e&&e.nokey){const p=V.peers.get(id);if(p)p.nokey=true;voiceNote('Somebody cannot hear this call yet: they need to open Inkroom once with this update.')}}
+}
+async function gotKey(m){
+  const p=V.peers.get(m.from);if(!p)return;
+  if(m.w==='?'){if(V.key)sendKey(m.from,V.key);return} // they missed it: send it again
+  const ch=V.ch;
+  try{
+    const nk=await window.hub.voice.unwrap(m.from,m.w,ch,m.g);if(V.ch!==ch||V.peers.get(m.from)!==p)return;
+    if(p.key&&((nk.gen-p.key.gen)|0)<=0)return;
+    p.prev=p.key;p.key=nk;
+  }catch(e){}
+}
+function wantKey(p){const t=Date.now();if(t-(V.asked.get(p.id)||0)<3000||!V.ws)return;V.asked.set(p.id,t);V.ws.say({k:{to:p.id,g:0,w:'?'}})}
 function addPeer(p){
   dropPeer(p.id);
   const peer={id:p.id,slot:p.slot,next:0,last:-1,chain:Promise.resolve(),dec:null};
@@ -13399,14 +13457,16 @@ function dropPeer(id){const p=V.peers.get(id);if(!p)return;try{p.dec.close()}cat
 function hear(b){
   const p=V.bySlot.get(b[0]);if(!p||deafNow()||b.length<30)return;
   if(b.age>250)return; // this sound waited while the page was held up: it is old now, skip it instead of playing it all at once
-  const ch=V.ch,sealed=b.slice(1);
+  const ch=V.ch,sealed=b.slice(1);if(!p.key){wantKey(p);return}
   p.chain=p.chain.then(async()=>{
     try{
-      const plain=await window.hub.voice.unseal(sealed,ch,p.id);if(V.ch!==ch||plain.length<5)return;
-      const seq=new DataView(plain.buffer,plain.byteOffset,plain.byteLength).getUint32(0);
-      if(seq<=p.last&&p.last-seq<5000)return;p.last=seq;
+      const plain=await window.hub.voice.unseal(sealed,ch,p.id,[p.key,p.prev]);if(V.ch!==ch||plain.length<11)return;
+      // the sealed header holds this sender's random id for the call and a counter: an old frame replayed by anyone is dropped
+      const dv=new DataView(plain.buffer,plain.byteOffset,plain.byteLength),ep=dv.getUint32(0),seq=dv.getUint32(4),len=dv.getUint16(8);if(10+len>plain.length)return;
+      if(p.ep===undefined)p.ep=ep;else if(p.ep!==ep)return;
+      if(seq<=p.last)return;p.last=seq;
       if(!p.dec||p.dec.state!=='configured')mkDec(p);
-      p.dec.decode(new EncodedAudioChunk({type:'key',timestamp:seq*20000,data:plain.subarray(4)}));
+      p.dec.decode(new EncodedAudioChunk({type:'key',timestamp:seq*20000,data:plain.subarray(10,10+len)}));
     }catch(e){if(p.dec&&p.dec.state==='closed')mkDec(p)}
   });
 }
@@ -13449,7 +13509,7 @@ async function capture(id){
       if(open)V.loud.set(me,now);
       if(open){
         if(enc&&enc.state==='closed')enc=V.enc=null;
-        if(!enc){enc=V.enc=new AudioEncoder({output:sendChunk,error:()=>{}});enc.configure({codec:'opus',sampleRate:v.sampleRate,numberOfChannels:1,bitrate:32000,opus:{frameDuration:20000,application:'voip'}})}
+        if(!enc){enc=V.enc=new AudioEncoder({output:sendChunk,error:()=>{}});{const c={codec:'opus',sampleRate:v.sampleRate,numberOfChannels:1,bitrate:32000,opus:{frameDuration:20000,application:'voip'}};try{enc.configure({...c,bitrateMode:'constant'})}catch(e){enc.configure(c)}}}
         if(enc.encodeQueueSize<20){const ad=new AudioData({format:'f32-planar',sampleRate:v.sampleRate,numberOfFrames:n,numberOfChannels:1,timestamp:v.timestamp,data:mono});enc.encode(ad);ad.close()}
       }
     }catch(e){v.close();leaveVoice('This browser cannot send voice.');return}
@@ -13457,9 +13517,12 @@ async function capture(id){
   }
 }
 function sendChunk(chunk){
-  const buf=new Uint8Array(4+chunk.byteLength);new DataView(buf.buffer).setUint32(0,(V.seq++)>>>0);chunk.copyTo(buf.subarray(4));
-  const ch=V.ch,me=window.uid();
-  V.chain=V.chain.then(async()=>{try{const sealed=await window.hub.voice.seal(buf,ch,me);if(V.ws&&V.ch===ch)V.ws.send(sealed)}catch(e){}});
+  if(!V.key)return;
+  // every frame is padded to the same few sizes, so the length of a sealed frame says nothing about what was said
+  const n=chunk.byteLength,buf=new Uint8Array(Math.max(128,Math.ceil((10+n)/32)*32)),dv=new DataView(buf.buffer);
+  dv.setUint32(0,V.ep>>>0);dv.setUint32(4,(V.seq++)>>>0);dv.setUint16(8,n);chunk.copyTo(buf.subarray(10));
+  const ch=V.ch,me=window.uid(),k=V.key;
+  V.chain=V.chain.then(async()=>{try{const sealed=await window.hub.voice.seal(buf,ch,me,k);if(V.ws&&V.ch===ch)V.ws.send(sealed)}catch(e){}});
 }
 /* soft two-note cues: rising when someone comes in, falling when they go; your own are a little fuller */
 let cueCtx=null;
@@ -13621,17 +13684,22 @@ async function setupEnc(S,w,h){
 }
 async function cfgPieces(S){
   const j={c:S.cfg.codec,w:S.w,h:S.h,f:S.Q.fps,a:S.aud};
-  const sealed=await window.hub.screen.seal(new TextEncoder().encode(JSON.stringify(j)),S.ch,S.me);
+  const sealed=await window.hub.screen.seal(new TextEncoder().encode(JSON.stringify(j)),S.ch,S.me,mykey());
   return spieces(3,0,S.cfgid++,sealed);
 }
+const mykey=()=>{const k=window.hubApi.voiceState().key;if(!k)throw new Error('no key');return k};
+// every frame carries, inside the seal, this share's random id and a counter that only goes up
+function stamp(S,plain){if(S.ep===undefined){S.ep=crypto.getRandomValues(new Uint32Array(1))[0];S.ctr=0}const dv=new DataView(plain.buffer);dv.setUint32(0,S.ep>>>0);dv.setUint32(4,(S.ctr++)>>>0)}
+function fresh(W,plain){const dv=new DataView(plain.buffer,plain.byteOffset,plain.byteLength),ep=dv.getUint32(0),c=dv.getUint32(4);if(W.ep===undefined){W.ep=ep;W.lastc=-1}else if(W.ep!==ep)return false;if(c<=W.lastc)return false;W.lastc=c;return true}
 function emitVideo(S,d,key,ts){
   if(SH!==S||S.done)return;
-  const plain=new Uint8Array(4+d.length);new DataView(plain.buffer).setUint32(0,Math.round(ts/1000)>>>0);plain.set(d,4);
+  const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,Math.round(ts/1000)>>>0);plain.set(d,12);
   const id=S.fid++;S.pending++;
   S.chain=S.chain.then(async()=>{
     try{
       if(key)for(const p of await cfgPieces(S))S.ws.send(p); // the settings go ahead of every key frame
-      const sealed=await window.hub.screen.seal(plain,S.ch,S.me);
+      stamp(S,plain);
+      const sealed=await window.hub.screen.seal(plain,S.ch,S.me,mykey());
       for(const p of spieces(1,key?1:0,id,sealed))S.ws.send(p);
     }catch(e){}
     S.pending--;
@@ -13640,9 +13708,9 @@ function emitVideo(S,d,key,ts){
 function emitAudio(S,chunk){
   if(SH!==S||S.done||S.ws.buffered()>1.2e6)return;
   const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);
-  const plain=new Uint8Array(4+d.length);new DataView(plain.buffer).setUint32(0,Math.round(chunk.timestamp/1000)>>>0);plain.set(d,4);
+  const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,Math.round(chunk.timestamp/1000)>>>0);plain.set(d,12);
   const id=S.afid++;
-  S.chain=S.chain.then(async()=>{try{const sealed=await window.hub.screen.seal(plain,S.ch,S.me);for(const p of spieces(2,0,id,sealed))S.ws.send(p)}catch(e){}});
+  S.chain=S.chain.then(async()=>{try{stamp(S,plain);const sealed=await window.hub.screen.seal(plain,S.ch,S.me,mykey());for(const p of spieces(2,0,id,sealed))S.ws.send(p)}catch(e){}});
 }
 // a still screen sends no new pictures, so a viewer who just joined would wait for ever: send the last one again
 function idleKey(S){
@@ -13768,7 +13836,7 @@ function screenPiece(W,b){
   const key=(flags&1)===1;
   W.chain=W.chain.then(async()=>{
     if(WV!==W)return;
-    let plain;try{plain=await window.hub.screen.unseal(sealed,W.ch,W.id)}catch(e){return}
+    let plain;try{const pr=window.hubApi.voiceState().peers.get(W.id);if(!pr||!pr.key){window.hubApi.askKey(W.id);return}plain=await window.hub.screen.unseal(sealed,W.ch,W.id,[pr.key,pr.prev])}catch(e){return}
     if(WV!==W)return;
     if(type===3)gotConfig(W,plain);else if(type===1)gotVideo(W,plain,key);else if(type===2)gotAudio(W,plain);
   });
@@ -13796,16 +13864,16 @@ async function gotConfig(W,plain){
   }
 }
 function gotVideo(W,plain,key){
-  if(!W.dec||W.dec.state!=='configured'||plain.length<5)return;
+  if(!W.dec||W.dec.state!=='configured'||plain.length<13||!fresh(W,plain))return;
   if(W.wait){if(!key)return;W.wait=false}
   if(W.dec.decodeQueueSize>8&&!key)return; // far behind: wait for the next whole picture
-  const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(0);
-  try{W.dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:ts*1000,data:plain.subarray(4)}))}catch(e){askKey(W)}
+  const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(8);
+  try{W.dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:ts*1000,data:plain.subarray(12)}))}catch(e){askKey(W)}
 }
 function gotAudio(W,plain){
-  if(!W.adec||W.adec.state!=='configured'||plain.length<5||W.adec.decodeQueueSize>20)return;
-  const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(0);
-  try{W.adec.decode(new EncodedAudioChunk({type:'key',timestamp:ts*1000,data:plain.subarray(4)}))}catch(e){}
+  if(!W.adec||W.adec.state!=='configured'||plain.length<13||W.adec.decodeQueueSize>20||!fresh(W,plain))return;
+  const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(8);
+  try{W.adec.decode(new EncodedAudioChunk({type:'key',timestamp:ts*1000,data:plain.subarray(12)}))}catch(e){}
 }
 function drawFrame(W,f){
   try{
@@ -15020,7 +15088,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
+window.hubApi={profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),askKey:id=>{const p=V.peers.get(id);if(p)wantKey(p)},screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state,pw:!!V.pw,pwErr:V.pwErr||"",jb:[...V.peers.values()].map(p=>p.st||null)});
 })();
