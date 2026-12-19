@@ -4098,7 +4098,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='9f30684f35'; // replaced when the page is built
+const BUILD='a2c8bd10fd'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12813,8 +12813,6 @@ function renderSide(){
   const side=$('hxchans');if(!side)return;side.replaceChildren();manager=boss()||hasPerm('manage_channels');
   renderRail();renderSrvHead();renderMe();{const a=$('hxadm');if(a)a.hidden=!manager}
   if(dmMode){renderDmSide(side);return}
-  const top=el('div');top.style.cssText='display:flex;gap:6px;align-items:center;padding:4px 6px 0;color:var(--dim);font-size:12px';top.append(el('span','sp'));top.lastChild.style.flex='1';
-  if(manager){const b=el('button',null,'＋ category');b.type='button';b.style.cssText='padding:2px 8px;font-size:12px';b.onclick=()=>chanDialog(null,'cat');top.append(b);side.append(top)}
   const drop=(node,id)=>{
     if(!manager)return;node.draggable=true;
     node.ondragstart=e=>{drag=id;e.dataTransfer.setData('text/plain',id)};
@@ -14219,7 +14217,7 @@ function openSrvSettings(sv,tab){
   const isAdmin=boss(),canProfile=isAdmin||hasPerm('manage_server',sv.id),canRoles=isAdmin||hasPerm('manage_roles',sv.id);
   const root=el('div','hss'),nav=el('div','hssn'),main=el('div','hssm'),inner=el('div','hssi');
   const tabs=[];
-  if(canProfile)tabs.push(['profile','Server Profile',profileTab]);
+  if(canProfile)tabs.push(['profile','Server Profile',srvProfileTab]);
   if(isAdmin)tabs.push(['tag','Server Tag',tagTab],['emoji','Emoji',emojiTab]);
   if(canRoles)tabs.push(['roles','Roles',rolesTab]);
   if(!tabs.length)return;
@@ -14259,7 +14257,7 @@ function saveBar(host,api,{save,reset,changed}){
 }
 
 /* ---- Server Profile ---- */
-function profileTab(box,api){
+function srvProfileTab(box,api){ // (the person's own profile below is called profileTab)
   const sv=api.sv(),ex={...extOf(sv)};
   box.append(el('h2',null,'Server Profile'),el('p','hssp','Customize how your server looks and what it says about itself.'));
   const cols=el('div','hsscols'),left=el('div','hssl'),right=el('div','hssr');cols.append(left,right);box.append(cols);
@@ -14270,8 +14268,13 @@ function profileTab(box,api){
   const bn=picField(left,'Banner',ex.b,720,330,false);
   left.append(el('hr'));
   left.append(el('label',null,'Description'));
-  const desc=el('textarea');desc.maxLength=300;desc.rows=4;desc.value=ex.d||'';desc.placeholder='Tell people what this server is for';left.append(desc);
+  const desc=el('textarea');desc.maxLength=128;desc.rows=3;desc.value=ex.d||'';desc.placeholder='Tell people what this server is for';left.append(desc);
   const cnt=el('div','hssct');left.append(cnt);
+  left.append(el('hr'),el('label',null,'Server Tag'));
+  {const row=el('div');row.style.cssText='display:flex;align-items:center;gap:12px;margin:6px 0';
+    if(sv.tagv){row.append(tagChip(sv.tagv),el('span',null,sv.t||'Server'))}else row.append(el('span','hssh2','This server has no tag yet.'));
+    if(boss()){const eb=el('button',null,sv.tagv?'Change Tag':'Create Tag');eb.type='button';eb.onclick=()=>api.go('tag');row.append(eb)}
+    left.append(row,el('small','hssh2','Members choose for themselves whether to show it next to their name.'))}
   const prev=el('div','hssprev'),pb=el('div','pb'),pi=el('div','pi'),pn=el('b','pn'),pc=el('div','pc'),pd=el('div','pd');
   prev.append(pb,pi,pn,pc,pd);right.append(prev);
   const online=new Set(window.hubOnline?window.hubOnline():[]);online.add(window.uid());
@@ -14279,7 +14282,7 @@ function profileTab(box,api){
   const paint=()=>{
     pn.textContent=name.value.trim()||'Server';pd.textContent=desc.value.trim()||'';pd.hidden=!desc.value.trim();
     pc.replaceChildren();const a=el('span','on','● '+members.filter(m=>online.has(m.id)).length+' Online'),b=el('span','tot','● '+members.length+' Members');pc.append(a,b);
-    cnt.textContent=desc.value.length+' / 300';
+    cnt.textContent=desc.value.length+' / 128';
   };
   name.oninput=desc.oninput=()=>{paint();check()};paint();
   // the preview shows the saved pictures; a new one shows as soon as it is chosen
