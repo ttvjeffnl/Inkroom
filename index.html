@@ -1563,7 +1563,12 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfpop .pt{font:800 11px system-ui;letter-spacing:.24em;color:#9fb5ae;margin-top:8px}#gfpop .pv{font:800 38px system-ui;color:#fff;line-height:1.1}
 #gfpop .pd{display:flex;gap:6px;justify-content:center;margin-top:8px}#gfpop .pd i{width:26px;height:5px;border-radius:3px;background:#ffffff2a}#gfpop .pd i.on{background:#ffe08a}
 #gfhelp{position:absolute;inset:50px 20px 20px 180px;max-width:700px;margin:auto;height:max-content;max-height:85%;overflow:auto;background:#10161af5;border:1px solid #3b4d48;border-radius:14px;padding:14px 18px;z-index:5;line-height:1.5}
-#gfhelp[hidden]{display:none}#gfhelp b{color:#ffe08a}#gfhelp kbd{background:#27343a;border-radius:4px;padding:0 5px}
+#gfhelp[hidden]{display:none}
+#gfball{position:absolute;right:14px;top:54px;width:320px;background:#10161af5;border:1px solid #3b4d48;border-radius:12px;padding:12px 14px;z-index:30;box-shadow:0 8px 30px #000a;color:#e4efe9}#gfball[hidden]{display:none}
+#gfball .gbh{display:flex;justify-content:space-between;align-items:center}#gfball .gbh button{background:none;border:0;color:#a9bdb6;cursor:pointer;font-size:15px}
+#gfball .gbn{color:#a9bdb6;font-size:12px;margin:4px 0 8px}#gfball .gbr{margin:10px 0}#gfball .gbr label{display:flex;justify-content:space-between;font-weight:600;font-size:13px}#gfball .gbr small{display:block;color:#a9bdb6;font-size:11.5px;margin:2px 0 4px}
+#gfball .gbr div{display:flex;gap:8px;align-items:center}#gfball input[type=range]{flex:1;accent-color:#ffd25a}#gfball input[type=number]{width:70px}#gfball .gbf{text-align:right;margin-top:6px}
+#gfedit.mt #gfballbtn{display:none!important}#gfhelp b{color:#ffe08a}#gfhelp kbd{background:#27343a;border-radius:4px;padding:0 5px}
 </style>
 <section id="golf_game" hidden>
   <div id="gfmenu">
@@ -1583,11 +1588,15 @@ button.lncard:disabled{cursor:default;opacity:1}
       
       <span class="gap"></span>
       <span id="gfhud"></span>
-      <button id="gfkeysbtn" type="button" title="Show or hide the keys on the side (H)">⌨ Keys (H)</button><button id="gfhelpbtn" type="button">❓ Help</button>
+      <button id="gfkeysbtn" type="button" title="Show or hide the keys on the side (H)">⌨ Keys (H)</button><button id="gfballbtn" type="button" title="How hard the ball can be hit, how much it rolls and how bouncy it is">⛳ Ball</button><button id="gfhelpbtn" type="button">❓ Help</button>
     </div>
     <div id="gftools"></div>
     <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button><button type="button" id="gffree" title="Snap to the grid, or move freely (O)">▦ Grid snap: ON</button></span><div id="gfset"></div><div id="gfmvl"></div><div id="gfhole" hidden></div><div id="gfmover" hidden></div><div id="gfdock" hidden><button type="button" id="gfdockbtn" class="dtog">▼</button><div id="gfdtabs"></div><div id="gfdcards"></div></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfmtbox"></div><div id="gftags"></div><div id="gfmtcard" hidden></div><div id="gfmtmenu" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
+    <div id="gfball" hidden><div class="gbh"><b>Ball settings</b><button id="gfballx" type="button" aria-label="Close">✕</button></div>
+      <p class="gbn">These belong to this course. Test play uses them right away. Save the course to keep them.</p>
+      <div id="gfballrows"></div>
+      <div class="gbf"><button id="gfballreset" type="button">Back to the usual</button></div></div>
     <div id="gfhelp" hidden><h3 style="margin-top:0">Controls</h3><div id="gfhelptext"></div><button id="gfhelpclose" type="button" class="primary">Got it</button></div>
   </div>
 </section>
@@ -4209,7 +4218,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='16a07cd2b6'; // replaced when the page is built
+const BUILD='5c42637a19'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -9961,6 +9970,11 @@ function newPiece(type){
   const sp0=type===T.MILL?{ex:1.7,ey:4}:type===T.PIPE?{ex:1,ey:3}:null;
   return Object.assign({type,x:0,y:0,z:0,w:d[0],l:d[1],thick:d[2],rise:d[3],shear:type===T.DIAG?3:type===T.FULLLOOP?1:0,rot:0,mat:type===T.TRI?1:0,smooth:false,num:1,par:3,ex:0,ey:0,ez:0,spd:0,wa:0,wb:0,ride:0},sp0);
 }
+/* ---- the ball: a course may set how hard it can be hit, how much it rolls and how bouncy it is ---- */
+const BALLDEF={max:31,roll:.94,bounce:1};
+const clampN=(v,a,b,d)=>isFinite(v)?Math.min(b,Math.max(a,v)):d;
+function ballClamp(b){return{max:clampN(+b.max,8,80,BALLDEF.max),roll:clampN(+b.roll,.2,3,BALLDEF.roll),bounce:clampN(+b.bounce,.3,1.5,BALLDEF.bounce)}}
+const ballOf=c=>c&&c.ball?ballClamp(c.ball):{...BALLDEF};
 /* ---- the course file: one line per piece, as the original wrote them ---- */
 function parseCourse(text){
   const c={v:3,theme:0,sky:0,pieces:[],terrain:[]};let version=1;
@@ -9969,6 +9983,7 @@ function parseCourse(text){
     if((m=/^minigolf (\d+)/.exec(line))){version=+m[1];continue}
     if((m=/^theme (\d+)/.exec(line))){c.theme=+m[1]<THEMES.length?+m[1]:0;continue}
     if((m=/^sky (\d+)/.exec(line))){c.sky=+m[1]<SKIES.length?+m[1]:0;continue}
+    if((m=/^ball\s+(\S+)\s+(\S+)\s+(\S+)/.exec(line))){c.ball=ballClamp({max:+m[1],roll:+m[2],bounce:+m[3]});continue}
     if(line.startsWith('piece ')){
       const n=line.slice(6).trim().split(/\s+/).map(Number);if(n.length<14||n.slice(0,14).some(v=>!isFinite(v)))continue;
       let type=n[0];
@@ -9984,7 +9999,7 @@ function parseCourse(text){
 }
 const f=v=>String(+v.toFixed(6));
 function writeCourse(c){
-  const o=['# MINIGOLF course. Sizes and places are in feet. rot is in steps of 15 degrees (it may have decimals).','minigolf 3','theme '+c.theme,'sky '+c.sky];
+  const o=['# MINIGOLF course. Sizes and places are in feet. rot is in steps of 15 degrees (it may have decimals).','minigolf 3','theme '+c.theme,'sky '+c.sky,...(c.ball?['ball '+[c.ball.max,c.ball.roll,c.ball.bounce].map(f).join(' ')]:[])];
   for(const q of c.pieces)o.push(['piece',q.type,f(q.x),f(q.y),f(q.z),f(q.w),f(q.l),f(q.thick),f(q.rise),f(q.shear),q.rot,q.mat,q.smooth?1:0,q.num,q.par,f(q.ex),f(q.ey),f(q.ez),...(q.type===T.MOVER||q.type===T.TUNNEL||q.type===T.WINDMILL||q.type===T.MILL||q.type===T.WALL||q.type===T.BRICK?[f(q.spd||0),f(q.wa||0),f(q.wb||0),q.ride?1:0]:[])].join(' '));
   for(const t of c.terrain||[])o.push(t);
   return o.join('\n')+'\n';
@@ -10336,7 +10351,7 @@ function parts(q,theme,sky){
   return out;
 }
 
-window.GP={arms:GP_arms,millDims,pipeDims,pipeBoxes,bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECES,ROT,NAMES,DEF,MATS,WOOD,WOODNAME,THEMES,SKIES,SNAP,ROTSTEP,ROTDEG,newPiece,parseCourse,writeCourse,holes,lowZ,parts,isTurn,isLoop,isObject,hasFlatTop,turnRing,turnSquare,topXY,wallBase,loopR,twTurn,twVar,clamp,smooth,Builder};
+window.GP={ballOf,ballClamp,BALLDEF,arms:GP_arms,millDims,pipeDims,pipeBoxes,bowlR,HOLER,DISHHOLE,CUPDEPTH,BALLR,loopBig,T,COUNT,MAXHOLES,MAXPIECES,ROT,NAMES,DEF,MATS,WOOD,WOODNAME,THEMES,SKIES,SNAP,ROTSTEP,ROTDEG,newPiece,parseCourse,writeCourse,holes,lowZ,parts,isTurn,isLoop,isObject,hasFlatTop,turnRing,turnSquare,topXY,wallBase,loopR,twTurn,twVar,clamp,smooth,Builder};
 })();
 </script>
 <script>
@@ -10344,7 +10359,7 @@ window.GP={arms:GP_arms,millDims,pipeDims,pipeBoxes,bowlR,HOLER,DISHHOLE,CUPDEPT
    contact based, 480 steps a second. Pure code (no drawing), so the server can run the same thing. ---- */
 (()=>{
 const GP=window.GP,T=GP.T;
-const BALLR=.121,GRAV=32.2,HOLER=.215,CUPDEPTH=.45,MAXSHOT=28,MUS=.3,STEP=1/480,ROLLV0=1,DISHHOLE=.22,QANG=1.3962634,TWO=Math.PI*2,HALFPI=Math.PI/2,MAXC=48;
+const BALLR=.121,GRAV=32.2,HOLER=.215,CUPDEPTH=.45,MAXSHOT=31,ROLLK=.94,MUS=.3,STEP=1/480,ROLLV0=1,DISHHOLE=.22,QANG=1.3962634,TWO=Math.PI*2,HALFPI=Math.PI/2,MAXC=48;
 const clamp=GP.clamp,smooth=GP.smooth;
 const TSB=12,TSC=.5;
 
@@ -10476,7 +10491,7 @@ const gsegs=l=>Math.max(16,Math.min(64,Math.ceil(l*4)));
 /* ---- a course ready to play on ---- */
 class World{
   constructor(course){
-    this.course=course;this.pieces=course.pieces;this.terrain=Terrain.fromLines(course.terrain);this.simT=0;this.rs=[];this.prepare();
+    this.course=course;const bs=GP.ballOf(course);this.maxShot=bs.max;this.rk=bs.roll;this.bk=bs.bounce;this.pieces=course.pieces;this.terrain=Terrain.fromLines(course.terrain);this.simT=0;this.rs=[];this.prepare();
   }
   prepare(){
     const P=this.pieces;this.cs=P.map(q=>[Math.cos(q.rot*GP.ROT),Math.sin(q.rot*GP.ROT)]);this.bound=P.map(pieceBound);
@@ -10670,13 +10685,13 @@ class World{
         let rvx=B.v[0]-c.sx,rvy=B.v[1]-c.sy,rvz=B.v[2]-c.sz;const vn=rvx*c.nx+rvy*c.ny+rvz*c.nz;
         if(pass===0&&(c.gx!==0||c.gy!==0)){B.v[0]+=c.gx*dt;B.v[1]+=c.gy*dt}
         if(vn>=0)continue;
-        const e=vn<-1.5?c.bounce:0,imp=-(1+e)*vn;B.v[0]+=imp*c.nx;B.v[1]+=imp*c.ny;B.v[2]+=imp*c.nz;
+        const e=vn<-1.5?c.bounce*this.bk:0,imp=-(1+e)*vn;B.v[0]+=imp*c.nx;B.v[1]+=imp*c.ny;B.v[2]+=imp*c.nz;
         if(c.kick>0){const vn2=B.v[0]*c.nx+B.v[1]*c.ny+B.v[2]*c.nz;if(vn2<c.kick){B.v[0]+=(c.kick-vn2)*c.nx;B.v[1]+=(c.kick-vn2)*c.ny;B.v[2]+=(c.kick-vn2)*c.nz}}
         if(vn<-B.hit){B.hit=-vn;B.hitKind=c.kind}
         rvx=B.v[0]-c.sx;rvy=B.v[1]-c.sy;rvz=B.v[2]-c.sz;const vn3=rvx*c.nx+rvy*c.ny+rvz*c.nz,tx=rvx-vn3*c.nx,ty=rvy-vn3*c.ny,tz=rvz-vn3*c.nz,tl=Math.hypot(tx,ty,tz);
-        if(tl>1e-6){const cut=Math.min(tl,c.mu*imp*(c.roll?Math.min(1,tl/ROLLV0):1));B.v[0]-=tx/tl*cut;B.v[1]-=ty/tl*cut;B.v[2]-=tz/tl*cut}
+        if(tl>1e-6){const fk=c.roll?this.rk:1,cut=Math.min(tl,c.mu*imp*fk*(c.roll?Math.min(1,tl/ROLLV0):1));B.v[0]-=tx/tl*cut;B.v[1]-=ty/tl*cut;B.v[2]-=tz/tl*cut}
         if(vn<-1.5)B.skid=0;
-        else if(c.roll&&B.skid>0&&tl>1e-6){const cut=Math.min(tl,c.mu*imp*(c.roll?Math.min(1,tl/ROLLV0):1)),e2=Math.min(B.skid,(c.mu<.02?c.mu*5:MUS)*imp,tl-cut);if(e2>0){B.v[0]-=tx/tl*e2;B.v[1]-=ty/tl*e2;B.v[2]-=tz/tl*e2;B.skid-=e2}}
+        else if(c.roll&&B.skid>0&&tl>1e-6){const cut=Math.min(tl,c.mu*imp*this.rk*(c.roll?Math.min(1,tl/ROLLV0):1)),e2=Math.min(B.skid,(c.mu<.02?c.mu*5:MUS)*imp,tl-cut);if(e2>0){B.v[0]-=tx/tl*e2;B.v[1]-=ty/tl*e2;B.v[2]-=tz/tl*e2;B.skid-=e2}}
         if(c.roll){B.onGround=true;supportN[0]+=c.nx;supportN[1]+=c.ny;supportN[2]+=c.nz;nSupport++;
           const gn=-GRAV*c.nz,gtx=-gn*c.nx,gty=-gn*c.ny,gtz=-GRAV-gn*c.nz;B.v[0]-=2/7*gtx*dt;B.v[1]-=2/7*gty*dt;B.v[2]-=2/7*gtz*dt}
       }
@@ -10721,7 +10736,7 @@ class Play{
   }
   say(m,t=2.5){this.msg=m;this.msgT=t}
   shoot(yaw,power){
-    const B=this.ball;if(this.state!=='aim')return false;const sp=MAXSHOT*Math.pow(clamp(power,0,1),1.6);
+    const B=this.ball;if(this.state!=='aim')return false;const sp=this.w.maxShot*Math.pow(clamp(power,0,1),1.6);
     B.v[0]=Math.cos(yaw)*sp;B.v[1]=Math.sin(yaw)*sp;B.v[2]=B.inWater?sp*.6:0;B.skid=B.inWater?0:sp*2/7;if(B.inWater)B.inWater=false;
     this.last=B.p.slice();this.strokes++;this.state='roll';this.t=0;this.rest=0;this.events.push('putt');return true;
   }
@@ -10791,6 +10806,38 @@ const HELP=[['The basics',['<kbd>W A S D</kbd> fly (<kbd>W</kbd> goes where you 
 function newCourse(){return{v:3,theme:0,sky:0,pieces:[],terrain:[]}}
 const ge0=()=>({tool:T.FLOOR,w:3,l:3,thick:.5,rise:0,shear:0,taper:0,smooth:false,mat:0,rot:0,rotStep:5,tdir:0,xa:1.7,xb:4,num:1,par:3,spd:3,wa:0,wb:0,ride:0,flat:0,snap:0,curZ:0,curX:0,curY:0,hitX:0,hitY:0,haveHit:false,hold:false,holdHX:0,holdHY:0,none:false,mvPend:false,pick:-1,weld:false,sel:[],clip:[],pasting:false,clipRot:0,wipe:0,msg:'',msgT:0});
 
+
+/* ---- the ball panel: how hard it can be hit, how much it rolls and how bouncy it is ---- */
+const BALLROWS=[
+  ['max','Most power','feet per second a full shot goes. Higher: the ball goes farther.',8,80,.5,1],
+  ['roll','Rolling friction','how fast the ball slows on the ground. Lower: it rolls farther.',.2,3,.01,2],
+  ['bounce','Bounciness','how much it bounces back off walls and the ground.',.3,1.5,.01,2]
+];
+function ballFill(){
+  const box=$('gfballrows');if(!box||!ed)return;const b=GP.ballOf(ed.course);
+  for(const[k,,,,,,dg]of BALLROWS){const r=box.querySelector('[data-b="'+k+'"]'),n=box.querySelector('[data-bn="'+k+'"]');if(r)r.value=b[k];if(n)n.value=(+b[k]).toFixed(dg)}
+}
+function ballInit(){
+  const box=$('gfballrows');if(box.children.length)return;
+  let pushed=false;
+  for(const[k,lab,hint,lo,hi,st,dg]of BALLROWS){
+    const row=document.createElement('div');row.className='gbr';
+    const l=document.createElement('label'),t=document.createElement('span');t.textContent=lab;const u=document.createElement('span');u.style.color='#a9bdb6';u.textContent='usual '+GP.BALLDEF[k];l.append(t,u);
+    const sm=document.createElement('small');sm.textContent=hint;
+    const w=document.createElement('div'),r=document.createElement('input'),n=document.createElement('input');
+    r.type='range';r.min=lo;r.max=hi;r.step=st;r.dataset.b=k;n.type='number';n.min=lo;n.max=hi;n.step=st;n.dataset.bn=k;
+    const set=v=>{
+      if(!ed||ed.ro)return;if(!pushed){push();pushed=true}
+      const b=GP.ballOf(ed.course);b[k]=+v;ed.course.ball=GP.ballClamp(b);ed.dirty=true;ballFill();
+    };
+    r.oninput=()=>set(r.value);n.onchange=()=>set(n.value);r.onchange=()=>{pushed=false};
+    w.append(r,n);row.append(l,sm,w);box.append(row);
+  }
+  $('gfballx').onclick=()=>{$('gfball').hidden=true};
+  $('gfballreset').onclick=()=>{if(!ed||ed.ro)return;push();delete ed.course.ball;ed.dirty=true;ballFill()};
+}
+function ballToggle(){ballInit();const p=$('gfball');p.hidden=!p.hidden;if(!p.hidden){ballFill();for(const i of p.querySelectorAll('input'))i.disabled=!!(ed&&ed.ro)}}
+
 function open(map,readonly){
   if(ed)close();
   try{engine=engine||new Engine($('gfcanvas'))}catch(e){alert(e.message||'3D is not available in this browser.');return false}
@@ -10798,7 +10845,7 @@ function open(map,readonly){
   ed={map:{id:map.id||'',name:map.name||'New course',public:!!map.public},course:d,ro:!!readonly,eng:engine,cam:{x:0,y:-8,z:6,yaw:Math.PI/2,pitch:-.4},ge:ge0(),keys:new Set(),hist:[],dirty:false,last:performance.now(),raf:0,menu:false,locked:false,known:new Map(),look:false,gz:{sel:-1,mode:'move',hover:null,drag:null,down:false}};
   ed.tr=GF.Terrain.fromLines(d.terrain);ed.theme0=0;
   $('gfedit').hidden=false;$('gfedit').classList.toggle('ro',ed.ro);$('gfname').value=ed.map.name;$('gfname').disabled=ed.ro;$('gfpub').checked=ed.map.public;
-  $('gfesc').hidden=true;$('gfhelp').hidden=true;
+  $('gfesc').hidden=true;$('gfhelp').hidden=true;$('gfball').hidden=true;
   const pcs=d.pieces;if(pcs.length){const hs=GP.holes(d),p=pcs[hs.length?hs[0].tee:0];ed.cam={x:p.x,y:p.y-9,z:p.z+6,yaw:Math.PI/2,pitch:-.45};ed.ge.curZ=p.z}
   selectTool(T.FLOOR,true);ed.ge.none=true;palette();hint();
   {let on=true;try{on=localStorage.getItem('gfkeys')!=='0'}catch(e){}$('gfkeys').hidden=!on;$('gfkeysbtn').classList.toggle('on',on);keysRender(true)}
@@ -10875,11 +10922,11 @@ function pickAt(ray){
 }
 
 /* ---- undo and saving ---- */
-const snapshot=()=>JSON.stringify({p:ed.course.pieces,t:ed.course.terrain,th:ed.course.theme,s:ed.course.sky});
+const snapshot=()=>JSON.stringify({p:ed.course.pieces,t:ed.course.terrain,th:ed.course.theme,s:ed.course.sky,b:ed.course.ball||null});
 function push(){ed.hist.push(snapshot());if(ed.hist.length>40)ed.hist.shift();ed.dirty=true}
 function undo(){
   if(!ed.hist.length)return say('NOTHING TO UNDO');
-  const s=JSON.parse(ed.hist.pop());ed.course.pieces=s.p;ed.course.terrain=s.t;reloadTerr();ed.course.theme=s.th;ed.course.sky=s.s;ed.ge.sel=[];ed.ge.pick=-1;ed.ge.hold=false;ed.gz.sel=-1;say('UNDONE');
+  const s=JSON.parse(ed.hist.pop());ed.course.pieces=s.p;ed.course.terrain=s.t;reloadTerr();ed.course.theme=s.th;ed.course.sky=s.s;if(s.b)ed.course.ball=s.b;else delete ed.course.ball;ballFill();ed.ge.sel=[];ed.ge.pick=-1;ed.ge.hold=false;ed.gz.sel=-1;say('UNDONE');
 }
 function add(q){if(ed.course.pieces.length>=GP.MAXPIECES){say('THE COURSE IS FULL');return-1}ed.course.pieces.push(q);return ed.course.pieces.length-1}
 function remove(k){if(k>=0&&k<ed.course.pieces.length)ed.course.pieces.splice(k,1)}
@@ -10888,7 +10935,7 @@ async function save(){
   const hs=GP.holes(ed.course);if(ed.map.public&&!hs.length){say('A PUBLIC COURSE NEEDS A HOLE: A TEE AND A CUP WITH THE SAME NUMBER');return false}
   if(hs.length>GP.MAXHOLES){say('AT MOST 18 HOLES');return false}
   $('gfsave').disabled=true;
-  try{const r=await window.golfmaps.save({id:ed.map.id,name,public:ed.map.public,data:{v:3,theme:ed.course.theme,sky:ed.course.sky,pieces:ed.course.pieces,terrain:ed.course.terrain}});
+  try{const r=await window.golfmaps.save({id:ed.map.id,name,public:ed.map.public,data:{v:3,theme:ed.course.theme,sky:ed.course.sky,pieces:ed.course.pieces,terrain:ed.course.terrain,...(ed.course.ball?{ball:GP.ballClamp(ed.course.ball)}:{})}});
     ed.map.id=r.id;ed.dirty=false;say('SAVED  '+r.holes+' HOLE'+(r.holes===1?'':'S')+(ed.map.public?'  PUBLIC':'  ONLY YOU'));return true}
   catch(e){say((e.message||'COULD NOT SAVE').toUpperCase());return false}finally{if(ed)$('gfsave').disabled=false}
 }
@@ -11712,6 +11759,7 @@ function bind(){
     else if(a==='clear'){push();ed.course.pieces=[];ed.course.terrain=[];reloadTerr();ed.ge.sel=[];escMenu(false);say('COURSE CLEARED  CTRL Z BRINGS IT BACK')}};
   $('gffree').onclick=()=>{toggleFree();$('gfcanvas').focus()};
   $('gfkeysbtn').onclick=keysToggle;$('gfdockbtn').onclick=dockToggle;$('gfdcards').addEventListener('wheel',ev=>{ev.preventDefault();ev.currentTarget.scrollLeft+=ev.deltaY+ev.deltaX},{passive:false});
+  $('gfballbtn').onclick=ballToggle;
   $('gfhelpbtn').onclick=()=>{$('gfhelp').hidden=!$('gfhelp').hidden};$('gfhelpclose').onclick=()=>{$('gfhelp').hidden=true};
   $('gfname').oninput=()=>{ed.map.name=$('gfname').value;ed.dirty=true};$('gfpub').onchange=()=>{ed.map.public=$('gfpub').checked;ed.dirty=true};
   $('gfsave').onclick=()=>save();
