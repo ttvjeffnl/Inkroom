@@ -2094,6 +2094,13 @@ body.hubopen #adminfloat{display:none!important}
 .hbmbf{display:flex;gap:6px;align-items:center;margin-top:12px;color:var(--dim);font-size:14px}.hbmbf .sp{flex:1}
 .hbmbf button{background:none;border:0;color:var(--ink);padding:6px 10px;border-radius:50%;cursor:pointer}.hbmbf button.on{background:#7a8cff;color:#fff}.hbmbf button:disabled{opacity:.4;cursor:default}
 .hbmbf select{width:auto!important;padding:5px 8px!important}
+.hbevct{text-align:right;color:var(--dim);font-size:13px;margin-top:4px}
+.hbmbf button{min-width:34px;height:34px;padding:0 10px!important;font-weight:700;border-radius:17px!important}
+.hbmbf button.on{width:34px;min-width:34px;padding:0!important;border-radius:50%!important}
+.hbmbf button:disabled{font-weight:700}
+.hbnt .hbntdone{display:block;width:100%;padding:12px!important;text-align:center;border-radius:10px;font-weight:700}
+.hbnt .hbntx{display:flex!important;align-items:center;justify-content:center;line-height:1!important;font-size:15px;padding:0!important}
+.hbmbf button{display:inline-flex!important;align-items:center;justify-content:center;line-height:1!important}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4168,7 +4175,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='8666e5763f'; // replaced when the page is built
+const BUILD='fadaa12fa9'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -15126,7 +15133,7 @@ function evWizard(sv,old){
       b.append(el('label',null,'Start Time *'));const tt=el('input');tt.type='time';tt.value=pad(S.dt.getHours())+':'+pad(S.dt.getMinutes());tt.onchange=()=>{const[h,mi]=tt.value.split(':').map(Number);if(!isNaN(h))S.dt.setHours(h,mi,0,0);ok()};b.append(tt);
       row.append(a,b);body.append(row);
       body.append(el('label',null,'Event Frequency *'));const fr=el('select');for(const[v,tx]of EV_REP)fr.add(new Option(tx,v));fr.value=S.rep||'none';fr.onchange=()=>{S.rep=fr.value};body.append(fr);
-      body.append(el('label',null,'Description'));const d=el('textarea');d.rows=3;d.maxLength=600;d.placeholder='Tell people a little more about your event.';d.value=S.d||'';d.oninput=()=>{S.d=d.value};body.append(d);
+      body.append(el('label',null,'Description'));const d=el('textarea');d.rows=3;d.maxLength=600;d.placeholder='Tell people a little more about your event.';d.value=S.d||'';const dc=el('div','hbevct',d.value.length+' / 600');d.oninput=()=>{S.d=d.value;dc.textContent=d.value.length+' / 600'};body.append(d,dc);
       img=picField(body,'Cover Image',S.img,800,320,false);
     }
     if(step===2){
