@@ -2871,6 +2871,10 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
               <button type="button" id="limgo">Save</button>
             </div>
             <p id="limmsg" role="status"></p>
+            <h4>Server update</h4>
+            <p class="dkhint2" id="updhint">Put the new InkroomServer.exe next to the current one and name it InkroomServer.new.exe. Then press the button: the server swaps the files and starts again by itself.</p>
+            <div class="dkset"><button type="button" id="updgo">Restart now</button></div>
+            <p id="updmsg" role="status"></p>
             <h4>Hub files by kind</h4>
             <div class="dkbar dkstack" id="dkkbar"></div>
             <div class="dklist" id="dkklist"></div>
@@ -4271,7 +4275,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='74beec3232'; // replaced when the page is built
+const BUILD='ea6d28c0e2'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4628,6 +4632,30 @@ async function loop(){
 const local=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const website=!local&&location.protocol.startsWith('http');
 // an invite link carries the address after "#", which the website's host never receives
+/* ---- tell people when a newer page has been put online; they update when they choose to ---- */
+(function updateWatch(){
+  if(!(location.protocol==='http:'||location.protocol==='https:'))return;
+  let shown=false;
+  const show=nb=>{
+    if(shown)return;shown=true;
+    const d=document.createElement('div');d.setAttribute('role','status');
+    d.style.cssText='position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:100000;background:#1b2724;color:#e8f0ed;border:1px solid #3ec36a;border-top:0;border-radius:0 0 12px 12px;padding:8px 14px;display:flex;gap:12px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 6px 24px #000a';
+    const t=document.createElement('span');t.textContent='A new version is available.';
+    const b=document.createElement('button');b.type='button';b.textContent='Update now';b.style.cssText='background:#3ec36a;color:#0b1210;border:0;border-radius:8px;padding:6px 12px;font:600 14px system-ui,sans-serif;cursor:pointer';
+    b.onclick=()=>{location.href=location.pathname+'?v='+nb};
+    const x=document.createElement('button');x.type='button';x.textContent='\u00d7';x.title='Later';x.style.cssText='background:none;border:0;color:#9fb1aa;font-size:18px;cursor:pointer';x.onclick=()=>{d.remove();setTimeout(()=>{shown=false},10*60*1000)};
+    d.append(t,b,x);document.body.append(d);
+  };
+  async function look(){
+    if(shown||document.hidden||BUILD==='dev')return;
+    try{
+      const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+      const m=/const BUILD='([a-f0-9]+)'/.exec((await r.text()));
+      if(m&&m[1]!==BUILD)show(m[1]);
+    }catch(e){}
+  }
+  setInterval(look,3*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(look,1500)});setTimeout(look,20000);
+})();
 if(website&&$('newer'))$('newer').textContent='The host has updated the game. Reload this page. If this message stays, the host still needs to update the website.';
 const invited=/^#https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(location.hash)?location.hash.slice(1):'';
 try{$('addr').value=local?location.origin:(invited||localStorage.getItem('jig:server')||'')}catch(e){$('addr').value=invited}
@@ -4817,6 +4845,7 @@ async function comeIn(colour){
       leaderboard:async()=>(await api('GET','/leaderboard')).json(),
       stats:body=>api('POST','/stats',JSON.stringify(body)),
       roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
+      restartInfo:()=>api('POST','/restart?info=1'),restart:()=>api('POST','/restart'),base:()=>base,
       settings:(open,fresh,quota,invite,need2,lim)=>api('POST','/settings',JSON.stringify({open,fresh,quota,invite,need2,lim})),
       devices:async()=>{const d=await (await api('POST','/account',JSON.stringify({do:'devices'}))).json();let k=null;try{k=await vaultLock(vault)}catch(e){}
         for(const x of d){x.agent='Another device';if(k&&x.label)try{x.agent=(await openObj(k,x.label,'device')).a||x.agent}catch(e){}delete x.label}
@@ -21497,7 +21526,7 @@ function hostSettings(){
   if(document.activeElement!==$('need2fa'))$('need2fa').checked=!!window.settings.need2fa;
   if(document.activeElement!==$('freshrole'))$('freshrole').value=window.settings.fresh;
   if(document.activeElement!==$('quotagb')&&window.settings.quota)$('quotagb').value=Math.round(window.settings.quota/1073741824*10)/10;
-  limFill();quotaUsed();invList();
+  limFill();updFill();quotaUsed();invList();
   roleEditor();
 }
 function roleEditor(){
@@ -21923,6 +21952,23 @@ for(const id of ['nick','ncolor'])$(id).addEventListener('input',()=>{if(started
     b.disabled=false;
   };
 })();
+
+/* ---- restart the server, taking in a new program file when one is waiting ---- */
+let updBusy=false;
+async function updFill(){
+  if(updBusy||!window.net||!window.net.restartInfo)return;
+  try{const r=await (await window.net.restartInfo()).json();
+    $('updhint').textContent=r.staged?'A new server file is waiting ('+r.name+', '+(r.size/1048576).toFixed(1)+' MB). Restarting puts it in place and starts it again. People in the Hub reconnect by themselves.':'No new server file is waiting. To update the server, put the new InkroomServer.exe next to the current one and name it InkroomServer.new.exe. Pressing the button now only restarts the server.';
+    $('updgo').textContent=r.staged?'Restart and update':'Restart now'}catch(e){}
+}
+$('updgo').onclick=async()=>{
+  if(updBusy)return;if(!confirm('Restart the server now? Everybody is disconnected for a few seconds. Games and calls in progress may be interrupted.'))return;
+  updBusy=true;$('updgo').disabled=true;$('updmsg').textContent='Restarting...';
+  try{await window.net.restart()}catch(e){$('updmsg').textContent='Could not restart: '+(e&&e.message||e);updBusy=false;$('updgo').disabled=false;return}
+  let tries=0;const t=setInterval(async()=>{tries++;
+    try{const r=await fetch(window.net.base()+'/info',{cache:'no-store'});if(r.ok){clearInterval(t);$('updmsg').textContent='Back up. Reloading...';setTimeout(()=>location.reload(),600)}}catch(e){}
+    if(tries>60){clearInterval(t);$('updmsg').textContent='The server did not come back by itself. Start InkroomServer.exe by hand.';updBusy=false;$('updgo').disabled=false}},1000)
+};
 </script>
 <script>
 (()=>{
