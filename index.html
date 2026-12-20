@@ -1680,7 +1680,7 @@ body.hubopen #adminfloat{display:none!important}
 .hbch:hover{background:#ffffff0d;color:var(--ink)}.hbch.on{background:#ffffff1c;color:var(--ink)}
 .hbch .ic{width:18px;text-align:center;opacity:.8;flex:none}.hbch .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbch.unread{color:var(--ink);font-weight:700}
-.hbch.vconn{background:#ffffff12;color:#fff}.hbch.vconn .ic{color:#3ec36a}.vtimer{color:#3ec36a;font:600 12px ui-monospace,Consolas,monospace;margin-left:6px}.hbch .vgear{background:none;border:0;color:var(--dim);padding:2px;cursor:pointer;display:inline-flex}.hbch .vgear:hover{color:#fff}.vmi{display:inline-flex;gap:4px;flex:none}.vmi .vmx{position:relative;width:16px;height:16px;display:inline-block;color:var(--dim)}.vmi svg{width:16px!important;height:16px!important}.hbch .gear{visibility:hidden}.hbch:hover .gear{visibility:visible}
+.hbch.vconn{background:#ffffff12;color:#fff}.hbch.vconn .ic{color:#3ec36a}.vtimer{color:#3ec36a;font:600 12px ui-monospace,Consolas,monospace;margin-left:6px}.hbch .vgear{background:none;border:0;color:var(--dim);padding:2px;cursor:pointer;display:inline-flex}.hbch .vgear:hover{color:#fff}.vmi{display:inline-flex;gap:4px;flex:none}.vmi .vmx{position:relative;width:16px;height:16px;display:inline-block;color:var(--dim)}.vmi svg{width:16px!important;height:16px!important}.hbch .gear{display:none!important}.hbch:hover .gear{display:inline-flex!important}.hbch:hover .hbrt,.hbch:hover .vtimer{display:none}
 .hbcat button{font-size:13px}
 .hbch .dot{min-width:18px;height:18px;border-radius:9px;background:#d84c4c;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .hbdrop{outline:2px dashed var(--accent);outline-offset:-2px}
@@ -4275,7 +4275,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='ea6d28c0e2'; // replaced when the page is built
+const BUILD='60844d4fbb'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13152,7 +13152,7 @@ function renderSide(){
   const chanRow=ch=>{
     if(ch.kind==='voice')return voiceRow(ch);
     const r=el('div','hbch'+(cur&&cur.id===ch.id?' on':'')+(unread(ch)?' unread':''));r.append(el('span','ic',ch.kind==='forum'?'▤':'#'),el('span','nm',ch.t||''));
-    if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span',null,'🔞'));
+    if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span','hbrt','🔞'));
     const n=Math.min(99,ch.seq-(reads[ch.id]??ch.seq));if(unread(ch)&&n>0){const pn=pingCount(ch);if(pn)r.append(el('span','dot men','@'+Math.min(99,pn)));r.append(el('span','dot',String(n)))}
     if(manager){const g=el('button','gear','⚙');g.type='button';g.title='Change this channel';g.onclick=e=>{e.stopPropagation();chanDialog(ch)};const x=el('button','gear','🗑');x.type='button';x.title='Delete this channel';x.onclick=e=>{e.stopPropagation();removeChan(ch)};r.append(g,x)}
     if(isMuted(ch.id))r.classList.add('muted');r.oncontextmenu=ev=>chanMenu(ev,ch);
@@ -16027,7 +16027,7 @@ function sideSet(w){const s=$('hxside');if(s){w=Math.max(210,Math.min(360,Math.r
 /* the voice rows in the channel list, and the room itself in the middle */
 function voiceRow(ch){
   const here=V.ch===ch.id,wrap=el('div'),r=el('div','hbch'+(vview===ch.id?' on':'')+(here?' vconn':''));const ic=el('span','ic');ic.innerHTML=SPK;r.append(ic,el('span','nm',ch.t||''));
-  if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span',null,'🔞'));
+  if(ch.private)r.append(el('span',null,'🔒'));if(ch.nsfw)r.append(el('span','hbrt','🔞'));
   if(here){const t=el('span','vtimer');t.textContent=vclock();r.append(t)}
   {const c=el('button','gear vgear');c.type='button';c.title='Open Chat';c.innerHTML=CHATIC;c.onclick=e=>{e.stopPropagation();if(typeof openVoiceChat==='function')openVoiceChat(ch.id)};r.append(c)}
   if(manager){const g=el('button','gear vgear');g.type='button';g.title='Edit Channel';g.innerHTML=GEARIC;g.onclick=e=>{e.stopPropagation();chanDialog(ch)};r.append(g)}
