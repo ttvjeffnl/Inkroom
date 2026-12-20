@@ -1608,7 +1608,7 @@ body.hubopen #adminfloat{display:none!important}
 #hxtop h2{margin:0;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hxtop button{padding:6px 10px}
 #hxcols{display:flex;flex:1;min-height:0}
-#hxleft{flex:none;display:flex;min-height:0}
+#hxleft{flex:none;display:flex;min-height:0;position:relative}#hxsres{position:absolute;top:0;bottom:0;right:-3px;width:7px;cursor:col-resize;z-index:6}#hxsres:hover,body.sidedrag #hxsres{background:#5b8cff55}body.sidedrag{user-select:none;cursor:col-resize}@media(max-width:900px){#hxsres{display:none}}
 #hxrail{flex:none;width:68px;background:#0e1715;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;overflow-y:auto;scrollbar-width:none}
 #hxside,#hxwho{flex:none;width:236px;background:#141f1c;display:flex;flex-direction:column;min-height:0;overflow:auto}
 #hxwho{width:224px;border-left:1px solid #2c3d39;padding:10px 6px}
@@ -4271,7 +4271,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='7833f053ea'; // replaced when the page is built
+const BUILD='51ba2785e2'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13385,7 +13385,7 @@ function renderMe(){
   const cog=el('button','cog');cog.type='button';cog.title='Profile settings';cog.innerHTML=COG;cog.onclick=ev=>{ev.stopPropagation();closeCard();window.hubSettings&&window.hubSettings.open()};
   const vm=voiceBtn('mic'),vd=voiceBtn('deaf');
   box.append(who,vm,vd,cog);
-  const vc=$('hxvc');if(vc){vc.replaceChildren();vc.hidden=!V.ch;if(V.ch){const info=vinfo(V.ch),d=el('div');d.style.cssText='flex:1;min-width:0';const t=el('b',null,isDmCall(V.ch)?'Private call connected':'Voice connected');t.style.color='#3ec36a';t.style.cssText+=';display:flex;align-items:baseline;white-space:nowrap;overflow:hidden';{const pg=el('em',null);pg.id='hxping';pingShow(pg);pg.style.cssText='font-style:normal;margin-left:6px;font-size:11px;opacity:.9;white-space:nowrap;flex:none';t.append(pg)}d.append(t,el('small',null,isDmCall(V.ch)?(info?info.t:''):(info?info.t:'')+' · '+(srvList().find(s=>s.id===(info?srvOf(info):''))?.t||'')));vc.append(d,shareBtn('cog'),hangBtn('cog'))}}
+  const vc=$('hxvc');if(vc){vc.replaceChildren();vc.hidden=!V.ch;if(V.ch){const info=vinfo(V.ch),d=el('div');d.style.cssText='flex:1;min-width:0;position:relative';const t=el('b',null,isDmCall(V.ch)?'Private call connected':'Voice connected');t.style.color='#3ec36a';t.style.cssText+=';white-space:nowrap';{const pg=el('em',null);pg.id='hxping';pg.style.cssText='font-style:normal;position:absolute;right:4px;top:-15px;font-size:11px;opacity:.9;white-space:nowrap';pingShow(pg);t.append(pg)}d.append(t,el('small',null,isDmCall(V.ch)?(info?info.t:''):(info?info.t:'')+' · '+(srvList().find(s=>s.id===(info?srvOf(info):''))?.t||'')));vc.append(d,shareBtn('cog'),hangBtn('cog'))}}
 }
 
 /* ---- the small profile card: banner, status, bio ---- */
@@ -15979,6 +15979,20 @@ function openVoiceChat(id){
   if(vchatOn&&cur&&cur.id===id){vchatClose();return}
   vchatEnter(info);renderVoiceMain();
 }
+
+/* ---- the channel list can be made wider or narrower (210 to 360 px) ---- */
+const SIDEW_KEY='hub:sidew';
+function sideSet(w){const s=$('hxside');if(s){w=Math.max(210,Math.min(360,Math.round(w)));s.style.width=w+'px';return w}return 0}
+(function sideResize(){
+  const s=$('hxside'),l=$('hxleft');if(!s||!l||$('hxsres'))return;
+  try{const w=parseInt(localStorage.getItem(SIDEW_KEY)||'0',10);if(w)sideSet(w)}catch(e){}
+  const h=el('div');h.id='hxsres';h.title='Drag to make the channel list wider or narrower';l.append(h);
+  h.onmousedown=ev=>{ev.preventDefault();const x0=ev.clientX,w0=s.offsetWidth;document.body.classList.add('sidedrag');
+    const mv=e=>{sideSet(w0+e.clientX-x0)};
+    const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);document.body.classList.remove('sidedrag');try{localStorage.setItem(SIDEW_KEY,String(s.offsetWidth))}catch(e){}};
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)};
+  h.ondblclick=()=>{s.style.width='';try{localStorage.removeItem(SIDEW_KEY)}catch(e){}};
+})();
 
 
 /* the voice rows in the channel list, and the room itself in the middle */
