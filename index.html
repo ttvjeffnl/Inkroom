@@ -4271,7 +4271,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='fec4cefb30'; // replaced when the page is built
+const BUILD='7833f053ea'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12650,8 +12650,8 @@ async function prepare(file,chip){
   }
   meta.id=window.hub.newId();window.hub.bind(meta.id,dmBoard());meta.ch=window.hub.chunks(blob.size);meta.sz=blob.size;
   {const lim=(window.hubLimits||[0,0,0])[meta.k==='img'?0:meta.k==='vid'?1:2];
-    if(lim>0&&blob.size>lim){const what=meta.k==='img'?'Pictures':meta.k==='vid'?'Videos':'Files',sz=fmtSize(lim);
-      throw new Error(what+' can be at most '+sz+' here, and this one is '+fmtSize(blob.size)+'.'+(meta.k==='img'?' Save it smaller, for example as JPG or AVIF, and try again.':meta.k==='vid'?' Make it shorter or lower the quality, and try again.':''))}}
+    if(lim>0&&blob.size>lim){const sz=fmtSize(lim);
+      throw new Error('This file is too big. The limit is '+sz+' and this one is '+fmtSize(blob.size)+'.')}}
   await window.hub.put(meta.id,blob,p=>{if(chip)chip.lastChild.style.width=Math.round(p*100)+'%'},meta.k==='img'?'i':meta.k==='vid'?'v':'f');
   return meta;
 }
