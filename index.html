@@ -70,6 +70,8 @@ h1{margin:0 0 4px;font-size:30px}
     <small id="passhint" style="display:block;margin:-6px 0 10px;color:var(--dim)">Paste the code the host gave you. If you have signed in before, leave this empty: your username and password are enough.</small>
     <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
     <label style="display:none"><input id="remember" type="checkbox" checked> remember</label>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0 2px;color:var(--ink)"><input id="stay" type="checkbox" style="width:18px;height:18px;margin:0;display:inline-block"> Stay signed in on this device</label>
+    <small style="display:block;color:var(--dim);margin-bottom:12px">Only on your own computer or phone. Anyone who can use this browser can open your account until you sign out.</small>
     <button id="go" class="primary">Connect</button>
     <p id="loginmsg" role="status"></p>
   </form>
@@ -4301,7 +4303,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e58d26423c'; // replaced when the page is built
+const BUILD='0b84cbb6a2'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4414,13 +4416,13 @@ if(!/^[a-f0-9]{64}$/.test(device)){device=hex(crypto.getRandomValues(new Uint8Ar
 let signedIn=false;
 // back to the sign-in screen, saying why
 function thrownOut(why){
-  if(window.leaving)return;window.leaving=true;
+  if(window.leaving)return;window.leaving=true;stayDrop();
   try{sessionStorage.setItem('jig:why',why);if(!local)sessionStorage.setItem('jig:back',base)}catch(e){}
   location.reload();
 }
 async function api(method,path,body,signal,more){
   let res;const used=token;
-  try{res=await fetch(base+path,{method,body,signal,headers:{Authorization:'Bearer '+token,'X-Device':device,...more},cache:'no-store'})}
+  try{res=await fetch(base+path,{method,body,signal,headers:{Authorization:'Bearer '+token,'X-Device':device,'X-Build':BUILD,...more},cache:'no-store'})}
   catch(e){throw{code:'unavailable',message:'the server cannot be reached'}}
   if(!res.ok){
     const message=(await res.text()).trim();
@@ -4668,7 +4670,7 @@ const website=!local&&location.protocol.startsWith('http');
     d.style.cssText='position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:100000;background:#1b2724;color:#e8f0ed;border:1px solid #3ec36a;border-top:0;border-radius:0 0 12px 12px;padding:8px 14px;display:flex;gap:12px;align-items:center;font:14px system-ui,sans-serif;box-shadow:0 6px 24px #000a';
     const t=document.createElement('span');t.textContent='A new version is available.';
     const b=document.createElement('button');b.type='button';b.textContent='Update now';b.style.cssText='background:#3ec36a;color:#0b1210;border:0;border-radius:8px;padding:6px 12px;font:600 14px system-ui,sans-serif;cursor:pointer';
-    b.onclick=()=>{location.href=location.pathname+'?v='+nb};
+    b.onclick=()=>{stashLogin();window.leaving=true;location.href=location.pathname+'?v='+nb};
     const x=document.createElement('button');x.type='button';x.textContent='\u00d7';x.title='Later';x.style.cssText='background:none;border:0;color:#9fb1aa;font-size:18px;cursor:pointer';x.onclick=()=>{d.remove();setTimeout(()=>{shown=false},10*60*1000)};
     d.append(t,b,x);document.body.append(d);
   };
@@ -4751,6 +4753,25 @@ async function takeSettings(resumed){
   }catch(e){return false}
   window.leaving=true;location.reload();return true;
 }
+// the page hands its sign-in to the next load of itself (this tab only; gone when the tab closes)
+let stayWanted=false;
+const loginState=()=>({base,token,file:b64(fileKey),device,secret,userKey,dm:dmHex,vault,username,owner,stay:stayWanted});
+function stashLogin(){
+  try{if(!token||!fileKey||!userKey)return false;sessionStorage.setItem('jig:resume',JSON.stringify(loginState()));return true}catch(e){return false}
+}
+// "stay signed in": the same sign-in material, locked with a key this browser cannot hand out (it can only be used here), kept until sign-out
+const stayDb=()=>new Promise((res,rej)=>{try{const q=indexedDB.open('inkroom-stay',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});
+const idbDo=(db,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction('s',mode),r=fn(t.objectStore('s'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+async function stayPut(obj){
+  const db=await stayDb(),k=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']),iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(obj)));
+  await idbDo(db,'readwrite',s=>s.put({k,iv,data},'login'));db.close();
+}
+async function stayGet(){
+  try{const db=await stayDb(),v=await idbDo(db,'readonly',s=>s.get('login'));db.close();if(!v)return null;
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},v.k,v.data)))}catch(e){return null}
+}
+async function stayDrop(){try{const db=await stayDb();await idbDo(db,'readwrite',s=>s.delete('login'));db.close()}catch(e){}}
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 // until the host says yes
 async function doorstep(you){
@@ -4825,7 +4846,7 @@ $('login').onsubmit=async e=>{
     }
     if(answer.carried)try{localStorage.removeItem('jig:device')}catch(x){}
     secret=keys.secret;device=answer.session||keys.secret;sessPrev=device;try{localStorage.setItem('jig:sess',device)}catch(x){}
-    userKey=keys.user;dmHex=keys.dm;username=name;
+    userKey=keys.user;dmHex=keys.dm;username=name;stayWanted=!!($('stay')&&$('stay').checked);
     vault={id:vk.id,raw:vk.raw};
     if(!fromVault)try{await putVault()}catch(x){}
     if(inviteH&&!made&&!answer.created)try{await api('POST','/account',JSON.stringify({do:'spend',invite:inviteH}))}catch(x){}
@@ -4852,6 +4873,7 @@ async function comeIn(colour){
     try{if(!local)localStorage.setItem('jig:server',base)}catch(x){}
     $('pass').value=$('pass2').value=$('apass').value=$('apass2').value='';
     $('gate').hidden=true;$('home').hidden=false;
+    if(stayWanted)stayPut(loginState()).catch(()=>{});else stayDrop();
     window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='assets'?assets:null};
     Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
     window.net={
@@ -4876,6 +4898,7 @@ async function comeIn(colour){
       devices:async()=>{const d=await (await api('POST','/account',JSON.stringify({do:'devices'}))).json();let k=null;try{k=await vaultLock(vault)}catch(e){}
         for(const x of d){x.agent='Another device';if(k&&x.label)try{x.agent=(await openObj(k,x.label,'device')).a||x.agent}catch(e){}delete x.label}
         return d},
+      signOutHere:async ref=>{try{await api('POST','/account',JSON.stringify({do:'signout',ref}))}catch(e){}await stayDrop();window.leaving=true;location.reload()},
       signOutDevice:ref=>api('POST','/account',JSON.stringify({do:'signout',ref})),
       signOutOthers:async()=>(await api('POST','/account',JSON.stringify({do:'signout-others'}))).json(),
       kick:id=>api('POST','/account',JSON.stringify({do:'kick',id})),
@@ -5167,9 +5190,11 @@ async function comeIn(colour){
 }
 // carrying on after the page was loaded again to put your settings in place
 addEventListener('load',async()=>{
-  let r=null;try{r=JSON.parse(sessionStorage.getItem('jig:resume'));sessionStorage.removeItem('jig:resume')}catch(e){}
+  let r=null,fromStay=false;try{r=JSON.parse(sessionStorage.getItem('jig:resume'));sessionStorage.removeItem('jig:resume')}catch(e){}
+  if(!r&&!sessionStorage.getItem('jig:why')){r=await stayGet();fromStay=!!r}
   if(!r)return;
-  $('go').disabled=true;$('loginmsg').textContent='Bringing your settings…';
+  stayWanted=!!r.stay||fromStay;
+  $('go').disabled=true;$('loginmsg').textContent=fromStay?'Signing you in…':'Bringing your settings…';
   try{
     base=r.base;token=r.token;fileKey=unb64(r.file);device=r.device;secret=r.secret||'';userKey=r.userKey;dmHex=r.dm||'';vault=r.vault||null;username=r.username;owner=r.owner;
     key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);
@@ -16572,9 +16597,9 @@ function securitySection(box){
   const list=el('div','hxlist'),paintDev=async()=>{
     list.replaceChildren();let d=[];try{d=await N().devices()}catch(e){list.append(el('small','hxnote','Could not load the list.'));return}
     for(const x of d){
-      const r=el('div','hxform'),b=el('button',null,x.me?'This device':'Sign out');b.type='button';b.disabled=x.me;
-      b.onclick=async()=>{try{await N().signOutDevice(x.ref)}catch(e){}paintDev()};
-      r.append(el('span',null,(x.agent||'A browser')+' · last used '+new Date(x.last*1000).toLocaleString()+''),b);list.append(r);
+      const r=el('div','hxform'),b=el('button',null,x.me?'Sign out here':'Sign out');b.type='button';
+      b.onclick=async()=>{if(x.me){if(await window.hubConfirm('Sign out on this device? You will need your password to come back.','Sign out'))await N().signOutHere(x.ref);return}try{await N().signOutDevice(x.ref)}catch(e){}paintDev()};
+      r.append(el('span',null,(x.me?'This device · ':'')+(x.agent||'A browser')+' · last used '+new Date(x.last*1000).toLocaleString()+''),b);list.append(r);
     }
   };
   const out=el('button',null,'Sign out all other devices');out.type='button';out.onclick=async()=>{try{const r=await N().signOutOthers();if(window.hubToast)window.hubToast(r.signedOut+' devices signed out.')}catch(e){}paintDev()};
@@ -21552,16 +21577,17 @@ function adminDraw(force){
   const section=(title,items)=>{if(!items.length)return[];return[el('h4',title),...items.map(m=>{
     const b=el('button',null,'pp');b.type='button';b.dataset.pick=m.id;b.setAttribute('aria-current',String(m.id===picked));
     const tagText=m.status==='waiting'?'waiting':m.status==='removed'?(m.banned?'banned':'removed'):roleOf(m);
-    b.append(dotted(m.col,m),el('span',m.n,'nm'),...[badge(m)].filter(Boolean),el('small',m.status==='in'&&online.has(m.id)?'online':''),el('span',tagText,'tag'));
+    b.append(dotted(m.col,m),el('span',m.n,'nm'),...[badge(m)].filter(Boolean),el('small',m.status==='in'&&online.has(m.id)?'online':''),...(m.status==='in'&&m.current===false?[el('span','old version','tag')]:[]),el('span',tagText,'tag'));
     b.onclick=()=>{picked=m.id;adminDraw(true)};return b})]};
-  $('pitems').replaceChildren(...section('Waiting to get in',all.filter(m=>m.status==='waiting')),...section('Members',all.filter(m=>m.status==='in')),...section('Removed and banned',all.filter(m=>m.status==='removed')));
+  const known=all.filter(m=>m.status==='in'&&m.current!==undefined),cur=known.filter(m=>m.current).length;
+  $('pitems').replaceChildren(...(known.length?[el('p',cur+' of '+known.length+' members are on the newest version.','dkhint2')]:[]),...section('Waiting to get in',all.filter(m=>m.status==='waiting')),...section('Members',all.filter(m=>m.status==='in')),...section('Removed and banned',all.filter(m=>m.status==='removed')));
   const m=window.folk.get(picked);
   $('pdetail').replaceChildren(m?detail(m):el('p','Pick a person on the left.'));
 }
 function detail(m){
   const box=el('div'),top=el('div',null,'top'),can=mayManage(m);
   top.append(dotted(m.col),el('strong',m.n),...[badge(m)].filter(Boolean),el('span',roleOf(m)||(m.status==='waiting'?'Waiting':'Removed'),'tag'));box.append(top);
-  const info=[];if(m.joined)info.push('Joined '+ago(m.joined));if(m.banned)info.push(banNote(m));if(info.length)box.append(el('p',info.join(' · ')));
+  const info=[];if(m.joined)info.push('Joined '+ago(m.joined));if(m.status==='in'&&m.current!==undefined)info.push(m.current?'On the newest version':m.build?'Using an older version':'Has not opened the new version yet');if(m.banned)info.push(banNote(m));if(info.length)box.append(el('p',info.join(' · ')));
   if(m.host)return box.appendChild(el('p','This is the host. Nobody can change or remove the host.')),box;
   if(m.id===window.account.id)return box.appendChild(el('p','This is you.')),box;
   if(!can){box.append(el('p','You can only change people ranked below you.'));}
