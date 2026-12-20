@@ -4303,7 +4303,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='0b84cbb6a2'; // replaced when the page is built
+const BUILD='1e0d0eb582'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4747,7 +4747,7 @@ async function takeSettings(resumed){
   savedSettings=sealed?JSON.stringify(Object.fromEntries(Object.entries(theirs).sort())):'';
   if(resumed||JSON.stringify(readSettings())===JSON.stringify(Object.fromEntries(Object.entries(theirs).sort())))return false;
   try{
-    sessionStorage.setItem('jig:resume',JSON.stringify({base,token,file:b64(fileKey),device,secret,userKey,dm:dmHex,vault,username,owner}));
+    sessionStorage.setItem('jig:resume',JSON.stringify(loginState()));
     for(const k of Object.keys(readSettings()))localStorage.removeItem(k);
     for(const [k,v] of Object.entries(theirs))if(personal(k))localStorage.setItem(k,String(v));
   }catch(e){return false}
@@ -4873,7 +4873,7 @@ async function comeIn(colour){
     try{if(!local)localStorage.setItem('jig:server',base)}catch(x){}
     $('pass').value=$('pass2').value=$('apass').value=$('apass2').value='';
     $('gate').hidden=true;$('home').hidden=false;
-    if(stayWanted)stayPut(loginState()).catch(()=>{});else stayDrop();
+    if(stayWanted)stayPut(loginState()).catch(e=>{try{window.hubToast&&window.hubToast('Could not keep you signed in on this device: '+((e&&e.message)||e))}catch(x){}});else stayDrop();
     window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='assets'?assets:null};
     Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
     window.net={
