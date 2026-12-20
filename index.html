@@ -2179,6 +2179,13 @@ body.hubopen #xpbar{display:none!important}
 .hbfwd .hbfwb textarea{width:100%;box-sizing:border-box;resize:none;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:9px 34px 9px 10px}
 .hbfwd .hbfwe{position:absolute;right:6px;top:7px;border:0;background:none;color:#b9c7c1;padding:2px;line-height:0;cursor:pointer}
 .hbfwd .hbfwm{margin-top:8px;font-size:13px;color:var(--dim)}
+.hbstd{font-size:12px;margin-left:10px;font-weight:600}
+.hbsm .hbmi{padding:8px 10px!important}.hbsm .hbsmred{color:#f2797c!important}.hbsm .hbsmred:hover{background:#f2797c22!important;color:#f2797c!important}
+.hbsm>button.hbmi:hover{background:#ffffff14!important;color:#fff!important}
+.hbsm .hbsmh{font-size:12px;font-weight:700;color:var(--dim);padding:8px 10px 4px;text-transform:uppercase;letter-spacing:.04em}.hbsm .hbsmn{display:block;padding:4px 10px 6px;color:var(--dim)}
+.hbsm .hbrad{width:18px;height:18px;border-radius:50%;border:2px solid #5a6d67;flex:none;box-sizing:border-box}.hbsm .hbrad.on{border-color:#5865f2;background:#fff;box-shadow:inset 0 0 0 4px #5865f2}
+.hbsm .hbchk{width:20px;height:20px;border-radius:5px;border:2px solid #5a6d67;background:#0f1a17;flex:none;box-sizing:border-box;display:grid;place-content:center}.hbsm .hbchk.on{background:#5865f2;border-color:#5865f2}
+.hbsm .hbchk.on::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2.3px 2.3px 0;transform:rotate(45deg) translate(-1px,-1px)}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4294,7 +4301,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f6b7ef52d4'; // replaced when the page is built
+const BUILD='e58d26423c'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13901,7 +13908,7 @@ function cue(kind,mine){
     });
   }catch(e){}
 }
-function pingShow(e){e=e||document.getElementById('hxping');if(!e)return;const r=V.rtt;if(r==null){e.textContent='';return}const ms=Math.round(r);e.textContent=ms+' ms';e.style.color=ms<80?'#3ec36a':ms<160?'#e8c44a':'#ff6b6b';e.title='Round trip to the server. The delay between two people is about this plus 60 to 100 ms for sound handling.'}
+function pingShow(e){e=e||document.getElementById('hxping');if(!e)return;const r=V.rtt;if(r==null){e.textContent='';return}const ms=Math.round(r);e.textContent=ms+' ms';e.style.color=ms<80?'#3ec36a':ms<160?'#e8c44a':'#ff6b6b';e.title='Round trip to the server for a tiny message. This is not the delay of a shared screen, which also depends on how much video the connection can carry.'}
 async function leaveVoice(note){
   stopShare();unwatch();
   if(V.ch)cue('leave',true);
@@ -13973,8 +13980,11 @@ setInterval(()=>{if(V.ctx&&V.ctx.state!=='running')V.ctx.resume().catch(()=>{})}
 const SHQ={
   low:{t:'720p · 30 frames a second (about 1.5 Mbps)',w:1280,h:720,fps:30,br:1500000},
   mid:{t:'1080p · 30 frames a second (about 3 Mbps)',w:1920,h:1080,fps:30,br:3000000},
-  high:{t:'1080p · 60 frames a second (about 5 Mbps)',w:1920,h:1080,fps:60,br:5000000}
+  high:{t:'1080p · 60 frames a second (about 5 Mbps)',w:1920,h:1080,fps:60,br:5000000},
+  ultra:{t:'1440p · 60 frames a second (about 10 Mbps, needs a fast connection)',w:2560,h:1440,fps:60,br:9600000}
 };
+const SRES={480:{w:854,h:480,b:1000000},720:{w:1280,h:720,b:1500000},1080:{w:1920,h:1080,b:3000000},1440:{w:2560,h:1440,b:6000000}};
+const qMake=(res,fps)=>{const r=SRES[res]||SRES[720];return{t:res+'p',w:r.w,h:r.h,fps,br:Math.round(r.b*(fps>=60?1.6:fps<=15?.6:1))}};
 const screenOK=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.VideoEncoder&&window.VideoDecoder&&window.EncodedVideoChunk&&window.MediaStreamTrackProcessor);
 const SCREEN_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 3H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h6v2H8v2h8v-2h-2v-2h6a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H4V5h16v11zm-8-9-4 4h3v3h2v-3h3l-4-4z"/></svg>';
 let SH=null,WV=null; // what I am sharing, and what I am watching
@@ -14004,19 +14014,19 @@ function shareDialog(){
 }
 async function startShare(q,withSound){
   if(SH||!V.ch||!V.ws)return;
-  const me=window.uid(),ch=V.ch,Q=((chans.find(x=>x.id===ch)||{}).vq==='720p'?SHQ.low:SHQ[q])||SHQ.low;
+  const me=window.uid(),ch=V.ch,Q0=SHQ[q]||SHQ.low,capped=(chans.find(x=>x.id===ch)||{}).vq==='720p',res0=capped&&Q0.h>720?720:Q0.h,Q=qMake(res0,Q0.fps);
   let stream;
   try{stream=await navigator.mediaDevices.getDisplayMedia({video:{width:{max:Q.w},height:{max:Q.h},frameRate:{max:Q.fps}},audio:withSound?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:false})}
   catch(e){return} // cancelled
   if(V.ch!==ch){stream.getTracks().forEach(t=>t.stop());return}
-  const S=SH={ch,me,stream,Q,ws:null,fid:0,afid:0,cfgid:0,key:true,viewers:0,chain:Promise.resolve(),pending:0,done:false,bit:Q.br,drops:0,dropAt:0,last:null,lastAt:0,lastTs:0,aud:null};
+  const S=SH={ch,me,stream,Q,ws:null,fid:0,afid:0,cfgid:0,key:true,viewers:0,chain:Promise.resolve(),pending:0,done:false,bit:Q.br,drops:0,dropAt:0,last:null,lastAt:0,lastTs:0,aud:null,res:res0,fps:Q0.fps,aOn:!!stream.getAudioTracks()[0],at:stream.getAudioTracks()[0]||null,kreq:[]};
   const vt=stream.getVideoTracks()[0],at=stream.getAudioTracks()[0];
   vt.onended=()=>stopShare();
   V.ws.say({sh:true});vpatch(ch,me,{sh:true});floating();
   const ok=await new Promise(res=>{
     const t=setTimeout(()=>res(false),8000);
     S.ws=window.hub.screen.open(ch,me,{
-      msg:m=>{if(m.ok){S.viewers=m.n||0;clearTimeout(t);res(true)}else if(m.no){clearTimeout(t);res(false)}else if(m.k){S.key=true}else if('n' in m){S.viewers=m.n;viewerNote()}},
+      msg:m=>{if(m.ok){S.viewers=m.n||0;clearTimeout(t);res(true)}else if(m.no){clearTimeout(t);res(false)}else if(m.k){S.key=true;const nw=Date.now();S.kreq=S.kreq.filter(t=>nw-t<12000);S.kreq.push(nw);if(S.kreq.length>=3&&S.bit>600000){S.kreq=[];S.bit=Math.round(S.bit*.75);try{if(S.venc&&S.venc.state==='configured'){S.cfg={...S.cfg,bitrate:S.bit};S.venc.configure(S.cfg)}}catch(e){}}}else if('n' in m){S.viewers=m.n;viewerNote()}},
       bin:()=>{},
       close:()=>{res(false);if(SH===S&&!S.done)stopShare('The screen share was disconnected.')}
     });
@@ -14030,7 +14040,7 @@ async function startShare(q,withSound){
 function viewerNote(){if(vview)renderVoiceMain()}
 async function codecFor(S,w,h){
   const Q=S.Q;if(S.codec){const c={...S.codec,width:w,height:h,bitrate:S.bit};return c}
-  for(const codec of[Q.fps>30?'avc1.64002A':'avc1.640028','avc1.4d4028','vp8']){
+  for(const codec of(Q.h>1080?['avc1.640033','avc1.640032','vp8']:[Q.fps>30?'avc1.64002A':'avc1.640028','avc1.4d4028','vp8'])){
     const c={codec,width:w,height:h,bitrate:S.bit,framerate:Q.fps,latencyMode:'realtime'};if(codec.startsWith('avc1'))c.avc={format:'annexb'};
     try{const r=await VideoEncoder.isConfigSupported(c);if(r.supported){S.codec={...(r.config||c),codec};return{...S.codec,width:w,height:h,bitrate:S.bit}}}catch(e){}
   }
@@ -14067,7 +14077,7 @@ function emitVideo(S,d,key,ts){
   });
 }
 function emitAudio(S,chunk){
-  if(SH!==S||S.done||S.ws.buffered()>1.2e6)return;
+  if(SH!==S||S.done||S.aOn===false||S.ws.buffered()>6e5)return;
   const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);
   const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,Math.round(chunk.timestamp/1000)>>>0);plain.set(d,12);
   const id=S.afid++;
@@ -14098,7 +14108,7 @@ async function pumpVideo(S,vt){
     try{
       const fw=f.displayWidth&~1,fh=f.displayHeight&~1;
       if(!S.venc||fw!==S.w||fh!==S.h){if(!await setupEnc(S,fw,fh)){f.close();stopShare('This computer cannot make video for sharing.');return}}
-      if(S.ws.buffered()>1e6||S.pending>5){S.key=true;slowDown(S);f.close();continue}
+      if(S.ws.buffered()>3e5||S.pending>3){S.key=true;slowDown(S);f.close();continue}
       const key=S.key||n%(S.Q.fps*2)===0;S.key=false;
       S.venc.encode(f,{keyFrame:key});n++;
       if(S.last)S.last.close();S.last=f.clone();S.lastAt=Date.now();S.lastTs=f.timestamp;
@@ -14224,11 +14234,21 @@ async function gotConfig(W,plain){
     }
   }
 }
+// how far behind the picture is: compared with the quickest picture seen in the last minute (the two computers' clocks need not agree)
+function delayNote(W,ts){
+  const now=performance.now(),d=((Math.round(now)-ts)|0);
+  if(W.dmin===undefined||now-W.dat>60000){W.dmin=W.dnext!==undefined?Math.min(W.dnext,d):d;W.dnext=undefined;W.dat=now}
+  W.dnext=W.dnext===undefined?d:Math.min(W.dnext,d);
+  if(d<W.dmin)W.dmin=d;
+  W.dnow=W.dnow===undefined?d:W.dnow*.8+d*.2;
+  if(now-(W.dshow||0)>1000){W.dshow=now;const ex=Math.max(0,Math.round(W.dnow-W.dmin+(V.rtt||0)/2+40));W.delay=ex;const e=W.stage&&W.stage.querySelector('.hbstd');if(e){e.textContent='Delay about '+ex+' ms';e.style.color=ex<250?'#3ec36a':ex<500?'#e8c44a':'#ff6b6b'}}
+}
 function gotVideo(W,plain,key){
   if(!W.dec||W.dec.state!=='configured'||plain.length<13||!freshFrame(W,plain))return;
   if(W.wait){if(!key)return;W.wait=false}
   if(W.dec.decodeQueueSize>8&&!key)return; // far behind: wait for the next whole picture
   const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(8);
+  delayNote(W,ts);
   try{W.dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:ts*1000,data:plain.subarray(12)}))}catch(e){askKey(W)}
 }
 function gotAudio(W,plain){
@@ -14269,7 +14289,7 @@ function stageEl(W){
   const fs=el('button',null,'Full screen');fs.type='button';fs.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else st.requestFullscreen&&st.requestFullscreen().catch(()=>{})};
   const stop=el('button','hbstx','Stop watching');stop.type='button';stop.onclick=e=>{e.stopPropagation();unwatch()};
   const open=el('button',null,'Open');open.type='button';open.className='hbsto';open.onclick=e=>{e.stopPropagation();openVoice(W.ch)};
-  bar.append(nm,el('span','sp'),el('span',null,'\ud83d\udd0a'),vol,open,fs,stop);
+  const dl=el('span','hbstd');dl.title='An estimate of how far behind the sharer\u2019s screen this picture is: the time it took to travel here, on top of the quickest it has been in the last minute, plus half the ping and the video work.';bar.append(nm,dl,el('span','sp'),el('span',null,'\ud83d\udd0a'),vol,open,fs,stop);
   vw.ondblclick=()=>fs.click();vw.oncontextmenu=ev=>streamMenu(ev,W);
   st.append(vw,bar);W.stage=st;return st;
 }
@@ -14341,11 +14361,69 @@ setInterval(()=>{if(WV)placeStage()},400);
 document.addEventListener('fullscreenchange',()=>{});
 
 /* what the buttons show */
+const MON='<path d="M20 3H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h6v2H8v2h8v-2h-2v-2h6a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 13H4V5h16v11z"/>';
+const MON_X='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+MON+'<path d="M9.2 7.2l5.6 5.6m0-5.6l-5.6 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>';
+const MON_SW='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+MON+'<path d="M8 9h7l-1.6-1.6M16 12H9l1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+function applyQuality(S,res,fps){
+  const cap=(chans.find(x=>x.id===S.ch)||{}).vq==='720p';if(cap&&res>720)res=720;
+  const Q=qMake(res,fps);S.Q=Q;S.res=res;S.fps=fps;S.bit=Q.br;S.codec=null;
+  try{S.venc&&S.venc.close()}catch(e){}S.venc=null;S.key=true;S.w=0;
+  const vt=S.stream.getVideoTracks()[0];try{vt&&vt.applyConstraints({width:{max:Q.w},height:{max:Q.h},frameRate:{max:Q.fps}}).catch(()=>{})}catch(e){}
+  try{localStorage.setItem('hub:sq2',res+'/'+fps)}catch(e){}
+}
+async function changeStream(S){
+  let ns;
+  try{ns=await navigator.mediaDevices.getDisplayMedia({video:{width:{max:S.Q.w},height:{max:S.Q.h},frameRate:{max:S.Q.fps}},audio:S.aOn!==false?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:false})}
+  catch(e){return}
+  if(SH!==S||S.done){ns.getTracks().forEach(t=>t.stop());return}
+  const old=S.stream;S.stream=ns;
+  try{S.vr&&S.vr.cancel()}catch(e){}try{S.ar&&S.ar.cancel()}catch(e){}try{S.aenc&&S.aenc.close()}catch(e){}S.aenc=null;
+  old.getTracks().forEach(t=>{t.onended=null;try{t.stop()}catch(e){}});
+  const vt=ns.getVideoTracks()[0],at=ns.getAudioTracks()[0]||null;S.at=at;S.aOn=!!at&&S.aOn!==false;
+  vt.onended=()=>stopShare();
+  try{S.last&&S.last.close()}catch(e){}S.last=null;S.venc&&(S.w=0);S.key=true;
+  if(S.self){try{S.self.querySelector('video').srcObject=new MediaStream(ns.getVideoTracks())}catch(e){}}
+  pumpVideo(S,vt);if(at&&S.aOn)pumpAudio(S,at);
+}
+function shareMenu(anchor){
+  closeCtx();const S=SH;if(!S)return;
+  const mn=el('div','hbctx hbsm'),r=anchor.getBoundingClientRect();
+  mn.style.cssText+=';min-width:230px;left:'+Math.max(8,Math.min(innerWidth-250,r.left-60))+'px;bottom:'+(innerHeight-r.top+8)+'px';
+  const item=(svg,t,cls)=>{const b=el('button','hbmi '+(cls||''));b.type='button';const ic=el('span','ic');ic.innerHTML=svg;b.append(ic,el('span','tx',t));mn.append(b);return b};
+  const stop=item(MON_X,'Stop Streaming','red hbsmred');stop.onclick=e=>{e.stopPropagation();closeCtx();stopShare()};
+  const chg=item(MON_SW,'Change Stream');chg.onclick=e=>{e.stopPropagation();closeCtx();changeStream(S)};
+  const ql=item('','Stream Quality');ql.querySelector('.ic').remove();ql.append(el('span','arr','›'));
+  let sub=null;
+  const showSub=()=>{
+    if(sub){sub.remove();sub=null;return}
+    sub=el('div','hbctx hbsm hbsm2');const mr=mn.getBoundingClientRect();
+    sub.style.cssText+=';min-width:210px;bottom:'+(innerHeight-mr.bottom)+'px;'+(mr.right+220<innerWidth?'left:'+(mr.right+6)+'px':'left:'+Math.max(8,mr.left-216)+'px');
+    const radio=(txt,on,fn)=>{const b=el('button','hbmi');b.type='button';b.append(el('span','tx',txt),el('span','hbrad'+(on?' on':'')));b.onclick=e=>{e.stopPropagation();fn();showSub();showSub()};sub.append(b)};
+    sub.append(el('div','hbsmh','Frame Rate'));
+    for(const f of[15,30,60])radio(f+' FPS',S.fps===f,()=>applyQuality(S,S.res,f));
+    sub.append(el('div','hbsmh','Resolution'));
+    const cap=(chans.find(x=>x.id===S.ch)||{}).vq==='720p';
+    for(const h of[480,720,1080,1440]){if(cap&&h>720)continue;radio(h+'p',S.res===h,()=>applyQuality(S,h,S.fps))}
+    if(cap)sub.append(el('small','hbsmn','This channel limits shares to 720p.'));
+    document.body.append(sub);
+  };
+  ql.onclick=e=>{e.stopPropagation();showSub()};
+  mn.append(el('hr'));
+  const au=el('button','hbmi');au.type='button';const box=el('span','hbchk'+(S.aOn?' on':''));au.append(el('span','tx','Share Stream Audio'),box);
+  au.onclick=e=>{e.stopPropagation();
+    if(S.aOn){S.aOn=false;box.classList.remove('on');return}
+    if(S.at&&S.at.readyState==='live'){S.aOn=true;box.classList.add('on');if(!S.aenc)pumpAudio(S,S.at);return}
+    S.aOn=true;closeCtx();changeStream(S)};
+  mn.append(au);
+  document.body.append(mn);
+  const off=e=>{if(!document.querySelector('.hbsm')){document.removeEventListener('click',off,true);return}if(!e.target.closest('.hbsm')){closeCtx();document.removeEventListener('click',off,true)}};
+  setTimeout(()=>document.addEventListener('click',off,true),0);
+}
 function shareBtn(cls){
-  const b=el('button',cls||'cog');b.type='button';b.innerHTML=SCREEN_ICON;b.title=SH?'Stop sharing your screen':'Share your screen';
+  const b=el('button',cls||'cog');b.type='button';b.innerHTML=SCREEN_ICON;b.title=SH?'Stream options':'Share your screen';
   if(SH)b.style.color='#3ec36a';
   if(!SH&&!hasPerm('video',vsrvId())){b.disabled=true;b.style.opacity='.4';b.title='Your roles do not allow you to share your screen here'}
-  b.onclick=ev=>{ev.stopPropagation();if(SH)stopShare();else shareDialog()};return b;
+  b.onclick=ev=>{ev.stopPropagation();if(SH)shareMenu(b);else shareDialog()};return b;
 }
 
 /* ---- direct messages: a private chat for each pair of people, sealed with a key only the two of them can make ---- */
