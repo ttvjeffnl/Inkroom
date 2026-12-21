@@ -2213,7 +2213,7 @@ body.hubopen #xpbar{display:none!important}
 .hsamore{margin:6px 0 16px;background:#ffffff14;border:0;color:var(--ink);padding:9px 16px;border-radius:7px;cursor:pointer;font:inherit}
 #hxleft{flex-direction:column!important}#hxlrow{flex:1;display:flex;min-height:0}#hxdock{flex:none;background:#0f1a17;border-top:1px solid #2c3d39;border-right:1px solid #2c3d39;display:flex;flex-direction:column}
 #hxdock #hxvc,#hxdock #hxme{border-top:0;background:none}#hxdock #hxvc+#hxme{border-top:1px solid #2c3d39}
-.hbbox .hbplus{width:42px;min-height:42px;border:0;background:none;border-radius:10px 0 0 10px;font-size:26px;align-self:flex-end}.hbbox .hbplus:hover{background:#ffffff0d}
+.hbbox .hbplus{width:42px;height:42px;min-height:42px;padding:0;border:0;background:none;border-radius:10px 0 0 10px;font-size:26px;align-self:flex-end}.hbbox .hbplus:hover{background:#ffffff0d}
 .hbbox .hbplus+.hbwrap textarea,.hbbox .hbplus+.hbwrap .hbback{padding-left:2px}
 .hbbox .hbsep,.hbbox .hbsend{display:none}body.hbsendon .hbbox .hbsep{display:block;align-self:center;width:1px;height:26px;background:#3b4d48;margin:0 4px 0 2px}
 body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:center;align-self:flex-end;width:40px;height:42px;background:none;border:0;border-radius:8px;color:#7b8cff;padding:0;min-width:0;cursor:pointer}
@@ -4338,7 +4338,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a654d3ac55'; // replaced when the page is built
+const BUILD='d57c704dc2'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12780,8 +12780,8 @@ function composer(opts){
   if(opts.title){title=el('input','title');title.placeholder='Thread title';title.maxLength=120;root.append(title)}
   const rep=el('div','rep');rep.hidden=true;root.append(rep);
   const ta=el('textarea');ta.rows=1;ta.placeholder=opts.placeholder||'Write a message';ta.maxLength=MSG_MAX;
-  const line=el('div','hbline'),att=el('button','hbplus','+'),emo=el('button','hbemo'),file=el('input'),box=el('div','hbbox');
-  att.type='button';att.title='Attach pictures, videos or files';file.type='file';file.multiple=true;file.hidden=true;
+  const line=el('div','hbline'),att=el('button','hbplus'),emo=el('button','hbemo'),file=el('input'),box=el('div','hbbox');
+  att.type='button';att.title='Attach pictures, videos or files';att.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';file.type='file';file.multiple=true;file.hidden=true;
   emo.type='button';emo.title='Emoji';emo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
   emo.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(emo,ta)};
   const send=el('button','hbsend');send.type='button';send.title=opts.label||'Send Message';send.setAttribute('aria-label',send.title);send.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 3.2l19 8.3a.6.6 0 010 1.100l-19 8.300a.6.6 0 01-.8-.7L3.900 13 14 12 3.900 11 1.700 3.900a.6.6 0 01.8-.7z"/></svg>'.replace(/\.100/g,'.1').replace(/\.300/g,'.3').replace(/\.900/g,'.9').replace(/\.500/g,'.5');const sep=el('i','hbsep');
