@@ -1826,6 +1826,7 @@ body.hubopen #adminfloat{display:none!important}
 .hxs nav button{text-align:left;background:none;border:0;border-radius:6px;padding:9px 10px;color:#b9c7c1;font-size:15px;cursor:pointer}
 .hxs nav button:hover{background:#ffffff0d;color:#fff}.hxs nav button.on{background:#ffffff1c;color:#fff}
 .hxsbody{flex:1;min-width:0;overflow:auto;position:relative;padding:56px 24px 60px}
+.hxsin:has(#adminpanes){max-width:1000px}.hxsin #adminpanes{position:relative;height:calc(100vh - 124px);min-height:420px;padding:0 4px;overflow:auto}.hxsin #adminpanes section[data-pane=people].on{inset:0}
 .hxsin{max-width:740px;margin:0 auto}.hxsin h2{margin:0 0 18px;font-size:22px}.hxsin h3{margin:26px 0 8px;font-size:16px}
 .hxsx{position:fixed;right:20px;top:14px;width:38px;height:38px;border-radius:50%;background:#0003;border:2px solid #4b5f59;color:#b9c7c1;font-size:16px;cursor:pointer;padding:0}.hxsx:hover{color:#fff;border-color:#9fb0a8}
 .hxnote{display:block;color:var(--dim);font-size:13px;margin:6px 0;line-height:1.4}
@@ -2902,7 +2903,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
     <div id="adminbody">
       <nav id="adminnav">
         <button type="button" data-tab="people">People</button>
-        <button type="button" data-tab="roles">Roles</button>
+        <button type="button" data-tab="roles">Member types</button>
         <button type="button" data-tab="access">Joining</button>
         <button type="button" data-tab="theme">Theme</button>
         <button type="button" data-tab="server">Password and disk</button>
@@ -2913,12 +2914,12 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <div id="pdetail"></div>
         </section>
         <section data-pane="roles">
-          <h3>What each role may do</h3>
-          <p>Pick a role and tick what it may do and which parts it may see and open. Someone who can only see the chat sees nothing else.</p>
-          <label>Role <select id="rolepick"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
+          <h3>What each member type may do</h3>
+          <p>Pick a member type (Friend, Guest or Watcher) and tick what it may do and which parts it may see and open. Someone who can only see the chat sees nothing else.</p>
+          <label>Member type <select id="rolepick"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
           <div id="roleedit"></div>
-          <label><input id="roleapply" type="checkbox"> Also change the people who have this role now</label>
-          <button type="button" id="rolesave" class="primary">Save this role</button>
+          <label><input id="roleapply" type="checkbox"> Also change the people of this type now</label>
+          <button type="button" id="rolesave" class="primary">Save this member type</button>
           <p id="rolemsg" role="status"></p>
         </section>
         <section data-pane="access">
@@ -2928,7 +2929,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <label><input id="need2fa" type="checkbox"> Helpers and moderators need two-step sign-in to use their powers</label>
           <label>New people start as <select id="freshrole"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
           <p><button id="seclog" type="button">Show recent failed sign-ins</button></p><pre id="seclist" style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto"></pre>
-          <p>A newcomer with the room password still waits at the door until you let them in. They start with the role above, so pick the smallest one. What a role may do is set under Roles.</p>
+          <p>A newcomer with the room password still waits at the door until you let them in. They start with the member type above, so pick the smallest one. What a member type may do is set under Member types.</p>
         </section>
         <section data-pane="theme">
           <h3>Christmas theme</h3>
@@ -4384,7 +4385,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='4e24daac7f'; // replaced when the page is built
+const BUILD='8f7a25364d'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13519,7 +13520,7 @@ let sideMenuOn=false;
 function renderSide(){
   if(!sideMenuOn){const s=$('hxside');if(s){sideMenuOn=true;s.addEventListener('contextmenu',ev=>{if(ev.target.closest('.hbch,.hbcat,.hbvp,#hxme,#hxsrv,#hxvc,button,input,label'))return;emptyMenu(ev)})}}
   const side=$('hxchans');if(!side)return;side.replaceChildren();manager=boss()||hasPerm('manage_channels');
-  renderRail();renderSrvHead();renderMe();{const a=$('hxadm');if(a)a.hidden=!manager}
+  renderRail();renderSrvHead();renderMe();{const a=$('hxadm');if(a){const ac=window.account||{},cn=ac.can||[];a.hidden=!(ac.host||cn.includes('manage')||cn.includes('moderate'))}} // the admin window is for the host, helpers and moderators
   if(dmMode){renderDmSide(side);return}
   const drop=(node,id)=>{
     if(!manager)return;node.draggable=true;
@@ -17146,6 +17147,9 @@ function accountTab(box){
   info.lastChild.querySelector('small').style.fontFamily='ui-monospace,Consolas,monospace';
   box.append(info);
   box.append(el('small','hxnote','You change your display name in the lobby (the "Your name" box).'));
+  box.append(el('h3',null,'Start-up'));
+  {const st=el('div','hxlist');let on=true;try{on=localStorage.getItem('ink:starthub')!=='0'}catch(e){}
+   st.append(row('Start in the Hub','After you sign in, go straight to the Hub. Off: start in the lobby with the games. The lobby is always one click away.',toggle(on,v=>{try{localStorage.setItem('ink:starthub',v?'1':'0')}catch(e){}})));box.append(st)}
   box.append(el('h3',null,'Password & Security'));
   const f=el('div','hxform');
   const inp=(ph)=>{const i=document.createElement('input');i.type='password';i.placeholder=ph;i.autocomplete='off';return i};
@@ -17479,8 +17483,8 @@ function structure(box){
   const t=setInterval(()=>{if(!box.isConnected)clearInterval(t)},2000);
 }
 function people(box){
-  box.append(el('h2',null,'People & permissions'));
-  box.append(el('small','hxnote','What each person may do in the Hub. The big permission settings (games and so on) stay in the lobby\'s Admin panel.'));
+  box.append(el('h2',null,'Hub permissions'));
+  box.append(el('small','hxnote','A quick table of what each person may do in the Hub. Member types, games and everything else a person may do are under People.'));
   const COLS=[['see_hub','Use the Hub'],['chat','Write'],['nsfw','NSFW'],['pin','Pin messages'],['everyone','Mention @everyone'],['moderate','Moderate'],['manage','Helper']];
   const tab=el('div','hxtable'),head=el('div','hxtr hxth');head.append(el('span',null,'Person'));for(const[,l]of COLS)head.append(el('span',null,l));tab.append(head);
   const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host).sort((a,b)=>(b.host?1:0)-(a.host?1:0)||String(a.n).localeCompare(String(b.n)));
@@ -17491,15 +17495,22 @@ function people(box){
       c.append(toggle(has,async on=>{
         const next=new Set(m.can||[]);on?next.add(k):next.delete(k);
         try{await window.net.member(m.id,'can',[...next]);m.can=[...next]}catch(e){window.hubAlert('Could not change that.')}
-      },m.host));r.append(c);
+      },m.host||(!window.account.host&&(k==='moderate'||k==='manage'||k==='nsfw'))));r.append(c);
     }
     tab.append(r);
   }
   box.append(tab);
 }
-function openAdmin(tab){
-  if(!(window.account&&(window.account.host||(window.account.can||[]).includes('manage'))))return;
-  current=shell('hxadmin','Hub admin',{over:['Overview',overview],srv:['Servers & channels',structure],ppl:['People',people]},tab||'over');
+function openAdmin(tab,id){
+  const a=window.account||{},host=!!a.host,can=a.can||[],manage=host||can.includes('manage'),modr=manage||can.includes('moderate'),LA=window.lobbyAdmin;
+  if(!modr)return;
+  const T={};
+  if(manage)T.over=['Overview',overview];
+  if(LA)T.ppl=['People',b=>LA.mount('people',b,id)];
+  if(host&&LA){T.roles=['Member types',b=>LA.mount('roles',b)];T.acc=['Joining & security',b=>LA.mount('access',b)]}
+  if(manage){T.srv=['Servers & channels',structure];T.hub=['Hub permissions',people]}
+  if(host&&LA){T.theme=['Theme',b=>LA.mount('theme',b)];T.srvr=['Invites, password & disk',b=>LA.mount('server',b)]}
+  current=shell('hxadmin','Admin panel',T,T[tab]?tab:Object.keys(T)[0]);
 }
 window.hubSettings={open:openSettings};
 window.hubAdmin={open:openAdmin};
@@ -22145,8 +22156,11 @@ function adminNav(){
   const ok=TABS();for(const b of $('adminnav').querySelectorAll('button'))b.hidden=!ok.includes(b.dataset.tab);
   if(!$('admin').hidden&&!ok.length)closeAdmin();
 }
+// the admin panel lives in the Hub's admin window now; the old window below only opens inside a game, where the Hub window would be hidden
+const hubUp=()=>{const h=$('hub_game');return !!(window.hubAdmin&&window.hubAdmin.open&&(!$('home').hidden||(h&&!h.hidden)))};
 function openAdmin(t,id){
-  if(!mod())return;tab=TABS().includes(t)?t:'people';if(id)picked=id;
+  if(!mod())return;
+  if(hubUp()){window.hubAdmin.open({people:'ppl',roles:'roles',access:'acc',theme:'theme',server:'srvr'}[t]||'ppl',id);return}tab=TABS().includes(t)?t:'people';if(id)picked=id;
   $('admin').hidden=false;adminDraw(true);
 }
 function closeAdmin(){$('admin').hidden=true;banning=removing=forgetting=''}
@@ -22164,8 +22178,19 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('admin').hidden){e.stopPr
 for(const b of $('adminnav').querySelectorAll('button'))b.onclick=()=>{tab=b.dataset.tab;adminDraw(true)};
 $('psearch').oninput=()=>{pfind=$('psearch').value.trim().toLowerCase();adminDraw(true)};
 let adminKey='';
+// the panes of the admin panel can also sit inside the Hub's admin window
+let mountBox=null;
+const adminLive=()=>!$('admin').hidden||!!(mountBox&&mountBox.isConnected);
+function adminMount(t,box,id){
+  if(!mod())return null;
+  tab=TABS().includes(t)?t:'people';if(id)picked=id;
+  mountBox=box;box.append($('adminpanes'));adminDraw(true);
+  return adminUnmount; // the window calls this when it shows another tab or closes: the panes go home, so everything keeps finding them
+}
+function adminUnmount(){if(mountBox){mountBox=null;$('adminbody').append($('adminpanes'))}}
+window.lobbyAdmin={mount:adminMount,tabs:TABS,mod};
 function adminDraw(force){
-  if($('admin').hidden)return;
+  if(!adminLive())return;
   for(const b of $('adminnav').querySelectorAll('button'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));
   for(const p of $('adminpanes').querySelectorAll('section'))p.classList.toggle('on',p.dataset.pane===tab);
   if(tab==='roles')roleEditor();
@@ -22207,7 +22232,7 @@ function detail(m){
     if(can)box.append(c);return box;
   }
   const edit=can&&window.may('manage'),host=window.account.host;
-  const rolebox=el('div',null,'card'),pick=el('label','Role '),sel=el('select');
+  const rolebox=el('div',null,'card'),pick=el('label','Member type '),sel=el('select');
   for(const [v,t] of [['friend','Friend'],['guest','Guest'],['watcher','Watcher'],['custom','Custom']])sel.add(new Option(t,v));
   sel.value=Object.keys(rolesNow()).find(r=>r===roleOf(m).toLowerCase())||'custom';sel.disabled=!edit;
   const keys=()=>allKeys().filter(x=>{const c=box.querySelector(`input[data-perm="${x}"]`);return c?c.checked:m.can.includes(x)});
@@ -22218,7 +22243,7 @@ function detail(m){
     for(const c of box.querySelectorAll('input[data-perm]'))if(!STAFF.includes(c.dataset.perm))c.checked=next.includes(c.dataset.perm);
     sel.blur();act(m.id,'can',next);
   };
-  pick.append(sel);rolebox.append(pick,el('p','Picking a role replaces the ticks below. Tick single things to make a custom set.'));
+  pick.append(sel);rolebox.append(pick,el('p','Picking a member type replaces the ticks below. Tick single things to make a custom set.'));
   const cols=el('div',null,'cols'),perm=(p,label)=>{
     if((STAFF.includes(p)||p==='nsfw')&&!host)return null;
     const l=el('label'),c=el('input');c.type='checkbox';c.checked=m.can.includes(p);c.dataset.perm=p;c.disabled=!edit;
@@ -22352,7 +22377,7 @@ function roleEditor(){
 $('rolepick').onchange=()=>{$('roleedit').dataset.key='';roleEditor()};
 $('rolesave').onclick=()=>{
   const can=[...$('roleedit').querySelectorAll('input[data-rolep]')].filter(c=>c.checked).map(c=>c.dataset.rolep);
-  window.net.roles($('rolepick').value,can,$('roleapply').checked).then(()=>{$('rolemsg').textContent='Saved. '+($('roleapply').checked?'People with this role changed too.':'New people get this from now on.')},failed);
+  window.net.roles($('rolepick').value,can,$('roleapply').checked).then(()=>{$('rolemsg').textContent='Saved. '+($('roleapply').checked?'People of this type changed too.':'New people get this from now on.')},failed);
 };
 $('needinvite').onchange=()=>window.net.settings(undefined,undefined,undefined,$('needinvite').checked).catch(failed);
 $('need2fa').onchange=()=>window.net.settings(undefined,undefined,undefined,undefined,$('need2fa').checked).catch(failed);
@@ -22717,10 +22742,15 @@ $('lrdlc').onchange=$('lrgold').onchange=()=>{window.roastGame.rules($('lrdlc').
 $('lpmfree').onchange=()=>window.mosaicGame.rules($('lpmfree').checked);
 $('lcstack').onchange=()=>{window.lastGame.rules({stack:$('lcstack').checked});$('lcstack').blur()};
 $('wallchange').onclick=()=>{$('playwall').click();window.changeSize()};
-let homeSince=0;
+let homeSince=0,startHubDone=false;
 function tick(){
   // the page stays hidden until the lobby is built; if that takes over 7 seconds after logging in, show it anyway
   if(!$('home').hidden){if(!homeSince)homeSince=Date.now();else if(Date.now()-homeSince>7000)document.documentElement.classList.add('lobbyready')}
+  // straight into the Hub after signing in (once per visit; people who may not use the Hub, or who switched it off, stay in the lobby)
+  if(started&&!startHubDone&&!$('home').hidden&&window.account&&window.account.id){
+    startHubDone=true;let want=true;try{want=localStorage.getItem('ink:starthub')!=='0'}catch(e){}
+    if(want&&window.may('see_hub')&&window.hub&&$('playhub'))$('playhub').click();
+  }
   if(!started){
     if(!window.boards||!room||!window.account.id)return;
     started=Date.now();
