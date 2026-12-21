@@ -2295,6 +2295,18 @@ body.hubopen .hgm{position:fixed!important;inset:auto!important;left:var(--hgl)!
 body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:110;box-shadow:0 0 0 100vmax var(--bg)}
 .hgbtn{position:fixed;z-index:111;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;background:#141f1ccc;border:1px solid #3d5a52;color:#d7e3de;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(4px)}
 .hgbtn:hover{background:#22312d;color:#fff}.hgbtn[hidden]{display:none}
+.hbact.ended{opacity:.55}.hbact button:disabled{cursor:default;background:#3a3f45;color:#9aa3a0}
+
+/* every box, number field, drop-down and tick box in the Hub windows follows the theme */
+.hxs input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),#adminpanes input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),.hxs textarea,#adminpanes textarea{background:#101c19;color:var(--ink);border:1px solid #2f423d;border-radius:8px;padding:6px 9px;font:inherit;outline:none;color-scheme:dark}
+.hxs input:focus,#adminpanes input:focus,.hxs textarea:focus,#adminpanes textarea:focus,.hxs select:focus,#adminpanes select:focus{border-color:#5c8f80}
+.hxs select,#adminpanes select{background:#101c19;color:var(--ink);border:1px solid #2f423d;border-radius:8px;padding:6px 9px;font:inherit;color-scheme:dark}
+.hxs input[type=checkbox],#adminpanes input[type=checkbox],.hxs input[type=radio],#adminpanes input[type=radio]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:0 8px 0 0;vertical-align:-4px;background:#101c19;border:1px solid #4b5f59;border-radius:5px;cursor:pointer;display:inline-grid;place-content:center}
+.hxs input[type=radio],#adminpanes input[type=radio]{border-radius:50%}
+.hxs input[type=checkbox]:checked,#adminpanes input[type=checkbox]:checked,.hxs input[type=radio]:checked,#adminpanes input[type=radio]:checked{background:var(--accent);border-color:var(--accent)}
+.hxs input[type=checkbox]:checked::after,#adminpanes input[type=checkbox]:checked::after{content:'';width:9px;height:5px;border-left:2.500px solid #1b1405;border-bottom:2.500px solid #1b1405;transform:rotate(-45deg) translate(1px,-1px)}
+.hxs input[type=radio]:checked::after,#adminpanes input[type=radio]:checked::after{content:'';width:7px;height:7px;border-radius:50%;background:#1b1405}
+.hxs input:disabled,#adminpanes input:disabled{opacity:.5}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4404,7 +4416,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='705b5c6312'; // replaced when the page is built
+const BUILD='e6934a15f8'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13120,6 +13132,7 @@ function apply(c,e){
 // the host wiped these entries: they disappear from view too
 function purged(c,list){
   const gone=new Set((Array.isArray(list)?list:[]).map(Number));
+  {const q=c.quiet||(c.quiet=new Set());for(const s of gone)q.add(s)} // a message that is gone for good is no longer unread for anybody
   c.order=c.order.filter(s=>!gone.has(s));
   for(const s of gone){c.msgs.delete(s);c.nodes.delete(s);const p=c.posts.get(s);
     if(p&&c.threads.get(s)!==p){c.posts.delete(s);const t=c.threads.get(p.th);if(t)t.posts=t.posts.filter(q=>q.s!==s)}}
@@ -13157,6 +13170,8 @@ async function send(c,op,nolog){
   if(!nolog&&op&&(op.t==='d'||op.t==='pn')&&c&&c.id&&!c.dm&&!c.group){const m=c.msgs&&c.msgs.get(op.m);if(m&&m.by&&m.by!==window.uid()){
     window.hub.op({do:'auditpost',id:c.id,act:op.t==='d'?'message_delete':op.on?'message_pin':'message_unpin',tg:m.by}).catch(()=>{})}}
   const r=await window.boards.send(c.board,[{...op,ts:Date.now()}],op&&op.t==='m'?undefined:'x');if(r&&r.later)await r.later;
+  // what you send yourself (a forward into someone's DM, say) is never unread for you
+  if(op&&op.t==='m'&&c&&c.id){const info=chans.find(x=>x.id===c.id),top=Math.max(info&&info.seq||0,c.seq||0)+1;if(!(reads[c.id]>=top)){reads[c.id]=top;saveReads();renderSide();badge()}}
 }
 async function loop(c){
   const ac=c.ac=new AbortController();
@@ -17082,21 +17097,29 @@ function actButton(cls){const b=el('button',cls);b.type='button';b.title='Start 
 const ACT_NAMES={wall:'Whiteboard',pixels:'Pixel wall',puzzle:'Jigsaw puzzle',draw:'Draw and guess',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf'};
 function actCard(c,m){
   const d=el('div','hbact'),t=el('div','hbactt');t.append(el('small',null,who(m.by).n+' started an activity'),el('b',null,ACT_NAMES[m.act]||m.act));
+  d.dataset.g=m.act;d.dataset.ts=m.ts||0;
   const go=el('button','primary','Join');go.type='button';go.onclick=()=>window.hubActivities&&window.hubActivities.open({game:m.act,chan:c.id});
-  d.append(el('span','hbactic','🎮'),t,go);return d;
+  d.append(el('span','hbactic','🎮'),t,go);setTimeout(actCardsRefresh,0);return d;
 }
 // tell the channel that a game was started (once in a while per game, so joining it does not post again)
-const actPosted=new Map();
 async function postActivity(chanId,g){
   try{
     const info=chans.find(x=>x.id===chanId);if(!info||!ACT_OK.has(g))return;
     if(!(window.may('chat')&&chHas('send',info.id)))return;
-    const k=chanId+'|'+g,now=Date.now();if(now-(actPosted.get(k)||0)<2*3600e3)return;
-    const c=chanObj(info);if(c.msgs&&[...c.msgs.values()].some(m=>m.act===g&&now-m.ts<2*3600e3)){actPosted.set(k,now);return}
-    actPosted.set(k,now);await send(c,{t:'m',x:'🎮 started '+(ACT_NAMES[g]||g),act:g,a:[],r:0});
+    const now=Date.now(),c=chanObj(info),others=window.lobbyGames?window.lobbyGames.inside(g).filter(n=>n!=='you').length:0;
+    // somebody else is already in it and the channel already has its card: just join, no second card
+    if(others&&c.msgs&&[...c.msgs.values()].some(m=>m.act===g&&now-m.ts<6*3600e3))return;
+    await send(c,{t:'m',x:'🎮 started '+(ACT_NAMES[g]||g),act:g,a:[],r:0});
   }catch(e){}
 }
-
+// a card stays open to join only while somebody is still in that game
+function actCardsRefresh(){
+  for(const d of document.querySelectorAll('.hbact[data-g]')){
+    const live=Date.now()-(+d.dataset.ts||0)<25e3||(window.lobbyGames&&window.lobbyGames.inside(d.dataset.g).length>0),b=d.querySelector('button');
+    d.classList.toggle('ended',!live);if(b){b.disabled=!live;b.textContent=live?'Join':'Ended'}
+  }
+}
+setInterval(actCardsRefresh,3000);
 /* ---- opening and closing ---- */
 function enter(){
   if(!window.hub){return}
@@ -17121,7 +17144,7 @@ setInterval(()=>{if(isOpen){renderWho();renderMe()}},6000);
   main.addEventListener('drop',e=>{depth=0;dz.style.display='none';const fs=[...(e.dataTransfer?.files||[])];if(!fs.length)return;e.preventDefault();e.stopPropagation();if(cur&&cur.comp)cur.comp.add(fs)})}
 registry();
 window.hubOpen=()=>isOpen;
-window.hubApi={postActivity,ACT_NAMES,isOpen:()=>isOpen,diskKinds,profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),askKey:id=>{const p=V.peers.get(id);if(p)wantKey(p)},screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
+window.hubApi={postActivity,refreshActs:actCardsRefresh,ACT_NAMES,isOpen:()=>isOpen,diskKinds,profileTab,profileModal,roles:()=>roleList,my:()=>myPerms,createChannel,chans:()=>chans,srvs:()=>srvList(),chanDialog,srvDialog,removeChan,refetch,used:()=>used,voiceBy:()=>voiceBy,editProfile,leaveVoice,bytes,dialog,boss,switchSrv,curSrv:()=>curSrv,voiceState:()=>V,quiet,srvOf,openDm,openDmHome,cur:()=>cur,dmInfo:()=>chans.filter(c=>c.dm),askKey:id=>{const p=V.peers.get(id);if(p)wantKey(p)},screenState:()=>({sharing:!!SH,viewers:SH?SH.viewers:0,codec:SH&&SH.cfg?SH.cfg.codec:'',bit:SH?SH.bit:0,watching:!!WV,live:!!(WV&&WV.live),frames:WV?WV.vf||0:0,sound:WV?WV.af||0:0,adec:!!(WV&&WV.adec),gain:WV&&WV.gain?WV.gain.gain.value:-1,level:(()=>{if(!WV||!WV.an)return -1;const a=new Float32Array(WV.an.fftSize);WV.an.getFloatTimeDomainData(a);let s=0;for(const x of a)s+=x*x;return Math.sqrt(s/a.length)})(),ctx:WV&&WV.ctx?WV.ctx.state:""})};
 {const a=$('hxadm');if(a)a.onclick=()=>window.hubAdmin&&window.hubAdmin.open()}
 window.hubVoiceState=()=>({ch:V.ch,peers:V.peers.size,rx:V.rx||0,loud:[...V.loud.keys()],tx:V.seq,ctx:V.ctx&&V.ctx.state,pw:!!V.pw,pwErr:V.pwErr||"",jb:[...V.peers.values()].map(p=>p.st||null)});
 })();
@@ -17510,7 +17533,7 @@ function structure(box){
         const ic=c.kind==='cat'?'▾':c.kind==='forum'?'▤':c.kind==='voice'?'🔊':'#';
         const t=el('div');t.append(el('b',null,ic+' '+(c.t||'')));
         const flags=[c.private?'🔒 private':'',c.nsfw?'🔞 NSFW':'',c.ro?'📢 announcements':''].filter(Boolean).join('  ·  ');
-        if(c.kind!=='cat'&&c.kind!=='voice')t.append(el('small',null,(flags?flags+'  ·  ':'')+c.seq+' entries'));else if(flags)t.append(el('small',null,flags));
+        if(c.kind!=='cat'&&c.kind!=='voice')t.append(el('small',null,(flags?flags+'  ·  ':'')+(c.cnt!=null?c.cnt:c.seq)+(((c.cnt!=null?c.cnt:c.seq)===1)?' entry':' entries')));else if(flags)t.append(el('small',null,flags));
         r.append(t);const acts=el('div','hxacts'),btn=(l,fn,danger)=>{const b=el('button',null,l);b.type='button';if(danger)b.style.color='#ff8a8a';b.onclick=fn;acts.append(b)};
         btn('Settings',()=>A.chanDialog(c));
         if(c.kind==='text'||c.kind==='forum')btn('Clear all',async()=>{if(!await window.hubConfirm(`Remove every message in "${c.t}" for good? A copy stays in the data folder's backups only if you made one.`,'Remove'))return;try{await window.boards.clear('hub-'+c.id,c.seq+1);await A.refetch();draw()}catch(e){window.hubAlert((e&&e.message)||'Could not clear it.')}},true);
@@ -17539,7 +17562,7 @@ function openAdmin(tab,id){
 }
 
 /* ---- Activities: pick a game, set it up and play, then come back to the Hub ---- */
-let actWin=null;
+let actWin=null,actLaunch=null;
 function actClose(){
   if(!actWin)return;try{window.lobbyGames.unmount()}catch(e){}
   actWin.ov.remove();document.removeEventListener('keydown',actWin.esc,true);actWin=null;
@@ -17571,9 +17594,10 @@ function actOpen(o){
     if(!g){title.textContent='Start An Activity';fill();return}
     const it=window.lobbyGames.list().find(z=>z.g===g);title.textContent=it?it.n:g;
     window.lobbyGames.mount(g,detail);
-    if(o.chan&&window.hubApi)window.hubApi.postActivity(o.chan,g);
   }
   back.onclick=()=>show('');
+  // remember what was pressed to start: the card goes out once the game really opens
+  detail.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)actLaunch={chan:o.chan,game,text:b.textContent||'',at:Date.now()}},true);
   actWin={ov,esc,show};show(o.game||'');
 }
 /* ---- games play in the middle of the Hub, with a button to go full screen and back ---- */
@@ -17595,14 +17619,24 @@ function hgApply(){
   const on=hgOn(),b=hgButton();
   for(const g of GAMES){const e=$(g);if(e)e.classList.toggle('hgfull',hgFull&&e.classList.contains('hgm'))}
   b.hidden=!on.length;b.innerHTML=(hgFull?FS_OFF:FS_ON)+'<span>'+(hgFull?'Back to the Hub':'Full screen')+'</span>';b.classList.toggle('full',hgFull);
-  hgRect();setTimeout(()=>window.dispatchEvent(new Event('resize')),30);
+  hgRect();if(on.length)setTimeout(()=>{if(hgOn().length)window.dispatchEvent(new Event('resize'))},30);
+}
+const KEY={game:'puzzle',studio:'',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',bell_game:'bell',golf_game:'golf'};
+// tell the channel about a game when the player is really in it, waiting for others: not for playing alone
+function hgAnnounce(root){
+  const L=actLaunch;actLaunch=null;
+  if(!L||!L.chan||Date.now()-L.at>8000||!window.hubApi)return;
+  const g=KEY[root];if(!g||(L.game&&L.game!==g))return;
+  if(/alone|solo/i.test(L.text))return;
+  if(g==='golf'&&!/together/i.test(L.text))return;
+  window.hubApi.postActivity(L.chan,g);
 }
 function hgSync(){
   const open=document.body.classList.contains('hubopen');
   for(const g of GAMES){
     const e=$(g);if(!e)continue;
     const live=open&&!e.hidden;
-    if(live!==e.classList.contains('hgm')){e.classList.toggle('hgm',live);if(live&&window.hubActivities)window.hubActivities.close()}
+    if(live!==e.classList.contains('hgm')){e.classList.toggle('hgm',live);if(live){hgAnnounce(g);if(window.hubActivities)window.hubActivities.close()}}
   }
   if(!hgOn().length)hgFull=false;
   const home=$('home');
