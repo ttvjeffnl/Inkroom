@@ -1709,6 +1709,15 @@ body.hubopen #adminfloat{display:none!important}
 .hbmsg:hover .hbtools{display:flex}.hbtools button{border:0;border-radius:0;background:none;padding:4px 8px;font-size:14px}.hbtools button:hover{background:#ffffff18}
 .hbrx{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
 .hbrx button{padding:1px 8px;border-radius:10px;font-size:13px;background:#ffffff10;border:1px solid transparent}.hbrx button.me{border-color:#7fc4ff;background:#7fc4ff22}
+.hbrxtip{position:fixed;z-index:200;display:flex;align-items:center;gap:10px;max-width:320px;background:#111a18;border:1px solid #3b4d48;border-radius:10px;padding:10px 12px;box-shadow:0 8px 24px #000b;font-size:14px;color:#e8f0ec}
+.hbrxbig{font-size:34px;line-height:1;flex:none}.hbrxbig img{width:34px;height:34px}
+.hbrxmore{color:#7fc4ff;cursor:pointer;text-decoration:none}.hbrxmore:hover{text-decoration:underline}
+.hbrxov{position:fixed;inset:0;z-index:210;background:#000a;display:flex;align-items:center;justify-content:center}
+.hbrxwin{width:min(480px,94vw);height:min(560px,80vh);display:flex;flex-direction:column;background:#1a2623;border:1px solid #3b4d48;border-radius:12px;box-shadow:0 14px 40px #000b}
+.hbrxh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #3b4d48;font-size:17px}.hbrxx{background:none;border:0;font-size:18px;color:#9fb0a8;cursor:pointer}
+.hbrxb{flex:1;display:flex;min-height:0}.hbrxl{flex:none;width:92px;padding:10px 8px;border-right:1px solid #3b4d48;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.hbrxl button{display:flex;align-items:center;gap:8px;padding:6px 8px;border:0;border-radius:6px;background:none;color:#e8f0ec;font-size:18px;cursor:pointer}.hbrxl button span{font-size:13px;font-weight:700}.hbrxl button.on,.hbrxl button:hover{background:#ffffff18}.hbrxl img{width:22px;height:22px}
+.hbrxr{flex:1;padding:10px 14px;overflow:auto;display:flex;flex-direction:column;gap:6px}.hbrxu{display:flex;align-items:center;gap:10px;padding:4px 0}.hbrxu .hbav{width:32px;height:32px;flex:none}
 .hbatt{display:flex;flex-direction:column;gap:6px;margin-top:4px;align-items:flex-start}
 .hbimg{display:block;max-width:min(420px,100%);max-height:340px;border-radius:8px;cursor:zoom-in;background:#0004}
 .hbph{display:flex;align-items:center;justify-content:center;background:#0004;border-radius:8px;color:var(--dim);font-size:12px;min-width:140px;min-height:90px}
@@ -4375,7 +4384,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e414aa1974'; // replaced when the page is built
+const BUILD='4e24daac7f'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -10195,11 +10204,11 @@ window.G3={M,V,MATS,Engine,rayBox,closestOnAxis,rayPlane,D2R};
    Units are feet, Z is up (as in the original editor). A piece is turned in steps of 15 degrees
    about its middle, and its own "forward" is its local +Y. In the 3D view golf (x,y,z) is drawn at (x,z,-y). ---- */
 (()=>{
-const T={FLOOR:0,RAMP:1,SMOOTH:2,DIAG:3,TURNL:4,TURNR:5,TIGHTL:6,TIGHTR:7,TRI:8,TEE:9,CUP:10,WALL:11,LOG:12,FILL:13,LOOP4:14,LOOP6:15,FULLLOOP:16,TUNNEL:17,SIGN:18,BUMPER:19,MOVER:20,WINDMILL:21,DISH:22,QPIPE:23,TWALL:24,WATER:25,BRICK:26,MILL:27,PIPE:28};
-const HOLER=.215,DISHHOLE=.22,CUPDEPTH=.45,COUNT=29,MAXHOLES=18,MAXPIECES=1500,ROT=Math.PI/12,HALFPI=Math.PI/2,BALLR=.121,QANG=1.3962634,LANE=3;
-const NAMES=['FLOOR','RAMP','SMOOTH RAMP','DIAGONAL','SMOOTH TURN LEFT','SMOOTH TURN RIGHT','TIGHT TURN LEFT','TIGHT TURN RIGHT','TRIANGLE','TEE','CUP AND FLAG','WALL','ROUND LOG','TREE CORNER','HALF LOOP 4 HIGH','HALF LOOP 6 HIGH','FULL LOOP','TURNING TUNNEL','HOLE SIGN','BUMPER','MOVING FLOOR','WINDMILL','TRAP DISH','CURVED RAMP 80','CURVED TURN WALL','WATER','STONE WALL','WINDMILL BUILDING','TUNNEL WALL'];
+const T={FLOOR:0,RAMP:1,SMOOTH:2,DIAG:3,TURNL:4,TURNR:5,TIGHTL:6,TIGHTR:7,TRI:8,TEE:9,CUP:10,WALL:11,LOG:12,FILL:13,LOOP4:14,LOOP6:15,FULLLOOP:16,TUNNEL:17,SIGN:18,BUMPER:19,MOVER:20,WINDMILL:21,DISH:22,QPIPE:23,TWALL:24,WATER:25,BRICK:26,MILL:27,PIPE:28,VOLUME:29};
+const HOLER=.215,DISHHOLE=.22,CUPDEPTH=.45,COUNT=30,MAXHOLES=18,MAXPIECES=1500,ROT=Math.PI/12,HALFPI=Math.PI/2,BALLR=.121,QANG=1.3962634,LANE=3;
+const NAMES=['FLOOR','RAMP','SMOOTH RAMP','DIAGONAL','SMOOTH TURN LEFT','SMOOTH TURN RIGHT','TIGHT TURN LEFT','TIGHT TURN RIGHT','TRIANGLE','TEE','CUP AND FLAG','WALL','ROUND LOG','TREE CORNER','HALF LOOP 4 HIGH','HALF LOOP 6 HIGH','FULL LOOP','TURNING TUNNEL','HOLE SIGN','BUMPER','MOVING FLOOR','WINDMILL','TRAP DISH','CURVED RAMP 80','CURVED TURN WALL','WATER','STONE WALL','WINDMILL BUILDING','TUNNEL WALL','HOLE VOLUME'];
 // width, length, thickness, rise
-const DEF=[[3,3,.5,0],[3,4,.5,1],[3,4,.5,1],[3,3,.5,0],[3,6,.5,0],[3,6,.5,0],[3,4,.5,0],[3,4,.5,0],[3,3,.5,0],[3,3,.5,0],[3,3,.5,0],[.5,3,.45,0],[.9,.9,.62,0],[1.2,1.2,.45,0],[3,2,.3,4],[3,3,.3,6],[3,2,.3,4],[3,3,.5,0],[1,1,1.1,0],[.7,.7,.5,0],[3,3,.35,6],[.3,3.4,.6,4],[3,3,.7,.55],[3,3,.3,3],[.5,3,1,0],[3,3,1,0],[.5,1,1.2,0],[4,6,.5,8],[3,3,.7,.55]];
+const DEF=[[3,3,.5,0],[3,4,.5,1],[3,4,.5,1],[3,3,.5,0],[3,6,.5,0],[3,6,.5,0],[3,4,.5,0],[3,4,.5,0],[3,3,.5,0],[3,3,.5,0],[3,3,.5,0],[.5,3,.45,0],[.9,.9,.62,0],[1.2,1.2,.45,0],[3,2,.3,4],[3,3,.3,6],[3,2,.3,4],[3,3,.5,0],[1,1,1.1,0],[.7,.7,.5,0],[3,3,.35,6],[.3,3.4,.6,4],[3,3,.7,.55],[3,3,.3,3],[.5,3,1,0],[3,3,1,0],[.5,1,1.2,0],[4,6,.5,8],[3,3,.7,.55],[6,6,4,0]];
 const MATS=[{name:'GRASS',light:[104,198,62],dark:[82,170,48],roll:.085,bounce:.3},{name:'STONE',light:[160,160,164],dark:[138,138,144],roll:.07,bounce:.5},{name:'SAND',light:[228,204,134],dark:[210,184,114],roll:.3,bounce:.08},{name:'WOOD',light:[186,128,76],dark:[164,108,62],roll:.06,bounce:.55},{name:'ICE',light:[196,228,246],dark:[168,210,238],roll:.006,bounce:.4}];
 const WOOD=[[176,108,60],[124,74,42],[146,146,152],[176,64,54],[214,208,196]],WOODNAME=['OAK','DARK OAK','STONE','RED PAINT','WHITEWASH'];
 const THEMES=[['FOREST',[104,198,62],[82,170,48]],['OASIS',[190,186,74],[152,150,50]],['HAUNTED',[168,30,30],[116,14,20]],['CANDYLAND',[252,150,240],[204,96,212]],['CHECKMATE',[226,226,232],[50,50,58]],['OLYMPIC',[244,240,228],[222,178,56]],['OCEAN',[74,196,218],[30,106,172]],['SUNSET',[255,168,78],[214,84,62]],['ROYAL',[146,112,214],[84,56,152]],['MINT CHOCOLATE',[128,222,178],[98,64,46]],['AUTUMN',[222,140,52],[132,78,40]]];
@@ -10268,7 +10277,7 @@ function holes(c){
     out.push({num:c.pieces[t].num,tee:t,cup,par:Math.max(1,c.pieces[t].par)})}
   return out;
 }
-const lowZ=c=>{let lo=1e9;for(const q of c.pieces){if([T.WALL,T.LOG,T.FILL,T.BUMPER,T.SIGN,T.WINDMILL,T.TWALL,T.WATER,T.BRICK].includes(q.type))continue;
+const lowZ=c=>{let lo=1e9;for(const q of c.pieces){if([T.WALL,T.LOG,T.FILL,T.BUMPER,T.SIGN,T.WINDMILL,T.TWALL,T.WATER,T.BRICK,T.VOLUME].includes(q.type))continue;
   let b=q.z-Math.min(q.thick,.5);if(q.type===T.RAMP||q.type===T.SMOOTH||q.type===T.DIAG)b=q.z+Math.min(0,q.rise)-Math.min(q.thick,.5);lo=Math.min(lo,b)}return lo>1e8?0:lo};
 
 /* ---- shapes ---- */
@@ -10554,6 +10563,14 @@ function parts(q,theme,sky){
       text(num,pp,0,topN,0,0,-.131,-.115);push([.08,.38,.2]);
       text('HOLE',hp,0,topN+gap+hh,0,0,-.128,-.116);push([.5,.31,.12]);
       break}
+    case T.VOLUME:{ // a wire box with faint faces, in a light colour for its hole
+      const hue=((q.num-1)*137.5%360)/360,f=n=>{const k=(n+hue*12)%12;return .74-.17*Math.max(-1,Math.min(k-3,9-k,1))},col=[f(0),f(8),f(4)],z0=q.z,z1=q.z+q.thick,e=.035,pk=.22;
+      B.box(0,0,z0,z1,hw,hl);push(col,{alpha:.06,lit:0,nopick:true});
+      const wire=(e,fn)=>{for(const zz of[z0,z1-e]){B.box(0,-hl+e/2,zz,zz+e,hw,e/2);B.box(0,hl-e/2,zz,zz+e,hw,e/2);B.box(-hw+e/2,0,zz,zz+e,e/2,hl);B.box(hw-e/2,0,zz,zz+e,e/2,hl)}
+        for(const sx of[-1,1])for(const sy of[-1,1])B.box(sx*(hw-e/2),sy*(hl-e/2),z0,z1,e/2,e/2);fn()};
+      wire(e,()=>push(col,{lit:0,alpha:.85}));
+      wire(pk,()=>push(col,{lit:0,alpha:0})); // an invisible fatter copy of the edges, so the box can be clicked on its edges
+      break}
     case T.WATER:B.prism([[-hw,-hl,q.z],[hw,-hl,q.z],[hw,hl,q.z],[-hw,hl,q.z]],q.thick);push([.22,.55,.9],{alpha:.7});break;
     case T.WINDMILL:{B.cyl(0,0,q.z,q.z+q.thick+.15,.18,16);push([.7,.7,.74]);
       const N=GP_arms(q);for(let k=0;k<N;k++){const a=k*Math.PI*2/N;B.rbox(Math.cos(a)*q.l/4,Math.sin(a)*q.l/4,q.z,q.z+q.thick,q.l/4+(N===2?.004:0),q.w/2,a)}
@@ -10717,6 +10734,7 @@ function topSlope(q,lx,ly){ // [height, gx, gy]
 const bowlR=GP.bowlR||(q=>q.shear>0?q.shear:Math.min(q.w,q.l)*.5);
 const loopR=GP.loopR,loopBig=q=>q.type===T.FULLLOOP?TWO:q.type===T.QPIPE?QANG:Math.PI;
 function pieceBound(q){
+  if(q.type===T.VOLUME)return -1e9; // only a space, never near anything
   let b=.5*Math.hypot(q.w,q.l)+.6;
   if(GP.isTurn(q.type))b=GP.turnSquare(q.type)*.75+.5;
   else if(q.type===T.TWALL)b=GP.turnSquare(GP.twTurn(q))*.75+.5;
@@ -11147,7 +11165,7 @@ function anchor(q){
   if(t===T.TWALL){return anchor({...q,type:GP.twTurn(q)})}
   if(GP.isTurn(t)){const R=GP.turnRing(t);return[(R.mir?-1:1)*(R.mx+(R.r0+R.r1)/2),R.my]}
   if(t===T.DIAG)return[-q.shear/2,-q.l/2];
-  if([T.LOG,T.FILL,T.SIGN,T.WINDMILL,T.BUMPER,T.LOOP4,T.LOOP6,T.FULLLOOP,T.QPIPE,T.WATER].includes(t))return[0,0];
+  if([T.LOG,T.FILL,T.SIGN,T.WINDMILL,T.BUMPER,T.LOOP4,T.LOOP6,T.FULLLOOP,T.QPIPE,T.WATER,T.VOLUME].includes(t))return[0,0];
   return[0,-q.l/2];
 }
 function origin(q,hx,hy){
@@ -11171,7 +11189,7 @@ function entry(q){
   const id=e?e.id:++uid;if(e)e.keys.forEach(k=>engine.dropMesh(k));
   const parts=GP.parts(q,ed.course.theme,ed.course.sky),keys=[],tris=[];let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
   parts.forEach((p,i)=>{const k='gp'+id+'_'+i;engine.setMesh(k,p.mesh,p.cull);keys.push(k);p.key=k;
-    for(let j=0;j<p.mesh.length;j+=18){const a=[p.mesh[j],p.mesh[j+1],p.mesh[j+2]],b=[p.mesh[j+6],p.mesh[j+7],p.mesh[j+8]],c=[p.mesh[j+12],p.mesh[j+13],p.mesh[j+14]];tris.push(a,b,c);
+    for(let j=0;j<p.mesh.length;j+=18){if(p.nopick)break;const a=[p.mesh[j],p.mesh[j+1],p.mesh[j+2]],b=[p.mesh[j+6],p.mesh[j+7],p.mesh[j+8]],c=[p.mesh[j+12],p.mesh[j+13],p.mesh[j+14]];tris.push(a,b,c);
       for(const v of[a,b,c])for(let m=0;m<3;m++){lo[m]=Math.min(lo[m],v[m]);hi[m]=Math.max(hi[m],v[m])}}});
   e={sig,id,parts,keys,tris,lo,hi,c:[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],r:V.len(V.sub(hi,lo))/2};pc.set(q,e);ed.known.set(id,keys);return e;
 }
@@ -11317,7 +11335,7 @@ const WHEEL=[
  ['FLOORS',[90,210,120],[[T.FLOOR,'FLOOR'],[T.TEE,'TEE'],[T.CUP,'CUP AND FLAG'],[T.DISH,'TRAP DISH'],[T.PIPE,'TUNNEL WALL'],['p4','BEVEL TRAP 3X3'],['p9','TRIANGLE FLOOR 3X3'],['p5','BEVEL CUP 3X3'],['p6','FULL BEVEL TRAP'],['p7','FULL BEVEL CUP']]],
  ['RAMPS',[110,190,255],[[T.RAMP,'RAMP'],[T.SMOOTH,'SMOOTH RAMP'],[T.DIAG,'DIAGONAL FLOOR 3X3'],['p8','DIAGONAL RAMP 3X3'],[T.QPIPE,'CURVED RAMP 80'],['p10','TRIANGLE RAMP 3X3'],['p11','TRIANGLE PEAK 3X3'],['p12','TRIANGLE RAMP MIRRORED']]],
  ['TURNS',[255,190,70],[[T.TURNL,'SMOOTH LEFT'],[T.TURNR,'SMOOTH RIGHT'],[T.TIGHTL,'TIGHT LEFT'],[T.TIGHTR,'TIGHT RIGHT']]],
- ['WALLS',[255,235,120],[[T.WALL,'WALL'],[T.BRICK,'STONE WALL'],['p2','RAMP WALL'],['p3','SMOOTH RAMP WALL'],[T.LOG,'ROUND LOG'],[T.FILL,'TREE CORNER'],[T.SIGN,'HOLE SIGN'],[T.TRI,'TRIANGLE 3X3'],['p0','TRIANGLE 2X2'],['p1','TRIANGLE 1X1'],[T.TWALL,'CURVED TURN WALL']]],
+ ['WALLS',[255,235,120],[[T.WALL,'WALL'],[T.BRICK,'STONE WALL'],['p2','RAMP WALL'],['p3','SMOOTH RAMP WALL'],[T.LOG,'ROUND LOG'],[T.FILL,'TREE CORNER'],[T.SIGN,'HOLE SIGN'],[T.VOLUME,'HOLE VOLUME'],[T.TRI,'TRIANGLE 3X3'],['p0','TRIANGLE 2X2'],['p1','TRIANGLE 1X1'],[T.TWALL,'CURVED TURN WALL']]],
  ['LOOPS',[255,150,90],[[T.LOOP4,'HALF LOOP 4'],[T.LOOP6,'HALF LOOP 6'],[T.FULLLOOP,'FULL LOOP'],[T.TUNNEL,'TUNNEL']]],
  ['MOVING',[230,120,200],[[T.MOVER,'MOVING FLOOR'],[T.WINDMILL,'WINDMILL'],[T.MILL,'WINDMILL BUILDING'],[T.BUMPER,'BUMPER'],[T.WATER,'WATER SQUARE']]],
  ['GROUND',[120,255,220],[['m0','GRASS'],['m1','STONE'],['m2','SAND'],['m3','WOOD'],['m4','ICE'],['b0','SCULPT HILLS'],['b1','SMOOTH GROUND'],['b2','FLATTEN GROUND'],['b3','PAINT DIRT'],['b4','PAINT GRASS'],['b5','PAINT WATER']]],
@@ -11498,7 +11516,7 @@ function gzDraw(items){
 const KT=T;
 const KEYS=[
  ['FLY',()=>true,[['W A S D','fly where you look'],['Shift','faster'],['Space / Ctrl','up / down'],['Mouse','move the white pointer'],['Hold right + move','look around'],['Esc','menu']]],
- ['COURSE',g=>!ed.ro,[['V','show hole spaces'],['G','floor colours'],['Y','skybox'],['O','grid snap on / off'],['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]],
+ ['COURSE',g=>!ed.ro,[['G','floor colours'],['Y','skybox'],['O','grid snap on / off'],['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]],
  ['TOOLS',g=>!ed.ro,[['Middle mouse','tool wheel (hold)'],['[  ]  1-0','step through tools'],['U','let go of the piece'],['Tab','pick a piece up'],['C','copy the look'],['F3','weld: pick many']]],
  ['BUILD',g=>!ed.ro&&!g.none&&g.tool<BR0,[['Click / Enter','lock, then build'],['Right click / Del','remove'],['Q  E','turn'],['R','turn step'],['Wheel / PgUp PgDn','grid height'],['F','height of target'],['N','grid size'],['Ctrl Z','undo']]],
  ['SHAPE',g=>!ed.ro&&!g.none&&g.tool<BR0,[['J  L','width',g=>g.tool<BR0&&gzFlags(make(0,0,0)).w],['I  K','length',g=>gzFlags(make(0,0,0)).l],['-  =','thickness'],[', .','rise / hole no.',g=>[T.RAMP,T.SMOOTH,T.DIAG,T.MOVER,T.WINDMILL,T.DISH,T.WALL,T.TUNNEL,T.TEE,T.CUP,T.SIGN,T.TWALL].includes(g.tool)||(g.tool===T.TRI&&g.taper>.5)],
@@ -11701,14 +11719,14 @@ function slideSet(t){
 /* ---- the hole window: pick which hole the tee, cup or sign belongs to (and the par of a tee) ---- */
 function holeWin(){
   const box=$('gfhole');if(!box)return;
-  const g=ed.ge,isH=t=>t===T.TEE||t===T.CUP||t===T.SIGN,sel=g.none&&ed.gz&&ed.gz.sel>=0?gzSel():null;
+  const g=ed.ge,isH=t=>t===T.TEE||t===T.CUP||t===T.SIGN||t===T.VOLUME,sel=g.none&&ed.gz&&ed.gz.sel>=0?gzSel():null;
   const tgt=ed.pl||ed.ro?null:sel&&isH(sel.type)?sel:!g.none&&isH(g.tool)?g:null;
   if(!tgt){box.hidden=true;return}
   const type=sel?sel.type:g.tool,tee=new Set(),cup=new Set();
   for(const q of ed.course.pieces){if(q.type===T.TEE)tee.add(q.num);else if(q.type===T.CUP)cup.add(q.num)}
   const sig=[type,tgt.num,tgt.par,[...tee],[...cup],sel?1:0].join('|');
   box.hidden=false;if(box.dataset.sig===sig)return;box.dataset.sig=sig;
-  const kids=[el('h4',null,(type===T.TEE?'TEE':type===T.CUP?'CUP':'SIGN')+' · HOLE '+tgt.num),el('small',null,sel?'Which hole is the selected piece part of?':'Which hole will the next piece belong to?')];
+  const kids=[el('h4',null,(type===T.TEE?'TEE':type===T.CUP?'CUP':type===T.VOLUME?'VOLUME':'SIGN')+' · HOLE '+tgt.num),el('small',null,sel?'Which hole is the selected piece part of?':'Which hole will the next piece belong to?')];
   const grid=el('div','hgrid');
   for(let n=1;n<=GP.MAXHOLES;n++){
     const b=el('button',(n===tgt.num?'on ':'')+(tee.has(n)&&cup.has(n)?'both':tee.has(n)||cup.has(n)?'half':''),String(n));b.type='button';
@@ -11726,7 +11744,7 @@ function hud(){
   const g=ed.ge;if(g.tool>=BR0){const b=g.br||{rad:2.5,str:.5,depth:.6};$('gfhud').textContent=BRN[g.tool-BR0]+'  size '+b.rad.toFixed(1)+' ft  '+(g.tool===BR0+5?'bed '+b.depth.toFixed(1)+'  level '+(b.wlevel==null?'-':b.wlevel.toFixed(3)):'strength '+b.str.toFixed(1))+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';return}
   const q=make(0,0,0),nm=g.none?'NOTHING':GP.NAMES[g.tool];
   const woodTool=[T.WALL,T.LOG,T.FILL,T.TWALL].includes(g.tool);
-  $('gfhud').textContent=nm+(g.none?'':'  '+g.w+'×'+g.l+'  thick '+g.thick+(g.rise?'  rise '+g.rise:'')+'  turn '+(g.rot*15)+'°  '+(woodTool?GP.WOODNAME[g.mat%5]:GP.MATS[g.mat%5].name))+'   height '+(+g.curZ.toFixed(3))+(g.tool===T.TEE||g.tool===T.CUP||g.tool===T.SIGN?'  hole '+g.num:'')+(g.tool===T.TEE?'  par '+g.par:'')+(g.weld?'  WELD '+g.sel.length:'')+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';
+  $('gfhud').textContent=nm+(g.none?'':'  '+g.w+'×'+g.l+'  thick '+g.thick+(g.rise?'  rise '+g.rise:'')+'  turn '+(g.rot*15)+'°  '+(woodTool?GP.WOODNAME[g.mat%5]:GP.MATS[g.mat%5].name))+'   height '+(+g.curZ.toFixed(3))+(g.tool===T.TEE||g.tool===T.CUP||g.tool===T.SIGN||g.tool===T.VOLUME?'  hole '+g.num:'')+(g.tool===T.TEE?'  par '+g.par:'')+(g.weld?'  WELD '+g.sel.length:'')+'   '+GP.THEMES[ed.course.theme][0]+' · '+GP.SKIES[ed.course.sky][0]+' · '+ed.course.pieces.length+' pieces · '+GP.holes(ed.course).length+' holes';
 }
 function hint(){$('gfhint').textContent=ed.ro?'Mouse: look · WASD fly where you look · Shift faster':'Hold middle mouse: tool wheel · click: build · right click: remove · hold right and move: look · Q/E turn · U: let go of the piece · wheel: grid height · T: test play · H: all controls'}
 
@@ -11737,30 +11755,6 @@ function animM(p,t,ru){
   return M.id();
 }
 
-/* ---- the space of each hole (what the server uses to put a ball back that landed on another course): the pieces joined to the tee and cup, each padded 3 ft ---- */
-function volData(c){
-  let sig=c.pieces.length;for(const q of c.pieces)sig=(sig*31+q.x*7+q.y*13+q.z*17+q.w*3+q.l*5+q.type)%1e9;
-  if(ed.volC&&ed.volC.sig===sig)return ed.volC.v;
-  const P=c.pieces,n=P.length,bd=P.map(GF.pieceBound),out=[];
-  for(const h of GP.holes(c)){
-    const inn=new Array(n).fill(false),qu=[h.tee,h.cup];inn[h.tee]=inn[h.cup]=true;
-    while(qu.length){const a=qu.shift(),A=P[a];for(let b=0;b<n;b++){if(inn[b])continue;const B=P[b];if(Math.hypot(A.x-B.x,A.y-B.y)<bd[a]+bd[b]+4&&Math.abs(A.z-B.z)<12){inn[b]=true;qu.push(b)}}}
-    const cs=[];let zmin=1e9;
-    for(let i=0;i<n;i++)if(inn[i]){const q=P[i];cs.push([q.x,q.y,bd[i]+3]);let lo=q.z-Math.min(q.thick,.5);if(q.type===T.RAMP||q.type===T.SMOOTH||q.type===T.DIAG)lo=q.z+Math.min(0,q.rise)-Math.min(q.thick,.5);zmin=Math.min(zmin,lo)}
-    out.push({num:h.num,cs,z:zmin-2.5})}
-  ed.volC={sig,v:out};return out;
-}
-function volDraw(top,c){
-  const vs=volData(c);
-  vs.forEach((v,hi)=>{const hue=(hi*137.5)%360,col=hslRgb(hue/360,.85,.6),colv=[col[0],col[1],col[2],1];
-    for(let ci=0;ci<v.cs.length;ci++){const [cx,cy,r]=v.cs[ci],N=Math.max(24,Math.min(72,Math.ceil(r*5)));
-      const pt=i=>{const a=i/N*Math.PI*2;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
-      const free=i=>{const [x,y]=pt(i);for(let k=0;k<v.cs.length;k++)if(k!==ci&&Math.hypot(x-v.cs[k][0],y-v.cs[k][1])<v.cs[k][2]-.02)return false;return true};
-      for(let i=0;i<N;i++){if(!free(i)||!free(i+1))continue;const a=pt(i),b=pt(i+1);
-        for(const z of[v.z,v.z+4])top.push({a:E(a[0],a[1],z),b:E(b[0],b[1],z),col:colv});
-        if(i%4===0)top.push({a:E(a[0],a[1],v.z),b:E(a[0],a[1],v.z+4),col:colv})}}});
-}
-function hslRgb(h,s,l){const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
 function render(){
   if(ed.pl)return playRender();
   const e=ed.eng,items=[],lines=[],top=[],c=ed.course,sk=GP.SKIES[c.sky],dim=sk[2],g=ed.ge;
@@ -11793,7 +11787,6 @@ function render(){
     if(g.mvPend)top.push({a:E(g.mvAx,g.mvAy,g.mvAz),b:E(g.curX,g.curY,g.curZ),col:[1,.5,.9,1]});
   }
   moverMarks(top);
-  if(ed.showVol)volDraw(top,c);
   e.draw(items,lines,top);
   for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
 }
@@ -11926,7 +11919,7 @@ function sizeKey(k,shift){
 function comma(dir){
   const g=ed.ge,t=g.tool;let rs=.5,lo=-8,hi=8;
   if(t===T.TWALL){g.shear=((Math.floor(g.shear+.5)&7)+(dir>0?1:7))&7;return say(['SMOOTH LEFT INNER','SMOOTH RIGHT INNER','TIGHT LEFT INNER','TIGHT RIGHT INNER','SMOOTH LEFT OUTER','SMOOTH RIGHT OUTER','TIGHT LEFT OUTER','TIGHT RIGHT OUTER'][g.shear])}
-  if(t===T.TEE||t===T.CUP||t===T.SIGN){g.num=Math.max(1,Math.min(GP.MAXHOLES,g.num+dir));return say('HOLE NUMBER '+g.num)}
+  if(t===T.TEE||t===T.CUP||t===T.SIGN||t===T.VOLUME){g.num=Math.max(1,Math.min(GP.MAXHOLES,g.num+dir));return say('HOLE NUMBER '+g.num)}
   if([T.RAMP,T.SMOOTH,T.DIAG,T.MOVER,T.WINDMILL,T.DISH,T.WALL,T.TUNNEL].includes(t)||(t===T.TRI&&g.taper>.5)){
     if(t===T.DISH){lo=.1;hi=1.5;rs=.05}else if(t===T.MOVER){lo=2;hi=30}else if(t===T.WINDMILL){lo=1;hi=12}else if(t===T.TUNNEL){lo=2;hi=21;rs=1}
     g.rise=r16(Math.min(hi,Math.max(lo,g.rise+dir*rs)));
@@ -11993,7 +11986,6 @@ function key(ev){
   if(k==='m'){g.mat=(g.mat+(shift?4:1))%5;return}
   if(k==='n'){g.snap=(g.snap+1)%7;if(g.free){g.free=false;snapSelected();freeBtn()}return}
   if(k==='o'&&!ctrl){toggleFree();return}
-  if(k==='v'&&!ctrl){ed.showVol=!ed.showVol;say(ed.showVol?'HOLE SPACES SHOWN  A BALL OUTSIDE ITS OWN HOLE SPACE FOR 2 SECONDS IS PUT BACK':'HOLE SPACES HIDDEN');return}
   if(k==='g'){push();ed.course.theme=(ed.course.theme+(shift?GP.THEMES.length-1:1))%GP.THEMES.length;say('FLOOR COLOURS  '+GP.THEMES[ed.course.theme][0]);return}
   if(k==='y'){push();ed.course.sky=(ed.course.sky+(shift?GP.SKIES.length-1:1))%GP.SKIES.length;say('SKYBOX  '+GP.SKIES[ed.course.sky][0]);return}
   if(k==='PageUp'){g.curZ=r16(g.curZ+zs);return}if(k==='PageDown'){g.curZ=r16(g.curZ-zs);return}
@@ -12224,7 +12216,7 @@ function matchRender(){
   terrainDraw(items,used,ed.cam,GP.lowZ(c)-.02);skyItems(items,ed.cam);
   const t=mt.clock;
   const ridx=mt.rideIdx||(mt.rideIdx=c.pieces.map((q,i)=>q.type===T.MOVER&&q.ride?i:-1).filter(i=>i>=0));
-  c.pieces.forEach((q,qi)=>{const en=entry(q);used.add(en.id);const ri=q.type===T.MOVER&&q.ride?ridx.indexOf(qi):-1,ru=ri>=0&&mt.rideU?mt.rideU[ri]||0:0;for(const pt of en.parts)items.push({shape:pt.key,m:animM(pt,t,ru),col:pt.col,col2:pt.col2,alpha:pt.alpha,pat:pt.pat,lit:pt.lit})});
+  c.pieces.forEach((q,qi)=>{if(q.type===T.VOLUME)return;const en=entry(q);used.add(en.id);const ri=q.type===T.MOVER&&q.ride?ridx.indexOf(qi):-1,ru=ri>=0&&mt.rideU?mt.rideU[ri]||0:0;for(const pt of en.parts)items.push({shape:pt.key,m:animM(pt,t,ru),col:pt.col,col2:pt.col2,alpha:pt.alpha,pat:pt.pat,lit:pt.lit})});
   const P=mt.meta?mt.meta.players:[];
   mt.balls.forEach((B,i)=>{
     if(B.gone||B.state==='result')return;const pp=P[i];if(!pp)return;
@@ -12344,7 +12336,7 @@ function playRender(){
   const gz=GP.lowZ(c)-.02;
   terrainDraw(items,used,ed.cam,gz);skyItems(items,ed.cam);
   const t=p.world.simT;
-  c.pieces.forEach((q,qi)=>{const en=entry(q);used.add(en.id);const ru=q.type===T.MOVER&&q.ride?p.world.rideU(qi):0;for(const pt of en.parts)items.push({shape:pt.key,m:animM(pt,t,ru),col:pt.col,col2:pt.col2,alpha:pt.alpha,pat:pt.pat,lit:pt.lit})});
+  c.pieces.forEach((q,qi)=>{if(q.type===T.VOLUME)return;const en=entry(q);used.add(en.id);const ru=q.type===T.MOVER&&q.ride?p.world.rideU(qi):0;for(const pt of en.parts)items.push({shape:pt.key,m:animM(pt,t,ru),col:pt.col,col2:pt.col2,alpha:pt.alpha,pat:pt.pat,lit:pt.lit})});
   const r=GF.BALLR,W=p.world;
   if(B.sunk<0||p.play.state!=='result'){
     const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
@@ -13035,8 +13027,45 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
 }
 
 /* ---- the history of one channel: what each entry means ---- */
+const scache=new Map();
+const QUIET=new Set(['rx','e','d','pn','v','pe','x']);
 function fresh(ch){return{id:ch.id,kind:ch.kind,thread:!!ch.thread,dm:ch.dm?(ch.group?ch.id:ch.with):'',board:ch.board||'hub-'+ch.id,since:0,seq:0,live:false,msgs:new Map(),order:[],threads:new Map(),posts:new Map(),nodes:new Map(),reply:null,thread:0,composing:false,show:200,ac:null}}
+
+/* ---- who reacted: a small box above a reaction (three names, then "N other" in blue), and a window with every reaction ---- */
+let rxTipEl=null,rxTipT=0;
+const emoName=e=>{const m=/^:([A-Za-z0-9_]{2,32}):$/.exec(e);return m?m[1]:(window.emojiShort&&window.emojiShort(e))||''};
+function rxTipOff(){clearTimeout(rxTipT);if(rxTipEl){rxTipEl.remove();rxTipEl=null}}
+function rxTipLater(){clearTimeout(rxTipT);rxTipT=setTimeout(rxTipOff,180)}
+function rxTip(btn,m,e){
+  rxTipOff();const ids=[...(m.rx.get(e)||[])];if(!ids.length)return;
+  const t=el('div','hbrxtip'),big=el('span','hbrxbig');big.append(emoNode(e));
+  const nm=ids.slice(0,3).map(i=>who(i).n),txt=el('div','hbrxtx'),nme=emoName(e);
+  txt.append(nme?':'+nme+': ':'','reacted by ');
+  if(ids.length<=3)txt.append(nm.length===1?nm[0]:nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]);
+  else{txt.append(nm.join(', ')+', and ');const o=el('a','hbrxmore',(ids.length-3)+' other'+(ids.length-3===1?'':'s'));o.href='#';o.onclick=ev=>{ev.preventDefault();rxTipOff();rxDialog(m,e)};txt.append(o)}
+  t.append(big,txt);t.onmouseenter=()=>clearTimeout(rxTipT);t.onmouseleave=rxTipLater;
+  document.body.append(t);rxTipEl=t;
+  const r=btn.getBoundingClientRect(),w=t.offsetWidth;t.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';t.style.bottom=(innerHeight-r.top+6)+'px';
+}
+function rxDialog(m,start){
+  document.querySelectorAll('.hbrxov').forEach(n=>n.remove());
+  const ov=el('div','hbrxov'),card=el('div','hbrxwin'),head=el('div','hbrxh');
+  const x=el('button','hbrxx','✕');x.type='button';x.onclick=()=>ov.remove();head.append(el('b',null,'Reactions'),x);
+  const body=el('div','hbrxb'),left=el('div','hbrxl'),right=el('div','hbrxr');body.append(left,right);card.append(head,body);ov.append(card);
+  ov.onmousedown=ev=>{if(ev.target===ov)ov.remove()};
+  let sel=start;
+  const paint=()=>{
+    left.replaceChildren();right.replaceChildren();
+    const all=[...m.rx].filter(([,s])=>s.size);if(!all.length){ov.remove();return}
+    if(!m.rx.get(sel)||!m.rx.get(sel).size)sel=all[0][0];
+    for(const[e,s]of all){const b=el('button',e===sel?'on':'');b.type='button';b.append(emoNode(e),el('span',null,String(s.size)));b.onclick=()=>{sel=e;paint()};left.append(b)}
+    for(const id of m.rx.get(sel)){const w=who(id),r=el('div','hbrxu'),av=avatar(id,'s'),n=el('b',null,w.n);n.style.color=w.col;r.append(av,n);right.append(r)}
+  };
+  paint();document.body.append(ov);
+  const esc=ev=>{if(ev.key==='Escape'){ov.remove();document.removeEventListener('keydown',esc,true)}};document.addEventListener('keydown',esc,true);
+}
 function apply(c,e){
+  {const ops=Array.isArray(e.ops)?e.ops:[e.ops];if(ops.length&&ops.every(o=>o&&QUIET.has(o.t)))(c.quiet||(c.quiet=new Set())).add(e.s)} // a reaction, edit, deletion, pin or vote is not something new to read
   for(const op of(Array.isArray(e.ops)?e.ops:[e.ops])){
     if(!op||typeof op!=='object')continue;
     const base={s:e.s,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,MSG_MAX),a:Array.isArray(op.a)&&(c.dm||stampHas(e,'attach'))?op.a.slice(0,10):[],ts:+op.ts||0,fw:op.fw&&typeof op.fw==='object'?{n:String(op.fw.n||'').slice(0,40)}:null,ver:0,del:0,edited:0,rx:new Map()};
@@ -13141,7 +13170,7 @@ function msgNode(c,m,compact){
     if(m.poll)body.append(pollNode(c,m));
     else if(m.x){const t=rich(m.x,m);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);const eb=stampHas(m,'embed')?embeds(t.links):null;if(eb)body.append(eb)}
     const a=atts(m.a,'chan');if(a)body.append(a);
-    if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'');b.append(emoNode(e),' '+s.size);b.type='button';b.onclick=()=>reactWith(c,m,e);rx.append(b)}if(rx.children.length)body.append(rx)}
+    if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'');b.append(emoNode(e),' '+s.size);b.type='button';b.onclick=()=>reactWith(c,m,e);b.onmouseenter=()=>rxTip(b,m,e);b.onmouseleave=rxTipLater;rx.append(b)}if(rx.children.length)body.append(rx)}
     const tools=el('div','hbtools'),tb=(ic,tip,fn,cls)=>{const b=el('button',cls||null);b.type='button';b.title=tip;if(ic.startsWith('<')||IC[ic])b.append(icon(ic));else b.textContent=ic;b.onclick=fn;tools.append(b);return b};
     if(canReact(c))for(const e of emoTop(3))tb(e,'React with '+e,ev=>{ev.stopPropagation();reactWith(c,m,e)},'hbq');
     if(canReact(c))tb('smile','Add reaction',ev=>{ev.stopPropagation();closeCtx();const bt=ev.currentTarget;if(window.emojiPick)window.emojiPick(bt,e=>reactWith(c,m,e))});
@@ -13321,7 +13350,9 @@ const setMuted=(id,on)=>{let s;try{s=new Set(JSON.parse(localStorage.getItem(MUT
 const setMutedFor=(id,ms)=>{setMuted(id,false);const t=mutedTimes();t[id]=Date.now()+ms;saveMT(t)};
 setInterval(()=>{const t=mutedTimes(),now=Date.now();let any=false;for(const k in t)if(t[k]<=now){delete t[k];any=true}{const sm=srvMutes();let sa=false;for(const k in sm)if(sm[k]!==0&&sm[k]<=now){delete sm[k];sa=true}if(sa){try{localStorage.setItem(SMUT_KEY(),JSON.stringify(sm))}catch(e){}any=true}}if(any){saveMT(t);try{renderSide();badge()}catch(e){}}},20000);
 const hideMuted=()=>{try{return localStorage.getItem(HM_KEY())==='1'}catch(e){return false}};
-const unread=ch=>isCh(ch)&&ch.seq>(reads[ch.id]??ch.seq)&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id)&&ntLevel(ch.id)==='all';
+// how many entries of the channel are new to read: reactions and the like do not count
+function newCount(ch){const rd=reads[ch.id]??ch.seq,c=(cur&&cur.id===ch.id)?cur:scache.get(ch.id);let n=ch.seq-rd;if(n>0&&c&&c.quiet)for(const s of c.quiet)if(s>rd&&s<=ch.seq)n--;return Math.max(0,n)}
+const unread=ch=>isCh(ch)&&newCount(ch)>0&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id)&&ntLevel(ch.id)==='all';
 function badge(){
   const n=chans.filter(unread).length,b=$('playhub');if(b)b.textContent=n?`Hub (${n})`:'Hub';
   window.hubUnreadText=n?`${n} unread`:'';const c=$('card-hub');if(c&&c.lastChild)c.lastChild.textContent=window.hubUnreadText;
@@ -13504,7 +13535,7 @@ function renderSide(){
     if(ch.kind==='voice')return voiceRow(ch);
     const r=el('div','hbch'+(cur&&cur.id===ch.id?' on':'')+(unread(ch)?' unread':''));{const ic=el('span','ic');ic.innerHTML=ch.kind==='forum'?HIC.forum22:HIC.hash22;r.append(ic,el('span','nm',ch.t||''))}
     if(ch.private){const lk=el('span','hblk');lk.innerHTML=HIC.lock14;r.append(lk)}if(ch.nsfw)r.append(el('span','hbrt','🔞'));
-    const n=Math.min(99,ch.seq-(reads[ch.id]??ch.seq));if(unread(ch)&&n>0){const pn=pingCount(ch);if(pn)r.append(el('span','dot men','@'+Math.min(99,pn)));r.append(el('span','dot',String(n)))}
+    const n=Math.min(99,newCount(ch));if(unread(ch)&&n>0){const pn=pingCount(ch);if(pn)r.append(el('span','dot men','@'+Math.min(99,pn)));r.append(el('span','dot',String(n)))}
     if(manager){const g=el('button','gear','⚙');g.type='button';g.title='Change this channel';g.onclick=e=>{e.stopPropagation();chanDialog(ch)};const x=el('button','gear','🗑');x.type='button';x.title='Delete this channel';x.onclick=e=>{e.stopPropagation();removeChan(ch)};r.append(g,x)}
     if(isMuted(ch.id))r.classList.add('muted');r.oncontextmenu=ev=>chanMenu(ev,ch);
     r.onclick=()=>openChan(ch.id);drop(r,ch.id);return r;
@@ -16846,7 +16877,7 @@ function mentionUser(id){
   const last=chans.find(c=>c.kind==='text'&&inSrv(c));if(last)openChan(last.id);
   let n=0;const t=setInterval(()=>{if(put()||++n>30)clearInterval(t)},150);
 }
-const scache=new Map(),pingSeen=new Map(),scanned=new Map(),pingMemo=new Map();
+const pingSeen=new Map(),scanned=new Map(),pingMemo=new Map();
 function chanObj(info){if(cur&&cur.id===info.id)return cur;let c=scache.get(info.id);if(!c){c=fresh(info);scache.set(info.id,c)}return c}
 async function pullChan(c){
   const ac=new AbortController();setTimeout(()=>ac.abort(),20000);
@@ -16887,7 +16918,7 @@ async function scanPings(){
   try{
     for(const info of chans){
       if(info.kind!=='text'||!inSrv(info)&&false)continue;
-      if(cur&&cur.id===info.id){pingSeen.set(info.id,Math.max(pingSeen.get(info.id)||0,info.seq));continue}
+      if(isOpen&&cur&&cur.id===info.id){pingSeen.set(info.id,Math.max(pingSeen.get(info.id)||0,info.seq));continue}
       const rd=reads[info.id]??info.seq;
       if(info.seq<=rd){if(!pingSeen.has(info.id))pingSeen.set(info.id,info.seq);continue} // nothing unread: nothing to look at
       if(scanned.get(info.id)===info.seq)continue;
@@ -16896,7 +16927,7 @@ async function scanPings(){
       let top=base;for(const m of c.msgs.values()){if(m.s>top)top=m.s;if(!first&&m.s>base&&pingsMe(m,srvOf(info)))alertPing(info,m)}
       pingSeen.set(info.id,Math.max(top,info.seq));
     }
-  }finally{scanBusy=false;if(isOpen)renderSide()}
+  }finally{scanBusy=false;if(isOpen)renderSide();badge()}
 }
 
 /* ---- the tools at the right of the header: members list on/off and search ---- */
@@ -22978,6 +23009,7 @@ let target=input,anchor=btn;
 const RK='emo:recent';
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]').filter(x=>typeof x==='string').slice(0,30)}catch(e){return[]}};
 const byChar=new Map();for(const k of Object.keys(DB))for(const r of DB[k])byChar.set(r[0],r);
+window.emojiShort=c=>{const r=byChar.get(c)||byChar.get(String(c).replace(/\ufe0f/g,''));return r?r[1]:''};
 const byName=new Map(),customOf=new Map(); // delegated handling: one listener instead of about 1900
 function emojiBtn(r){const b=E('button',null,r[0]);b.type='button';b.dataset.c=r[0];return b}
 function customBtn(it){const b=E('button');b.type='button';b.append(it.img());customOf.set(b,it);return b}
