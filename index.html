@@ -68,8 +68,6 @@ h1{margin:0 0 4px;font-size:30px}
     <label>Server address<input id="addr" autocomplete="off" spellcheck="false" placeholder="https://….trycloudflare.com" required></label>
     <label>New here? Invite code<input id="pass" type="password" autocomplete="off"></label>
     <small id="passhint" style="display:block;margin:-6px 0 10px;color:var(--dim)">Paste the code the host gave you. If you have signed in before, leave this empty: your username and password are enough.</small>
-    <label id="again" hidden>Room password again<input id="pass2" type="password"></label>
-    <label style="display:none"><input id="remember" type="checkbox" checked> remember</label>
     <label style="display:flex;gap:8px;align-items:center;margin:8px 0 2px;color:var(--ink)"><input id="stay" type="checkbox" style="width:18px;height:18px;margin:0;display:inline-block"> Stay signed in on this device</label>
     <small style="display:block;color:var(--dim);margin-bottom:12px">Only on your own computer or phone. Anyone who can use this browser can open your account until you sign out.</small>
     <button id="go" class="primary">Connect</button>
@@ -1910,7 +1908,8 @@ body.hubopen #adminfloat{display:none!important}
 .hbctx>button.red .hbic{color:#ff8a8a}
 
 #hxcols.nomem #hxwho{display:none}
-.hbpl span.r.act{display:block;color:#7fc99a;font-size:11px}
+.hbpl span.r.act{display:flex;align-items:center;gap:5px;color:#7fc99a;font-size:11.500px;font-weight:600}.hbpl span.r.act .hxactic{flex:none}
+.hbplay{margin:4px 0 10px;border:1px solid #2f423d;background:#1f2d29;border-radius:10px;padding:2px 3px 5px}.hbplayh{display:flex;align-items:center;gap:8px;padding:7px 8px 4px;min-width:0}.hbplayt{display:flex;flex-direction:column;min-width:0}.hbplayh b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbplayh small{color:#7fc99a;font-size:11px;white-space:nowrap}
 body.hubopen #xpbar{display:none!important}
 .hbsys{text-align:center;color:var(--dim);font-size:12.5px;padding:8px 12px}
 #hxcols.dmmode.gdm #hxwho{display:flex}body.hxdm.hxgdm .hbmemb{display:inline-block}
@@ -2343,7 +2342,6 @@ body:has(#gfedit:not([hidden])) .hgbtn{display:none!important}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
-    <button type="button" id="hxback">← Lobby</button>
     <button type="button" id="hxl" class="hxnarrow">☰</button>
     <h2 id="hxtitle">Hub</h2>
     <button type="button" id="hxadm" hidden title="Host and admin panel for the Hub">🛠 Admin</button>
@@ -2974,7 +2972,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <label><input id="needinvite" type="checkbox"> New accounts need an invite code</label>
           <label><input id="need2fa" type="checkbox"> Helpers and moderators need two-step sign-in to use their powers</label>
           <p><button id="seclog" type="button">Show recent failed sign-ins</button></p><pre id="seclist" style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto"></pre>
-          <p>A newcomer with the room password still waits at the door until you let them in. What they may do in the Hub comes from the server's roles and Default Permissions.</p>
+          <p>A newcomer with an invite code still waits at the door until you let them in. What they may do in the Hub comes from the server's roles and Default Permissions.</p>
         </section>
         <section data-pane="theme">
           <h3>Christmas theme</h3>
@@ -2993,13 +2991,6 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <div id="invnew" hidden><p>Send this code to your friend now. It is not shown again.</p><code id="invcode" style="display:block;font-size:17px;font-weight:700;padding:10px;background:#0b1210;border-radius:8px;user-select:all;word-break:break-all"></code> <button type="button" id="invcopy">Copy</button></div>
           <p id="invmsg" role="status"></p>
           <ul id="invlist"></ul>
-          <h3>Room password</h3>
-          <form id="pwform">
-            <label><input id="newpass" type="password" placeholder="New password (16 characters or more)" autocomplete="new-password"></label>
-            <label><input id="newpass2" type="password" placeholder="The new password again" autocomplete="new-password"></label>
-            <button>Change password</button>
-          </form>
-          <p id="pwmsg" role="status"></p>
           <h3>Remove everyone</h3>
           <p>Takes away access from everybody except you: their accounts are deleted, they are signed out and every open invite code is cancelled. People you want to keep get a new invite code. They keep what they already saved on their own device, so this is not a new room key.</p>
           <button type="button" id="revokeall" style="color:#ff8a8a">Remove everyone</button>
@@ -4426,7 +4417,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a7614ac511'; // replaced when the page is built
+const BUILD='0216a08a8c'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4823,31 +4814,6 @@ let username='';try{username=localStorage.getItem('jig:user')||''}catch(e){}
 $('gname').value=username||nick;$('gcolor').value=ncolor;
 try{const back=sessionStorage.getItem('jig:back');if(back){$('addr').value=back;sessionStorage.removeItem('jig:back')}}catch(e){}
 try{const why=sessionStorage.getItem('jig:why');if(why){$('loginmsg').textContent=why;sessionStorage.removeItem('jig:why')}}catch(e){}
-/* ---- the room password, remembered for next time: locked with your own password ---- */
-const roomSlot=(address,name)=>'jig:room:'+address+'|'+name.normalize().toLowerCase();
-async function roomLock(own,salt){
-  const material=await crypto.subtle.importKey('raw',enc.encode(own.normalize()),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-}
-const savedRoom=(address,name)=>{try{return JSON.parse(localStorage.getItem(roomSlot(address,name)))}catch(e){return null}};
-const forgetRoom=(address,name)=>{try{localStorage.removeItem(roomSlot(address,name))}catch(e){}};
-async function rememberRoom(address,name,own,password){
-  try{
-    const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-    const data=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await roomLock(own,salt),enc.encode(password)));
-    localStorage.setItem(roomSlot(address,name),JSON.stringify({salt:b64(salt),iv:b64(iv),data:b64(data)}));
-  }catch(e){}
-}
-async function recallRoom(saved,own){
-  return dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(saved.iv)},await roomLock(own,unb64(saved.salt)),unb64(saved.data)));
-}
-// say so when nothing needs typing
-function roomHint(){
-  let address=$('addr').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//.test(address))address='https://'+address;
-  $('pass').placeholder=savedRoom(address,$('gname').value.trim())?'Saved here. Leave empty to use it.':'INK-XXXXX-XXXXX-…';
-}
-for(const id of ['addr','gname'])$(id).addEventListener('input',roomHint);
-roomHint();
 /* ---- your account: the same person, settings and money on any browser ---- */
 let userKey='',dmHex='';
 async function accountKeys(name,password){
@@ -4917,7 +4883,7 @@ $('giveup').onclick=()=>location.reload();
 $('login').onsubmit=async e=>{
   e.preventDefault();
   const say=t=>$('loginmsg').textContent=t,button=$('go');
-  let password=$('pass').value,recalled=false;
+  let password=$('pass').value;
   let address=$('addr').value.trim().replace(/\/+$/,'');
   if(!/^https?:\/\//.test(address))address='https://'+address;
   if(address.startsWith('http://')&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(address))return say('The address must start with https://');
@@ -4948,17 +4914,14 @@ $('login').onsubmit=async e=>{
       let o;try{o=await openObj(ik.lock,got.wrapped,'invite')}catch(x){throw new Error('That invite code is not valid.')}
       token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);inviteH=ik.h;
     }else if(info.ready&&!password){
-      const saved=savedRoom(base,name);
-      if(saved){
-        try{password=await recallRoom(saved,own);recalled=true}catch(x){throw new Error('That is not the password for this username.')}
-        await derive(password,info.salt,info.wrapped);
-      }else{
+      {
         say('Looking for your saved sign-in…');let got;
         try{got=await (await api('POST','/vault/get',JSON.stringify({vid:vk.id}))).json()}catch(x){throw new Error(x&&x.status===429?x.message:'No saved sign-in was found for that username and password. Check them. If this is your first time here, type the invite code from the host.')}
         let o;try{o=await openObj(await vaultLock(vk),got.wrapped,'vault')}catch(x){throw new Error('No saved sign-in was found for that username and password.')}
         token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);fromVault=true;
       }
-    }else await derive(password,info.salt,info.wrapped);
+    }else if(!info.ready)await derive(password,info.salt,info.wrapped);
+    else throw new Error('That is not an invite code. If you already have an account, leave the invite box empty.');
     if(!info.ready)await api('POST','/setup',JSON.stringify({token}));
     say('Checking your account…');
     const keys=await accountKeys(name,own);
@@ -4996,15 +4959,13 @@ $('login').onsubmit=async e=>{
     vault={id:vk.id,raw:vk.raw};
     if(!fromVault)try{await putVault()}catch(x){}
     if(inviteH&&!made&&!answer.created)try{await api('POST','/account',JSON.stringify({do:'spend',invite:inviteH}))}catch(x){}
-    if(code||fromVault){}else if(!$('remember').checked)forgetRoom(base,name);else if(!recalled)await rememberRoom(base,name,own,password);
     try{localStorage.setItem('jig:user',name)}catch(x){}
     // a new account keeps the colour picked here; an existing one has its own
     const fresh=answer.created||made;
     if(await takeSettings(false))return;
     await comeIn(fresh?colour:'');
   }catch(x){
-    if(x&&x.code==='invalid_argument'&&recalled){forgetRoom(base,name);roomHint();say('The room password has changed. Ask the host and type the new one.')}
-    else say(x&&x.status===403&&/invite/i.test(x.message||'')?x.message:x&&x.code==='invalid_argument'?'Wrong room password.':(x&&x.message)||'Could not connect.')}
+    say(x&&x.status===403&&/invite/i.test(x.message||'')?x.message:x&&x.code==='invalid_argument'?'That did not work. Check the username and password, or ask the host for a new invite code.':(x&&x.message)||'Could not connect.')}
   button.disabled=false;
 };
 async function comeIn(colour){
@@ -5017,7 +4978,7 @@ async function comeIn(colour){
       if(was)window.net.devices().then(d=>{const n=d.filter(s=>!s.me&&s.made>was);if(n.length)setTimeout(()=>window.hubToast&&window.hubToast('New sign-in on your account: '+n.map(s=>s.agent||'a browser').join(', ')+'. Not you? Open Settings, sign it out and change your password.',true),2500)}).catch(()=>{});
     }catch(x){}
     try{if(!local)localStorage.setItem('jig:server',base)}catch(x){}
-    $('pass').value=$('pass2').value=$('apass').value=$('apass2').value='';
+    $('pass').value=$('apass').value=$('apass2').value='';
     $('gate').hidden=true;$('home').hidden=false;
     if(stayWanted)stayPut(loginState()).catch(e=>{try{window.hubToast&&window.hubToast('Could not keep you signed in on this device: '+((e&&e.message)||e))}catch(x){}});else stayDrop();
     window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='assets'?assets:null};
@@ -13860,9 +13821,23 @@ function renderWho(){
   const stOf=m=>m.id===mine?(myStat==='invisible'?'off':myStat==='online'&&Date.now()-lastActive>6e5?'idle':myStat):(theirs[m.id]||'online');
   const here=m=>online.has(m.id)&&stOf(m)!=='off';
   const on=all.filter(here),off=all.filter(m=>!here(m));
-  const line=(m,isOn)=>{const r=el('div','hbpl'+(isOn?'':' off')),av=avatar(m.id,'s');av.append(dot(isOn?stOf(m):'off'));const t=el('div');const b=el('b',null,who(m.id).n);b.style.color=who(m.id).col;styleName(b,m.id);const nl=el('div','nl');nl.append(b);{const ri=roleIconOf(m.id);if(ri)nl.append(roleIconEl(ri,14));const tc=tagChipFor(m.id);if(tc)nl.append(tc)}t.append(nl);const ro=statusText(m)||roleOf(m);if(ro)t.append(el('span','r',ro));if(isOn&&window.hubDoing){const d=window.hubDoing(m.id);if(d)t.append(el('span','r act','🎮 '+d))}r.append(av,t);r.onclick=ev=>{ev.stopPropagation();openCard(m.id,r,'left')};r.oncontextmenu=ev=>personMenu(ev,m.id);return r};
+  const SKIPW=new Set(['','hub','lobby']),wOf=id=>window.hubWhere?window.hubWhere(id):'';
+  const line=(m,isOn,inBlock)=>{const r=el('div','hbpl'+(isOn?'':' off')),av=avatar(m.id,'s');av.append(dot(isOn?stOf(m):'off'));const t=el('div');const b=el('b',null,who(m.id).n);b.style.color=who(m.id).col;styleName(b,m.id);const nl=el('div','nl');nl.append(b);{const ri=roleIconOf(m.id);if(ri)nl.append(roleIconEl(ri,14));const tc=tagChipFor(m.id);if(tc)nl.append(tc)}t.append(nl);const ro=statusText(m)||roleOf(m);if(ro)t.append(el('span','r',ro));if(isOn&&!inBlock&&window.hubDoing){const g=wOf(m.id),d=SKIPW.has(g)?'':window.hubDoing(m.id);if(d){const a=el('span','r act');if(window.hubActIcon&&g!=='solo')a.append(window.hubActIcon(g,15));a.append(document.createTextNode(d));t.append(a)}}r.append(av,t);r.onclick=ev=>{ev.stopPropagation();openCard(m.id,r,'left')};r.oncontextmenu=ev=>personMenu(ev,m.id);return r};
   // roles that are shown on their own: their online members come first, grouped by role
   const groups=[],used=new Set();
+  // people who are in the same activity together sit in a block of their own, like Steam groups them
+  if(!dmMode){
+    const byGame=new Map();
+    for(const m of on){const g=wOf(m.id);if(!SKIPW.has(g)&&g!=='solo'){if(!byGame.has(g))byGame.set(g,[]);byGame.get(g).push(m)}}
+    const blocks=[...byGame].filter(([,ms])=>ms.length>1).sort((a,b)=>b[1].length-a[1].length);
+    if(blocks.length){
+      groups.push(el('div','hbh','In an activity — '+blocks.reduce((n,[,ms])=>n+ms.length,0)));
+      for(const [g,ms] of blocks){
+        const bx=el('div','hbplay'),h=el('div','hbplayh');{const tx=el('div','hbplayt');tx.append(el('b',null,ACT_NAMES[g]||g),el('small',null,ms.length+' playing together'));h.append(window.hubActIcon?window.hubActIcon(g,28):el('span'),tx)}
+        bx.append(h,...ms.map(m=>line(m,true,true)));groups.push(bx);for(const m of ms)used.add(m.id);
+      }
+    }
+  }
   if(!dmMode)for(const r of rolesOf(curSrv)){
     if(!r.hoist)continue;
     const ms=on.filter(m=>!used.has(m.id)&&personRoles(m.id).some(x=>x.id===r.id));
@@ -17268,7 +17243,6 @@ function enter(){
   refetch(); // and ask the server right away, so nothing is stale
 }
 function close(){closeCard();document.body.classList.remove('hubopen');isOpen=false;floating();$('hub_game').hidden=true;$('home').hidden=false;if(cur&&cur.ac)cur.ac.abort();cur=null;badge()}
-$('hxback').onclick=close;
 $('hxl').onclick=()=>{$('hxcols').classList.toggle('l');$('hxcols').classList.remove('r')};
 $('hxr').onclick=()=>{$('hxcols').classList.toggle('r');$('hxcols').classList.remove('l')};
 $('playhub').onclick=()=>enter();
@@ -17383,18 +17357,6 @@ function accountTab(box){
   f.append(a,b,c,go,msg);box.append(f);
   securitySection(box);
   recoverySection(box);
-  if(window.account&&window.account.host){
-    box.append(el('h3',null,'Room password (host)'));
-    const f2=el('div','hxform'),n=inp('New room password'),r=inp('Repeat it'),m2=el('small','hxnote'),g2=el('button',null,'Change the room password');g2.type='button';
-    m2.textContent='Everything is locked with this password. After you change it, everybody has to type the new one in again.';
-    g2.onclick=async()=>{
-      if(n.value.length<8){m2.textContent='Use at least 8 characters (the longer the better).';return}
-      if(n.value!==r.value){m2.textContent='The two are not the same.';return}
-      if(!await window.hubConfirm('Change the room password for everybody?','Change it'))return;
-      g2.disabled=true;try{await window.net.password(n.value);m2.textContent='Done. Tell your friends the new password.';m2.style.color='#3ec36a';n.value=r.value=''}catch(e){m2.textContent=(e&&e.message)||'That did not work.'}g2.disabled=false;
-    };
-    f2.append(n,r,g2,m2);box.append(f2);
-  }
 }
 // the recovery key for private chats: a second way back in that does not depend on the password
 function securitySection(box){
@@ -17667,7 +17629,7 @@ function overview(box){
   if(!any)box.append(el('small','hxnote','Nobody.'));
   for(const id in vb){const ch=chans.find(c=>c.id===id);if(!ch)continue;const l=el('div','hxnote');l.textContent='🔊 '+(ch.t||'')+': '+vb[id].map(p=>(window.folk.get(p.id)||{}).n||'Someone').join(', ');box.append(l)}
   box.append(el('h3',null,'Good to know'));
-  box.append(el('small','hxnote','Messages, names and files are locked in each browser with the room password, so this panel (like your server) only sees structure: which channels exist, who may enter them and how much space is used.'));
+  box.append(el('small','hxnote','Messages, names and files are locked in each browser with a key the server never sees, so this panel (like your server) only sees structure: which channels exist, who may enter them and how much space is used.'));
 }
 function structure(box){
   const A=api();
@@ -22323,6 +22285,7 @@ function publish(){
 window.hubOnline=()=>new Set([...people().values()].map(p=>p.member));
 // what someone is doing right now, in words, for the Hub's member list
 const activity=w=>w==='lobby'?'In the lobby':w==='hub'?'In the Hub':w==='solo'?'Doing a puzzle alone':w==='puzzle'?'Doing the shared puzzle':w==='wall'||w==='pixels'?'In the '+GAMES[w]:'Playing '+GAMES[w];
+window.hubWhere=id=>{for(const p of people().values())if(id===window.uid()?p.you:p.member===id)return p.w||'';return ''};
 window.hubDoing=id=>{for(const p of people().values())if(p.member===id)return p.w?activity(p.w):'';return ''};
 function people(){
   const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':!$('lantern_game').hidden?'lantern':!$('bell_game').hidden?'bell':!$('golf_game').hidden?'golf':window.hubOpen&&window.hubOpen()?'hub':'lobby'),you:true,member:window.account.id}]]);
@@ -22540,7 +22503,7 @@ function detail(m){
   if(!can){box.append(el('p','You can only change people ranked below you.'));}
   if(m.status==='waiting'){
     const yes=smallButton('Let in',()=>act(m.id,'let'),'primary'),no=smallButton('No',()=>act(m.id,'remove'));yes.dataset.let=m.id;
-    const c=el('div',null,'card');c.append(el('p','This person has the room password and an account, and is waiting for you.'),yes,document.createTextNode(' '),no);box.append(c);return box;
+    const c=el('div',null,'card');c.append(el('p','This person has an invite and an account, and is waiting for you.'),yes,document.createTextNode(' '),no);box.append(c);return box;
   }
   if(m.status==='removed'){
     const c=el('div',null,'card');c.append(el('p',m.banned?'This person is banned. '+banNote(m)+'.':'This person was removed.'),smallButton(m.banned?'Lift the ban':'Let back in',()=>act(m.id,'restore'),'primary'));
@@ -22774,14 +22737,6 @@ $('limgo').onclick=async()=>{
   limBusy=true;try{await window.net.settings(undefined,undefined,undefined,undefined,undefined,v);$('limmsg').textContent='Saved.';setTimeout(()=>{$('limmsg').textContent=''},2500);if(window.settings)window.settings.lim=v}catch(e){$('limmsg').textContent='That did not save: '+(e&&e.message||'try again')}limBusy=false
 };
 $('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
-$('pwform').onsubmit=async e=>{
-  e.preventDefault();const a=$('newpass').value,say=t=>$('pwmsg').textContent=t;
-  if(a.length<16)return say('Use at least 16 characters (several random words work well).');
-  if(a!==$('newpass2').value)return say('The two do not match.');
-  say('Changing…');
-  try{await window.net.password(a);$('newpass').value=$('newpass2').value='';say('Changed. Everyone else is signed out and needs the new password.')}
-  catch(x){say('It could not be changed. The old password still works.')}
-};
 $('mypw').onsubmit=async e=>{
   e.preventDefault();const now=$('oldown').value,next=$('newown').value,say=t=>$('mymsg').textContent=t;
   if(next.length<6)return say('Use at least 6 characters.');
@@ -23012,10 +22967,9 @@ let homeSince=0,startHubDone=false;
 function tick(){
   // the page stays hidden until the lobby is built; if that takes over 7 seconds after logging in, show it anyway
   if(!$('home').hidden){if(!homeSince)homeSince=Date.now();else if(Date.now()-homeSince>7000)document.documentElement.classList.add('lobbyready')}
-  // straight into the Hub after signing in (once per visit; people who may not use the Hub, or who switched it off, stay in the lobby)
-  if(started&&!startHubDone&&!$('home').hidden&&window.account&&window.account.id){
-    startHubDone=true;let want=true;try{want=localStorage.getItem('ink:starthub')!=='0'}catch(e){}
-    if(want&&window.may('see_hub')&&window.hub&&$('playhub'))$('playhub').click();
+  // the Hub is the only screen: straight into it after signing in
+  if(started&&!startHubDone&&!$('home').hidden&&window.account&&window.account.id&&window.hub&&$('playhub')){
+    startHubDone=true;$('playhub').click();
   }
   if(!started){
     if(!window.boards||!room||!window.account.id)return;
