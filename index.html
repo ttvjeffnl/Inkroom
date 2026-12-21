@@ -2326,6 +2326,7 @@ body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bott
 .hbmpspd h4{margin:0 0 14px;text-align:center;font-size:15px}.hbmpspd .lab{display:flex;justify-content:space-between;margin-bottom:10px;color:#b7bac4;font-size:12px}.hbmpspd .lab .on{color:#fff;font-weight:800}
 .hbmps.spd{height:5px;background:#ffffff30}.hbmps.spd b{width:18px;height:18px;margin:-9px 0 0 -9px}
 .hbmps em.tip{position:absolute;bottom:24px;transform:translateX(-50%);padding:7px 12px;border-radius:8px;background:#202230;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 4px 14px #0007}.hbmps em.tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#202230}.hbmps:hover em.tip,.hbmps.drag em.tip{opacity:1}
+body:has(#gfedit:not([hidden])) .hgbtn{display:none!important}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -2766,13 +2767,13 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #emojipop .efoot{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid #ffffff14;background:#0003;min-height:30px}#emojipop .efoot .big{font-size:26px;line-height:1}#emojipop .efoot .nm{color:#c3d3cd;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #emojipop .eempty{padding:30px 10px;text-align:center;color:#9fb3ab}
 #chattext{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid #3b4d48;border-radius:8px;padding:8px 10px}
-#chatfab{position:fixed;right:8px;bottom:8px;z-index:6}
+#chatfab{position:fixed;right:8px;bottom:8px;z-index:118}body:has(#gfedit.mt:not([hidden])) #chatfab{display:none!important}
 #adminfloat{position:fixed;left:12px;bottom:12px;z-index:99960;background:#13241fee;color:#f3ecd8;border:1px solid #d9b36a99;border-radius:999px;padding:8px 14px;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 16px #000a;opacity:.85}
 #adminfloat:hover,#adminfloat:focus-visible{opacity:1;border-color:#d9b36a}
 #adminfloat[hidden]{display:none}
 #adminbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:8px;padding:0 5px;border-radius:9px;background:#e0483e;color:#fff;font-size:11px;font-weight:800;animation:adminping 1.4s ease-in-out infinite}
 @keyframes adminping{50%{transform:scale(1.18)}}
-#chatfloat{position:fixed;right:8px;bottom:56px;z-index:6;width:min(340px,calc(100vw - 16px));height:min(380px,60vh);display:flex;flex-direction:column;box-shadow:0 8px 30px #0009;border-radius:12px;border:1px solid var(--accent)}
+#chatfloat{position:fixed;right:8px;bottom:56px;z-index:118;width:min(340px,calc(100vw - 16px));height:min(380px,60vh);display:flex;flex-direction:column;box-shadow:0 8px 30px #0009;border-radius:12px;border:1px solid var(--accent)}
 #game #peek{bottom:56px}
 #toasts{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:99980;display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(92vw,420px)}
 #toasts div{background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:8px 14px;box-shadow:0 4px 18px #0008;overflow-wrap:anywhere}
@@ -2869,6 +2870,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
 #lbbody th.key{color:var(--accent)}
 .rankicon{margin-left:6px;display:inline-block;vertical-align:-2px}
 .rankicon svg{width:19px;height:19px}
+#chatfloat.gfchat{bottom:16px;right:16px;background:#0d1714b8;backdrop-filter:blur(3px);border-color:#ffffff30}#chatfloat.gfchat .box{background:transparent;box-shadow:none}#chatfloat.gfchat #chatlog{background:#0a120f70}#chatfloat.gfchat h3,#chatfloat.gfchat #chat>label{display:none}
 </style>
 <style>
 #watchbox{position:fixed;right:10px;top:84px;z-index:99970;width:200px;background:#141d1bee;border:1px solid #47554f;border-radius:12px;box-shadow:0 6px 22px #0009;font-size:13px}
@@ -4435,7 +4437,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2833fd811c'; // replaced when the page is built
+const BUILD='4e3e9e4ae7'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11169,13 +11171,18 @@ function ballInit(){
 }
 function ballToggle(){ballInit();const p=$('gfball');p.hidden=!p.hidden;if(!p.hidden){ballFill();for(const i of p.querySelectorAll('input'))i.disabled=!!(ed&&ed.ro)}}
 
+// the on-screen parts of playing (hole, strokes, power bar, scoreboard): never shown while building
+function playUiOff(){
+  for(const id of['gfpow','gfplay','gfinfo','gfmtbox','gfmtcard','gfmtmenu','gftags']){const e=$(id);if(e){e.hidden=true;if(id.startsWith('gfmt')||id==='gftags')e.replaceChildren()}}
+  const i=$('gfinfo');if(i)i.textContent='';const t=$('gftools'),c=$('gfcross');if(t)t.style.visibility='';if(c)c.style.visibility='';$('gfedit').classList.remove('mt');
+}
 function open(map,readonly){
   if(ed)close();
   try{engine=engine||new Engine($('gfcanvas'))}catch(e){alert(e.message||'3D is not available in this browser.');return false}
   const d=map.data&&map.data.pieces?clone(map.data):newCourse();d.terrain=d.terrain||[];
   ed={map:{id:map.id||'',name:map.name||'New course',public:!!map.public},course:d,ro:!!readonly,eng:engine,cam:{x:0,y:-8,z:6,yaw:Math.PI/2,pitch:-.4},ge:ge0(),keys:new Set(),hist:[],dirty:false,last:performance.now(),raf:0,menu:false,locked:false,known:new Map(),look:false,gz:{sel:-1,mode:'move',hover:null,drag:null,down:false}};
   ed.tr=GF.Terrain.fromLines(d.terrain);ed.theme0=0;
-  $('gfedit').hidden=false;$('gfedit').classList.toggle('ro',ed.ro);$('gfname').value=ed.map.name;$('gfname').disabled=ed.ro;$('gfpub').checked=ed.map.public;
+  playUiOff();$('gfedit').hidden=false;$('gfedit').classList.toggle('ro',ed.ro);$('gfname').value=ed.map.name;$('gfname').disabled=ed.ro;$('gfpub').checked=ed.map.public;
   $('gfesc').hidden=true;$('gfhelp').hidden=true;$('gfball').hidden=true;
   const pcs=d.pieces;if(pcs.length){const hs=GP.holes(d),p=pcs[hs.length?hs[0].tee:0];ed.cam={x:p.x,y:p.y-9,z:p.z+6,yaw:Math.PI/2,pitch:-.45};ed.ge.curZ=p.z}
   selectTool(T.FLOOR,true);ed.ge.none=true;palette();hint();
@@ -11185,7 +11192,7 @@ function open(map,readonly){
 }
 function close(){
   if(!ed)return;if(ed.wh)wheelClose(false);cancelAnimationFrame(ed.raf);if(document.pointerLockElement)document.exitPointerLock();
-  for(const [,ks] of ed.known)ks.forEach(k=>engine.dropMesh(k));ed=null;$('gfedit').hidden=true;
+  for(const [,ks] of ed.known)ks.forEach(k=>engine.dropMesh(k));ed=null;playUiOff();$('gfedit').hidden=true;
 }
 const say=t=>{if(!ed)return;ed.ge.msg=t;ed.ge.msgT=2.4;const e=$('gftoast');e.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),2400)};
 
@@ -12183,10 +12190,10 @@ function startMatch(o){
     jump(yaw){mt.send({do:'jump',yaw});return true},start(){},update(){}};
   let h=false;Object.defineProperty(pl,'held',{get:()=>h,set:v=>{if(h&&!v&&mt.inWater)mt.send({do:'cut'});h=v}});
   ed.mt=mt;ed.pl={world,play:pl,idx:0,yaw:Math.PI/2,pitch:.5,dist:5.5,charge:0,dir:1,charging:false,kbd:false,card:[],resT:0,fx:0,fy:0,fz:0,keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[],match:true};
-  ed.keys.clear();ed.mvm=null;if($('gfmvl'))$('gfmvl').replaceChildren();if($('gfdock'))$('gfdock').hidden=true;$('gfedit').classList.add('mt');$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfkeys').hidden=true;$('gfhint').textContent='Tab: scoreboard · wheel: zoom · A D turn · Esc: menu';$('gfxyz').textContent='';
+  ed.keys.clear();ed.mvm=null;if($('gfmvl'))$('gfmvl').replaceChildren();if($('gfdock'))$('gfdock').hidden=true;$('gfedit').classList.add('mt');$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfkeys').hidden=true;$('gfhint').textContent='Tab: scoreboard · T: chat · wheel: zoom · A D turn · Esc: menu';$('gfxyz').textContent='';
   return true;
 }
-function endMatch(){if(ed&&ed.mt){ed.mt=null;ed.pl=null;$('gfedit').classList.remove('mt');for(const id of['gfmtbox','gfmtcard','gfmtmenu','gftags'])if($(id)){$(id).replaceChildren();if(id==='gfmtcard'||id==='gfmtmenu')$(id).hidden=true}exit()}}
+function endMatch(){if(ed&&ed.mt){if(ed.chatOn){ed.chatOn=false;const f=$('chatfloat');if(f){f.classList.remove('gfchat');f.hidden=true}}ed.mt=null;ed.pl=null;playUiOff();exit()}}
 const q2m=(x,y,z,w)=>[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)];
 function matchFeed(d){
   const mt=ed&&ed.mt;if(!mt)return;
@@ -12279,8 +12286,27 @@ function matchRender(){
   e.draw(items,lines,top);
   for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
 }
+/* the chat inside a match: T opens it in the bottom right corner, Enter sends and closes it, Esc closes it */
+function mtChat(on){
+  const f=$('chatfloat'),c=$('chat');if(!f||!c||!ed||!ed.mt)return;
+  if(on){
+    if(c.hidden)return;ed.chatOn=true;ed.ignoreLock=true;if(document.pointerLockElement)document.exitPointerLock();
+    f.classList.add('gfchat');f.hidden=false;if(c.parentNode!==f)f.append(c);
+    const log=$('chatlog');if(log)log.scrollTop=1e7;setTimeout(()=>{const i=$('chattext');if(i)i.focus()},30);
+  }else{
+    ed.chatOn=false;f.classList.remove('gfchat');f.hidden=true;const i=$('chattext');if(i)i.blur();
+    ed.ignoreLock=false;const cv=$('gfcanvas');cv.focus();try{cv.requestPointerLock()}catch(e){}
+  }
+}
+document.addEventListener('keydown',e=>{
+  if(!ed||!ed.mt||!ed.chatOn||!e.target||e.target.id!=='chattext')return;
+  e.stopPropagation();
+  if(e.key==='Escape'){e.preventDefault();mtChat(false)}else if(e.key==='Enter')setTimeout(()=>mtChat(false),80);
+},true);
+{const fab=document.getElementById('chatfab');if(fab)new MutationObserver(()=>{if(ed&&ed.mt&&!ed.chatOn&&/new/.test(fab.textContent))say('NEW CHAT MESSAGE: PRESS T')}).observe(fab,{childList:true,characterData:true,subtree:true})}
 function matchKey(ev,down,k){
   const p=ed.pl,mt=ed.mt;
+  if(k==='t'&&down&&!ev.repeat&&!ev.ctrlKey&&!ev.metaKey&&!mt.menu){ev.preventDefault();mtChat(true);return true}
   if(k==='Tab'){ev.preventDefault();mt.showCard=down||mt.meta&&mt.meta.phase!=='play';matchPanels(true);return true}
   if(k===' '){ev.preventDefault();if(down&&!ev.repeat){playDown();if(p.charging)p.kbd=true}else if(!down)playUp();return true}
   if(k==='a'||k==='d'||k==='ArrowLeft'||k==='ArrowRight'||k==='w'||k==='s'||k==='q'||k==='e'||k==='ArrowUp'||k==='ArrowDown'){if(down)p.keys.add(k);else p.keys.delete(k);return true}
@@ -17193,8 +17219,15 @@ function actCard(c,m){
   d.append(window.hubActIcon?window.hubActIcon(m.act,44):el('span','hbactic','🎮'),t,go);setTimeout(actCardsRefresh,0);return d;
 }
 // tell the channel that a game was started (once in a while per game, so joining it does not post again)
+// where a game announces itself when it was not started from a channel: the channel you looked at last
+function activityChan(){
+  let last='';try{last=localStorage.getItem('hub:last:'+window.uid())||''}catch(e){}
+  const ok=c=>c.kind==='text'&&!c.dm&&window.may('chat')&&chHas('send',c.id);
+  return (chans.find(c=>c.id===last&&ok(c))||chans.find(ok)||{}).id||'';
+}
 async function postActivity(chanId,g){
   try{
+    chanId=chanId||activityChan();
     const info=chans.find(x=>x.id===chanId);if(!info||!ACT_OK.has(g))return;
     if(!(window.may('chat')&&chHas('send',info.id)))return;
     const now=Date.now(),c=chanObj(info),others=window.lobbyGames?window.lobbyGames.inside(g).filter(n=>n!=='you').length:0;
@@ -17739,7 +17772,7 @@ const KEY={game:'puzzle',studio:'',draw:'draw',cards_game:'cards',poker_game:'po
 // tell the channel about a game when the player is really in it, waiting for others: not for playing alone
 function hgAnnounce(root){
   const L=actLaunch;actLaunch=null;
-  if(!L||!L.chan||Date.now()-L.at>8000||!window.hubApi)return;
+  if(!L||Date.now()-L.at>8000||!window.hubApi)return;
   const g=KEY[root];if(!g||(L.game&&L.game!==g))return;
   if(/alone|solo/i.test(L.text))return;
   if(g==='golf'&&!/together/i.test(L.text))return;
@@ -17750,7 +17783,7 @@ function hgSync(){
   for(const g of GAMES){
     const e=$(g);if(!e)continue;
     const live=open&&!e.hidden;
-    if(live!==e.classList.contains('hgm')){e.classList.toggle('hgm',live);if(live){hgAnnounce(g);if(window.hubActivities)window.hubActivities.close()}}
+    if(live!==e.classList.contains('hgm')){e.classList.toggle('hgm',live);if(live&&window.hubActivities)window.hubActivities.close()}
   }
   if(!hgOn().length)hgFull=false;
   const home=$('home');
@@ -17759,6 +17792,11 @@ function hgSync(){
   hgApply();
 }
 {
+  // a game opens, in the Hub or from the lobby page: announce it in a channel (unless it is played alone)
+  const ao=new MutationObserver(ms=>{for(const m of ms){const e=m.target;if(!e.hidden&&GAMES.includes(e.id))hgAnnounce(e.id)}});
+  for(const g of GAMES){const e=$(g);if(e)ao.observe(e,{attributes:true,attributeFilter:['hidden']})}
+  // remember what was pressed in any game panel, also on the lobby page
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&b.closest('[id$="panel"]'))actLaunch={chan:undefined,game:'',text:b.textContent||'',at:Date.now()}},true);
   const mo=new MutationObserver(hgSync);
   for(const g of GAMES){const e=$(g);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}
   mo.observe($('home'),{attributes:true,attributeFilter:['hidden']});
