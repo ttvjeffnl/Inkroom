@@ -2239,6 +2239,18 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .vlim{display:inline-flex;flex:none;margin-left:6px;border-radius:7px;overflow:hidden;font:700 11px ui-monospace,Consolas,monospace;line-height:1}.vlim i{font-style:normal;padding:4px 5px;background:#ffffff14;color:#cfd8d4}.vlim i+i{background:#ffffff26;color:#fff}.vlim.full i+i{background:#7a2a2a}
 .hbch:hover .vlim{display:none}
 .hbsrs.hxsrows{padding:6px 0 8px;margin:0 0 6px;border-bottom:1px solid #2c3d39}
+.hbmod{width:min(480px,100%);padding:22px;position:relative}.hbmod h3{font-size:20px;margin:0 0 8px;padding-right:30px}.hbmod .hbx{top:16px;right:16px;display:flex;padding:4px;border-radius:6px;width:auto!important}
+.hbmodp{color:var(--dim);margin:0 0 14px;font-size:14px;line-height:1.4}.hbmod .hbsec{font-size:14px;font-weight:700;margin:14px 0 8px}
+.hbmod textarea{width:100%;box-sizing:border-box;min-height:84px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);font:inherit;padding:10px 12px;resize:vertical}
+.hbpills{display:flex;border:1px solid #3b4d48;border-radius:8px;overflow:hidden}.hbpills button{flex:1;border:0;border-radius:0;background:none;color:var(--ink);padding:9px 4px;font:600 13px system-ui;cursor:pointer}.hbpills button+button{border-left:1px solid #3b4d48}.hbpills button.on{background:#6f7cff;color:#fff}
+.hbmod .acts{display:flex;gap:12px;margin-top:18px}.hbmod .acts button{flex:1;padding:12px;border-radius:8px;font-weight:600;font-size:15px}.hbmod .acts .hbred{background:#d83c3e;border:0;color:#fff}.hbmod .acts .hbred:hover{background:#c23335}.hbmod .acts .hbred:disabled{opacity:.5}
+.hbrr{display:flex;align-items:center;gap:12px;padding:8px 4px;cursor:pointer}.hbrr input{position:absolute;opacity:0;pointer-events:none}.hbrr .rr{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #8a9d97;box-sizing:border-box;position:relative}.hbrr.on .rr{border-color:#6f7cff}.hbrr.on .rr::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#6f7cff}
+.hbsel{width:100%;box-sizing:border-box;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:11px 12px;font:inherit}
+.hbinv{display:flex;gap:8px;flex-wrap:wrap}.hbinv input{flex:1;min-width:140px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 12px;font:inherit}.hbinv .hbsel{width:auto}
+.hbinvc{display:flex;align-items:center;gap:10px;margin-top:10px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:10px 12px}.hbinvc b{flex:1;font:700 15px ui-monospace,Consolas,monospace;user-select:all;word-break:break-all}
+.hbinvl{display:flex;flex-direction:column;gap:6px}.hbinvr{display:flex;align-items:center;gap:10px;background:#ffffff08;border-radius:8px;padding:8px 12px}.hbinvr span{flex:1;font-size:14px}
+.hbrr{flex-direction:row!important;align-items:center!important}.hbrr span,.hbmod .hbsec span{padding:0!important;display:inline!important;background:none!important}.hbrr .rr{display:block!important;flex:none!important;width:20px!important;height:20px!important;padding:0!important}
+.hbmod .hbrr{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;margin:0!important}.hbmod .hbrr span{flex:1}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4358,7 +4370,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2694512510'; // replaced when the page is built
+const BUILD='aa721855de'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4956,7 +4968,7 @@ async function comeIn(colour){
     Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
     window.net={
       mark:(pic,file,on,table)=>api('POST','/nsfw',JSON.stringify({pic,file,on,table})),
-      member:(id,act,can,hours)=>api('POST','/member',JSON.stringify({id,do:act,can,hours})),
+      member:(id,act,can,hours,extra)=>api('POST','/member',JSON.stringify({id,do:act,can,hours,...(extra||{})})),
       progress:async id=>(await api('GET','/progress'+(id?'?id='+encodeURIComponent(id):''))).json(),
       award:(what,key)=>api('POST','/award',JSON.stringify({what,key})).catch(()=>{}),
       setCard:async patch=>{
@@ -12981,9 +12993,9 @@ function composeMenu(ev,ta){
   setTimeout(()=>document.addEventListener('mousedown',function f(e){if(!m.contains(e.target))m.remove();document.removeEventListener('mousedown',f,true)},true),0);
 }
 sendBtnApply();
-async function send(c,op){
+async function send(c,op,nolog){
   if(op&&op.t==='rx'&&op.on)emoBump(op.e);
-  if(op&&(op.t==='d'||op.t==='pn')&&c&&c.id&&!c.dm&&!c.group){const m=c.msgs&&c.msgs.get(op.m);if(m&&m.by&&m.by!==window.uid()){
+  if(!nolog&&op&&(op.t==='d'||op.t==='pn')&&c&&c.id&&!c.dm&&!c.group){const m=c.msgs&&c.msgs.get(op.m);if(m&&m.by&&m.by!==window.uid()){
     window.hub.op({do:'auditpost',id:c.id,act:op.t==='d'?'message_delete':op.on?'message_pin':'message_unpin',tg:m.by}).catch(()=>{})}}
   const r=await window.boards.send(c.board,[{...op,ts:Date.now()}],op&&op.t==='m'?undefined:'x');if(r&&r.later)await r.later;
 }
@@ -13280,6 +13292,7 @@ function srvIconMenu(ev,sv){
     const row=(t,fn,box)=>{const b=el('button','hbmi');b.type='button';b.append(el('span','tx',t));if(box!==undefined)b.append(ctxBox(box));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b);return b};
     const here=fn=>()=>{if(sv.id!==curSrv||dmMode)switchSrv(sv.id);fn()};
     row('Mark As Read',()=>markSrvRead(sv.id));
+    if(boss()){m.append(el('hr'));row('Invite to Server',()=>invDialog())}
     m.append(el('hr'));
     if(srvMuted(sv.id))row('Unmute Server',()=>{setSrvMute(sv.id,null);renderSide();badge()});
     else ctxSub(m,'Mute Server',[['For 15 Minutes',9e5],['For 1 Hour',36e5],['For 3 Hours',108e5],['For 8 Hours',288e5],['For 24 Hours',864e5],['Until I turn it back on',0]].map(([l,ms])=>[l,()=>{setSrvMute(sv.id,ms);renderSide();badge()}]));
@@ -13942,6 +13955,19 @@ function personMenu(ev,id){
     }
   }
   if(!roleDone)roleSub(m,id);
+  if(id!==window.uid()){
+    const mi=(t,fn,red)=>{const b=el('button',red?'red':null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)};
+    const nm=who(id).n,tm=window.folk&&window.folk.get(id);
+    m.append(el('hr'));
+    mi(ignHas(id)?'Unignore':'Ignore',()=>ignSet(id,!ignHas(id)));
+    mi(blockedBy().has(id)?'Unblock':'Block',()=>dmBlock(id,!blockedBy().has(id)),true);
+    if(modMay(id)){
+      m.append(el('hr'));
+      mi(tm&&tm.timeout>Date.now()?'Remove Timeout from '+nm:'Timeout '+nm,()=>modTimeout(id),true);
+      mi('Kick '+nm,()=>modKick(id),true);
+      mi('Ban '+nm,()=>modBan(id),true);
+    }
+  }
   m.onclick=e=>e.stopPropagation();document.body.append(m);
   const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,ev.clientX))+'px';m.style.top=Math.max(6,Math.min(innerHeight-h-6,ev.clientY))+'px';
   const off=e=>{if(m.contains(e.target)||(e.target.closest&&e.target.closest('.hbfly')))return;m.remove();document.removeEventListener('mousedown',off,true);document.removeEventListener('keydown',esc,true)};
@@ -15272,10 +15298,10 @@ const AUD_ACT=[['server_update','Server updated'],['channel_create','Channel cre
   ['overwrite_create','Channel permission added'],['overwrite_update','Channel permission changed'],['overwrite_delete','Channel permission removed'],['voice_status','Voice channel status'],
   ['thread_create','Thread created'],['thread_update','Thread updated'],['thread_delete','Thread deleted'],
   ['role_create','Role created'],['role_update','Role updated'],['role_delete','Role deleted'],['role_move','Role moved'],['member_roles','Member roles updated'],
-  ['member_kick','Member removed'],['member_ban','Member banned'],['member_unban','Member restored'],['member_update','Member muted or deafened'],['member_move','Member moved'],['member_disconnect','Member disconnected'],
+  ['member_kick','Member removed'],['member_ban','Member banned'],['member_timeout','Member timed out'],['member_unban','Member restored'],['member_update','Member muted or deafened'],['member_move','Member moved'],['member_disconnect','Member disconnected'],
   ['message_delete','Message deleted'],['message_pin','Message pinned'],['message_unpin','Message unpinned'],['emoji_update','Emoji changed'],['event_update','Events changed']];
 const audIcon=a=>a.startsWith('overwrite')?HIC.lock:a.startsWith('channel')||a.startsWith('thread')?HIC.hash:a.startsWith('role')?HIC.roles:a.startsWith('member_roles')?HIC.roles:a==='voice_status'||a==='member_move'||a==='member_disconnect'?SPK:a.startsWith('member')?HIC.person:a.startsWith('message')?HIC.clip:a==='emoji_update'?HIC.smile:a==='event_update'?HIC.tag:HIC.info;
-const audRed=a=>/delete|kick|ban$|disconnect|unpin/.test(a);
+const audRed=a=>/delete|kick|ban$|disconnect|unpin|timeout/.test(a);
 function audWhen(t){
   const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
   const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),df=Math.round((day(n)-day(d))/864e5);
@@ -15308,8 +15334,9 @@ async function audLine(e,srv){
     case'role_create':case'role_update':case'role_delete':case'role_move':{const n=await nm(e.n,'a role');
       parts=[by,tx({role_create:' created the role ',role_update:' updated the role ',role_delete:' deleted the role ',role_move:' moved the role '}[e.a]),b(n)];break}
     case'member_roles':{for(const i of d.add||[])det.push('Added role: '+await roleNm(i));for(const i of d.rem||[])det.push('Removed role: '+await roleNm(i));parts=[by,tx(' updated roles for '),person(e.tg)];break}
-    case'member_kick':parts=[by,tx(' removed '),person(e.tg),tx(' from the server')];break;
-    case'member_ban':{if(d.h)det.push('For '+d.h+(d.h===1?' hour':' hours'));parts=[by,tx(' banned '),person(e.tg)];break}
+    case'member_kick':{if(d.r)det.push('Reason: '+d.r);parts=[by,tx(' removed '),person(e.tg),tx(' from the server')];break}
+    case'member_ban':{if(d.h)det.push('For '+d.h+(d.h===1?' hour':' hours'));if(d.r)det.push('Reason: '+d.r);parts=[by,tx(' banned '),person(e.tg)];break}
+    case'member_timeout':{if(d.r)det.push('Reason: '+d.r);const sc=d.s|0,txt=!sc?'':sc<3600?Math.round(sc/60)+(sc===60?' minute':' minutes'):sc<86400?Math.round(sc/3600)+(sc===3600?' hour':' hours'):Math.round(sc/86400)+(sc===86400?' day':' days');parts=sc?[by,tx(' timed out '),person(e.tg),tx(' for '+txt)]:[by,tx(' removed the timeout of '),person(e.tg)];break}
     case'member_unban':parts=[by,tx(' let '),person(e.tg),tx(' back in')];break;
     case'member_update':{const w=[];if('m'in d)w.push(d.m?'muted':'unmuted');if('d'in d)w.push(d.d?'deafened':'undeafened');parts=[by,tx(' server '+(w.join(' and ')||'changed')+' '),person(e.tg)];break}
     case'member_move':{const to=await nm(e.n,'a voice channel'),fr=await nm(d.from,'');parts=[by,tx(' moved '),person(e.tg),tx(' to '),b(to)];if(fr)det.push('From '+fr);break}
@@ -15350,6 +15377,78 @@ function auditTab(box,api){
     busy=0;
   };
   us.onchange=as.onchange=()=>load(true);more.onclick=()=>load(false);load(true);
+}
+
+
+/* ---- moderation from the person menu: timeout, kick, ban ---- */
+const modRank=m=>!m?0:m.host?3:(m.can||[]).includes('manage')?2:(m.can||[]).includes('moderate')?1:0;
+const modMay=id=>{const me=window.account,t=window.folk&&window.folk.get(id);if(!me||!t||id===window.uid()||dmMode)return false;return modRank(me)>=1&&modRank(me)>modRank(t)};
+function modDialog(title,build,okLabel,okClass,onOk){
+  const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
+  const x=el('button','hbx');x.type='button';x.setAttribute('aria-label','Close');x.innerHTML=HIC.x.replace(/width="16" height="16"/,'width="20" height="20"');x.onclick=()=>m.remove();
+  card.append(x,el('h3',null,title));const get=build(card);
+  const acts=el('div','acts'),cancel=el('button',null,'Cancel'),go=el('button',okClass||'primary',okLabel);cancel.type=go.type='button';cancel.onclick=()=>m.remove();
+  go.onclick=async()=>{if(get.ok&&!get.ok())return;go.disabled=true;try{await onOk(get());m.remove()}catch(e){go.disabled=false;alert((e&&e.message)||'That did not work.')}};
+  acts.append(cancel,go);card.append(acts);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
+  const first=card.querySelector('textarea');if(first)first.focus();return{go};
+}
+const reasonBox=(label,ph,req)=>{const w=el('div'),l=el('div','hbsec',label);if(req){const s=el('span',null,' *');s.style.color='#f0595c';l.append(s)}const t=el('textarea');t.maxLength=200;t.rows=3;if(ph)t.placeholder=ph;w.append(l,t);return{w,t}};
+function modTimeout(id){
+  const n=who(id).n,t0=window.folk.get(id),on=t0&&t0.timeout>Date.now();
+  if(on){window.net.member(id,'timeout',undefined,undefined,{secs:0}).then(()=>refetch&&0,e=>alert((e&&e.message)||'That did not work.'));return}
+  modDialog('Timeout '+n,card=>{
+    card.append(el('p','hbmodp','Members who are in timeout are temporarily not allowed to chat or react in text channels. They are also not allowed to connect to voice channels.'));
+    card.append(el('div','hbsec','Duration'));let secs=60;
+    const pills=el('div','hbpills');for(const[l,s]of[['60 secs',60],['5 mins',300],['10 mins',600],['1 hour',3600],['1 day',86400],['1 week',604800]]){const b=el('button',s===60?'on':'',l);b.type='button';b.onclick=()=>{secs=s;for(const k of pills.children)k.classList.toggle('on',k===b)};pills.append(b)}
+    card.append(pills);const r=reasonBox('Reason','Enter a reason. This will only be visible in the Audit Log and will not be shown to the member.');card.append(r.w);
+    return()=>({secs,reason:r.t.value.trim()});
+  },'Timeout','primary',v=>window.net.member(id,'timeout',undefined,undefined,v));
+}
+function modKick(id){
+  const n=who(id).n;
+  modDialog('Kick '+n+' from Server',card=>{
+    card.append(el('p','hbmodp','Are you sure you want to kick @'+n+' from the server? They will be able to come back once somebody lets them back in or gives them a new invite.'));
+    const r=reasonBox('Reason for Kick');card.append(r.w);return()=>({reason:r.t.value.trim()});
+  },'Kick','hbred',v=>window.net.member(id,'remove',undefined,undefined,v));
+}
+const BAN_WHY=['Suspicious or spam account','Compromised or hacked account','Breaking server rules','Other'];
+const BAN_DEL=[["Don't Delete Any",0],['Previous Hour',36e5],['Previous 6 Hours',216e5],['Previous 12 Hours',432e5],['Previous 24 Hours',864e5],['Previous 3 Days',2592e5],['Previous 7 Days',6048e5]];
+function modBan(id){
+  const n=who(id).n;let why='';
+  modDialog('Ban @'+n+'?',card=>{
+    const l=el('div','hbsec','Reason for Ban');const st=el('span',null,' *');st.style.color='#f0595c';l.append(st);card.append(l);
+    const rows=[];for(const w of BAN_WHY){const r=el('label','hbrr'),rd=el('input');rd.type='radio';rd.name='hbbanwhy';rd.onchange=()=>{why=w;for(const[x,i]of rows)x.classList.toggle('on',i.checked)};r.append(rd,el('i','rr'),el('span',null,w));rows.push([r,rd]);card.append(r)}
+    card.append(el('div','hbsec','Delete Message History'));const sel=el('select','hbsel');for(const[l2,ms]of BAN_DEL){const o=el('option',null,l2);o.value=ms;sel.append(o)}sel.value=36e5;card.append(sel);
+    const g=()=>({reason:why,del:+sel.value});g.ok=()=>{if(!why){alert('Pick a reason for the ban.');return false}return true};return g;
+  },'Ban','hbred',async v=>{await window.net.member(id,'ban',undefined,0,{reason:v.reason});if(v.del>0){const k=await purgeHistory(id,v.del);if(window.hubToast)window.hubToast(k+' messages deleted.')}});
+}
+// delete what somebody said in the last while, in every text channel of this server
+async function purgeHistory(uid,ms){
+  const cutoff=Date.now()-ms;let n=0;
+  for(const info of chans.filter(x=>isCh(x)&&inSrv(x))){
+    const c=fresh(info);
+    try{for(let g=0;g<400;g++){const r=await window.boards.read(c.board,c.since,undefined,true);for(const e of r.list){if(!e.bad)apply(c,e);c.since=Math.max(c.since,e.s)}c.seq=r.seq;if(c.since>=r.seq)break}}catch(e){continue}
+    for(const m of c.msgs.values())if(m.by===uid&&!m.del&&m.ts>=cutoff){try{await send(c,{t:'d',m:m.s},true);for(const f of m.a||[]){try{window.hub.del(f.id);if(f.p)window.hub.del(f.p.id)}catch(e){}}n++}catch(e){}}
+  }
+  return n;
+}
+/* ---- Invite to Server ---- */
+function invDialog(){
+  const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
+  const x=el('button','hbx');x.type='button';x.innerHTML=HIC.x.replace(/width="16" height="16"/,'width="20" height="20"');x.onclick=()=>m.remove();
+  card.append(x,el('h3',null,'Invite to Server'),el('p','hbmodp','Give a new person an invite code to type in the invite field when they sign in at '+location.origin+location.pathname+' — or let back in somebody who was removed.'));
+  card.append(el('div','hbsec','New invite code'));
+  const row=el('div','hbinv'),note=el('input');note.type='text';note.placeholder='Who is it for? (optional)';note.maxLength=60;
+  const hrs=el('select','hbsel');for(const[l,h]of[['Expires in 1 hour',1],['Expires in 1 day',24],['Expires in 7 days',168],['Expires in 30 days',720]]){const o=el('option',null,l);o.value=h;hrs.append(o)}hrs.value=24;
+  const mk=el('button','primary','Create code');mk.type='button';row.append(note,hrs,mk);card.append(row);
+  const out=el('div','hbinvc');out.hidden=true;card.append(out);
+  mk.onclick=async()=>{mk.disabled=true;try{const code=await window.net.invite.create(note.value.trim(),+hrs.value);note.value='';out.hidden=false;out.replaceChildren();const c=el('b',null,code);const cp=el('button',null,'Copy');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent='Copied'}catch(e){}};out.append(c,cp);paintOpen()}catch(e){alert((e&&e.message)||'That did not work.')}mk.disabled=false};
+  card.append(el('div','hbsec','Open invite codes'));const open=el('div','hbinvl');card.append(open);
+  const paintOpen=async()=>{open.replaceChildren();try{const l=await window.net.invite.list();if(!l.length)open.append(el('small','hxnote','No open invite codes.'));for(const i of l){const r=el('div','hbinvr'),b=el('button',null,'Revoke');b.type='button';b.onclick=async()=>{try{await window.net.invite.revoke(i.ref)}catch(e){}paintOpen()};r.append(el('span',null,(i.note||'Invite')+' · expires '+new Date(i.exp*1000).toLocaleString()),b);open.append(r)}}catch(e){open.append(el('small','hxnote','Could not load.'))}};paintOpen();
+  card.append(el('div','hbsec','Removed members'));const gone=el('div','hbinvl');card.append(gone);
+  const paintGone=()=>{gone.replaceChildren();const l=[...(window.folk?.values()||[])].filter(p=>p.status==='removed'&&!p.host);if(!l.length)gone.append(el('small','hxnote','Nobody has been removed.'));
+    for(const p of l){const r=el('div','hbinvr'),b=el('button',null,'Let back in');b.type='button';b.onclick=async()=>{b.disabled=true;try{await window.net.member(p.id,'restore')}catch(e){alert((e&&e.message)||'That did not work.')}setTimeout(paintGone,800)};r.append(el('span',null,who(p.id).n+(p.banned?' · banned':'')),b);gone.append(r)}};paintGone();
+  m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
 }
 
 /* ---- Emoji ---- */
