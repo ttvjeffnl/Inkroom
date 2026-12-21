@@ -4435,7 +4435,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c15f6510f6'; // replaced when the page is built
+const BUILD='d81b3a4672'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -15498,7 +15498,7 @@ function tagTab(box,api){
   box.append(el('h2',null,'Server Tag'),el('p','hssp','Create a tag that your server members can display next to their name. Members choose for themselves whether to show it.'));
   const cols=el('div','hsscols'),left=el('div','hssl'),right=el('div','hssr');cols.append(left,right);box.append(cols);
   left.append(el('label',null,'Choose Name'));
-  const inp=el('input');inp.type='text';inp.maxLength=4;inp.placeholder='WUMP';inp.value=st.t;inp.style.textTransform='uppercase';left.append(inp,el('small','hssh2','You may use max 4 characters, letters and numbers (a-z, 0-9).'));
+  const inp=el('input');inp.type='text';inp.maxLength=5;inp.placeholder='WUMPS';inp.value=st.t;inp.style.textTransform='uppercase';left.append(inp,el('small','hssh2','Use 3 to 5 characters: letters and numbers only (a-z, 0-9).'));
   left.append(el('label',null,'Choose Badge'));
   const bg=el('div','hssbg');left.append(bg);
   left.append(el('label',null,'Choose Color'));
@@ -15512,14 +15512,14 @@ function tagTab(box,api){
     const rows=[['Roka','anyone down for aram'],['Lily','check out my tag!',1],['sharon','woah how did you get that']];
     for(const[n,t,me]of rows){const r=el('div','hsstr');const a=el('i');a.style.background=me?st.c:'#4a5c57';const w=el('div'),h=el('b',null,n);w.append(h);if(me&&st.t)w.firstChild.after(tagChip({t:st.t,b:st.b,c:st.c}));w.append(el('div',null,t));r.append(a,w);prev.append(r)}
   };
-  inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);st.t=inp.value;paint();check()};
+  inp.oninput=()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5);st.t=inp.value;paint();check()};
   paint();
   const check=saveBar(box,api,{
     changed:()=>(have?have.t:'')!==st.t||(have&&(have.b!==st.b||have.c!==st.c))||(!have&&!!st.t),
     reset:()=>{},
     save:async()=>{
       if(!st.t){await window.hub.op({do:'edit',id:sv.id,tag:''});return}
-      if(st.t.length<2)throw new Error('A tag needs 2 to 4 characters.');
+      if(st.t.length<3||st.t.length>5)throw new Error('A tag needs 3 to 5 characters (a-z, 0-9).');
       await window.hub.op({do:'edit',id:sv.id,tag:await sealJson({t:st.t,b:st.b,c:st.c})});
     }
   });
