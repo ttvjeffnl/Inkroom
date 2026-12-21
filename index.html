@@ -4375,7 +4375,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2ac104ba01'; // replaced when the page is built
+const BUILD='0f7365d8b6'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -10025,6 +10025,10 @@ function build(tris){ // tris: array of [a,b,c] points; normals from the winding
   for(const [a,b,c] of tris){const n=V.norm(V.cross(V.sub(b,a),V.sub(c,a)));for(const p of [a,b,c])out.push(p[0],p[1],p[2],n[0],n[1],n[2])}
   return new Float32Array(out);
 }
+function acornRev(prof,z0,z1,n){const D=.242,m=24,t=[];
+  const P=(i,j)=>{const z=z1-(z1-z0)*i/n,r=prof(z),ph=j/m*Math.PI*2;return[r*Math.cos(ph)/D,z/D,r*Math.sin(ph)/D]};
+  for(let i=0;i<n;i++)for(let j=0;j<m;j++){const p00=P(i,j),p10=P(i+1,j),p01=P(i,j+1),p11=P(i+1,j+1);t.push([p00,p01,p10],[p01,p11,p10])}
+  return build(t)}
 const SHAPES={
   box(){const t=[],q=(a,b,c,d)=>t.push([a,b,c],[a,c,d]),h=.5;
     q([-h,-h,h],[h,-h,h],[h,h,h],[-h,h,h]);q([h,-h,-h],[-h,-h,-h],[-h,h,-h],[h,h,-h]);
@@ -10061,6 +10065,10 @@ const SHAPES={
       if(on){if(i>0)t.push([p00,p01,p10]);if(i<a-1)t.push([p01,p11,p10])}}
     return build(t)},
   eggb(){return SHAPES.egg(1)},
+  // an acorn: the nut (pointed end down), its cap and the underside of the cap. Sizes in ball widths (feet / .242)
+  acornnut(){return acornRev(z=>{const t=Math.max(0,Math.min(1,(z+.13)/.16));return .075*Math.pow(t,.7)},-.13,.03,16)},
+  acorncap(){const k=z=>{const t=Math.max(0,Math.min(1,(z-.03)/.07));return .09*Math.sqrt(1-t*t)},a=acornRev(k,.03,.1,10),D=.242,t=[],n=24,P=j=>{const ph=j/n*Math.PI*2;return[Math.cos(ph)*.09/D,.03/D,Math.sin(ph)*.09/D]},c=[0,.03/D,0];
+    const out=Array.from(a);for(let j=0;j<n;j++){const A=P(j),B=P(j+1),nv=[0,-1,0];for(const p of[c,B,A])out.push(p[0],p[1],p[2],nv[0],nv[1],nv[2])}return new Float32Array(out)},
   ballband(){const t=[],b=24,w=.19,R=.506,P=(la,j)=>{const ph=j/b*Math.PI*2;return[Math.cos(la)*Math.cos(ph)*R,Math.cos(la)*Math.sin(ph)*R,Math.sin(la)*R]};
     for(let j=0;j<b;j++){const p00=P(-w,j),p01=P(-w,j+1),p10=P(w,j),p11=P(w,j+1);t.push([p00,p01,p10],[p01,p11,p10])}return build(t)},
   balldots(){const t=[],b=14,R=.506,cap=.36;
@@ -12194,8 +12202,8 @@ function matchRender(){
   mt.balls.forEach((B,i)=>{
     if(B.gone||B.state==='result')return;const pp=P[i];if(!pp)return;
     const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
-    if(gh!=null)shadowItem(items,W,B,r,gh);
-    shapeItems(items,B,r,pp.colour,pp.shape);
+    if(!pp.shape||pp.shape==='ball'){if(gh!=null)shadowItem(items,W,B,r,gh);ballItems(items,B,r,pp.colour)}
+    else{const parts=shapeParts(B,r,pp.colour,pp.shape);if(gh!=null)shapeShadow(items,W,B,r,gh,parts);items.push(...parts)}
   });
   const me=mt.balls[mt.me];if(me&&p.play.state==='aim'&&p.charge>.005&&mt.watch<0)aimLine(items,W,{p:me.p},p.yaw,p.charge,r);
   e.draw(items,lines,top);
@@ -12269,20 +12277,28 @@ function ballItems(items,B,r,colour){
 }
 // the other shapes a ball can have: solid bodies, turned the way the server says (the body's own z axis is the long one)
 const v3={cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};
-function shapeItems(items,B,r,colour,shape){
-  if(!shape||shape==='ball'){ballItems(items,B,r,colour);return}
+// the parts of a shape; the first ones (sh) also throw the shadow. Where they sit is in ball widths from the middle of mass
+function shapeParts(B,r,colour,shape){
   const c=hex3(colour||ballColour()),lum=.3*c[0]+.59*c[1]+.11*c[2],mk=lum>.62?[.16,.18,.2]:[.97,.97,.94],D=2*r,P=E(B.p[0],B.p[1],B.p[2]),q=B.q,dk=f=>c.map(v=>Math.min(1,v*f));
-  const ax=j=>{const x=q[j],y=q[3+j],z=q[6+j];return[x,z,-y]},X=ax(0),Y=ax(2),Z=v3.cross(X,Y);
-  // one part: where it sits (in ball widths, along the body's axes) and how big it is
-  const put=(key,off,sc,col)=>{const a=X.map(v=>v*D*sc[0]),b=Y.map(v=>v*D*sc[1]),d=Z.map(v=>v*D*sc[2]),t=[0,1,2].map(i=>P[i]+(X[i]*off[0]+Y[i]*off[1]+Z[i]*off[2])*D);
-    items.push({shape:key,m:new Float32Array([a[0],a[1],a[2],0,b[0],b[1],b[2],0,d[0],d[1],d[2],0,t[0],t[1],t[2],1]),col,col2:col,lit:1})};
-  if(shape==='cube'){put('box',[0,0,0],[.826,.826,.826],c);put('box',[0,.41,0],[.6,.02,.6],dk(1.2));put('box',[0,-.41,0],[.6,.02,.6],dk(.8))}
-  else if(shape==='puck'){put('cyl',[0,0,0],[1.033,.33,1.033],c);put('cyl',[0,.165,0],[.78,.03,.78],mk);put('cyl',[0,0,0],[1.05,.08,1.05],dk(.8))}
-  else if(shape==='cylinder'){put('cyl',[0,0,0],[.7,.99,.7],c);put('box',[.355,0,0],[.03,.92,.16],mk);put('box',[-.355,0,0],[.03,.92,.16],mk);put('cyl',[0,.5,0],[.5,.02,.5],dk(1.2))}
-  else if(shape==='cone'){put('cone',[0,.151,0],[.826,.826,.826],c);put('cyl',[0,-.35,0],[.8,.02,.8],dk(.8))}
-  else if(shape==='egg'){const s=[.785,1.07,.785],o=[0,.033,0];put('egg',o,s,c);put('eggb',o,s,dk(.9));put('ballband',o,s,mk)}
-  else{ // acorn
-    const s=[.74,.76,.74],o=[0,-.089,0];put('ball2',o,s,c);put('ball2b',o,s,dk(.9));put('ball',[0,.356,0],[.87,.37,.87],[.42,.26,.13]);put('cone',[0,.52,0],[.12,.16,.12],[.3,.18,.09])}
+  const ax=j=>{const x=q[j],y=q[3+j],z=q[6+j];return[x,z,-y]},X=ax(0),Y=ax(2),Z=v3.cross(X,Y),out=[];
+  const put=(key,off,sc,col,sh)=>{const a=X.map(v=>v*D*sc[0]),b=Y.map(v=>v*D*sc[1]),d=Z.map(v=>v*D*sc[2]),t=[0,1,2].map(i=>P[i]+(X[i]*off[0]+Y[i]*off[1]+Z[i]*off[2])*D);
+    out.push({shape:key,m:new Float32Array([a[0],a[1],a[2],0,b[0],b[1],b[2],0,d[0],d[1],d[2],0,t[0],t[1],t[2],1]),col,col2:col,lit:1,sh:!!sh})};
+  if(shape==='cube')put('box',[0,0,0],[.826,.826,.826],c,1);
+  else if(shape==='puck')put('cyl',[0,0,0],[1.033,.33,1.033],c,1);
+  else if(shape==='cylinder'){put('cyl',[0,0,0],[.7,.99,.7],c,1);put('box',[.355,0,0],[.03,.92,.16],mk);put('box',[-.355,0,0],[.03,.92,.16],mk)}
+  else if(shape==='cone')put('cone',[0,.151,0],[.826,.826,.826],c,1);
+  else if(shape==='egg'){const s=[.785,1.07,.785],o=[0,.033,0];put('egg',o,s,c,1);put('eggb',o,s,dk(.9),1);put('ballband',o,s,mk)}
+  else{const o=[0,-.029,0]; // acorn: its middle of mass is a little above the middle of the nut and cap
+    put('acornnut',o,[1,1,1],c,1);put('acorncap',o,[1,1,1],[.42,.26,.13],1);put('cone',[0,.455,0],[.1,.14,.1],[.3,.18,.09])}
+  return out;
+}
+// the shadow of a shape: its own outline, thrown flat on the floor away from the sun
+function shapeShadow(items,W,B,r,gh,parts){
+  const kx=.45/.85,kz=.3/.85,h=B.p[2]-r-gh,dh=Math.max(0,h),g=gh+.012,al=Math.max(.14,.5/(1+dh*1.5)),col=[.04,.06,.04];
+  for(const it of parts){if(!it.sh)continue;const m=it.m,o=new Float32Array(16),ty=m[13]-g;
+    for(const k of[0,4,8]){const cy=m[k+1];o[k]=m[k]-kx*cy;o[k+1]=0;o[k+2]=m[k+2]-kz*cy}
+    o[12]=m[12]-kx*ty;o[13]=g;o[14]=m[14]-kz*ty;o[15]=1;
+    items.push({shape:it.shape,m:o,col,col2:col,lit:0,alpha:al})}
 }
 function aimLine(items,W,B,yaw,charge,r){
     // only the power is drawn: a line that grows from the ball, green near it and redder the harder the shot
