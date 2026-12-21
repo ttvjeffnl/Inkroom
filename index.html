@@ -4375,7 +4375,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='29029aa977'; // replaced when the page is built
+const BUILD='e414aa1974'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -11498,7 +11498,7 @@ function gzDraw(items){
 const KT=T;
 const KEYS=[
  ['FLY',()=>true,[['W A S D','fly where you look'],['Shift','faster'],['Space / Ctrl','up / down'],['Mouse','move the white pointer'],['Hold right + move','look around'],['Esc','menu']]],
- ['COURSE',g=>!ed.ro,[['G','floor colours'],['Y','skybox'],['O','grid snap on / off'],['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]],
+ ['COURSE',g=>!ed.ro,[['V','show hole spaces'],['G','floor colours'],['Y','skybox'],['O','grid snap on / off'],['T','test play'],['F5 / Ctrl S','save'],['Ctrl Del x2','wipe the course']]],
  ['TOOLS',g=>!ed.ro,[['Middle mouse','tool wheel (hold)'],['[  ]  1-0','step through tools'],['U','let go of the piece'],['Tab','pick a piece up'],['C','copy the look'],['F3','weld: pick many']]],
  ['BUILD',g=>!ed.ro&&!g.none&&g.tool<BR0,[['Click / Enter','lock, then build'],['Right click / Del','remove'],['Q  E','turn'],['R','turn step'],['Wheel / PgUp PgDn','grid height'],['F','height of target'],['N','grid size'],['Ctrl Z','undo']]],
  ['SHAPE',g=>!ed.ro&&!g.none&&g.tool<BR0,[['J  L','width',g=>g.tool<BR0&&gzFlags(make(0,0,0)).w],['I  K','length',g=>gzFlags(make(0,0,0)).l],['-  =','thickness'],[', .','rise / hole no.',g=>[T.RAMP,T.SMOOTH,T.DIAG,T.MOVER,T.WINDMILL,T.DISH,T.WALL,T.TUNNEL,T.TEE,T.CUP,T.SIGN,T.TWALL].includes(g.tool)||(g.tool===T.TRI&&g.taper>.5)],
@@ -11736,6 +11736,31 @@ function animM(p,t,ru){
   if(a.t==='rot')return M.around(a.pivot,M.rotAxis(a.axis,a.om*t));
   return M.id();
 }
+
+/* ---- the space of each hole (what the server uses to put a ball back that landed on another course): the pieces joined to the tee and cup, each padded 3 ft ---- */
+function volData(c){
+  let sig=c.pieces.length;for(const q of c.pieces)sig=(sig*31+q.x*7+q.y*13+q.z*17+q.w*3+q.l*5+q.type)%1e9;
+  if(ed.volC&&ed.volC.sig===sig)return ed.volC.v;
+  const P=c.pieces,n=P.length,bd=P.map(GF.pieceBound),out=[];
+  for(const h of GP.holes(c)){
+    const inn=new Array(n).fill(false),qu=[h.tee,h.cup];inn[h.tee]=inn[h.cup]=true;
+    while(qu.length){const a=qu.shift(),A=P[a];for(let b=0;b<n;b++){if(inn[b])continue;const B=P[b];if(Math.hypot(A.x-B.x,A.y-B.y)<bd[a]+bd[b]+4&&Math.abs(A.z-B.z)<12){inn[b]=true;qu.push(b)}}}
+    const cs=[];let zmin=1e9;
+    for(let i=0;i<n;i++)if(inn[i]){const q=P[i];cs.push([q.x,q.y,bd[i]+3]);let lo=q.z-Math.min(q.thick,.5);if(q.type===T.RAMP||q.type===T.SMOOTH||q.type===T.DIAG)lo=q.z+Math.min(0,q.rise)-Math.min(q.thick,.5);zmin=Math.min(zmin,lo)}
+    out.push({num:h.num,cs,z:zmin-2.5})}
+  ed.volC={sig,v:out};return out;
+}
+function volDraw(top,c){
+  const vs=volData(c);
+  vs.forEach((v,hi)=>{const hue=(hi*137.5)%360,col=hslRgb(hue/360,.85,.6),colv=[col[0],col[1],col[2],1];
+    for(let ci=0;ci<v.cs.length;ci++){const [cx,cy,r]=v.cs[ci],N=Math.max(24,Math.min(72,Math.ceil(r*5)));
+      const pt=i=>{const a=i/N*Math.PI*2;return[cx+Math.cos(a)*r,cy+Math.sin(a)*r]};
+      const free=i=>{const [x,y]=pt(i);for(let k=0;k<v.cs.length;k++)if(k!==ci&&Math.hypot(x-v.cs[k][0],y-v.cs[k][1])<v.cs[k][2]-.02)return false;return true};
+      for(let i=0;i<N;i++){if(!free(i)||!free(i+1))continue;const a=pt(i),b=pt(i+1);
+        for(const z of[v.z,v.z+4])top.push({a:E(a[0],a[1],z),b:E(b[0],b[1],z),col:colv});
+        if(i%4===0)top.push({a:E(a[0],a[1],v.z),b:E(a[0],a[1],v.z+4),col:colv})}}});
+}
+function hslRgb(h,s,l){const f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0),f(8),f(4)]}
 function render(){
   if(ed.pl)return playRender();
   const e=ed.eng,items=[],lines=[],top=[],c=ed.course,sk=GP.SKIES[c.sky],dim=sk[2],g=ed.ge;
@@ -11768,6 +11793,7 @@ function render(){
     if(g.mvPend)top.push({a:E(g.mvAx,g.mvAy,g.mvAz),b:E(g.curX,g.curY,g.curZ),col:[1,.5,.9,1]});
   }
   moverMarks(top);
+  if(ed.showVol)volDraw(top,c);
   e.draw(items,lines,top);
   for(const [id,ks] of [...ed.known]){if(!used.has(id)){ks.forEach(k=>engine.dropMesh(k));ed.known.delete(id)}}
 }
@@ -11967,6 +11993,7 @@ function key(ev){
   if(k==='m'){g.mat=(g.mat+(shift?4:1))%5;return}
   if(k==='n'){g.snap=(g.snap+1)%7;if(g.free){g.free=false;snapSelected();freeBtn()}return}
   if(k==='o'&&!ctrl){toggleFree();return}
+  if(k==='v'&&!ctrl){ed.showVol=!ed.showVol;say(ed.showVol?'HOLE SPACES SHOWN  A BALL OUTSIDE ITS OWN HOLE SPACE FOR 2 SECONDS IS PUT BACK':'HOLE SPACES HIDDEN');return}
   if(k==='g'){push();ed.course.theme=(ed.course.theme+(shift?GP.THEMES.length-1:1))%GP.THEMES.length;say('FLOOR COLOURS  '+GP.THEMES[ed.course.theme][0]);return}
   if(k==='y'){push();ed.course.sky=(ed.course.sky+(shift?GP.SKIES.length-1:1))%GP.SKIES.length;say('SKYBOX  '+GP.SKIES[ed.course.sky][0]);return}
   if(k==='PageUp'){g.curZ=r16(g.curZ+zs);return}if(k==='PageDown'){g.curZ=r16(g.curZ-zs);return}
