@@ -4357,7 +4357,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='4e2dc760dc'; // replaced when the page is built
+const BUILD='5eee555e48'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -16197,7 +16197,7 @@ const HIC={
   roles:svgI('<path d="M17 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2zm-5 3a2 2 0 110 4 2 2 0 010-4zm4 11H8v-1c0-1.7 2.7-2.5 4-2.5s4 .8 4 2.5v1z"/>'),
   audit:svgI('<path d="M19 3h-4.2A3 3 0 009.2 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 0a1 1 0 110 2 1 1 0 010-2zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>'),
   trash:svgI('<path d="M9 3h6l1 2h4v2H4V5h4l1-2zM5 9h14l-1 12H6L5 9z"/>'),
-  hash:svgI('<path d="M10.5 3L9.7 8H5v2h4.4l-.7 4H4v2h4.3l-.8 5h2l.8-5h4l-.8 5h2l.8-5H20v-2h-4.4l.7-4H20V8h-3.4l.8-5h-2l-.8 5h-4l.8-5h-2zm-.8 7h4l-.7 4h-4l.7-4z"/>',16),
+  hash:svgI('<path d="M9.5 3.5L7.5 20.5M16.5 3.5L14.5 20.5M4 9h16.5M3.5 15h16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>',16),
   x:svgI('<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>',16),
   slash:svgI('<path d="M8 19L16 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>',16),
   check:svgI('<path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',16),
@@ -16216,7 +16216,7 @@ Object.assign(HIC,{
   pencil:svgI('<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>'),
   eyeoff:svgI('<path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92A11.8 11.8 0 0023 12c-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.8 11.8 0 001 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>'),
   forum:svgI('<path d="M21 6h-2v9H6v2a1 1 0 001 1h11l4 4V7a1 1 0 00-1-1zm-4 6V3a1 1 0 00-1-1H3a1 1 0 00-1 1v14l4-4h10a1 1 0 001-1z"/>'),
-  hash22:svgI('<path d="M10.5 3L9.7 8H5v2h4.4l-.7 4H4v2h4.3l-.8 5h2l.8-5h4l-.8 5h2l.8-5H20v-2h-4.4l.7-4H20V8h-3.4l.8-5h-2l-.8 5h-4l.8-5h-2zm-.8 7h4l-.7 4h-4l.7-4z"/>',22),
+  hash22:svgI('<path d="M9.5 3.5L7.5 20.5M16.5 3.5L14.5 20.5M4 9h16.5M3.5 15h16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/>',22),
   spk22:svgI('<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0014 8v8a4.5 4.5 0 002.5-4zM14 3.2v2.1c2.9.9 5 3.5 5 6.7s-2.1 5.8-5 6.7v2.1c4-.9 7-4.5 7-8.8s-3-7.900-7-8.800z"/>',22),
   forum22:svgI('<path d="M21 6h-2v9H6v2a1 1 0 001 1h11l4 4V7a1 1 0 00-1-1zm-4 6V3a1 1 0 00-1-1H3a1 1 0 00-1 1v14l4-4h10a1 1 0 001-1z"/>',22),
   lock14:svgI('<path d="M17 9V7a5 5 0 00-10 0v2H5v12h14V9h-2zM9 7a3 3 0 016 0v2H9V7zm4 10.7V19h-2v-1.3a2 2 0 112 0z"/>',15)
@@ -16901,12 +16901,12 @@ function securitySection(box){
   const list=el('div','hxlist'),paintDev=async()=>{
     list.replaceChildren();let d=[];try{d=await N().devices()}catch(e){list.append(el('small','hxnote','Could not load the list.'));return}
     for(const x of d){
-      const r=el('div','hxform'),b=el('button',null,x.me?'Sign out here':'Sign out');b.type='button';
+      const r=el('div','hxform'),b=el('button',null,x.me?'Sign out here':'Sign out');b.type='button';b.style.cssText='align-self:flex-start;margin-top:8px';
       b.onclick=async()=>{if(x.me){if(await window.hubConfirm('Sign out on this device? You will need your password to come back.','Sign out'))await N().signOutHere(x.ref);return}try{await N().signOutDevice(x.ref)}catch(e){}paintDev()};
       r.append(el('span',null,(x.me?'This device · ':'')+(x.agent||'A browser')+' · last used '+new Date(x.last*1000).toLocaleString()+''),b);list.append(r);
     }
   };
-  const out=el('button',null,'Sign out all other devices');out.type='button';out.onclick=async()=>{try{const r=await N().signOutOthers();if(window.hubToast)window.hubToast(r.signedOut+' devices signed out.')}catch(e){}paintDev()};
+  const out=el('button',null,'Sign out all other devices');out.type='button';out.style.marginTop='14px';out.onclick=async()=>{try{const r=await N().signOutOthers();if(window.hubToast)window.hubToast(r.signedOut+' devices signed out.')}catch(e){}paintDev()};
   box.append(list,out);paintDev();
   box.append(el('h3',null,'Two-step sign-in'));
   box.append(el('small','hxnote','With an authenticator app (Aegis, Google Authenticator, Bitwarden and others) a stolen password alone is no longer enough to sign in as you.'));
