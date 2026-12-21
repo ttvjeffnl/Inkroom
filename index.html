@@ -4429,7 +4429,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='62cd5bc763'; // replaced when the page is built
+const BUILD='917242eead'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13003,15 +13003,18 @@ function blocks(box,text){
 /* links shown under a message: nothing is fetched until you click (so nobody's address leaks to other sites) */
 const YT=/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/;
 const IMGURL=/^https?:\/\/[^\s?#]+\.(?:png|jpe?g|gif|webp|avif)(?:[?#][^\s]*)?$/i,VIDURL=/^https?:\/\/[^\s?#]+\.(?:mp4|webm|m4v)(?:[?#][^\s]*)?$/i;
-function embeds(list){
+function embeds(list,hidden){
   if(window.hubPrefs&&window.hubPrefs.get().embeds==='off')return null;
   const out=el('div','hbatt'),seen=new Set();
   for(const u of list){
     if(seen.has(u)||seen.size>=3)continue;seen.add(u);let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){continue}
     let m=u.match(YT),card=el('div','hbemb');
     if(m){
+      const player=play=>{const f=document.createElement('iframe');f.loading='lazy';f.src='https://www.youtube-nocookie.com/embed/'+m[1]+(play?'?autoplay=1':'');f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.className='hbyt';f.title='YouTube video';return f};
+      // shown right away unless this person turned that off; a link sent inside a spoiler stays behind a click
+      if(!hidden&&(!window.hubPrefs||window.hubPrefs.get().yt!=='off')){out.append(player(false));continue}
       card.append(el('b',null,'▶ YouTube video'),el('small',null,host+' · click to load the player (YouTube will see your address)'));
-      card.onclick=()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+m[1]+'?autoplay=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.className='hbyt';card.replaceWith(f)};
+      card.onclick=()=>card.replaceWith(player(true));
     }else if(IMGURL.test(u)){
       card.append(el('b',null,'🖼 Picture from '+host),el('small',null,'Click to load it (the site will see your address)'));
       card.onclick=()=>{const i=el('img','hbimg');i.referrerPolicy='no-referrer';i.src=u;i.onclick=()=>lightbox(u);i.onerror=()=>{card.textContent='Could not load the picture'};card.replaceWith(i)};
@@ -13428,7 +13431,7 @@ function msgNode(c,m,compact){
     if(m.fw)body.append(el('div','hbfwl2','↪ Forwarded'+(m.fw.n?' from '+m.fw.n:'')));
     if(m.poll)body.append(pollNode(c,m));
     else if(m.act)body.append(actCard(c,m));
-    else if(m.x){const t=rich(m.x,m);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);const eb=stampHas(m,'embed')?embeds(t.links):null;if(eb)body.append(eb)}
+    else if(m.x){const t=rich(m.x,m);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);const eb=stampHas(m,'embed')?embeds(t.links,String(m.x).includes('||')):null;if(eb)body.append(eb)}
     const a=atts(m.a,'chan');if(a)body.append(a);
     if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'');b.append(emoNode(e),' '+s.size);b.type='button';b.onclick=()=>reactWith(c,m,e);b.onmouseenter=()=>rxTip(b,m,e);b.onmouseleave=rxTipLater;rx.append(b)}if(rx.children.length)body.append(rx)}
     const tools=el('div','hbtools'),tb=(ic,tip,fn,cls)=>{const b=el('button',cls||null);b.type='button';b.title=tip;if(ic.startsWith('<')||IC[ic])b.append(icon(ic));else b.textContent=ic;b.onclick=fn;tools.append(b);return b};
@@ -13450,6 +13453,11 @@ function editInline(c,m,body){
   const old=body.querySelector('.hbtext');if(old)old.replaceWith(ta);else body.prepend(ta);ta.focus();
   ta.onkeydown=e=>{if(e.key==='Escape'){c.nodes.delete(m.s);m.ver++;render(c)}if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();const x=ta.value.trim();if(x&&x!==m.x)send(c,{t:'e',m:m.s,x}).catch(()=>{});else{m.ver++;render(c)}}};
 }
+// only what changed is touched: moving a player in the page would start it over
+function putRows(box,list){
+  const keep=new Set(list);for(const n of [...box.childNodes])if(!keep.has(n))n.remove();
+  let at=box.firstChild;for(const n of list){if(n===at)at=at.nextSibling;else box.insertBefore(n,at)}
+}
 function renderText(c,first){
   const sc=$('hxscroll'),near=first||sc.scrollHeight-sc.scrollTop-sc.clientHeight<90,keepTop=sc.scrollHeight-sc.scrollTop;
   const ids=c.order.slice(-c.show),out=[];
@@ -13461,7 +13469,7 @@ function renderText(c,first){
     let n=c.nodes.get(s);if(!n||n.dataset.k!==key){n=msgNode(c,m,compact);n.dataset.k=key;c.nodes.set(s,n)}
     out.push(n);prev=m;
   }
-  sc.replaceChildren(...out);
+  putRows(sc,out);
   if(near)sc.scrollTop=sc.scrollHeight;else if(c.grew)sc.scrollTop=sc.scrollHeight-keepTop;
 }
 
@@ -13477,7 +13485,7 @@ function postNode(c,p,isFirst,t){
   }
   main.append(meta);
   if(p.del){const d=el('div','hbdel','Deleted.');if(boss())d.append(eraser(c,isFirst?[...p.refs,...p.posts.flatMap(q=>q.refs)]:p.refs));main.append(d)}
-  else{if(p.x){const x=rich(p.x,p);if(p.edited)x.append(' ',el('span','hbedited','(edited)'));main.append(x);const eb=stampHas(p,'embed')?embeds(x.links):null;if(eb)main.append(eb)}const a=atts(p.a,'forum');if(a)main.append(a)}
+  else{if(p.x){const x=rich(p.x,p);if(p.edited)x.append(' ',el('span','hbedited','(edited)'));main.append(x);const eb=stampHas(p,'embed')?embeds(x.links,String(p.x).includes('||')):null;if(eb)main.append(eb)}const a=atts(p.a,'forum');if(a)main.append(a)}
   row.append(side,main);return row;
 }
 function renderForum(c){
@@ -14203,7 +14211,7 @@ for(const t of['pointerdown','keydown','pointermove'])addEventListener(t,()=>{la
 setInterval(()=>{if(window.hub){pushStat();if(isOpen)renderWho()}},30000);
 
 /* ---- what each person chooses for themselves, kept in this browser ---- */
-const PD={ai:'off',filters:{mature:{chan:'show',forum:'show'},graphic:{chan:'show',forum:'show'}},spoilers:'click',embeds:'on',
+const PD={yt:'on',ai:'off',filters:{mature:{chan:'show',forum:'show'},graphic:{chan:'show',forum:'show'}},spoilers:'click',embeds:'on',
   mic:'',spk:'',micVol:100,spkVol:100,profile:'isolation',noise:true,echo:true,agc:true,autoSens:true,sens:0.35,sdb:-42,ptt:false,pttKey:'',pttName:'',pttRel:250};
 let prefs=null,prefsFor='';
 const pkey=()=>'hub:prefs:'+(window.uid?window.uid():'');
@@ -17647,7 +17655,8 @@ function messagingTab(box){
   box.append(el('h3',null,'Spoilers'));
   box.append(el('div','hxlist').appendChild(row('Spoiler pictures and text','Hidden behind a cover until you click it',select([['click','On click'],['always','Always show']],P().get().spoilers,v=>P().set({spoilers:v})))).parentNode);
   box.append(el('h3',null,'Links'));
-  box.append(el('div','hxlist').appendChild(row('Link previews','YouTube, pictures and videos from links appear under a message and only load when you click them',toggle(P().get().embeds!=='off',v=>P().set({embeds:v?'on':'off'})))).parentNode);
+  box.append(el('div','hxlist').appendChild(row('Link previews','YouTube, pictures and videos from links appear under a message. Pictures and videos from other sites only load when you click them',toggle(P().get().embeds!=='off',v=>P().set({embeds:v?'on':'off'})))).parentNode);
+  box.append(el('div','hxlist').appendChild(row('Show YouTube videos right away','The player is there without a click. YouTube then sees your IP address when such a message is on your screen.',toggle(P().get().yt!=='off',v=>P().set({yt:v?'on':'off'})))).parentNode);
   box.append(el('h3',null,'Sounds'));
   {const sd=document.getElementById('sound');
   box.append(el('div','hxlist').appendChild(row('Game and activity sounds','A short sound when someone joins a game, and the sounds inside the games',toggle(!sd||sd.checked,v=>{const e=document.getElementById('sound');if(e){e.checked=v;e.dispatchEvent(new Event('change'))}}))).parentNode)}
