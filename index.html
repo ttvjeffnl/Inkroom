@@ -4370,7 +4370,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='aa721855de'; // replaced when the page is built
+const BUILD='de0af5861e'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12541,7 +12541,7 @@ const iAmMod=()=>may('moderate')||boss()||chHas('manage_msgs');
 const canPin=()=>iAmMod()||may('pin')||hasPerm('pin');
 
 /* ---- who is who ---- */
-let roleList=[],memRoles=new Map(),myPerms={},nickMap=new Map(),wearMap={};
+let outList=[],roleList=[],memRoles=new Map(),myPerms={},nickMap=new Map(),wearMap={};
 const who=id=>{
   const m=window.folk&&window.folk.get(id);
   if(!m)return{n:id===window.uid?.()?'You':'Someone',col:'#9fb0a8',m:null};
@@ -13431,7 +13431,7 @@ function renderRail(){
     if(n&&(sv.id!==curSrv||dmMode))b.append(el('span','dot',String(Math.min(99,n))));
     b.onclick=()=>switchSrv(sv.id);if(!sv.virtual)b.oncontextmenu=ev=>srvIconMenu(ev,sv);rail.append(b);
   }
-  if(boss()){rail.append(el('hr'));const a=el('button','hbsi add','+');a.type='button';a.title='Add a server';a.onclick=()=>srvDialog(null);rail.append(a)}
+  if(boss()){rail.append(el('hr'));const a=el('button','hbsi add');a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';a.style.display='flex';a.style.alignItems='center';a.style.justifyContent='center';a.style.padding='0';a.type='button';a.title='Add a server';a.onclick=()=>srvDialog(null);rail.append(a)}
 }
 function switchSrv(id){
   mbClose();
@@ -13963,7 +13963,7 @@ function personMenu(ev,id){
     mi(blockedBy().has(id)?'Unblock':'Block',()=>dmBlock(id,!blockedBy().has(id)),true);
     if(modMay(id)){
       m.append(el('hr'));
-      mi(tm&&tm.timeout>Date.now()?'Remove Timeout from '+nm:'Timeout '+nm,()=>modTimeout(id),true);
+      mi(outOf(id)&&outOf(id).k==='to'?'Remove Timeout from '+nm:'Timeout '+nm,()=>modTimeout(id),true);
       mi('Kick '+nm,()=>modKick(id),true);
       mi('Ban '+nm,()=>modBan(id),true);
     }
@@ -15048,7 +15048,7 @@ async function takeRoles(v){
     if(r.ext){try{const j=JSON.parse(await open(r.ext));if(j&&typeof j==='object')o.x=j}catch(e){}}
     rl.push(o);
   }
-  roleList=rl;memRoles=new Map(Object.entries(v.mem||{}));myPerms=v.my||{};
+  outList=v.out||[];roleList=rl;memRoles=new Map(Object.entries(v.mem||{}));myPerms=v.my||{};
   const nm=new Map();for(const[k,s]of Object.entries(v.nick||{})){const t=await open(s);if(t)nm.set(k,t)}
   nickMap=nm;wearMap=v.wear||{};
   for(const ch of v.chans)if(ch.kind==='srv'){
@@ -15382,7 +15382,9 @@ function auditTab(box,api){
 
 /* ---- moderation from the person menu: timeout, kick, ban ---- */
 const modRank=m=>!m?0:m.host?3:(m.can||[]).includes('manage')?2:(m.can||[]).includes('moderate')?1:0;
-const modMay=id=>{const me=window.account,t=window.folk&&window.folk.get(id);if(!me||!t||id===window.uid()||dmMode)return false;return modRank(me)>=1&&modRank(me)>modRank(t)};
+const modMay=id=>{const me=window.account,t=window.folk&&window.folk.get(id);if(!me||!t||id===window.uid()||dmMode||t.host)return false;const mr=Math.max(modRank(me),hasPerm('manage_server')?1:0);return mr>=1&&mr>modRank(t)};
+const srvMod=(id,act,v)=>window.hub.op({do:'srvmod',srv:curSrv,who:id,act,...(v||{})}).then(()=>refetch());
+const outOf=id=>outList.find(o=>o.srv===curSrv&&o.id===id&&(o.k!=='to'||o.u>Date.now()));
 function modDialog(title,build,okLabel,okClass,onOk){
   const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
   const x=el('button','hbx');x.type='button';x.setAttribute('aria-label','Close');x.innerHTML=HIC.x.replace(/width="16" height="16"/,'width="20" height="20"');x.onclick=()=>m.remove();
@@ -15394,22 +15396,22 @@ function modDialog(title,build,okLabel,okClass,onOk){
 }
 const reasonBox=(label,ph,req)=>{const w=el('div'),l=el('div','hbsec',label);if(req){const s=el('span',null,' *');s.style.color='#f0595c';l.append(s)}const t=el('textarea');t.maxLength=200;t.rows=3;if(ph)t.placeholder=ph;w.append(l,t);return{w,t}};
 function modTimeout(id){
-  const n=who(id).n,t0=window.folk.get(id),on=t0&&t0.timeout>Date.now();
-  if(on){window.net.member(id,'timeout',undefined,undefined,{secs:0}).then(()=>refetch&&0,e=>alert((e&&e.message)||'That did not work.'));return}
+  const n=who(id).n,on=outOf(id)&&outOf(id).k==='to';
+  if(on){srvMod(id,'timeout',{secs:0}).catch(e=>alert((e&&e.message)||'That did not work.'));return}
   modDialog('Timeout '+n,card=>{
-    card.append(el('p','hbmodp','Members who are in timeout are temporarily not allowed to chat or react in text channels. They are also not allowed to connect to voice channels.'));
+    card.append(el('p','hbmodp','Members who are in timeout are temporarily not allowed to chat or react in the text channels of this server. They are also not allowed to connect to its voice channels.'));
     card.append(el('div','hbsec','Duration'));let secs=60;
     const pills=el('div','hbpills');for(const[l,s]of[['60 secs',60],['5 mins',300],['10 mins',600],['1 hour',3600],['1 day',86400],['1 week',604800]]){const b=el('button',s===60?'on':'',l);b.type='button';b.onclick=()=>{secs=s;for(const k of pills.children)k.classList.toggle('on',k===b)};pills.append(b)}
     card.append(pills);const r=reasonBox('Reason','Enter a reason. This will only be visible in the Audit Log and will not be shown to the member.');card.append(r.w);
     return()=>({secs,reason:r.t.value.trim()});
-  },'Timeout','primary',v=>window.net.member(id,'timeout',undefined,undefined,v));
+  },'Timeout','primary',v=>srvMod(id,'timeout',v));
 }
 function modKick(id){
   const n=who(id).n;
   modDialog('Kick '+n+' from Server',card=>{
-    card.append(el('p','hbmodp','Are you sure you want to kick @'+n+' from the server? They will be able to come back once somebody lets them back in or gives them a new invite.'));
+    card.append(el('p','hbmodp','Are you sure you want to kick @'+n+' from this server? They stay in the lobby and the other servers, and can come back here when somebody lets them back in.'));
     const r=reasonBox('Reason for Kick');card.append(r.w);return()=>({reason:r.t.value.trim()});
-  },'Kick','hbred',v=>window.net.member(id,'remove',undefined,undefined,v));
+  },'Kick','hbred',v=>srvMod(id,'kick',v));
 }
 const BAN_WHY=['Suspicious or spam account','Compromised or hacked account','Breaking server rules','Other'];
 const BAN_DEL=[["Don't Delete Any",0],['Previous Hour',36e5],['Previous 6 Hours',216e5],['Previous 12 Hours',432e5],['Previous 24 Hours',864e5],['Previous 3 Days',2592e5],['Previous 7 Days',6048e5]];
@@ -15420,7 +15422,7 @@ function modBan(id){
     const rows=[];for(const w of BAN_WHY){const r=el('label','hbrr'),rd=el('input');rd.type='radio';rd.name='hbbanwhy';rd.onchange=()=>{why=w;for(const[x,i]of rows)x.classList.toggle('on',i.checked)};r.append(rd,el('i','rr'),el('span',null,w));rows.push([r,rd]);card.append(r)}
     card.append(el('div','hbsec','Delete Message History'));const sel=el('select','hbsel');for(const[l2,ms]of BAN_DEL){const o=el('option',null,l2);o.value=ms;sel.append(o)}sel.value=36e5;card.append(sel);
     const g=()=>({reason:why,del:+sel.value});g.ok=()=>{if(!why){alert('Pick a reason for the ban.');return false}return true};return g;
-  },'Ban','hbred',async v=>{await window.net.member(id,'ban',undefined,0,{reason:v.reason});if(v.del>0){const k=await purgeHistory(id,v.del);if(window.hubToast)window.hubToast(k+' messages deleted.')}});
+  },'Ban','hbred',async v=>{await srvMod(id,'ban',{reason:v.reason});if(v.del>0){const k=await purgeHistory(id,v.del);if(window.hubToast)window.hubToast(k+' messages deleted.')}});
 }
 // delete what somebody said in the last while, in every text channel of this server
 async function purgeHistory(uid,ms){
@@ -15436,7 +15438,7 @@ async function purgeHistory(uid,ms){
 function invDialog(){
   const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
   const x=el('button','hbx');x.type='button';x.innerHTML=HIC.x.replace(/width="16" height="16"/,'width="20" height="20"');x.onclick=()=>m.remove();
-  card.append(x,el('h3',null,'Invite to Server'),el('p','hbmodp','Give a new person an invite code to type in the invite field when they sign in at '+location.origin+location.pathname+' — or let back in somebody who was removed.'));
+  card.append(x,el('h3',null,'Invite to Server'),el('p','hbmodp','Give a new person an invite code to type in the invite field when they sign in at '+location.origin+location.pathname+' — or let somebody back in who was removed from this server.'));
   card.append(el('div','hbsec','New invite code'));
   const row=el('div','hbinv'),note=el('input');note.type='text';note.placeholder='Who is it for? (optional)';note.maxLength=60;
   const hrs=el('select','hbsel');for(const[l,h]of[['Expires in 1 hour',1],['Expires in 1 day',24],['Expires in 7 days',168],['Expires in 30 days',720]]){const o=el('option',null,l);o.value=h;hrs.append(o)}hrs.value=24;
@@ -15446,8 +15448,8 @@ function invDialog(){
   card.append(el('div','hbsec','Open invite codes'));const open=el('div','hbinvl');card.append(open);
   const paintOpen=async()=>{open.replaceChildren();try{const l=await window.net.invite.list();if(!l.length)open.append(el('small','hxnote','No open invite codes.'));for(const i of l){const r=el('div','hbinvr'),b=el('button',null,'Revoke');b.type='button';b.onclick=async()=>{try{await window.net.invite.revoke(i.ref)}catch(e){}paintOpen()};r.append(el('span',null,(i.note||'Invite')+' · expires '+new Date(i.exp*1000).toLocaleString()),b);open.append(r)}}catch(e){open.append(el('small','hxnote','Could not load.'))}};paintOpen();
   card.append(el('div','hbsec','Removed members'));const gone=el('div','hbinvl');card.append(gone);
-  const paintGone=()=>{gone.replaceChildren();const l=[...(window.folk?.values()||[])].filter(p=>p.status==='removed'&&!p.host);if(!l.length)gone.append(el('small','hxnote','Nobody has been removed.'));
-    for(const p of l){const r=el('div','hbinvr'),b=el('button',null,'Let back in');b.type='button';b.onclick=async()=>{b.disabled=true;try{await window.net.member(p.id,'restore')}catch(e){alert((e&&e.message)||'That did not work.')}setTimeout(paintGone,800)};r.append(el('span',null,who(p.id).n+(p.banned?' · banned':'')),b);gone.append(r)}};paintGone();
+  const paintGone=()=>{gone.replaceChildren();const l=outList.filter(o=>o.srv===curSrv&&o.k!=='to').map(o=>({id:o.id,banned:o.k==='ban'}));if(!l.length)gone.append(el('small','hxnote','Nobody has been removed.'));
+    for(const p of l){const r=el('div','hbinvr'),b=el('button',null,'Let back in');b.type='button';b.onclick=async()=>{b.disabled=true;try{await srvMod(p.id,'restore')}catch(e){alert((e&&e.message)||'That did not work.')}paintGone()};r.append(el('span',null,who(p.id).n+(p.banned?' · banned':'')),b);gone.append(r)}};paintGone();
   m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
 }
 
