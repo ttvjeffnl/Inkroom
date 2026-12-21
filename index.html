@@ -2215,6 +2215,10 @@ body.hubopen #xpbar{display:none!important}
 #hxdock #hxvc,#hxdock #hxme{border-top:0;background:none}#hxdock #hxvc+#hxme{border-top:1px solid #2c3d39}
 .hbbox .hbplus{width:42px;min-height:42px;border:0;background:none;border-radius:10px 0 0 10px;font-size:26px;align-self:flex-end}.hbbox .hbplus:hover{background:#ffffff0d}
 .hbbox .hbplus+.hbwrap textarea,.hbbox .hbplus+.hbwrap .hbback{padding-left:2px}
+.hbbox .hbsep,.hbbox .hbsend{display:none}body.hbsendon .hbbox .hbsep{display:block;align-self:center;width:1px;height:26px;background:#3b4d48;margin:0 4px 0 2px}
+body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:center;align-self:flex-end;width:40px;height:42px;background:none;border:0;border-radius:8px;color:#7b8cff;padding:0;min-width:0;cursor:pointer}
+.hbbox .hbsend:hover{color:#aab5ff;background:#ffffff0d}.hbbox .hbsend:disabled{opacity:.4}
+.hbctx .hbmi .kb{margin-left:auto;padding-left:28px;color:var(--dim);font-size:12px}.hbctx .hbmi:disabled{opacity:.4;cursor:default}.hbctx hr{border:0;border-top:1px solid #ffffff1a;margin:4px 6px}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4334,7 +4338,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='115661ad9f'; // replaced when the page is built
+const BUILD='a654d3ac55'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12780,8 +12784,8 @@ function composer(opts){
   att.type='button';att.title='Attach pictures, videos or files';file.type='file';file.multiple=true;file.hidden=true;
   emo.type='button';emo.title='Emoji';emo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
   emo.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(emo,ta)};
-  const send=el('button','primary hbsend',opts.label||'Send');send.type='button';
-  const wrap=el('div','hbwrap'),back=el('div','hbback');back.setAttribute('aria-hidden','true');wrap.append(back,ta);box.append(att,wrap,emo);line.append(file,box,send);root.append(chips,line);
+  const send=el('button','hbsend');send.type='button';send.title=opts.label||'Send Message';send.setAttribute('aria-label',send.title);send.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 3.2l19 8.3a.6.6 0 010 1.100l-19 8.300a.6.6 0 01-.8-.7L3.900 13 14 12 3.900 11 1.700 3.900a.6.6 0 01.8-.7z"/></svg>'.replace(/\.100/g,'.1').replace(/\.300/g,'.3').replace(/\.900/g,'.9').replace(/\.500/g,'.5');const sep=el('i','hbsep');
+  const wrap=el('div','hbwrap'),back=el('div','hbback');back.setAttribute('aria-hidden','true');wrap.append(back,ta);box.append(att,wrap,emo,sep,send);line.append(file,box);ta.addEventListener('contextmenu',ev=>composeMenu(ev,ta));root.append(chips,line);
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px';back.style.height=ta.style.height;preview(back,ta.value);back.scrollTop=ta.scrollTop};ta.oninput=grow;ta.addEventListener('scroll',()=>{back.scrollTop=ta.scrollTop});
   const paint=()=>{chips.hidden=!pending.length;chips.replaceChildren(...pending.map(p=>p.chip))};
   const add=files=>{if(!attachOK()){alert('Your roles do not allow you to attach files here.');return}for(const f of files){
@@ -12795,10 +12799,10 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
   const attachOK=()=>(cur&&cur.dm)||chHas('attach');
   att.onclick=ev=>{
     ev.stopPropagation();closeCtx();
-    const items=[];if(attachOK())items.push(['📎','Upload a File',()=>file.click()]);if(opts.poll&&!(cur&&cur.dm)&&chHas('polls'))items.push(['📊','Create Poll',()=>opts.poll()]);
+    const items=[];if(attachOK())items.push([`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm7 1.5V9h5.5L13 3.5zM12 12l-3.5 3.5h2.5V19h2v-3.5h2.5L12 12z" opacity=".95"/></svg>`,'Upload a File',()=>file.click()]);if(opts.poll&&!(cur&&cur.dm)&&chHas('polls'))items.push([`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3V5zm0 5.5h12v3H3v-3zM3 16h15v3H3v-3z"/></svg>`,'Create Poll',()=>opts.poll()]);
     if(!items.length){alert('Your roles do not allow you to attach files here.');return}
     if(items.length===1){items[0][2]();return}
-    const m=el('div','hbctx');for(const[ic,t,fn]of items){const b=el('button','hbmi');b.type='button';b.append(el('span','ic',ic),el('span','tx',t));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)}
+    const m=el('div','hbctx');for(const[ic,t,fn]of items){const b=el('button','hbmi');b.type='button';const ie=el('span','ic');ie.innerHTML=ic;b.append(ie,el('span','tx',t));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)}
     document.body.append(m);const r=att.getBoundingClientRect();m.style.left=r.left+'px';m.style.top=(r.top-m.offsetHeight-6)+'px';
     setTimeout(()=>document.addEventListener('mousedown',function f(e){if(!m.contains(e.target))m.remove();document.removeEventListener('mousedown',f,true)},true),0);
   };file.onchange=()=>{add([...file.files]);file.value=''};
@@ -12807,14 +12811,14 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
   const go=async()=>{
     if(busy)return;const text=ta.value.trim(),t=title?title.value.trim():'';
     if(!text&&!pending.length)return;if(title&&!t){title.focus();return}
-    busy=true;send.disabled=true;send.textContent='Sending…';
+    busy=true;send.disabled=true;
     try{
       const a=[];for(const p of pending){const meta=await prepare(p.f,p.chip);meta.n=String(meta.n||'').replace(/^SPOILER_/i,'');if(p.sp)meta.sp=1;if(p.sens)meta.sens=p.sens;a.push(meta)}
       await opts.send({x:text,a,t});
       ta.value='';grow();pending.length=0;paint();if(title)title.value='';rep.hidden=true;
       if(opts.done)opts.done();
     }catch(e){alert((e&&e.message&&e.message.length<200?e.message:'')||'That did not go through. Try again.')}
-    busy=false;send.disabled=false;send.textContent=opts.label||'Send';ta.focus();
+    busy=false;send.disabled=false;ta.focus();
   };
   send.onclick=go;
   /* typing @ opens a list of people to pick from, filtered as you type */
@@ -12899,6 +12903,27 @@ async function purge(c,list){
   try{await window.boards.drop(c.board,list);await send(c,{t:'x',ms:list})}catch(e){alert('Could not remove it. '+((e&&e.message)||''))}
 }
 const eraser=(c,list)=>{const b=el('button',null,'Remove completely');b.type='button';b.style.cssText='margin-left:10px;padding:1px 8px;font-size:12px';b.onclick=()=>purge(c,list);return b};
+
+/* right-click menu of the message box: the optional Send button, cut, copy, paste */
+const SENDBTN_KEY='hub:sendbtn';
+function sendBtnOn(){try{return localStorage.getItem(SENDBTN_KEY)==='1'}catch(e){return false}}
+function sendBtnApply(){document.body.classList.toggle('hbsendon',sendBtnOn())}
+function composeMenu(ev,ta){
+  ev.preventDefault();ev.stopPropagation();closeCtx();
+  const m=el('div','hbctx');m.style.minWidth='240px';
+  const row=(t,key,fn,disabled)=>{const b=el('button','hbmi');b.type='button';b.disabled=!!disabled;b.append(el('span','tx',t));if(key)b.append(el('span','kb',key));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b);return b};
+  const tg=row('Send Message Button','',()=>{try{localStorage.setItem(SENDBTN_KEY,sendBtnOn()?'0':'1')}catch(e){}sendBtnApply();ta.focus()});
+  const bx=el('i','hbfbox');bx.style.cssText='order:0;margin-left:auto';if(sendBtnOn()){bx.style.background='#4f6ef7';bx.style.borderColor='#4f6ef7';bx.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>'.replace(/\.500/g,'.5')}tg.append(bx);
+  m.append(el('hr'));
+  const sel=ta.selectionStart!==ta.selectionEnd;
+  row('Cut','Ctrl+X',()=>{ta.focus();document.execCommand('cut')},!sel);
+  row('Copy','Ctrl+C',()=>{ta.focus();document.execCommand('copy')},!sel);
+  row('Paste','Ctrl+V',async()=>{ta.focus();try{const t=await navigator.clipboard.readText();if(t)document.execCommand('insertText',false,t)}catch(e){}});
+  document.body.append(m);
+  m.style.left=Math.min(ev.clientX,innerWidth-m.offsetWidth-8)+'px';m.style.top=Math.max(8,Math.min(ev.clientY,innerHeight-m.offsetHeight-8))+'px';
+  setTimeout(()=>document.addEventListener('mousedown',function f(e){if(!m.contains(e.target))m.remove();document.removeEventListener('mousedown',f,true)},true),0);
+}
+sendBtnApply();
 async function send(c,op){
   if(op&&op.t==='rx'&&op.on)emoBump(op.e);
   if(op&&(op.t==='d'||op.t==='pn')&&c&&c.id&&!c.dm&&!c.group){const m=c.msgs&&c.msgs.get(op.m);if(m&&m.by&&m.by!==window.uid()){
