@@ -4426,7 +4426,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='781f9a3f25'; // replaced when the page is built
+const BUILD='6c9edcbd7b'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4988,7 +4988,7 @@ async function comeIn(colour){
     }catch(x){}
     try{if(!local)localStorage.setItem('jig:server',base)}catch(x){}
     $('pass').value=$('apass').value=$('apass2').value='';
-    $('gate').hidden=true;$('home').hidden=false;
+    // the sign-in page stays up until the Hub opens, so the lobby page never shows
     if(stayWanted)stayPut(loginState()).catch(e=>{try{window.hubToast&&window.hubToast('Could not keep you signed in on this device: '+((e&&e.message)||e))}catch(x){}});else stayDrop();
     window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='assets'?assets:null};
     Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
@@ -17246,7 +17246,7 @@ setInterval(actCardsRefresh,3000);
 /* ---- opening and closing ---- */
 function enter(){
   if(!window.hub){return}
-  toolsInit();isOpen=true;floating();document.body.classList.add('hubopen');$('home').hidden=true;$('hub_game').hidden=false;history.replaceState?.(null,'');
+  toolsInit();isOpen=true;floating();document.body.classList.add('hubopen');$('gate').hidden=true;$('home').hidden=true;$('hub_game').hidden=false;history.replaceState?.(null,'');
   loadReads();renderSide();renderWho();
   if(chans.length)take({chans,sig,used:used?.u,quota:used?.q,vc:JSON.parse(JSON.stringify(voiceBy)),stat:theirs}).catch(()=>{});else render(null);
   refetch(); // and ask the server right away, so nothing is stale
@@ -22989,7 +22989,7 @@ function tick(){
   // the page stays hidden until the lobby is built; if that takes over 7 seconds after logging in, show it anyway
   if(!$('home').hidden){if(!homeSince)homeSince=Date.now();else if(Date.now()-homeSince>7000)document.documentElement.classList.add('lobbyready')}
   // the Hub is the only screen: straight into it after signing in
-  if(started&&!startHubDone&&!$('home').hidden&&window.account&&window.account.id&&window.hub&&$('playhub')){
+  if(started&&!startHubDone&&window.account&&window.account.id&&window.hub&&$('playhub')){
     startHubDone=true;$('playhub').click();
   }
   if(!started){
