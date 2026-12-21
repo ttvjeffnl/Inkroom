@@ -4435,7 +4435,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='46f0c3f521'; // replaced when the page is built
+const BUILD='9ae22690a1'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -15516,7 +15516,7 @@ function tagTab(box,api){
   paint();
   const check=saveBar(box,api,{
     changed:()=>(have?have.t:'')!==st.t||(have&&(have.b!==st.b||have.c!==st.c))||(!have&&!!st.t),
-    reset:()=>{},
+    reset:()=>{st.t=have?have.t:'';st.b=have?have.b:BADGES[1][0];st.c=have?have.c:BADGE_COLORS[0];inp.value=st.t;paint()},
     save:async()=>{
       if(!st.t){await window.hub.op({do:'edit',id:sv.id,tag:''});return}
       if(st.t.length<3||st.t.length>5)throw new Error('A tag needs 3 to 5 characters (a-z, 0-9).');
