@@ -1477,6 +1477,8 @@ button.lncard:disabled{cursor:default;opacity:1}
 .gfsw{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.gfpal{display:flex;flex-wrap:wrap;gap:7px;max-width:420px}
 .gfsb{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid #ffffff44;cursor:pointer;box-shadow:0 2px 6px #0007}.gfsb.on{border-color:#fff;box-shadow:0 0 0 3px #74e8a0,0 2px 6px #0007;transform:scale(1.1)}.gfsb:disabled{opacity:.25;cursor:not-allowed}
 .gfcustom{display:block;margin-top:8px;color:#a9bdb6}.gfcustom input{vertical-align:middle;margin-left:6px;width:44px;height:28px;padding:0;border:0;background:none}
+.gfshapes{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.gfshp{display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;padding:6px 4px;border-radius:10px;border:2px solid #ffffff22;background:#0004;color:#dfe9e6;cursor:pointer;font-size:11.5px}.gfshp:hover{background:#ffffff14}.gfshp.on{border-color:#74e8a0;background:#2c6e4933}.gfshape{width:30px;height:30px;flex:none;filter:drop-shadow(0 2px 3px #0006)}.gfsh{margin-top:10px}
+.gfrule select{background:#0006;color:#dfe9e6;border:1px solid #3b4d48;border-radius:9px;padding:6px 10px}.gfrule select:disabled{opacity:.85}
 .gfrule{display:flex;gap:12px;align-items:center;margin:6px 0;flex-wrap:wrap}.gfrule>span:first-child{min-width:60px;color:#a9bdb6}
 .gfseg{display:inline-flex;gap:0;border:1px solid #3b4d48;border-radius:9px;overflow:hidden}.gfseg button{border:0;border-radius:0;background:#0004;color:#dfe9e6;padding:6px 12px;cursor:pointer}.gfseg button.on{background:#2c6e49;color:#fff}.gfseg button:disabled{cursor:default;opacity:.85}
 .gfdim{display:block;color:#a9bdb6;margin:6px 0}.gfstart{width:100%;margin-top:6px;padding:12px;font-size:16px}
@@ -1501,6 +1503,8 @@ button.lncard:disabled{cursor:default;opacity:1}
 #gfpow .pl{display:flex;justify-content:space-between;font:800 11px system-ui;letter-spacing:.12em;color:#c8f0c8;margin-bottom:4px}#gfpow .pl .pn{color:#fff}
 #gfpow .bar{position:relative;height:22px;border-radius:8px;background:#081c0e;border:2px solid #74e88c;overflow:hidden}
 #gfpow .cl{height:100%;width:0;overflow:hidden}#gfpow .cl i{display:block;height:100%;width:300px;background:linear-gradient(90deg,#6ee260,#d6ec4a 33%,#fcb034 66%,#f6543c)}
+#gfpow .gh{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;opacity:.36;border-right:2px solid #ffffffcc}#gfpow .gh i{display:block;height:100%;width:300px;background:linear-gradient(90deg,#6ee260,#d6ec4a 33%,#fcb034 66%,#f6543c)}#gfpow .cl{position:relative}#gfpow .gl{margin:0 auto 0 10px;color:#9fb8a4;font-weight:700}
+#gfplay .mtlow{color:#ff8b7a}
 #gfpow u{position:absolute;top:0;bottom:0;width:2px;background:#74e88c;opacity:.8}
 #gfplay{position:absolute;left:12px;top:56px;padding:8px 14px;border-radius:12px;background:#06140acc;border:1px solid #74e88c55;display:grid;grid-template-columns:auto auto;gap:0 14px;align-items:baseline}#gfplay[hidden]{display:none}
 #gfplay b{grid-column:1/3;font:800 24px system-ui;color:#fff}#gfplay span{color:#c8f0c8;font:700 13px system-ui}#gfplay em{color:#ffe678;font:700 13px system-ui;font-style:normal}#gfplay small{grid-column:2;grid-row:2/4;color:#fff;font:700 13px system-ui;text-align:right}
@@ -1593,7 +1597,7 @@ button.lncard:disabled{cursor:default;opacity:1}
       <button id="gfkeysbtn" type="button" title="Show or hide the keys on the side (H)">⌨ Keys (H)</button><button id="gfballbtn" type="button" title="How hard the ball can be hit, how much it rolls and how bouncy it is">⛳ Ball</button><button id="gfhelpbtn" type="button">❓ Help</button>
     </div>
     <div id="gftools"></div>
-    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button><button type="button" id="gffree" title="Snap to the grid, or move freely (O)">▦ Grid snap: ON</button></span><div id="gfset"></div><div id="gfmvl"></div><div id="gfhole" hidden></div><div id="gfmover" hidden></div><div id="gfdock" hidden><button type="button" id="gfdockbtn" class="dtog">▼</button><div id="gfdtabs"></div><div id="gfdcards"></div></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfmtbox"></div><div id="gftags"></div><div id="gfmtcard" hidden></div><div id="gfmtmenu" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="pn">0%</span></div><div class="bar"><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
+    <div id="gfxyz"></div><div id="gfwheel" hidden></div><span id="gfgz"><button type="button" data-gz="move" title="Move the selected piece (arrows)">✥ Translate</button><button type="button" data-gz="rot" title="Turn the selected piece">⟳ Rotate</button><button type="button" data-gz="scale" title="Resize the selected piece">⤢ Scale</button><button type="button" id="gffree" title="Snap to the grid, or move freely (O)">▦ Grid snap: ON</button></span><div id="gfset"></div><div id="gfmvl"></div><div id="gfhole" hidden></div><div id="gfmover" hidden></div><div id="gfdock" hidden><button type="button" id="gfdockbtn" class="dtog">▼</button><div id="gfdtabs"></div><div id="gfdcards"></div></div><div id="gfpop"></div><div id="gfkeys"></div><div id="gfplay" hidden></div><div id="gfmtbox"></div><div id="gftags"></div><div id="gfmtcard" hidden></div><div id="gfmtmenu" hidden></div><div id="gfinfo" hidden></div><div id="gfpow" hidden><div class="pl">POWER<span class="gl" style="display:none"></span><span class="pn">0%</span></div><div class="bar"><div class="gh" style="display:none"><i></i></div><div class="cl"><i></i></div><u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u></div></div><div id="gfhint"></div><div id="gftoast"></div>
     <div id="gfesc" hidden><h3>Course editor</h3><button type="button" data-esc="save" class="primary">Save and leave</button><button type="button" data-esc="leave">Leave without saving</button><button type="button" data-esc="clear">Clear the whole course</button><button type="button" data-esc="back">Keep building</button></div>
     <div id="gfball" hidden><div class="gbh"><b>Ball settings</b><button id="gfballx" type="button" aria-label="Close">✕</button></div>
       <p class="gbn">These belong to this course. Test play uses them right away. Save the course to keep them.</p>
@@ -4371,7 +4375,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='4428fb54da'; // replaced when the page is built
+const BUILD='2ac104ba01'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -10050,6 +10054,13 @@ const SHAPES={
       if(on){if(i>0)t.push([p00,p01,p10]);if(i<a-1)t.push([p01,p11,p10])}}
     return build(t)},
   ball2b(){return SHAPES.ball2(1)},
+  // an egg: round at the bottom, narrower at the top (the long way is y)
+  egg(par){const t=[],a=16,b=24;
+    const P=(i,j)=>{const th=i/a*Math.PI,ph=j/b*Math.PI*2,rr=Math.sin(th)*.5*(1-.22*Math.cos(th));return[rr*Math.cos(ph),Math.cos(th)*.5,rr*Math.sin(ph)]};
+    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const p00=P(i,j),p10=P(i+1,j),p01=P(i,j+1),p11=P(i+1,j+1),on=((i+j)&1)===(par|0);
+      if(on){if(i>0)t.push([p00,p01,p10]);if(i<a-1)t.push([p01,p11,p10])}}
+    return build(t)},
+  eggb(){return SHAPES.egg(1)},
   ballband(){const t=[],b=24,w=.19,R=.506,P=(la,j)=>{const ph=j/b*Math.PI*2;return[Math.cos(la)*Math.cos(ph)*R,Math.cos(la)*Math.sin(ph)*R,Math.sin(la)*R]};
     for(let j=0;j<b;j++){const p00=P(-w,j),p01=P(-w,j+1),p10=P(w,j),p11=P(w,j+1);t.push([p00,p01,p10],[p01,p11,p10])}return build(t)},
   balldots(){const t=[],b=14,R=.506,cap=.36;
@@ -10922,7 +10933,11 @@ class World{
         let rvx=B.v[0]-c.sx,rvy=B.v[1]-c.sy,rvz=B.v[2]-c.sz;const vn=rvx*c.nx+rvy*c.ny+rvz*c.nz;
         if(pass===0&&(c.gx!==0||c.gy!==0)){B.v[0]+=c.gx*dt;B.v[1]+=c.gy*dt}
         if(vn>=0)continue;
-        const e=vn<-1.5?c.bounce*this.bk:0,imp=-(1+e)*vn;B.v[0]+=imp*c.nx;B.v[1]+=imp*c.ny;B.v[2]+=imp*c.nz;
+        let e=vn<-1.5?c.bounce*this.bk:0;
+        const sideHit=!c.roll&&!(c.kick>0)&&(c.kind===2||c.kind===3)&&!c.sx&&!c.sy&&!c.sz&&vn<-.3; // a hit on the side of a wall or a log: leaves at the mirrored angle, also when slow
+        if(sideHit)e=Math.max(c.bounce,.74)*this.bk;
+        const imp=-(1+e)*vn;B.v[0]+=imp*c.nx;B.v[1]+=imp*c.ny;B.v[2]+=imp*c.nz;
+        if(sideHit){const rs=Math.sqrt(rvx*rvx+rvy*rvy+rvz*rvz),tx0=rvx-vn*c.nx,ty0=rvy-vn*c.ny,tz0=rvz-vn*c.nz,k=1-Math.pow(e,Math.min(1,2.2*(-vn)/rs));B.v[0]-=tx0*k;B.v[1]-=ty0*k;B.v[2]-=tz0*k}
         if(c.kick>0){const vn2=B.v[0]*c.nx+B.v[1]*c.ny+B.v[2]*c.nz;if(vn2<c.kick){B.v[0]+=(c.kick-vn2)*c.nx;B.v[1]+=(c.kick-vn2)*c.ny;B.v[2]+=(c.kick-vn2)*c.nz}}
         if(vn<-B.hit){B.hit=-vn;B.hitKind=c.kind}
         rvx=B.v[0]-c.sx;rvy=B.v[1]-c.sy;rvz=B.v[2]-c.sz;const vn3=rvx*c.nx+rvy*c.ny+rvz*c.nz,tx=rvx-vn3*c.nx,ty=rvy-vn3*c.ny,tz=rvz-vn3*c.nz,tl=Math.hypot(tx,ty,tz);
@@ -12086,7 +12101,7 @@ function startMatch(o){
   const B={p:[0,0,0],q:[1,0,0,0,1,0,0,0,1],inWater:false,sunk:-1};
   const pl={held:false,t:1,done:false,ball:B,hole:{num:1,par:3},msg:'',msgT:0,idx:0,strokes:0,
     get state(){return mt.state||'aim'},
-    shoot(yaw,pw){if(mt.state!=='aim')return false;mt.state='roll';mt.shotAt=performance.now();mt.send({do:'shoot',yaw,power:pw});return true},
+    shoot(yaw,pw){if(mt.state!=='aim')return false;mt.state='roll';mt.shotAt=performance.now();mt.lastPow=pw;mt.send({do:'shoot',yaw,power:pw});return true},
     jump(yaw){mt.send({do:'jump',yaw});return true},start(){},update(){}};
   let h=false;Object.defineProperty(pl,'held',{get:()=>h,set:v=>{if(h&&!v&&mt.inWater)mt.send({do:'cut'});h=v}});
   ed.mt=mt;ed.pl={world,play:pl,idx:0,yaw:Math.PI/2,pitch:.5,dist:5.5,charge:0,dir:1,charging:false,kbd:false,card:[],resT:0,fx:0,fy:0,fz:0,keys:new Set(),total:0,saved:{cam:{...ed.cam},ge:ed.ge},said:'',trail:[],match:true};
@@ -12100,7 +12115,7 @@ function matchFeed(d){
   mt.ver=d.ver;mt.seq=d.seq;if(d.me!=null)mt.me=d.me;
   for(const s of d.snaps||[]){const L=mt.snaps[mt.snaps.length-1];if(L&&s.t<L.t-.5)mt.snaps=[];mt.snaps.push(s)}
   if(mt.snaps.length>40)mt.snaps.splice(0,mt.snaps.length-40);
-  if(d.meta){const old=mt.meta;mt.meta=d.meta;if(!old||old.hole!==d.meta.hole||(old.phase!=='play'&&d.meta.phase==='play')){mt.fresh=true;mt.snaps=mt.snaps.slice(-1);const p=ed.pl;p.charging=false;p.charge=0;mt.watch=-1;ed.pl.play.hole={num:d.meta.num,par:d.meta.par}}
+  if(d.meta){const old=mt.meta;mt.meta=d.meta;if(!old||old.hole!==d.meta.hole||(old.phase!=='play'&&d.meta.phase==='play')){mt.fresh=true;mt.lastPow=null;mt.snaps=mt.snaps.slice(-1);const p=ed.pl;p.charging=false;p.charge=0;mt.watch=-1;ed.pl.play.hole={num:d.meta.num,par:d.meta.par}}
     mt.metaAt=performance.now();
     mt.over=d.meta.phase==='over';if(mt.over&&document.pointerLockElement){ed.ignoreLock=true;document.exitPointerLock()}matchPanels(true)}
 }
@@ -12145,10 +12160,11 @@ function matchUpdate(dt){
   syncCam();e.updateCamera();
   const pw=pl.state==='aim'?p.charge:0,showBar=meta&&meta.phase==='play'&&(pl.state==='aim'||pl.state==='roll');
   $('gfpow').style.visibility=showBar?'visible':'hidden';$('gfpow').querySelector('.cl').style.width=(pw*100)+'%';$('gfpow').querySelector('.pn').textContent=Math.round(pw*100)+'%';
+  {const g=$('gfpow').querySelector('.gh'),on=!!(meta&&meta.ghost&&mt.lastPow!=null&&mt.lastPow>.01);if(g){g.style.display=on?'block':'none';if(on){g.style.width=(mt.lastPow*100)+'%';$('gfpow').querySelector('.gl').textContent='LAST '+Math.round(mt.lastPow*100)+'%'}$('gfpow').querySelector('.gl').style.display=on?'inline':'none'}}
   if(meta){
-    const sec=Math.floor(mt.clock/60)+':'+String(Math.floor(mt.clock%60)).padStart(2,'0');
-    const pb=$('gfplay'),sig=meta.hole+'|'+meta.par+'|'+pl.strokes+'|'+sec+'|'+(my?my.total:0);
-    if(pb.dataset.sig!==sig){pb.dataset.sig=sig;pb.replaceChildren(el('b',null,'HOLE '+meta.hole+' / '+meta.holes),el('span',null,'PAR '+meta.par),el('em',null,'STROKES '+pl.strokes),el('small',null,'TOTAL '+(my?my.total:0)+'  ·  '+sec))}
+    const mmss=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0'),sec=mmss(mt.clock),lim=meta.limit||0,left=lim>0?Math.max(0,lim-mt.clock):0,ms=meta.maxStrokes||0;
+    const pb=$('gfplay'),sig=meta.hole+'|'+meta.par+'|'+pl.strokes+'|'+sec+'|'+(my?my.total:0)+'|'+lim+'|'+ms;
+    if(pb.dataset.sig!==sig){pb.dataset.sig=sig;const tm=el('small',lim>0&&left<=20?'mtlow':null,'TOTAL '+(my?my.total:0)+'  ·  '+sec+(lim>0?' / '+mmss(lim):''));pb.replaceChildren(el('b',null,'HOLE '+meta.hole+' / '+meta.holes),el('span',null,'PAR '+meta.par),el('em',null,'STROKES '+pl.strokes+(ms>0?' / '+ms:'')),tm)}
     const inf=$('gfinfo');inf.textContent=meta.phase!=='play'?'':pl.state==='aim'?(pl.ball.inWater?'CLICK TO JUMP  HOLD TO JUMP HIGHER':'HOLD LEFT CLICK  MOUSE FORWARD FOR POWER  RELEASE TO HIT  RIGHT CLICK CANCELS'):pl.state==='result'?'YOU ARE DONE  CLICK: NEXT PLAYER  MOUSE: LOOK  WASD / Q E: FLY  WHEEL: ZOOM  F: FOLLOW  TAB: SCOREBOARD':'';
   }
   $('gfhud').textContent='';matchTags();
@@ -12179,7 +12195,7 @@ function matchRender(){
     if(B.gone||B.state==='result')return;const pp=P[i];if(!pp)return;
     const gh=W.groundAt(B.p[0],B.p[1],B.p[2]+.1);
     if(gh!=null)shadowItem(items,W,B,r,gh);
-    ballItems(items,B,r,pp.colour);
+    shapeItems(items,B,r,pp.colour,pp.shape);
   });
   const me=mt.balls[mt.me];if(me&&p.play.state==='aim'&&p.charge>.005&&mt.watch<0)aimLine(items,W,{p:me.p},p.yaw,p.charge,r);
   e.draw(items,lines,top);
@@ -12251,6 +12267,23 @@ function ballItems(items,B,r,colour){
         [a,b,d]=[col(0),col(1),col(2)],t=E(B.p[0],B.p[1],B.p[2]),m=new Float32Array([...a,...b,...d,t[0],t[1],t[2],1]);
   items.push({shape:'ball2',m,col:c,col2:c,lit:1},{shape:'ball2b',m,col:c.map(v=>v*.9),col2:c.map(v=>v*.9),lit:1},{shape:'ballband',m,col:mk,col2:mk,lit:1},{shape:'balldots',m,col:mk,col2:mk,lit:1},{shape:'balldimples',m,col:c.map(v=>v*.8),col2:c.map(v=>v*.8),lit:1});
 }
+// the other shapes a ball can have: solid bodies, turned the way the server says (the body's own z axis is the long one)
+const v3={cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]};
+function shapeItems(items,B,r,colour,shape){
+  if(!shape||shape==='ball'){ballItems(items,B,r,colour);return}
+  const c=hex3(colour||ballColour()),lum=.3*c[0]+.59*c[1]+.11*c[2],mk=lum>.62?[.16,.18,.2]:[.97,.97,.94],D=2*r,P=E(B.p[0],B.p[1],B.p[2]),q=B.q,dk=f=>c.map(v=>Math.min(1,v*f));
+  const ax=j=>{const x=q[j],y=q[3+j],z=q[6+j];return[x,z,-y]},X=ax(0),Y=ax(2),Z=v3.cross(X,Y);
+  // one part: where it sits (in ball widths, along the body's axes) and how big it is
+  const put=(key,off,sc,col)=>{const a=X.map(v=>v*D*sc[0]),b=Y.map(v=>v*D*sc[1]),d=Z.map(v=>v*D*sc[2]),t=[0,1,2].map(i=>P[i]+(X[i]*off[0]+Y[i]*off[1]+Z[i]*off[2])*D);
+    items.push({shape:key,m:new Float32Array([a[0],a[1],a[2],0,b[0],b[1],b[2],0,d[0],d[1],d[2],0,t[0],t[1],t[2],1]),col,col2:col,lit:1})};
+  if(shape==='cube'){put('box',[0,0,0],[.826,.826,.826],c);put('box',[0,.41,0],[.6,.02,.6],dk(1.2));put('box',[0,-.41,0],[.6,.02,.6],dk(.8))}
+  else if(shape==='puck'){put('cyl',[0,0,0],[1.033,.33,1.033],c);put('cyl',[0,.165,0],[.78,.03,.78],mk);put('cyl',[0,0,0],[1.05,.08,1.05],dk(.8))}
+  else if(shape==='cylinder'){put('cyl',[0,0,0],[.7,.99,.7],c);put('box',[.355,0,0],[.03,.92,.16],mk);put('box',[-.355,0,0],[.03,.92,.16],mk);put('cyl',[0,.5,0],[.5,.02,.5],dk(1.2))}
+  else if(shape==='cone'){put('cone',[0,.151,0],[.826,.826,.826],c);put('cyl',[0,-.35,0],[.8,.02,.8],dk(.8))}
+  else if(shape==='egg'){const s=[.785,1.07,.785],o=[0,.033,0];put('egg',o,s,c);put('eggb',o,s,dk(.9));put('ballband',o,s,mk)}
+  else{ // acorn
+    const s=[.74,.76,.74],o=[0,-.089,0];put('ball2',o,s,c);put('ball2b',o,s,dk(.9));put('ball',[0,.356,0],[.87,.37,.87],[.42,.26,.13]);put('cone',[0,.52,0],[.12,.16,.12],[.3,.18,.09])}
+}
 function aimLine(items,W,B,yaw,charge,r){
     // only the power is drawn: a line that grows from the ball, green near it and redder the harder the shot
     const Lmax=6,tip=charge*Lmax,cy=Math.cos(yaw),sy=Math.sin(yaw),step=.2,dg=yaw*180/Math.PI;let px=B.p[0],py=B.p[1],pz=B.p[2]-r+.02,pd=0;
@@ -12304,6 +12337,25 @@ function ball(colour,size){
   const b=el('span','gfball'),c=/^#[0-9a-f]{6}$/i.test(colour)?colour:'#cccccc',n=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),lum=(.3*n[0]+.59*n[1]+.11*n[2])/255;
   b.style.setProperty('--c',c);b.style.setProperty('--m',lum>.62?'#2a2f33':'#fbfbf6');if(size)b.style.setProperty('--s',size+'px');return b;
 }
+// the shapes a ball can have, drawn small (the colour is the player's own)
+const SHAPES=[['ball','Ball'],['cube','Cube'],['egg','Egg'],['puck','Puck'],['cone','Cone'],['cylinder','Cylinder'],['acorn','Acorn'],['random','Random']];
+const keepShape=()=>{try{const v=localStorage.getItem('gf:shape');return SHAPES.some(x=>x[0]===v)?v:'ball'}catch(e){return'ball'}};
+const saveShape=v=>{try{localStorage.setItem('gf:shape',v)}catch(e){}};
+function shade(c,f){const n=[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f))));return'#'+n.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function shapeIcon(shape,colour,size){
+  const c=/^#[0-9a-f]{6}$/i.test(colour)?colour:'#cccccc',d=shade(c,.72),l=shade(c,1.25),o='#0008';
+  if(!shape||shape==='ball')return ball(colour,size);
+  const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 40 40');sv.setAttribute('class','gfshape');if(size){sv.style.width=size+'px';sv.style.height=size+'px'}
+  const add=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);sv.append(e);return e},st={stroke:o,'stroke-width':1.2,'stroke-linejoin':'round'};
+  if(shape==='cube'){add('polygon',{points:'20,5 35,12 20,19 5,12',fill:l,...st});add('polygon',{points:'5,12 20,19 20,36 5,29',fill:c,...st});add('polygon',{points:'35,12 20,19 20,36 35,29',fill:d,...st})}
+  else if(shape==='egg'){add('path',{d:'M20 4C27 4 33 17 33 25C33 32 27 37 20 37C13 37 7 32 7 25C7 17 13 4 20 4Z',fill:c,...st});add('path',{d:'M13 22C16 26 24 26 27 22',fill:'none',stroke:l,'stroke-width':2,'stroke-linecap':'round'})}
+  else if(shape==='puck'){add('path',{d:'M5 17v10c0 4 7 7 15 7s15-3 15-7V17Z',fill:d,...st});add('ellipse',{cx:20,cy:17,rx:15,ry:7,fill:c,...st});add('ellipse',{cx:20,cy:17,rx:8,ry:3.4,fill:l,stroke:'none'})}
+  else if(shape==='cone'){add('path',{d:'M20 4L34 31C34 35 27 37 20 37C13 37 6 35 6 31Z',fill:c,...st});add('path',{d:'M6 31C6 35 13 37 20 37C27 37 34 35 34 31C34 28 27 26 20 26C13 26 6 28 6 31Z',fill:d,...st})}
+  else if(shape==='cylinder'){add('path',{d:'M7 10v20c0 3 6 5 13 5s13-2 13-5V10Z',fill:c,...st});add('ellipse',{cx:20,cy:10,rx:13,ry:5,fill:l,...st});add('path',{d:'M12 14v18',stroke:l,'stroke-width':2,'stroke-linecap':'round',opacity:.7})}
+  else if(shape==='acorn'){add('path',{d:'M20 36C11 33 8 22 9 18H31C32 22 29 33 20 36Z',fill:c,...st});add('path',{d:'M6 18C6 9 13 7 20 7C27 7 34 9 34 18Z',fill:'#7a4a22',...st});add('path',{d:'M20 7V3',stroke:'#4a2c12','stroke-width':3,'stroke-linecap':'round'})}
+  else{add('circle',{cx:20,cy:20,r:16,fill:c,...st});const t=add('text',{x:20,y:27,'text-anchor':'middle','font-size':21,'font-weight':800,fill:'#fff',stroke:'#0009','stroke-width':.8});t.textContent='?'}
+  return sv;
+}
 async function list(){
   const box=$('gflist');box.replaceChildren(el('p',null,'Loading the courses…'));
   try{maps=(await window.golfmaps.list()).maps||[]}catch(e){box.replaceChildren(el('p',null,e.message||'Could not load the courses.'));return}
@@ -12322,7 +12374,7 @@ function paint(){
     t.append(name,el('br'),el('small',null,m.holes+' hole'+(m.holes===1?'':'s')));
     const look=el('button',null,'👁 Look around');look.onclick=()=>openMap(m.id,true);
     row.append(t,el('span','gap'));
-    if(m.public&&m.holes>0&&window.golfplay){const go=el('button','primary','▶ Play together');go.onclick=()=>send({do:'create',map:m.id,name:myName(),colour:keepColour()});row.append(go)}
+    if(m.public&&m.holes>0&&window.golfplay){const go=el('button','primary','▶ Play together');go.onclick=()=>send({do:'create',map:m.id,name:myName(),colour:keepColour(),shape:keepShape()});row.append(go)}
     row.append(look);
     if(isHost()){const ed=el('button',null,'✎ Edit');ed.onclick=()=>openMap(m.id,false);const del=el('button',null,'🗑');del.title='Delete this course';del.setAttribute('aria-label','Delete '+m.name);
       del.onclick=async()=>{if(!confirm('Delete the course “'+m.name+'”?'))return;try{await window.golfmaps.remove(m.id)}catch(e){alert(e.message)}list()};row.append(ed,del)}
@@ -12335,7 +12387,7 @@ function openSessions(){
   for(const l of ls){
     const row=el('div','gfrow'),t=el('div');t.append(el('strong',null,l.mapName),el('br'),el('small',null,l.players.map(p=>p.name).join(', ')+' · '+l.players.length+'/'+l.max));
     row.append(t,el('span','gap'));
-    if(l.stage==='lobby'&&l.players.length<l.max){const j=el('button','primary','Join');j.onclick=()=>send({do:'join',id:l.id,name:myName(),colour:keepColour()});row.append(j)}
+    if(l.stage==='lobby'&&l.players.length<l.max){const j=el('button','primary','Join');j.onclick=()=>send({do:'join',id:l.id,name:myName(),colour:keepColour(),shape:keepShape()});row.append(j)}
     else row.append(el('small',null,l.stage==='play'?'match running':'full'));
     out.push(row);
   }
@@ -12350,7 +12402,7 @@ function lobbyPanel(l){
   // the players
   const grid=el('div','gfplayers');
   for(const p of l.players){
-    const c=el('div','gfp'+(p.you?' you':''));c.append(ball(p.colour,30));
+    const c=el('div','gfp'+(p.you?' you':''));c.append(shapeIcon(p.shape,p.colour,30));
     const n=el('div','gfpn');n.append(el('strong',null,p.name));
     const tags=[];if(p.host)tags.push('host');if(p.you)tags.push('you');if(tags.length)n.append(el('small',null,tags.join(' · ')));c.append(n);
     if(l.mode==='teams'&&p.team){const tm=el('span','gfteam','Team '+p.team);tm.style.background=TEAMC[(p.team-1)%4];c.append(tm)}
@@ -12367,11 +12419,21 @@ function lobbyPanel(l){
       const used=l.players.some(p=>p.colour===c&&!p.you);if(used)b.disabled=true;b.onclick=async()=>{if(await send({do:'colour',colour:c}))saveColour(c)};pal.append(b)}
     const cu=el('label','gfcustom','Your own colour ');const ci=document.createElement('input');ci.type='color';ci.value=/^#[0-9a-f]{6}$/i.test(me.colour)?me.colour:'#ffffff';
     ci.onchange=async()=>{if(await send({do:'colour',colour:ci.value.toLowerCase()}))saveColour(ci.value.toLowerCase())};cu.append(ci);
-    const side=el('div');side.append(pal,cu);row.append(side);mb.append(row);box.append(mb);
+    const side=el('div');side.append(pal,cu);row.append(side);mb.append(row);
+    const shp=el('div','gfshapes');for(const [k,t] of SHAPES){const b=el('button','gfshp'+(k===(me.shape||'ball')?' on':''));b.title=k==='random'?'Random: everyone who picks this gets a shape of their own when the match starts':t;b.setAttribute('aria-label','Ball shape '+t);
+      b.append(shapeIcon(k,me.colour,34),el('span',null,t));b.onclick=async()=>{if(await send({do:'shape',shape:k}))saveShape(k)};shp.append(b)}
+    mb.append(el('h3','gfh gfsh','Shape'),shp,el('small','gfdim','Every shape is a real solid: it lands on its corners and tips over, a cylinder rolls straight, a cone rolls in a circle, an egg wobbles, a cube stops soon and a puck glides far. They are a little harder to put in the hole than the round ball.'));box.append(mb);
     // the rules: only the one who made the session changes them
     const rules=el('div','gfmine');rules.append(el('h3','gfh','Rules'+(host?'':' (set by '+((l.players.find(p=>p.host)||{}).name||'the host')+')')));
     const seg=(label,opts,cur,set)=>{const r=el('div','gfrule');r.append(el('span',null,label));const g=el('span','gfseg');for(const [v,t] of opts){const b=el('button',v===cur?'on':'',t);b.disabled=!host;b.onclick=()=>set(v);g.append(b)}r.append(g);return r};
+    const sel=(label,opts,cur,set)=>{const r=el('div','gfrule');r.append(el('span',null,label));const x=document.createElement('select');x.disabled=!host;
+      for(const [v,t] of opts){const o=el('option',null,t);o.value=String(v);if(v===cur)o.selected=true;x.append(o)}x.onchange=()=>set(+x.value);r.append(x);return r};
+    const TIMES=[[0,'No limit  ∞'],[30,'30 seconds'],[45,'45 seconds'],[60,'1 minute'],[90,'1 minute 30'],[120,'2 minutes'],[180,'3 minutes'],[300,'5 minutes'],[600,'10 minutes'],[900,'15 minutes']],
+      STROKES=[[0,'No limit  ∞'],[3,'3 shots'],[4,'4 shots'],[5,'5 shots'],[6,'6 shots'],[8,'8 shots'],[10,'10 shots'],[12,'12 shots'],[15,'15 shots'],[20,'20 shots'],[30,'30 shots']];
+    if(!TIMES.some(x=>x[0]===l.limit))TIMES.push([l.limit,l.limit+' seconds']);if(!STROKES.some(x=>x[0]===l.maxStrokes))STROKES.push([l.maxStrokes,l.maxStrokes+' shots']);
     rules.append(seg('Balls',[[false,'Ghost: pass through each other'],[true,'Bump into each other']],l.collide,v=>send({do:'set',collide:v})),
+      seg('Power bar',[[false,'Normal'],[true,'Ghost: shows the last shot']],!!l.ghost,v=>send({do:'set',ghost:v})),
+      sel('Time per hole',TIMES,l.limit,v=>send({do:'set',limit:v})),sel('Shots per hole',STROKES,l.maxStrokes,v=>send({do:'set',maxStrokes:v})),
       seg('Mode',[['all','Everyone at once'],['teams','Teams']],l.mode,v=>send({do:'set',mode:v})));
     if(l.mode==='teams')rules.append(seg('Teams',[[2,'2'],[3,'3'],[4,'4']],l.teams,v=>send({do:'set',teams:v})),el('small','gfdim','Players are split over the teams in the order they joined. The team with the fewest strokes wins; a tie goes to the team that finished faster.'));
     box.append(rules);
