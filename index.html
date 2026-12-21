@@ -2238,6 +2238,7 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .hbch .ic{display:flex;align-items:center;justify-content:center;width:22px}.hbch .hblk{display:flex;color:var(--dim)}
 .vlim{display:inline-flex;flex:none;margin-left:6px;border-radius:7px;overflow:hidden;font:700 11px ui-monospace,Consolas,monospace;line-height:1}.vlim i{font-style:normal;padding:4px 5px;background:#ffffff14;color:#cfd8d4}.vlim i+i{background:#ffffff26;color:#fff}.vlim.full i+i{background:#7a2a2a}
 .hbch:hover .vlim{display:none}
+.hbsrs.hxsrows{padding:6px 0 8px;margin:0 0 6px;border-bottom:1px solid #2c3d39}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4357,7 +4358,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5eee555e48'; // replaced when the page is built
+const BUILD='28357c00af'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13399,7 +13400,7 @@ function renderSrvHead(){
     const g=el('button',null,'⚙');g.type='button';g.title='Server settings';g.onclick=()=>openSrvSettings(sv);row.append(g);
   }
   h.append(row);
-  if(!sv.virtual)srvRows(h,sv);
+  if(!sv.virtual){const hc=$('hxchans');if(hc){const tmp=el('div');srvRows(tmp,sv);const box=tmp.firstChild;if(box){box.classList.add('hxsrows');hc.prepend(box)}}}
 }
 
 /* ---- pictures for banners and icons ---- */
