@@ -2348,6 +2348,9 @@ body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bott
 .hbmps em.tip{position:absolute;bottom:24px;transform:translateX(-50%);padding:7px 12px;border-radius:8px;background:#202230;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 4px 14px #0007}.hbmps em.tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#202230}.hbmps:hover em.tip,.hbmps.drag em.tip{opacity:1}
 body:has(#gfedit:not([hidden])) .hgbtn{display:none!important}
 .hbpl .nl{display:flex;align-items:center;min-width:0;gap:0}.hbpl .nl b{min-width:0;flex:0 1 auto}.hbpl .nl .hbtagc{flex:none}.hbpl>div:last-child{min-width:0}
+.hbdmlock.warn{color:#ffd25a!important;border:1px solid #ffd25a!important;font-weight:700}
+.hbmodal select.hxsel+small{display:block;margin-top:8px}
+.hbkeep{margin-left:10px;background:none;border:0;color:var(--dim);font:inherit;font-size:13px;cursor:pointer;padding:2px 7px;border-radius:6px;vertical-align:middle}.hbkeep:hover{background:#ffffff14;color:var(--ink)}.hbkeep.on{color:#ffd25a;background:#ffd25a1a;font-weight:600}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4426,7 +4429,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='6c9edcbd7b'; // replaced when the page is built
+const BUILD='f87161b3a3'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4762,7 +4765,7 @@ async function takeIn(m){
     if(m.members){
       const next=new Map();
       for(const x of m.members){const card=await cardOf(x);next.set(x.id,{...x,...await profile(x.profile),bio:card.t,card})}
-      window.folk=next;window.account=m.you;window.settings=m.settings||null;if(m.roles)window.roles=m.roles;
+      window.folk=next;window.account=m.you;window.settings=m.settings||null;if(m.roles)window.roles=m.roles;if(window.dm&&window.dm.watchKeys)window.dm.watchKeys();
       dispatchEvent(new Event('jig:people'));
     }
     if(m.keys){
@@ -5080,16 +5083,53 @@ async function comeIn(colour){
       return openWith(k.gens.get(1),all,label); // chats made before there were generations
     };
     const keyOfBoard=name=>{if(!name.startsWith('dm-')&&!name.startsWith('gdm-'))return null;const k=dmBoardKey.get(name);if(!k)throw{status:423,message:'This private chat is locked.'};return k};
-    const sealLogFor=async(name,v)=>{const k=keyOfBoard(name);return k?b64(await sealK(k,await pack(v),'log:'+name)):sealLog(v,'log:'+name)};
-    const openLogFor=async(name,s)=>{const k=keyOfBoard(name);return k?JSON.parse(dec.decode(await unpack(await openK(k,unb64(s),'log:'+name)))):openJSON(s,'log:'+name)};
-    const sealFile=(id,bytes,label)=>{const bn=fileBind.get(id);return bn&&dmBoardKey.get(bn)?sealK(dmBoardKey.get(bn),bytes,label):seal(bytes,label)};
-    const openFile=(id,bytes,label)=>{const bn=fileBind.get(id);return bn&&dmBoardKey.get(bn)?openK(dmBoardKey.get(bn),bytes,label):open(bytes,label)};
+    const sealLogFor=async(name,v)=>{const k=keyOfBoard(name);if(k)return b64(await sealK(k,await pack(v),'log:'+name));return name.startsWith('hub-')?b64(await ring.seal(name,await pack(v),'log:'+name)):sealLog(v,'log:'+name)};
+    const openLogFor=async(name,s)=>{const k=keyOfBoard(name);if(k)return JSON.parse(dec.decode(await unpack(await openK(k,unb64(s),'log:'+name))));return name.startsWith('hub-')?JSON.parse(dec.decode(await unpack(await ring.open(unb64(s),'log:'+name)))):openJSON(s,'log:'+name)};
+    const sealFile=(id,bytes,label)=>{const bn=fileBind.get(id);return bn&&dmBoardKey.get(bn)?sealK(dmBoardKey.get(bn),bytes,label):bn&&bn.startsWith('hub-')?ring.seal(bn,bytes,label):seal(bytes,label)};
+    const openFile=(id,bytes,label)=>{const bn=fileBind.get(id);return bn&&dmBoardKey.get(bn)?openK(dmBoardKey.get(bn),bytes,label):ring.open(bytes,label)};
     const ECDH={name:'ECDH',namedCurve:'P-256'};
     const dmw={
       me:null,pend:null,pairs:new Map(),
       wrapKey:()=>crypto.subtle.importKey('raw',Uint8Array.from(dmHex.match(/../g)||[],x=>parseInt(x,16)),'AES-GCM',false,['encrypt','decrypt']),
       async lock(pk,hexKey){const k=await crypto.subtle.importKey('raw',Uint8Array.from((hexKey||dmHex).match(/../g)||[],x=>parseInt(x,16)),'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode('dmkey:'+window.account.id)},k,pk)),all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return b64(all)},
       async unlock(s){const k=await dmw.wrapKey(),all=unb64(s);return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.subarray(0,12),additionalData:enc.encode('dmkey:'+window.account.id)},k,all.subarray(12)))},
+      /* the other person's key comes from the server, so remember it the first time and never swap it silently */
+      pins(){try{return JSON.parse(localStorage.getItem('ink:pins:'+window.account.id))||{}}catch(e){return{}}},
+      keepPins(p){dmw.pinMem=p;try{localStorage.setItem('ink:pins:'+window.account.id,JSON.stringify(p))}catch(e){}},
+      pinMem:null,warned:new Set(),
+      pin(id){const p=dmw.pins();return p[id]||(dmw.pinMem&&dmw.pinMem[id])||null},
+      // remember keys seen for the first time, and report any that are no longer the remembered one
+      watchKeys(){
+        if(!window.account||!window.account.id||!window.folk)return;
+        const p={...(dmw.pinMem||{}),...dmw.pins()};let dirty=false;
+        for(const [id,m] of window.folk){
+          if(id===window.account.id||!m.dm)continue;
+          if(!p[id]){p[id]={k:m.dm,v:0};dirty=true}
+          else if(p[id].k!==m.dm&&!dmw.warned.has(id+m.dm)){dmw.warned.add(id+m.dm);setTimeout(()=>dispatchEvent(new CustomEvent('ink:keychange',{detail:id})),0)}
+        }
+        if(dirty)dmw.keepPins(p);
+      },
+      checked(id){
+        const m=window.folk&&window.folk.get(id);if(!m||!m.dm)return null;
+        const pin=dmw.pin(id);
+        if(!pin){const p=dmw.pins();p[id]={k:m.dm,v:0};dmw.keepPins(p);return m.dm}
+        if(pin.k!==m.dm)throw Object.assign(new Error((m.n||'Their')+': the security key changed. Check it before writing to them.'),{keychanged:id});
+        return m.dm;
+      },
+      keyState(id){const m=window.folk&&window.folk.get(id),pin=dmw.pin(id);return{changed:!!(m&&m.dm&&pin&&pin.k!==m.dm),verified:!!(pin&&pin.v&&m&&pin.k===m.dm)}},
+      // accept the key the server shows now (after checking it), or mark it as compared in person
+      trust(id,verified){
+        const m=window.folk&&window.folk.get(id);if(!m||!m.dm)return;
+        const p=dmw.pins();p[id]={k:m.dm,v:verified?1:0};dmw.keepPins(p);
+        dmw.pairs.delete(id);dmw.callKeys.delete(id);dmBoardKey.delete('dm-'+[window.account.id,id].sort().join('-'));
+      },
+      // the short code both people compare: made from the two public keys
+      async code(other){
+        const me=await dmw.ready(),theirs=window.folk&&window.folk.get(other);if(!theirs||!theirs.dm)return'';
+        const ids=[window.account.id,other].sort(),name='dm-'+ids.join('-'),keys=ids.map(i=>i===window.account.id?me.pub:theirs.dm);
+        const h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(name+'|'+keys.join('|'))));
+        return Array.from(h.slice(0,12),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join(' ');
+      },
       ready(){return dmw.pend||(dmw.pend=dmw.start().catch(e=>{dmw.pend=null;throw e}))},
       async start(){
         if(!dmHex)throw Object.assign(new Error('Sign in again to use private messages.'),{locked:true});
@@ -5101,7 +5141,9 @@ async function comeIn(colour){
           try{await api('POST','/dmkey',JSON.stringify({pub,wrapped:await dmw.lock(pk),mode:'new'}));dmw.me={priv:await grab(pk),pub};return dmw.me}
           catch(e){if(e.status!==409)throw e;r=await (await api('GET','/dmkey')).json()}
         }
-        try{const pk=await dmw.unlock(r.wrapped);dmw.me={priv:await grab(pk),pub:r.pub};return dmw.me}
+        try{
+          const pk=await dmw.unlock(r.wrapped),j=await crypto.subtle.exportKey('jwk',await crypto.subtle.importKey('pkcs8',pk,ECDH,true,['deriveBits'])),x=unb64u(j.x),y=unb64u(j.y),raw=new Uint8Array(1+x.length+y.length);
+          raw[0]=4;raw.set(x,1);raw.set(y,1+x.length);dmw.me={priv:await grab(pk),pub:b64(raw)};return dmw.me}
         catch(e){throw Object.assign(new Error('Your private messages are locked with an older password.'),{locked:true})}
       },
       // start again with new keys: old private chats can no longer be read
@@ -5140,13 +5182,13 @@ async function comeIn(colour){
       // the key two people share for wrapping call keys (not the one for their private chat)
       callKeys:new Map(),
       async callKey(other){
-        const me=await dmw.ready(),theirs=window.folk&&window.folk.get(other);
-        if(!theirs||!theirs.dm)throw Object.assign(new Error('They have not set up private messages yet.'),{nokey:true});
-        const had=dmw.callKeys.get(other);if(had&&had.dm===theirs.dm)return had.key;
-        const pub=await crypto.subtle.importKey('raw',unb64(theirs.dm),ECDH,false,[]),bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},me.priv,256);
+        const me=await dmw.ready(),dm=other===window.account.id?me.pub:dmw.checked(other);
+        if(!dm)throw Object.assign(new Error('They have not set up private messages yet.'),{nokey:true});
+        const had=dmw.callKeys.get(other);if(had&&had.dm===dm)return had.key;
+        const pub=await crypto.subtle.importKey('raw',unb64(dm),ECDH,false,[]),bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},me.priv,256);
         const base=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']),ids=[window.account.id,other].sort();
         const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('inkroom-call-v1:'+ids.join('-'))},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-        dmw.callKeys.set(other,{dm:theirs.dm,key});return key;
+        dmw.callKeys.set(other,{dm,key});return key;
       },
       // group chats: one random key per chat, locked for each member with the key they share with whoever locked it
       groups:new Map(),
@@ -5197,21 +5239,97 @@ async function comeIn(colour){
       groupLeave:id=>api('POST','/gdm',JSON.stringify({do:'leave',id})),
       async pair(other){
         if(String(other).startsWith('g:'))return dmw.groupPair(other);
-        const me=await dmw.ready(),theirs=window.folk&&window.folk.get(other);
-        if(!theirs||!theirs.dm)throw Object.assign(new Error('They have not set up private messages yet. They need to open Inkroom once with this update.'),{nokey:true});
+        const me=await dmw.ready(),dm=dmw.checked(other),theirs={dm};
+        if(!dm)throw Object.assign(new Error('They have not set up private messages yet. They need to open Inkroom once with this update.'),{nokey:true});
         const had=dmw.pairs.get(other);if(had&&had.theirs===theirs.dm)return had;
         const pub=await crypto.subtle.importKey('raw',unb64(theirs.dm),ECDH,false,[]),bits=await crypto.subtle.deriveBits({name:'ECDH',public:pub},me.priv,256);
         const ids=[window.account.id,other].sort(),name='dm-'+ids.join('-');
         const base=await crypto.subtle.importKey('raw',bits,'HKDF',false,['deriveKey']);
         const key=await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(0),info:enc.encode('inkroom-dm-v1:'+name)},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
-        // a short code both people can compare, to be sure nobody stands in between
-        const keys=ids.map(i=>i===window.account.id?me.pub:theirs.dm),h=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(name+'|'+keys.join('|'))));
-        const fp=Array.from(h.slice(0,12),x=>x.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join(' ');
-        const v={name,fp,theirs:theirs.dm};dmw.pairs.set(other,v);dmBoardKey.set(name,key);return v;
+        const v={name,theirs:theirs.dm};dmw.pairs.set(other,v);dmBoardKey.set(name,key);return v;
       },
       open:async other=>(await api('POST','/dm',JSON.stringify({with:other}))).json()
     };
     window.dm=dmw;
+    /* ---- channel keys: when somebody loses access a new key is made, only for the people who still have it ---- */
+    const ring={scopes:new Map(),of:new Map(),chain:Promise.resolve(),busy:new Map(),dropped:new Set(),
+      take(v){ring.chain=ring.chain.then(()=>ring.apply(v)).catch(()=>{});return ring.chain},
+      async apply(v){
+        for(const c of v.chans||[])if(c.ks)ring.of.set('hub-'+c.id,c.ks);
+        let got=false;
+        for(const[s,k]of Object.entries(v.keys||{})){
+          let st=ring.scopes.get(s);if(!st){st={keys:new Map(),raws:new Map()};ring.scopes.set(s,st)}
+          st.n=k.n;st.view=k;let bad=false;
+          for(let i=0;i<(k.mine||[]).length;i++){
+            const gen=i+1,[by,w]=String(k.mine[i]||'').split('|');if(!w||st.keys.has(gen))continue;
+            try{const raw=await openWith(await dmw.callKey(by),unb64(w),`ring:${s}:${gen}`);st.raws.set(gen,raw);st.keys.set(gen,await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']));got=true}
+            catch(e){if(e&&e.name==='OperationError')bad=true} // locked for keys I no longer have
+          }
+          if(bad&&!ring.dropped.has(s)){ring.dropped.add(s);ring.post({do:'drop',scope:s})}
+          st.gone=k.gone||0;const whole=!ring.lacks(st);
+          if(k.rot&&(!k.n||st.keys.has(k.n)))ring.make(s);
+          else if(k.miss&&k.miss.length&&k.n&&whole)ring.give(s,k.miss);
+        }
+        if(got)setTimeout(()=>dispatchEvent(new Event('ink:keys')),0);
+      },
+      lacks(st){for(let g=(st.gone||0)+1;g<=st.n;g++)if(!st.keys.has(g))return true;return false}, // older ones were thrown away on purpose
+      post:o=>api('POST','/keys',JSON.stringify(o)).catch(()=>{}),
+      // a new key for a scope, locked for everybody who should have it
+      make(s){
+        if(ring.busy.has(s))return ring.busy.get(s);
+        const job=(async()=>{
+          const st=ring.scopes.get(s),gen=st.n+1,me=window.account.id,raw=crypto.getRandomValues(new Uint8Array(32)),wraps={};
+          for(const u of st.view.need||[])try{wraps[u]=me+'|'+b64(await sealWith(await dmw.callKey(u),raw,`ring:${s}:${gen}`))}catch(e){} // no keys of their own yet, or changed: later
+          if(!wraps[me])return;
+          try{await api('POST','/keys',JSON.stringify({do:'new',scope:s,gen,wraps}))}catch(e){return} // somebody else was first
+          st.n=gen;st.raws.set(gen,raw);st.keys.set(gen,await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']));
+        })().catch(()=>{}).finally(()=>ring.busy.delete(s));
+        ring.busy.set(s,job);return job;
+      },
+      async give(s,users){
+        const st=ring.scopes.get(s),me=window.account.id;
+        for(const u of users){
+          const tag=s+':'+u+':'+st.n;if(ring.busy.has(tag))continue;ring.busy.set(tag,1);
+          try{const list=[];for(let i=1;i<=st.n;i++)list.push(st.raws.has(i)?me+'|'+b64(await sealWith(await dmw.callKey(u),st.raws.get(i),`ring:${s}:${i}`)):'');await api('POST','/keys',JSON.stringify({do:'give',scope:s,user:u,list}))}catch(e){}
+          setTimeout(()=>ring.busy.delete(tag),10000);
+        }
+      },
+      async refresh(){try{await ring.take(await (await api('GET','/hub?sig=x')).json())}catch(e){}},
+      async seal(board,bytes,label){
+        await ring.chain;
+        if(!ring.of.has(board))await ring.refresh();
+        const s=ring.of.get(board)||'all';let st=ring.scopes.get(s);
+        if(st&&!st.n&&st.view.rot){await ring.make(s);st=ring.scopes.get(s)}
+        if(!st||!st.n)return seal(bytes,label);
+        const k=st.keys.get(st.n);
+        if(!k){ring.refresh();throw{status:423,message:'Waiting for the key to this channel. It arrives when somebody who has it is online.'}}
+        // a header says which key: two marker bytes, the scope's name and the number of the key
+        const name=enc.encode(s),body=await sealWith(k,bytes,label),all=new Uint8Array(5+name.length+body.length);
+        all[0]=0xC5;all[1]=0x4B;all[2]=name.length;all.set(name,3);all[3+name.length]=st.n>>8;all[4+name.length]=st.n&255;all.set(body,5+name.length);return all;
+      },
+      async open(all,label){
+        if(all[0]===0xC5&&all[1]===0x4B){
+          await ring.chain;
+          const n=all[2],s=dec.decode(all.subarray(3,3+n)),gen=all[3+n]<<8|all[4+n];let k=ring.scopes.get(s)?.keys.get(gen);
+          if(!k&&Date.now()-(ring.asked||0)>3000){ring.asked=Date.now();await ring.refresh();k=ring.scopes.get(s)?.keys.get(gen)}
+          if(k)try{return await openWith(k,all.subarray(5+n),label)}catch(e){}
+        }
+        return open(all,label);
+      }
+    };
+    window.ring=ring;
+    window.keep={set:(board,days)=>api('POST','/keep',JSON.stringify({board,days})),tag:(board,files)=>files.length?api('POST','/keep',JSON.stringify({board,files})).catch(()=>{}):null};
+    // hand out keys that are still owed, and ask again for any that have not arrived (a newcomer's own keys may
+    // only have been made after the server first listed them)
+    setInterval(()=>{
+      let lacking=false;
+      for(const[s,st]of ring.scopes){
+        const miss=st.view&&st.view.miss;
+        if(st.n&&ring.lacks(st))lacking=true;
+        else if(st.n&&miss&&miss.length)ring.give(s,miss);
+      }
+      if(lacking)ring.refresh();
+    },5000);
     dmw.ready().catch(()=>{}); // make this person's key pair now, so others can write to them at once
     window.boards={
       owner,
@@ -5219,7 +5337,7 @@ async function comeIn(colour){
         const pushed=!now&&link.up?await link.board(name,since,signal):null;
         const m=pushed||await (await api('GET',`/log/${name}?since=${since}${now?'&now=1':''}`,undefined,signal)).json();
         const list=[];
-        for(const e of m.entries){const who={s:e.s,by:e.by,can:e.can||[],h:!!e.h};try{list.push({...who,ops:await openLogFor(name,e.d)})}catch(x){list.push({...who,ops:[],bad:true})}}
+        for(const e of m.entries){const who={s:e.s,by:e.by,can:e.can||[],h:!!e.h,t:e.t||0};try{list.push({...who,ops:await openLogFor(name,e.d)})}catch(x){list.push({...who,ops:[],bad:true})}}
         return{list,seq:m.seq,count:m.count,size:m.size};
       },
       // changes go out one behind the other without waiting; "taken" is told how each one ended
@@ -5250,14 +5368,15 @@ async function comeIn(colour){
       sealName:t=>sealJSON(String(t),'hubname'),
       async openName(s){try{return await openJSON(s,'hubname')}catch(e){return'?'}},
       newId:()=>hex(crypto.getRandomValues(new Uint8Array(16))),
-      bind:(id,board)=>{if(id&&board&&(board.startsWith('dm-')||board.startsWith('gdm-')))fileBind.set(id,board)},
+      bind:(id,board)=>{if(id&&board&&/^(dm|gdm|hub)-/.test(board))fileBind.set(id,board)},
       chunks:size=>Math.max(1,Math.ceil(size/HUBCH)),
       // a file goes up in sealed pieces of 1 MB, a few at a time
       async put(id,blob,onProgress,kind){
+        const hist=fileBind.get(id); // the history it is sent in, so that a time limit there reaches the file
         const total=Math.max(1,Math.ceil(blob.size/HUBCH));let next=0,done=0;
         const worker=async()=>{for(;;){const n=next++;if(n>=total)return;
           const part=new Uint8Array(await blob.slice(n*HUBCH,(n+1)*HUBCH).arrayBuffer()),sealed=await sealFile(id,part,`hf:${id}:${n}:${total}`);
-          for(let t=0;;t++){try{await api('PUT',`/hubfile?id=${id}&n=${n}&k=${kind||'f'}`,sealed);break}catch(e){if(t>=3||(e.status&&e.status<500&&e.status!==408))throw e;await nap(800*(t+1))}}
+          for(let t=0;;t++){try{await api('PUT',`/hubfile?id=${id}&n=${n}&k=${kind||'f'}${hist?'&b='+hist:''}`,sealed);break}catch(e){if(t>=3||(e.status&&e.status<500&&e.status!==408))throw e;await nap(800*(t+1))}}
           done++;if(onProgress)onProgress(done/total)}};
         await Promise.all([worker(),worker(),worker()]);
       },
@@ -13204,7 +13323,8 @@ function apply(c,e){
   {const ops=Array.isArray(e.ops)?e.ops:[e.ops];if(ops.length&&ops.every(o=>o&&QUIET.has(o.t)))(c.quiet||(c.quiet=new Set())).add(e.s)} // a reaction, edit, deletion, pin or vote is not something new to read
   for(const op of(Array.isArray(e.ops)?e.ops:[e.ops])){
     if(!op||typeof op!=='object')continue;
-    const base={s:e.s,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,MSG_MAX),a:Array.isArray(op.a)&&(c.dm||stampHas(e,'attach'))?op.a.slice(0,10):[],ts:+op.ts||0,act:ACT_OK.has(op.act)?op.act:'',fw:op.fw&&typeof op.fw==='object'?{n:String(op.fw.n||'').slice(0,40)}:null,ver:0,del:0,edited:0,rx:new Map()};
+    if(c.keep&&e.t&&e.t<Date.now()-c.keep*864e5)continue; // past its time (by the server's clock): it is about to be deleted
+    const base={s:e.s,at:e.t||0,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,MSG_MAX),a:Array.isArray(op.a)&&(c.dm||stampHas(e,'attach'))?op.a.slice(0,10):[],ts:+op.ts||0,act:ACT_OK.has(op.act)?op.act:'',fw:op.fw&&typeof op.fw==='object'?{n:String(op.fw.n||'').slice(0,40)}:null,ver:0,del:0,edited:0,rx:new Map()};
     if(c.dm){base.dm=1;for(const f of base.a)if(f&&typeof f==='object'){if(f.id)window.hub.bind(f.id,c.board);if(f.p&&f.p.id)window.hub.bind(f.p.id,c.board)}}
     if(c.kind==='text'||c.kind==='voice'){
       if(op.t==='m'){c.msgs.set(e.s,{...base,r:+op.r||0});c.order.push(e.s)}
@@ -13442,6 +13562,7 @@ function heading(c,info){
   $('hxhl').replaceChildren(el('span',null,info.dm?'@ '+(info.t||''):(c.kind==='forum'?'▤ ':info.thread?'🧵 ':'# ')+(info.t||'')),...(info.thread?[threadParentTag(info)]:[]),...(info.dm?[dmLock(info.group?info.id:info.with)]:[]),...(info.private?[el('small',null,'🔒 private')]:[]),...(info.ro?[el('small',null,'📢 only moderators post')]:[]),...(info.nsfw?[el('small',null,'🔞 NSFW')]:[]),el('span','sp'));
   if(c.kind==='text'){const n=[...c.msgs.values()].filter(m=>m.pin&&!m.del).length,b=el('button','hbpinbtn');b.type='button';b.title='Pinned Messages';b.append(icon('pin'));if(n)b.append(el('small',null,String(n)));b.onclick=ev=>{ev.stopPropagation();pinPanel(c,b)};$('hxhp').replaceChildren(...(info.dm?dmTools(info,b):[]),...(info.thread?threadTools(info):[]),...(info.dm?[]:[b]))}else $('hxhp').replaceChildren()
   $('hxtitle').textContent=info.t||'Hub';
+  keepButton(c,info);
   $('hxcols').classList.toggle('gdm',!!info.group);document.body.classList.toggle('hxgdm',!!info.group);if(info.group)renderWho();
   {const si=document.querySelector('#hxht .hbsbar input');if(si)si.placeholder=info.dm?'Search '+dmLabel(info):'Search '+(srvs().find(x=>x.id===curSrv)?.t||'the server')}
 }
@@ -13451,7 +13572,7 @@ function render(c,first){
   if(!c&&dmMode){renderDmHome();return}
   if(!c){const ch=chans.find(x=>isCh(x)&&inSrv(x));head.replaceChildren(el('span',null,'Hub'));$('hxhp').replaceChildren();sc.replaceChildren(el('div','hbempty',ch?'Pick a channel on the left.':boss()?'Setting up…':'The host has not made any channels yet.'));comp.replaceChildren();return}
   const info=chans.find(x=>x.id===c.id);if(!info)return;
-  heading(c,info);c.flags=''+info.ro+info.private+info.nsfw+info.arch+canSend();
+  heading(c,info);c.flags=''+info.ro+info.private+info.nsfw+info.arch+canSend()+(info.keep||0);
   if(c.kind==='forum'){renderForum(c);return}
   renderText(c,first);
   if(!c.comp||first){
@@ -13462,6 +13583,43 @@ function render(c,first){
     comp.append(c.comp);
   }
 }
+/* ---- disappearing history: everything older than the limit is deleted ---- */
+const KEEP_NAMES={0:'Off',1:'1 day',7:'7 days',30:'30 days',90:'90 days'};
+const keepBoard=info=>info.board||'hub-'+info.id;
+const keepMay=info=>!!info.dm||boss()||hasPerm('manage_channels');
+function keepButton(c,info){
+  const hd=$('hxhl');if(!hd)return;hd.querySelector('.hbkeep')?.remove();
+  c.keep=info.keep||0;if(!c.keep&&!keepMay(info))return;
+  const b=el('button','hbkeep'+(info.keep?' on':''),info.keep?'⏱ '+KEEP_NAMES[info.keep]:'⏱');b.type='button';
+  b.title=info.keep?'Messages here are deleted after '+KEEP_NAMES[info.keep]:'Disappearing messages: off';
+  b.onclick=()=>{
+    if(!keepMay(info)){alert('Messages here are deleted after '+KEEP_NAMES[info.keep]+'.');return}
+    let pick=info.keep||0;
+    dialog('Disappearing messages',card=>{
+      card.append(el('p',null,'Everything older than this is deleted for everybody, with its pictures and files. It cannot be brought back. That includes older messages already here, which go right away. Messages from before this update count as new today.'));
+      const sel=el('select','hxsel');for(const d of [0,1,7,30,90]){const o=el('option',null,KEEP_NAMES[d]);o.value=d;if(d===pick)o.selected=true;sel.append(o)}card.append(sel);
+      card.append(el('small',null,info.dm?'Either of you can change this. Somebody who already saw or copied a message still has it.':'Somebody who already saw or copied a message still has it.'));
+      return async()=>{const d=+sel.value,board=keepBoard(info);await window.keep.set(board,d);if(d){await tagFiles(board,c)}await refetch();reopen()};
+    },'Save');
+  };
+  hd.append(b);
+}
+// say which files belong to this history, for those sent before the limit existed
+async function tagFiles(board,c){
+  try{
+    const r=await window.boards.read(board,0,new AbortController().signal,true),ids=[];
+    for(const e of r.list)if(!e.bad)for(const op of e.ops||[])if(op&&Array.isArray(op.a))for(const f of op.a){if(f&&f.id)ids.push(f.id);if(f&&f.p&&f.p.id)ids.push(f.p.id)}
+    await window.keep.tag(board,ids);
+  }catch(e){}
+}
+const tagged=new Set();
+setInterval(()=>{
+  if(!cur||!cur.id||!isOpen)return;const info=chans.find(x=>x.id===cur.id);if(!info||!info.keep)return;
+  const board=keepBoard(info);if(!tagged.has(board)){tagged.add(board);tagFiles(board,cur)}
+  const old=Date.now()-info.keep*864e5;
+  if([...(cur.msgs?.values()||[])].some(m=>m.at&&m.at<old))reopen();
+},20000);
+function reopen(){const id=cur&&cur.id;if(!id)return;scache.clear();if(cur.ac)cur.ac.abort();cur=null;openChan(id)}
 function openChan(id){
   mbClose();
   const info=chans.find(x=>x.id===id);if(!info||!isCh(info))return;
@@ -13866,7 +14024,7 @@ function profileCard(m,isOn){
 /* ---- the list of channels, kept up to date ---- */
 async function refetch(){try{const v=await window.hub.list('x');await take(v)}catch(e){}}
 async function take(v){
-  v.chans=v.chans||[];if(window.dm&&window.dm.groupSeen)window.dm.groupSeen(v.chans.filter(c=>c.group));for(const ch of v.chans){if(ch.kind==='thread'){ch.thread=true;ch.kind='text'}const s=ch.name;if(!names.has(s))names.set(s,await window.hub.openName(s));ch.t=ch.group?groupTitle(ch):ch.dm?who(ch.with).n:names.get(s);
+  v.chans=v.chans||[];if(window.ring)await window.ring.take(v);if(window.dm&&window.dm.groupSeen)window.dm.groupSeen(v.chans.filter(c=>c.group));for(const ch of v.chans){if(ch.kind==='thread'){ch.thread=true;ch.kind='text'}const s=ch.name;if(!names.has(s))names.set(s,await window.hub.openName(s));ch.t=ch.group?groupTitle(ch):ch.dm?who(ch.with).n:names.get(s);
     if(ch.kind==='srv'){ch.extv={};if(ch.ext){try{if(!names.has(ch.ext))names.set(ch.ext,await window.hub.openName(ch.ext));const o=JSON.parse(names.get(ch.ext));if(o&&typeof o==='object')ch.extv=o}catch(e){}}}}
   await takeRoles(v);
   const keep=new Map(chans.map(c=>[c.id,c.collapsed]));
@@ -13885,7 +14043,7 @@ async function take(v){
     if(vview){if(!vinfo(vview)){vview=null;vchatOff()}else renderVoiceMain()}
     if(dmMode&&!cur&&!vview)renderDmHome();
     else if(!cur&&!vview){const last=(()=>{try{return localStorage.getItem('hub:last:'+window.uid())}catch(e){return null}})(),pick=chans.find(c=>c.id===last&&isCh(c)&&inSrv(c))||chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));if(pick)openChan(pick.id);else render(null)}
-    else{const info=chans.find(c=>c.id===cur.id);if(info&&info.kind!==cur.kind)openChan(cur.id);else if(info){heading(cur,info);if(cur.flags!==''+info.ro+info.private+info.nsfw+info.arch+canSend()&&cur.live){cur.comp=null;cur.compKey='';render(cur,true)}}}
+    else{const info=chans.find(c=>c.id===cur.id);if(info&&info.kind!==cur.kind)openChan(cur.id);else if(info){heading(cur,info);if(cur.flags!==''+info.ro+info.private+info.nsfw+info.arch+canSend()+(info.keep||0)&&cur.live){cur.comp=null;cur.compKey='';render(cur,true)}}}
   }
   // the very first time, the host's page sets up the first server and a place to start
   if(!seeded&&boss()&&(!srvs().length||!v.chans.some(isCh))){
@@ -14072,7 +14230,7 @@ const V={ch:null,ws:null,peers:new Map(),bySlot:new Map(),ctx:null,master:null,s
 try{V.muted=localStorage.getItem('hub:vm')==='1';V.deaf=localStorage.getItem('hub:vd')==='1'}catch(e){}
 let vview=null,voiceBy={};
 let dmMode=false;const dmTemp=new Map();
-const dmBoard=()=>cur&&cur.board&&cur.board.startsWith('dm-')?cur.board:'';
+const dmBoard=()=>cur&&cur.board||''; // the history a new file belongs to: it decides which key seals it
 const vover=new Map(); // what we just learned straight from the voice connection, until the channel list catches up
 function vpatch(ch,id,st){
   const list=voiceBy[ch]=(voiceBy[ch]||[]).slice();const i=list.findIndex(p=>p.id===id);
@@ -14990,21 +15148,36 @@ async function recoveryDialog(after){
     return async()=>{if(!inp)throw new Error('There is no recovery key to use. Press Start again if you want new keys.');await window.dm.recRestore(inp.value);if(window.hubToast)window.hubToast('Your private messages are open again.');if(after)after()};
   },st.has?'Restore':'Close',again);
 }
+// somebody's key is not the one remembered: say so plainly, and use it only when the person says so
+async function keyDialog(id){
+  if(document.querySelector('.hbkeywarn'))return;
+  const n=who(id).n,code=await window.dm.code(id);if(!window.dm.keyState(id).changed)return;
+  dialog('⚠ '+n+'’s security code changed',card=>{
+    card.classList.add('hbkeywarn');
+    card.append(el('p',null,'This happens when '+n+' starts again with new keys. It can also mean somebody is trying to read your private messages.'),
+      el('p',null,'Ask '+n+' on a call or in person, and compare this new code. Until you accept it, nothing is encrypted for the new key.'),el('div','hbdmcode',code));
+    return async()=>{window.dm.trust(id,false);if(cur&&cur.dm===id){const b=cur.id;cur=null;openChan(b)}renderSide();if(window.hubToast)window.hubToast('New security code accepted for '+n+'.')};
+  },'Accept new code');
+}
+addEventListener('ink:keychange',e=>{const id=e.detail;if(cur&&cur.dm===id){const lk=document.querySelector('.hbdmlock');if(lk)lk.replaceWith(dmLock(id))}if(window.hubToast)window.hubToast('⚠ '+who(id).n+'’s security code changed.',true);if(isOpen&&!document.querySelector('.hbmodal'))keyDialog(id)});
 function dmProblem(e){
-  if(e&&e.locked)recoveryDialog();
+  if(e&&e.keychanged)keyDialog(e.keychanged);
+  else if(e&&e.locked)recoveryDialog();
   else alert((e&&e.message)||'Private messages could not be opened.');
 }
-const dmLock=id=>{const b=el('button','hbdmlock','🔒 Encrypted');b.type='button';b.title='Only you two can read this chat. Click to compare the safety code.';b.onclick=ev=>{ev.stopPropagation();dmVerify(id)};return b};
+const dmLock=id=>{const st=String(id).startsWith('g:')?{}:window.dm.keyState(id),b=el('button','hbdmlock'+(st.changed?' warn':''),st.changed?'⚠ Code changed':st.verified?'✓ Verified':'🔒 Encrypted');b.type='button';b.title=st.changed?'Their security code is not the one you had. Click to check it.':'Only you two can read this chat. Click to compare the safety code.';b.onclick=ev=>{ev.stopPropagation();dmVerify(id)};return b};
 async function dmVerify(id){
   if(String(id).startsWith('g:')){
     const m=el('div','hbmodal'),card=el('div','card');
     card.append(el('h3',null,'Group chat'),el('p',null,'This chat is end-to-end encrypted. Only the people in it can read it, not even the host. The chat key is locked separately for each member on their own device.'));
     const acts=el('div','acts'),ok=el('button','primary','Done');ok.type='button';ok.onclick=()=>m.remove();acts.append(ok);card.append(acts);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);return;
   }
-  let p;try{p=await window.dm.pair(id)}catch(e){dmProblem(e);return}
+  if(window.dm.keyState(id).changed){keyDialog(id);return}
+  let p;try{await window.dm.pair(id);p={fp:await window.dm.code(id)}}catch(e){dmProblem(e);return}
   const m=el('div','hbmodal'),card=el('div','card'),n=who(id).n;
   card.append(el('h3',null,'Private chat with '+n),el('p',null,'This chat is end-to-end encrypted. Only you and '+n+' can read it, not even the host.'),
     el('small',null,'To be sure nobody is standing in between, compare this code with '+n+' in person or on a call. If it is the same on both screens, it is safe.'),el('div','hbdmcode',p.fp));
+  const vl=el('label','opt'),vc=el('input');vc.type='checkbox';vc.checked=window.dm.keyState(id).verified;vc.onchange=()=>{window.dm.trust(id,vc.checked);const lk=document.querySelector('.hbdmlock');if(lk)lk.textContent=vc.checked?'✓ Verified':'🔒 Encrypted'};vl.append(vc,' We compared this code and it is the same');card.append(vl);
   const acts=el('div','acts'),ok=el('button','primary','Done');ok.type='button';ok.onclick=()=>m.remove();acts.append(ok);card.append(acts);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
 }
 function renderDmSide(side){
@@ -17032,6 +17205,8 @@ function mentionUser(id){
   let n=0;const t=setInterval(()=>{if(put()||++n>30)clearInterval(t)},150);
 }
 const pingSeen=new Map(),scanned=new Map(),pingMemo=new Map();
+// a channel key arrived: read the open channel again, now that it can be opened
+addEventListener('ink:keys',()=>{scache.clear();if(cur&&cur.id&&!cur.dm){const id=cur.id;if(cur.ac)cur.ac.abort();cur=null;openChan(id)}});
 function chanObj(info){if(cur&&cur.id===info.id)return cur;let c=scache.get(info.id);if(!c){c=fresh(info);scache.set(info.id,c)}return c}
 async function pullChan(c){
   const ac=new AbortController();setTimeout(()=>ac.abort(),20000);
@@ -23013,9 +23188,11 @@ for(const id of ['nick','ncolor'])$(id).addEventListener('input',()=>{if(started
 
 
 /* ---- restart the server, taking in a new program file when one is waiting ---- */
-let updBusy=false;
+let updBusy=false,updAt=0;
 async function updFill(){
   if(updBusy||!window.net||!window.net.restartInfo)return;
+  // only while the box is on screen, and not more than every few seconds
+  if(!$('updhint').offsetParent||Date.now()-updAt<5000)return;updAt=Date.now();
   try{const r=await (await window.net.restartInfo()).json();
     $('updhint').textContent=r.staged?'A new server file is waiting ('+r.name+', '+(r.size/1048576).toFixed(1)+' MB). Restarting puts it in place and starts it again. People in the Hub reconnect by themselves.':'No new server file is waiting. To update the server, put the new InkroomServer.exe next to the current one and name it InkroomServer.new.exe. Pressing the button now only restarts the server.';
     $('updgo').textContent=r.staged?'Restart and update':'Restart now'}catch(e){}
