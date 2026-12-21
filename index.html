@@ -2287,12 +2287,21 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .hxactdetail{max-width:760px}
 .hxacttop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-right:44px;min-height:30px}
 .hxactlb{display:inline-flex;align-items:center;gap:7px;background:#22312d;border:1px solid #2f423d;color:var(--ink);border-radius:9px;padding:6px 12px;font:inherit;font-size:13.500px;font-weight:600;cursor:pointer;margin-left:auto}.hxactlb:hover{background:#293b36;border-color:#3d5a52}
-.hxactbody.lbm{width:min(1040px,96vw)}.hxactdetail.hxlb{max-width:none}
+.hxactbody.lbm{width:min(1280px,96vw);height:min(750px,94vh);max-height:none}.hxactbody.lbm .hxactscroll{display:flex;flex-direction:column;overflow:hidden}
+.hxactdetail.hxlb{max-width:none;flex:1;min-height:0;display:flex;flex-direction:column}.hxactdetail.hxlb>div{margin-top:0}
 .hxlb #lbtabs{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 14px;border:0;overflow:visible}
 .hxlb #lbtabs button{border:1px solid #2f423d;border-radius:999px;background:#22312d;color:#c3d1cc;padding:6px 14px;font-size:13.500px;font-weight:600}
 .hxlb #lbtabs button:hover{background:#293b36}
 .hxlb #lbtabs button[aria-selected=true]{background:#3c6e5d;border-color:#3c6e5d;color:#fff}
-.hxlb #lbbody{flex:none;overflow:visible;padding:0;background:#22312d;border:1px solid #2f423d;border-radius:12px;padding:16px 18px;overflow-x:auto}
+.hxlb #lbtabs{flex:none}
+.hxlb #lbbody{flex:1;min-height:0;background:#22312d;border:1px solid #2f423d;border-radius:12px;padding:16px 18px;overflow:auto}
+.hxlb #lbbody table{table-layout:fixed;width:100%}
+.hxlb #lbbody th:first-child,.hxlb #lbbody td:first-child{width:64px}.hxlb #lbbody th:nth-child(2),.hxlb #lbbody td:nth-child(2){width:300px;overflow:hidden;text-overflow:ellipsis}
+.hxlb #lbbody th{white-space:normal;vertical-align:bottom}
+.hxlb #lbbody tr.gap td{text-align:center;color:#9db0a9;padding:2px 10px;letter-spacing:.3em;border-bottom:0}
+.lbparts{display:inline-flex;gap:4px;padding:3px;margin:0 0 14px;background:#1b2724;border:1px solid #2f423d;border-radius:10px}
+.lbparts button{border:0;background:none;color:#c3d1cc;border-radius:7px;padding:6px 16px;font:inherit;font-size:13.500px;font-weight:600;cursor:pointer}
+.lbparts button:hover{background:#293b36}.lbparts button[aria-pressed=true]{background:#3c6e5d;color:#fff}
 .hxlb #lbbody p{color:#9db0a9}
 .hxlb #lbbody th{border-bottom-color:#2f423d;color:#9db0a9}.hxlb #lbbody td{border-bottom-color:#2a3a36}
 .hxlb #lbbody th.key,.hxlb #lbbody td.rank{color:#7fd6b0}
@@ -4417,7 +4426,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='0216a08a8c'; // replaced when the page is built
+const BUILD='781f9a3f25'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -22589,7 +22598,7 @@ const BOARDS={
   weave:{name:'Word Weave',area:'weave',sort:['wins','words'],about:'Ranked by games won; words made breaks ties. Words made counts every new word you put on the table.',
     cols:[['wins','Games won','n'],['words','Words made','n'],['longest','Longest word','n'],['best','Best score','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
 };
-let lbTab='jigsaw',lbData={},lbTimer=0;
+let lbTab='jigsaw',lbData={},lbTimer=0;const lbPart={};
 function lbTabs(){
   const ok=Object.keys(BOARDS).filter(g=>window.may('see_'+BOARDS[g].area));
   if(!ok.includes(lbTab))lbTab=ok[0]||'';
@@ -22600,9 +22609,16 @@ let lbHost=null; // the Hub's Activities window shows the boards when set
 function lbDraw(){
   if($('lb').hidden&&!lbHost)return;lbTabs();const cfg=BOARDS[lbTab];$('lbbody').dataset.board=lbTab;
   if(!cfg){$('lbbody').replaceChildren(el('p','There are no leaderboards you can see.'));return}
-  const out=[],parts=cfg.parts||[{sort:cfg.sort,about:cfg.about,cols:cfg.cols}];
+  const out=[],all=cfg.parts||[{sort:cfg.sort,about:cfg.about,cols:cfg.cols}];
+  // a board with several rankings (the jigsaw has two) shows one at a time, with a switch on top
+  let parts=all;
+  if(all.length>1){
+    const at=Math.min(lbPart[lbTab]||0,all.length-1);parts=[all[at]];
+    const sw=el('div');sw.className='lbparts';
+    all.forEach((p,n)=>{const b=el('button',p.title);b.type='button';b.setAttribute('aria-pressed',String(n===at));b.onclick=()=>{lbPart[lbTab]=n;lbDraw()};sw.append(b)});
+    out.push(sw);
+  }
   for(const part of parts){
-    if(part.title)out.push(el('h3',part.title,'lbtitle'));
     out.push(el('p',part.about));
     const rows=Object.entries(lbData[lbTab]||{}).map(([id,s0])=>{const s={...s0};
       if(lbTab==='poker'){s.net=(s.earned||0)-(s.lost||0);s.bbrate=s.bbhands?s.bbx100/s.bbhands:null}return[id,s]}).filter(([id,s])=>part.cols.some(c=>s[c[0]]));
@@ -22611,16 +22627,21 @@ function lbDraw(){
     const t=el('table'),head=el('tr');
     head.append(el('th','#'),el('th','Player'));
     for(const [k,label] of part.cols){const th=el('th',label);if(part.sort[0]===k)th.className='key';head.append(th)}
-    t.append(head);let rank=0,prev=null;
-    rows.forEach(([id,s],i)=>{
-      const sig=part.sort.map(k=>s[k]||0).join();if(sig!==prev){rank=i+1;prev=sig}
-      const m=window.folk.get(id),tr=el('tr');if(id===window.account.id)tr.className='me';
+    t.append(head);let rank=0,prev=null;const ranked=[];
+    rows.forEach(([id,s],i)=>{const sig=part.sort.map(k=>s[k]||0).join();if(sig!==prev){rank=i+1;prev=sig}ranked.push([id,s,rank])});
+    // the top ten, and one more line for you when you are further down
+    const mine=ranked.findIndex(r=>r[0]===window.account.id),show=ranked.slice(0,10);
+    if(ranked.length>10&&mine>=10){show.push(null,ranked[mine])}
+    for(const r of show){
+      if(!r){const g=el('tr');g.className='gap';const td=el('td','⋯');td.colSpan=2+part.cols.length;g.append(td);t.append(g);continue}
+      const [id,s,rk]=r,m=window.folk.get(id),tr=el('tr');if(id===window.account.id)tr.className='me';
       const nm=el('td'),who=m?m.n:'Former player';
       if(m)nm.append(dotted(m.col,m));nm.append(document.createTextNode(who+(id===window.account.id?' (you)':'')));{const bg=badge(m);if(bg)nm.append(bg)}
-      tr.append(el('td',String(rank),'rank'),nm);
+      tr.append(el('td',String(rk),'rank'),nm);
       for(const [k,,f] of part.cols){const td=el('td',fmt[f](s[k]));if(f==='+$')td.className='gain';else if(f==='-$')td.className='loss';else if(f==='$$'||f==='bb'){const v=s[k];if(v>0)td.className='gain';else if(v<0)td.className='loss'}tr.append(td)}
       t.append(tr);
-    });out.push(t);
+    }
+    out.push(t);
   }
   $('lbbody').replaceChildren(...out);
 }
