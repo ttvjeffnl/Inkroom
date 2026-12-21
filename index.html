@@ -1820,6 +1820,14 @@ body.hubopen #adminfloat{display:none!important}
 .hbc .hbchip button.on{background:var(--accent);color:#111;border-radius:6px}
 .hbc .hbchip button{font-size:11px}
 /* settings and admin windows */
+/* the scroll bar of the admin and settings windows: only a rounded slider, no track and no arrows (as in Discord) */
+.hxs ::-webkit-scrollbar,.hxs::-webkit-scrollbar,#adminpanes::-webkit-scrollbar{width:16px;height:16px;background:transparent}
+.hxs ::-webkit-scrollbar-track,#adminpanes::-webkit-scrollbar-track{background:transparent;border:0}
+.hxs ::-webkit-scrollbar-thumb,#adminpanes::-webkit-scrollbar-thumb{background:#4b4e56;border:4px solid transparent;background-clip:padding-box;border-radius:8px;min-height:40px}
+.hxs ::-webkit-scrollbar-thumb:hover,#adminpanes::-webkit-scrollbar-thumb:hover{background:#6a6e78;background-clip:padding-box}
+.hxs ::-webkit-scrollbar-button,#adminpanes::-webkit-scrollbar-button{display:none;width:0;height:0}
+.hxs ::-webkit-scrollbar-corner,#adminpanes::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){.hxs *,#adminpanes{scrollbar-width:thin;scrollbar-color:#4b4e56 transparent}}
 .hxs{position:fixed;inset:0;z-index:120;background:#1b2724;display:flex;color:var(--ink);font-size:15px}
 .hxs nav{flex:none;width:min(36%,280px);min-width:200px;background:#141f1c;padding:56px 14px 20px 20px;display:flex;flex-direction:column;gap:2px;align-items:stretch;overflow:auto;box-sizing:border-box}
 .hxs nav h4{margin:0 0 8px 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
@@ -2903,7 +2911,6 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
     <div id="adminbody">
       <nav id="adminnav">
         <button type="button" data-tab="people">People</button>
-        <button type="button" data-tab="roles">Member types</button>
         <button type="button" data-tab="access">Joining</button>
         <button type="button" data-tab="theme">Theme</button>
         <button type="button" data-tab="server">Password and disk</button>
@@ -2913,23 +2920,13 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <div id="adminlist"><input id="psearch" type="search" placeholder="Find a person" maxlength="40"><div id="pitems"></div></div>
           <div id="pdetail"></div>
         </section>
-        <section data-pane="roles">
-          <h3>What each member type may do</h3>
-          <p>Pick a member type (Friend, Guest or Watcher) and tick what it may do and which parts it may see and open. Someone who can only see the chat sees nothing else.</p>
-          <label>Member type <select id="rolepick"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
-          <div id="roleedit"></div>
-          <label><input id="roleapply" type="checkbox"> Also change the people of this type now</label>
-          <button type="button" id="rolesave" class="primary">Save this member type</button>
-          <p id="rolemsg" role="status"></p>
-        </section>
         <section data-pane="access">
           <h3>Who can join</h3>
           <label><input id="approve" type="checkbox"> Ask me before someone new gets in</label>
           <label><input id="needinvite" type="checkbox"> New accounts need an invite code</label>
           <label><input id="need2fa" type="checkbox"> Helpers and moderators need two-step sign-in to use their powers</label>
-          <label>New people start as <select id="freshrole"><option value="friend">Friend</option><option value="guest">Guest</option><option value="watcher">Watcher</option></select></label>
           <p><button id="seclog" type="button">Show recent failed sign-ins</button></p><pre id="seclist" style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto"></pre>
-          <p>A newcomer with the room password still waits at the door until you let them in. They start with the member type above, so pick the smallest one. What a member type may do is set under Member types.</p>
+          <p>A newcomer with the room password still waits at the door until you let them in. What they may do in the Hub comes from the server's roles and Default Permissions.</p>
         </section>
         <section data-pane="theme">
           <h3>Christmas theme</h3>
@@ -4385,7 +4382,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='8f7a25364d'; // replaced when the page is built
+const BUILD='d185545e46'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -17482,33 +17479,14 @@ function structure(box){
   draw();
   const t=setInterval(()=>{if(!box.isConnected)clearInterval(t)},2000);
 }
-function people(box){
-  box.append(el('h2',null,'Hub permissions'));
-  box.append(el('small','hxnote','A quick table of what each person may do in the Hub. Member types, games and everything else a person may do are under People.'));
-  const COLS=[['see_hub','Use the Hub'],['chat','Write'],['nsfw','NSFW'],['pin','Pin messages'],['everyone','Mention @everyone'],['moderate','Moderate'],['manage','Helper']];
-  const tab=el('div','hxtable'),head=el('div','hxtr hxth');head.append(el('span',null,'Person'));for(const[,l]of COLS)head.append(el('span',null,l));tab.append(head);
-  const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host).sort((a,b)=>(b.host?1:0)-(a.host?1:0)||String(a.n).localeCompare(String(b.n)));
-  for(const m of all){
-    const r=el('div','hxtr'),nm=el('span','hxwho');const f=window.faceOf?window.faceOf({...m},28):null;if(f){f.style.flex='none';nm.append(f)}nm.append(el('b',null,m.n),el('small',null,roleName(m)));r.append(nm);
-    for(const[k]of COLS){
-      const has=m.host||(m.can||[]).includes(k),c=el('span');
-      c.append(toggle(has,async on=>{
-        const next=new Set(m.can||[]);on?next.add(k):next.delete(k);
-        try{await window.net.member(m.id,'can',[...next]);m.can=[...next]}catch(e){window.hubAlert('Could not change that.')}
-      },m.host||(!window.account.host&&(k==='moderate'||k==='manage'||k==='nsfw'))));r.append(c);
-    }
-    tab.append(r);
-  }
-  box.append(tab);
-}
 function openAdmin(tab,id){
   const a=window.account||{},host=!!a.host,can=a.can||[],manage=host||can.includes('manage'),modr=manage||can.includes('moderate'),LA=window.lobbyAdmin;
   if(!modr)return;
   const T={};
   if(manage)T.over=['Overview',overview];
   if(LA)T.ppl=['People',b=>LA.mount('people',b,id)];
-  if(host&&LA){T.roles=['Member types',b=>LA.mount('roles',b)];T.acc=['Joining & security',b=>LA.mount('access',b)]}
-  if(manage){T.srv=['Servers & channels',structure];T.hub=['Hub permissions',people]}
+  if(host&&LA){T.acc=['Joining & security',b=>LA.mount('access',b)]}
+  if(manage){T.srv=['Servers & channels',structure]}
   if(host&&LA){T.theme=['Theme',b=>LA.mount('theme',b)];T.srvr=['Invites, password & disk',b=>LA.mount('server',b)]}
   current=shell('hxadmin','Admin panel',T,T[tab]?tab:Object.keys(T)[0]);
 }
@@ -22074,9 +22052,7 @@ const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wal
 const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
 const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
 const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
-const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';if(m.can.includes('moderate'))return'Moderator';
-  const mine=core(m.can);
-  for(const [r,c0] of Object.entries(rolesNow())){const c=core(c0);if(c.length===mine.length&&c.every(p=>mine.includes(p)))return r[0].toUpperCase()+r.slice(1)}return'Custom'};
+const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';if(m.can.includes('moderate'))return'Moderator';return''}; // what people may do is set by the Hub's roles; only the admin ranks show here
 
 /* a small picture behind the name of the host and of those who help run the room */
 const SWORD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 12.8 12.6 3.4" stroke="#dfe6ea" stroke-width="2.2" stroke-linecap="round"/><path d="M12.6 3.4l1.6-1.6" stroke="#dfe6ea" stroke-width="1.4" stroke-linecap="round"/><path d="M3.4 9.2l3.4 3.4" stroke="#e8b43c" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 13.4l1.4-1.4" stroke="#a9742a" stroke-width="2" stroke-linecap="round"/><circle cx="2.3" cy="13.7" r="1.2" fill="#e8b43c"/></svg>';
@@ -22151,7 +22127,7 @@ function knocks(){
 /* the admin panel: its own window */
 document.body.append($('admin'));
 let tab='people',picked='',pfind='';
-const TABS=()=>mod()?(window.account.host?['people','roles','access','theme','server']:['people']):[];
+const TABS=()=>mod()?(window.account.host?['people','access','theme','server']:['people']):[];
 function adminNav(){
   const ok=TABS();for(const b of $('adminnav').querySelectorAll('button'))b.hidden=!ok.includes(b.dataset.tab);
   if(!$('admin').hidden&&!ok.length)closeAdmin();
@@ -22193,7 +22169,6 @@ function adminDraw(force){
   if(!adminLive())return;
   for(const b of $('adminnav').querySelectorAll('button'))b.setAttribute('aria-selected',String(b.dataset.tab===tab));
   for(const p of $('adminpanes').querySelectorAll('section'))p.classList.toggle('on',p.dataset.pane===tab);
-  if(tab==='roles')roleEditor();
   if(tab!=='people')return;
   const key=JSON.stringify([[...window.folk.values()],window.account,picked,pfind,removing,banning,forgetting,[...banPick]]);
   if(!force&&key===adminKey)return;
@@ -22203,7 +22178,7 @@ function adminDraw(force){
   const online=new Set([...people().values()].map(p=>p.member));
   const section=(title,items)=>{if(!items.length)return[];return[el('h4',title),...items.map(m=>{
     const b=el('button',null,'pp');b.type='button';b.dataset.pick=m.id;b.setAttribute('aria-current',String(m.id===picked));
-    const tagText=m.status==='waiting'?'waiting':m.status==='removed'?(m.banned?'banned':'removed'):roleOf(m);
+    const tagText=m.status==='waiting'?'waiting':m.status==='removed'?(m.banned?'banned':'removed'):(roleOf(m)||'Member');
     b.append(dotted(m.col,m),el('span',m.n,'nm'),...[badge(m)].filter(Boolean),el('small',m.status==='in'&&online.has(m.id)?'online':''),...(m.status==='in'&&m.current===false?[el('span','old version','tag')]:[]),el('span',tagText,'tag'));
     b.onclick=()=>{picked=m.id;adminDraw(true)};return b})]};
   const known=all.filter(m=>m.status==='in'&&m.current!==undefined),cur=known.filter(m=>m.current).length;
@@ -22213,7 +22188,7 @@ function adminDraw(force){
 }
 function detail(m){
   const box=el('div'),top=el('div',null,'top'),can=mayManage(m);
-  top.append(dotted(m.col),el('strong',m.n),...[badge(m)].filter(Boolean),el('span',roleOf(m)||(m.status==='waiting'?'Waiting':'Removed'),'tag'));box.append(top);
+  top.append(dotted(m.col),el('strong',m.n),...[badge(m)].filter(Boolean),el('span',roleOf(m)||(m.status==='waiting'?'Waiting':m.status==='removed'?'Removed':'Member'),'tag'));box.append(top);
   const info=[];if(m.joined)info.push('Joined '+ago(m.joined));if(m.status==='in'&&m.current!==undefined)info.push(m.current?'On the newest version':m.build?'Using an older version':'Has not opened the new version yet');if(m.banned)info.push(banNote(m));if(info.length)box.append(el('p',info.join(' · ')));
   if(m.host)return box.appendChild(el('p','This is the host. Nobody can change or remove the host.')),box;
   if(m.id===window.account.id)return box.appendChild(el('p','This is you.')),box;
@@ -22231,28 +22206,26 @@ function detail(m){
     }
     if(can)box.append(c);return box;
   }
-  const edit=can&&window.may('manage'),host=window.account.host;
-  const rolebox=el('div',null,'card'),pick=el('label','Member type '),sel=el('select');
-  for(const [v,t] of [['friend','Friend'],['guest','Guest'],['watcher','Watcher'],['custom','Custom']])sel.add(new Option(t,v));
-  sel.value=Object.keys(rolesNow()).find(r=>r===roleOf(m).toLowerCase())||'custom';sel.disabled=!edit;
-  const keys=()=>allKeys().filter(x=>{const c=box.querySelector(`input[data-perm="${x}"]`);return c?c.checked:m.can.includes(x)});
-  sel.onchange=()=>{
-    const set=rolesNow()[sel.value];if(!set)return;
-    // the role decides everything it lists, nsfw included; only staff ranks stay as they are
-    const next=allKeys().filter(x=>STAFF.includes(x)?m.can.includes(x):set.includes(x));
-    for(const c of box.querySelectorAll('input[data-perm]'))if(!STAFF.includes(c.dataset.perm))c.checked=next.includes(c.dataset.perm);
-    sel.blur();act(m.id,'can',next);
-  };
-  pick.append(sel);rolebox.append(pick,el('p','Picking a member type replaces the ticks below. Tick single things to make a custom set.'));
-  const cols=el('div',null,'cols'),perm=(p,label)=>{
-    if((STAFF.includes(p)||p==='nsfw')&&!host)return null;
-    const l=el('label'),c=el('input');c.type='checkbox';c.checked=m.can.includes(p);c.dataset.perm=p;c.disabled=!edit;
-    c.onchange=()=>act(m.id,'can',keys());l.append(c,document.createTextNode(label));return l};
-  const left=el('div'),right=el('div');left.append(el('h4','What they can do'));right.append(el('h4','What they can see and open'));
-  for(const [p,label] of PERMS)if(!STAFF.includes(p)){const l=perm(p,label);if(l)left.append(l)}
-  if(host){left.append(el('h4','Staff'));for(const [p,label] of PERMS)if(STAFF.includes(p))left.append(perm(p,label))}
-  for(const [p,label] of SEEP)right.append(perm(p,label));
-  cols.append(left,right);box.append(rolebox,cols);
+  const host=window.account.host;
+  {const rb=el('div',null,'card');
+    if(host&&can){
+      const sel=el('select'),pick=el('label','Admin rank ');
+      for(const [v,t] of [['','Member (no admin powers)'],['moderate','Moderator'],['manage','Helper']])sel.add(new Option(t,v));
+      sel.value=m.can.includes('manage')?'manage':m.can.includes('moderate')?'moderate':'';
+      const nsfw=el('label'),nc=el('input');nc.type='checkbox';nc.checked=m.can.includes('nsfw');nsfw.append(nc,document.createTextNode('May see NSFW pictures'));
+      const save=()=>act(m.id,'can',[...m.can.filter(x=>x!=='manage'&&x!=='moderate'&&x!=='nsfw'),...(sel.value?[sel.value]:[]),...(nc.checked?['nsfw']:[])]);
+      sel.onchange=()=>{sel.blur();save()};nc.onchange=save;pick.append(sel);
+      rb.append(pick,el('p','Moderator: lets people in, removes and bans people ranked below them. Helper: all of that, and runs the Hub and the room settings.'),nsfw);
+    }
+    rb.append(el('p','What this person may do in the Hub (writing, files, voice and so on) comes from their roles. Set them in the Hub: open a server\'s settings, then Members and Roles.'));
+    // people who were set to a limited lobby role earlier keep those limits: this puts them back to normal member access
+    const full=new Set(rolesNow().friend||[]);
+    if(can&&window.may('manage')&&[...full].some(p=>!m.can.includes(p))){
+      const fix=smallButton('Give normal member access',()=>act(m.id,'can',[...new Set([...full,...m.can.filter(x=>STAFF.includes(x)||x==='nsfw')])]));
+      rb.append(el('p','This person still has limits from the old lobby permissions (a Guest or Watcher role, or a custom set).'),fix);
+    }
+    box.append(rb);
+  }
   if(can){
     const mc=el('div',null,'card');mc.append(el('h4','Moderation'));
     const kick=smallButton(removing===m.id?'Click again to remove':'Remove from the server',()=>{
@@ -22350,35 +22323,17 @@ $('lb').addEventListener('mousedown',e=>{if(e.target===$('lb'))closeLb()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden){e.stopPropagation();closeLb()}},true);
 
 /* host settings */
-let tidiedDisk=false;
+let tidiedDisk=false,freshFixed=false;
 function hostSettings(){
   const host=window.account.host;$('adminopen').hidden=!mod();adminNav();
   if(!host||!window.settings)return;
   if(document.activeElement!==$('approve'))$('approve').checked=!window.settings.open;
   if(document.activeElement!==$('needinvite'))$('needinvite').checked=window.settings.invite!==false;
   if(document.activeElement!==$('need2fa'))$('need2fa').checked=!!window.settings.need2fa;
-  if(document.activeElement!==$('freshrole'))$('freshrole').value=window.settings.fresh;
+  if(window.settings.fresh&&window.settings.fresh!=='friend'&&!freshFixed){freshFixed=true;window.net.settings(undefined,'friend').catch(()=>{})} // the 'new people start as' choice is gone: new people get normal access
   if(document.activeElement!==$('quotagb')&&window.settings.quota)$('quotagb').value=Math.round(window.settings.quota/1073741824*10)/10;
   limFill();updFill();quotaUsed();invList();
-  roleEditor();
 }
-function roleEditor(){
-  const box=$('roleedit'),name=$('rolepick').value,key=name+JSON.stringify(rolesNow()[name]);
-  if(box.dataset.key===key||box.contains(document.activeElement)&&box.dataset.name===name)return;
-  box.dataset.key=key;box.dataset.name=name;
-  const have=rolesNow()[name]||[],out=[];
-  const add=(p,label)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=have.includes(p);c.dataset.rolep=p;out.push(l);l.append(c,document.createTextNode(label))};
-  out.push(el('h4','What they can do'));
-  for(const [p,label] of PERMS)if(!STAFF.includes(p))add(p,label);
-  out.push(el('h4','What they can see and open'));
-  for(const [p,label] of SEEP)add(p,label);
-  box.replaceChildren(...out);
-}
-$('rolepick').onchange=()=>{$('roleedit').dataset.key='';roleEditor()};
-$('rolesave').onclick=()=>{
-  const can=[...$('roleedit').querySelectorAll('input[data-rolep]')].filter(c=>c.checked).map(c=>c.dataset.rolep);
-  window.net.roles($('rolepick').value,can,$('roleapply').checked).then(()=>{$('rolemsg').textContent='Saved. '+($('roleapply').checked?'People of this type changed too.':'New people get this from now on.')},failed);
-};
 $('needinvite').onchange=()=>window.net.settings(undefined,undefined,undefined,$('needinvite').checked).catch(failed);
 $('need2fa').onchange=()=>window.net.settings(undefined,undefined,undefined,undefined,$('need2fa').checked).catch(failed);
 $('seclog').onclick=async()=>{const b=$('seclist');try{const r=await window.net.security();b.textContent=r.length?r.map(e=>new Date(e.at*1000).toLocaleString()+'  '+e.what+'  ('+e.ip+')').join('\n'):'No failed sign-ins so far.'}catch(e){b.textContent=(e&&e.message)||'That did not work.'}};
@@ -22465,7 +22420,6 @@ $('limgo').onclick=async()=>{
   limBusy=true;try{await window.net.settings(undefined,undefined,undefined,undefined,undefined,v);$('limmsg').textContent='Saved.';setTimeout(()=>{$('limmsg').textContent=''},2500);if(window.settings)window.settings.lim=v}catch(e){$('limmsg').textContent='That did not save: '+(e&&e.message||'try again')}limBusy=false
 };
 $('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
-$('freshrole').onchange=()=>window.net.settings(undefined,$('freshrole').value).catch(failed);
 $('pwform').onsubmit=async e=>{
   e.preventDefault();const a=$('newpass').value,say=t=>$('pwmsg').textContent=t;
   if(a.length<16)return say('Use at least 16 characters (several random words work well).');
