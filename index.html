@@ -4429,7 +4429,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='fc1d8a2fc0'; // replaced when the page is built
+const BUILD='62cd5bc763'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -15451,7 +15451,7 @@ function leaveDialog(ch){
 const PERMS=[
   ['General Server Permissions',[
     ['view','View Channels','Allows members to view channels by default (except private ones).'],
-    ['manage_channels','Manage Channels','Allows members to create, edit, move or delete channels.'],
+    ['manage_channels','Manage Channels','Allows members to create, edit, move or delete channels, and to set how long their messages are kept before they are deleted.'],
     ['manage_roles','Manage Roles','Allows members to create new roles and to edit or delete roles lower than their highest role.'],
     ['manage_server','Manage Server','Allows members to change this server\'s name, picture, banner and description.'],
     ['manage_events','Manage Events','Allows members to create, edit and delete events in this server.'],
@@ -16775,7 +16775,7 @@ function chHas(p,id){
 
 const SLOWS=[[0,'Off'],[5,'5s'],[10,'10s'],[15,'15s'],[30,'30s'],[60,'1m'],[120,'2m'],[300,'5m'],[600,'10m'],[900,'15m'],[1800,'30m'],[3600,'1h'],[7200,'2h'],[21600,'6h']];
 const PGEN=[['view','View Channel','Allows members to see this channel. Taking it away from @everyone hides the channel from them.'],
-  ['manage_channels','Manage Channel','Allows members to change this channel\'s name and settings. They can also delete the channel.'],
+  ['manage_channels','Manage Channel','Allows members to change this channel\'s name and settings. They can also delete the channel, and set how long its messages are kept before they are deleted.'],
   ['manage_roles','Manage Permissions','Allows members to change this channel\'s permissions.']];
 const PVOICE=[['connect','Connect','Allows members to join this voice channel and hear others.'],
   ['speak','Speak','Allows members to talk in this voice channel. Without it members are muted until somebody with "Mute Members" lets them speak.'],
