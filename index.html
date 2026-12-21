@@ -4358,7 +4358,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='28357c00af'; // replaced when the page is built
+const BUILD='2694512510'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13190,11 +13190,16 @@ const MUT_KEY=()=>'hub:muted:'+window.uid(),HM_KEY=()=>'hub:hidemuted:'+window.u
 const MUTT_KEY=()=>'hub:mutedt:'+window.uid();
 const mutedTimes=()=>{try{return JSON.parse(localStorage.getItem(MUTT_KEY())||'{}')||{}}catch(e){return{}}};
 const mutedIds=()=>{let s;try{s=new Set(JSON.parse(localStorage.getItem(MUT_KEY())||'[]'))}catch(e){s=new Set()}const t=mutedTimes(),now=Date.now();for(const k in t)if(t[k]>now)s.add(k);return s};
-const isMuted=id=>mutedIds().has(id)||ntLevel(id)==='nothing'||dmMuted(id);
+const SMUT_KEY=()=>'hub:srvmute:'+window.uid();
+const srvMutes=()=>{try{return JSON.parse(localStorage.getItem(SMUT_KEY())||'{}')||{}}catch(e){return{}}};
+const srvMuted=id=>{const t=srvMutes()[id];return t===0||(typeof t==='number'&&t>Date.now())};
+const setSrvMute=(id,ms)=>{const m=srvMutes();if(ms===null)delete m[id];else m[id]=ms?Date.now()+ms:0;try{localStorage.setItem(SMUT_KEY(),JSON.stringify(m))}catch(e){}};
+const srvMutedCh=id=>{const c=chans.find(x=>x.id===id);return !!(c&&!c.dm&&!c.group&&c.kind!=='srv'&&srvMuted(srvOf(c)))};
+const isMuted=id=>mutedIds().has(id)||ntLevel(id)==='nothing'||dmMuted(id)||srvMutedCh(id);
 const saveMT=t=>{try{localStorage.setItem(MUTT_KEY(),JSON.stringify(t))}catch(e){}};
 const setMuted=(id,on)=>{let s;try{s=new Set(JSON.parse(localStorage.getItem(MUT_KEY())||'[]'))}catch(e){s=new Set()}on?s.add(id):s.delete(id);try{localStorage.setItem(MUT_KEY(),JSON.stringify([...s]))}catch(e){}const t=mutedTimes();if(id in t){delete t[id];saveMT(t)}};
 const setMutedFor=(id,ms)=>{setMuted(id,false);const t=mutedTimes();t[id]=Date.now()+ms;saveMT(t)};
-setInterval(()=>{const t=mutedTimes(),now=Date.now();let any=false;for(const k in t)if(t[k]<=now){delete t[k];any=true}if(any){saveMT(t);try{renderSide();badge()}catch(e){}}},20000);
+setInterval(()=>{const t=mutedTimes(),now=Date.now();let any=false;for(const k in t)if(t[k]<=now){delete t[k];any=true}{const sm=srvMutes();let sa=false;for(const k in sm)if(sm[k]!==0&&sm[k]<=now){delete sm[k];sa=true}if(sa){try{localStorage.setItem(SMUT_KEY(),JSON.stringify(sm))}catch(e){}any=true}}if(any){saveMT(t);try{renderSide();badge()}catch(e){}}},20000);
 const hideMuted=()=>{try{return localStorage.getItem(HM_KEY())==='1'}catch(e){return false}};
 const unread=ch=>isCh(ch)&&ch.seq>(reads[ch.id]??ch.seq)&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id)&&ntLevel(ch.id)==='all';
 function badge(){
@@ -13254,6 +13259,42 @@ function showMenu(ev,build){
 }
 const checkRow=(m,label,on,fn)=>{const l=el('label','hbctxm'),cb=el('input');cb.type='checkbox';cb.checked=on;cb.onchange=()=>{fn(cb.checked);setTimeout(()=>m.remove(),120)};l.append(el('span',null,label),cb);m.append(l)};
 // right-click on a channel: mute it for yourself (and the usual changes for managers)
+
+/* ---- a second click on the button that opened a menu closes it (and does not open it again) ---- */
+{let at=0,tg=null;const trig=n=>{for(;n&&n!==document.body;n=n.parentElement)if(n.onclick||n.tagName==='BUTTON')return n;return null};
+  document.addEventListener('mousedown',e=>{tg=null;if(e.button!==0)return;const open=document.querySelector('.hbctx');if(open&&!e.target.closest('.hbctx')){at=Date.now();tg=trig(e.target)}},true);
+  document.addEventListener('click',e=>{if(tg&&Date.now()-at<700&&trig(e.target)===tg){e.stopPropagation();e.preventDefault()}tg=null},true)}
+/* a row with a side menu that opens and closes when the mouse comes and goes */
+function ctxSub(m,label,items){
+  const b=el('button','hbmi');b.type='button';b.append(el('span','tx',label),el('span','arr','›'));
+  let fly=null,tm=0;const later=()=>{clearTimeout(tm);tm=setTimeout(()=>{fly&&fly.remove();fly=null},250)};
+  const open=()=>{clearTimeout(tm);if(fly)return;fly=el('div','hbctx hbfly');fly.style.cssText='position:absolute;min-width:210px;left:calc(100% + 2px);top:'+(b.offsetTop-4)+'px';
+    for(const[l,fn]of items){const o=el('button','hbmi');o.type='button';o.append(el('span','tx',l));o.onclick=e=>{e.stopPropagation();m.remove();fn()};fly.append(o)}
+    fly.onmouseenter=()=>clearTimeout(tm);fly.onmouseleave=later;m.append(fly);const r=fly.getBoundingClientRect();if(r.right>innerWidth-6){fly.style.left='auto';fly.style.right='calc(100% + 2px)'}};
+  b.onmouseenter=open;b.onmouseleave=later;b.onclick=e=>{e.stopPropagation();open()};m.append(b);return b}
+function markSrvRead(id){for(const c of chans)if(isCh(c)&&srvOf(c)===id&&c.seq!=null)reads[c.id]=c.seq;saveReads();renderSide();badge()}
+// right-click on a server's picture in the left bar
+function srvIconMenu(ev,sv){
+  showMenu(ev,(m)=>{
+    m.style.minWidth='250px';
+    const row=(t,fn,box)=>{const b=el('button','hbmi');b.type='button';b.append(el('span','tx',t));if(box!==undefined)b.append(ctxBox(box));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b);return b};
+    const here=fn=>()=>{if(sv.id!==curSrv||dmMode)switchSrv(sv.id);fn()};
+    row('Mark As Read',()=>markSrvRead(sv.id));
+    m.append(el('hr'));
+    if(srvMuted(sv.id))row('Unmute Server',()=>{setSrvMute(sv.id,null);renderSide();badge()});
+    else ctxSub(m,'Mute Server',[['For 15 Minutes',9e5],['For 1 Hour',36e5],['For 3 Hours',108e5],['For 8 Hours',288e5],['For 24 Hours',864e5],['Until I turn it back on',0]].map(([l,ms])=>[l,()=>{setSrvMute(sv.id,ms);renderSide();badge()}]));
+    row('Notification Settings',()=>ntDialog(sv));
+    row('Hide Muted Channels',()=>{try{localStorage.setItem(HM_KEY(),hideMuted()?'0':'1')}catch(e){}renderSide()},hideMuted());
+    m.append(el('hr'));
+    const tabs=srvTabsFor(sv);
+    if(tabs.length)ctxSub(m,'Server Settings',tabs.map(t=>[t[1],()=>openSrvSettings(sv,t[0])]));
+    row('Privacy Settings',()=>pvDialog(sv));
+    const canCh=boss()||hasPerm('manage_channels',sv.id),canEv=boss()||hasPerm('manage_events',sv.id);
+    if(canCh||canEv)m.append(el('hr'));
+    if(canCh){row('Create Channel',here(()=>createChannel('')));row('Create Category',here(()=>chanDialog(null,'cat')))}
+    if(canEv)row('Create Event',()=>evWizard(sv));
+  });
+}
 function chanMenu(ev,ch){
   showMenu(ev,(m,item)=>{
     m.style.minWidth='220px';
@@ -13278,8 +13319,7 @@ function chanMenu(ev,ch){
 // right-click on the empty part of the channel list
 function emptyMenu(ev){
   showMenu(ev,(m,item)=>{
-    checkRow(m,'Hide Muted Channels',hideMuted(),on=>{try{localStorage.setItem(HM_KEY(),on?'1':'0')}catch(e){}renderSide()});
-    if(manager){m.append(el('hr'));item('Create Channel',()=>createChannel(''));item('Create Category',()=>chanDialog(null,'cat'))}
+    if(manager){item('Create Channel',()=>createChannel(''));item('Create Category',()=>chanDialog(null,'cat'))}
   });
 }
 function catMenu(ev,cat){
@@ -13376,7 +13416,7 @@ function renderRail(){
     const ex=extOf(sv);if(ex.i){picInto(b,ex.i)}else b.textContent=(Array.from(String(sv.t||'?').trim())[0]||'?').toUpperCase();
     const n=chans.filter(c=>isCh(c)&&srvOf(c)===sv.id&&unread(c)).length;
     if(n&&(sv.id!==curSrv||dmMode))b.append(el('span','dot',String(Math.min(99,n))));
-    b.onclick=()=>switchSrv(sv.id);rail.append(b);
+    b.onclick=()=>switchSrv(sv.id);if(!sv.virtual)b.oncontextmenu=ev=>srvIconMenu(ev,sv);rail.append(b);
   }
   if(boss()){rail.append(el('hr'));const a=el('button','hbsi add','+');a.type='button';a.title='Add a server';a.onclick=()=>srvDialog(null);rail.append(a)}
 }
@@ -15056,6 +15096,8 @@ function swt(on,fn,disabled){
 const sealJson=o=>window.hub.sealName(JSON.stringify(o));
 const sayErr=e=>alert((e&&e.message)||'That did not work.');
 
+function srvTabsFor(sv){const isAdmin=boss(),canProfile=isAdmin||hasPerm('manage_server',sv.id),canRoles=isAdmin||hasPerm('manage_roles',sv.id),t=[];
+  if(canProfile)t.push(['profile','Server Profile']);if(isAdmin)t.push(['tag','Server Tag'],['emoji','Emoji']);if(canProfile||canRoles)t.push(['members','Members']);if(canRoles)t.push(['roles','Roles']);if(canProfile)t.push(['audit','Audit Log']);return t}
 /* ---- the window ---- */
 function openSrvSettings(sv,tab){
   if(!sv||sv.virtual)return;
