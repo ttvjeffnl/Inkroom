@@ -2211,6 +2211,10 @@ body.hubopen #xpbar{display:none!important}
 .hsac{display:flex;color:var(--dim);transition:transform .15s}.hsar.open .hsac{transform:rotate(90deg)}
 .hsad{padding:2px 14px 12px 88px;color:var(--dim);font-size:13px}.hsad div{padding:2px 0}
 .hsamore{margin:6px 0 16px;background:#ffffff14;border:0;color:var(--ink);padding:9px 16px;border-radius:7px;cursor:pointer;font:inherit}
+#hxleft{flex-direction:column!important}#hxlrow{flex:1;display:flex;min-height:0}#hxdock{flex:none;background:#0f1a17;border-top:1px solid #2c3d39;border-right:1px solid #2c3d39;display:flex;flex-direction:column}
+#hxdock #hxvc,#hxdock #hxme{border-top:0;background:none}#hxdock #hxvc+#hxme{border-top:1px solid #2c3d39}
+.hbbox .hbplus{width:42px;min-height:42px;border:0;background:none;border-radius:10px 0 0 10px;font-size:26px;align-self:flex-end}.hbbox .hbplus:hover{background:#ffffff0d}
+.hbbox .hbplus+.hbwrap textarea,.hbbox .hbplus+.hbwrap .hbback{padding-left:2px}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -2223,13 +2227,17 @@ body.hubopen #xpbar{display:none!important}
   </div>
   <div id="hxcols">
     <div id="hxleft">
-      <aside id="hxrail" aria-label="Servers"></aside>
-      <aside id="hxside" aria-label="Channels">
-        <div id="hxsrv"></div>
-        <div id="hxchans"></div>
+      <div id="hxlrow">
+        <aside id="hxrail" aria-label="Servers"></aside>
+        <aside id="hxside" aria-label="Channels">
+          <div id="hxsrv"></div>
+          <div id="hxchans"></div>
+        </aside>
+      </div>
+      <div id="hxdock">
         <div id="hxvc" hidden></div>
         <div id="hxme"></div>
-      </aside>
+      </div>
     </div>
     <div id="hxmain">
       <div id="hxhead"><div id="hxhl"></div><div id="hxhp"></div><div id="hxht"></div></div>
@@ -4326,7 +4334,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='86a8329666'; // replaced when the page is built
+const BUILD='115661ad9f'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12773,7 +12781,7 @@ function composer(opts){
   emo.type='button';emo.title='Emoji';emo.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM8.8 9.2a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm6.4 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM7.6 14.2c.9 2 2.5 3 4.4 3s3.5-1 4.4-3l-1.7-.8c-.6 1.3-1.5 1.9-2.7 1.9s-2.1-.6-2.7-1.9z"/></svg>';
   emo.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(emo,ta)};
   const send=el('button','primary hbsend',opts.label||'Send');send.type='button';
-  const wrap=el('div','hbwrap'),back=el('div','hbback');back.setAttribute('aria-hidden','true');wrap.append(back,ta);box.append(wrap,emo);line.append(att,file,box,send);root.append(chips,line);
+  const wrap=el('div','hbwrap'),back=el('div','hbback');back.setAttribute('aria-hidden','true');wrap.append(back,ta);box.append(att,wrap,emo);line.append(file,box,send);root.append(chips,line);
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px';back.style.height=ta.style.height;preview(back,ta.value);back.scrollTop=ta.scrollTop};ta.oninput=grow;ta.addEventListener('scroll',()=>{back.scrollTop=ta.scrollTop});
   const paint=()=>{chips.hidden=!pending.length;chips.replaceChildren(...pending.map(p=>p.chip))};
   const add=files=>{if(!attachOK()){alert('Your roles do not allow you to attach files here.');return}for(const f of files){
