@@ -2290,6 +2290,11 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .hbact{display:flex;align-items:center;gap:12px;margin-top:4px;padding:10px 12px;max-width:380px;background:#22312d;border:1px solid #2f423d;border-radius:10px}
 .hbactic{font-size:26px}.hbactt{flex:1;min-width:0;display:flex;flex-direction:column}.hbactt small{color:#9db0a9;font-size:12px}
 .cog.hxvact{width:100%;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
+
+body.hubopen .hgm{position:fixed!important;inset:auto!important;left:var(--hgl)!important;top:var(--hgt)!important;right:var(--hgr)!important;bottom:var(--hgb)!important;overflow:auto;z-index:46;background:var(--bg)}
+body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:110;box-shadow:0 0 0 100vmax var(--bg)}
+.hgbtn{position:fixed;z-index:111;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;background:#141f1ccc;border:1px solid #3d5a52;color:#d7e3de;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(4px)}
+.hgbtn:hover{background:#22312d;color:#fff}.hgbtn[hidden]{display:none}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4399,7 +4404,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='92fd361cab'; // replaced when the page is built
+const BUILD='705b5c6312'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -17534,7 +17539,7 @@ function openAdmin(tab,id){
 }
 
 /* ---- Activities: pick a game, set it up and play, then come back to the Hub ---- */
-let actWin=null,backToHub=false;
+let actWin=null;
 function actClose(){
   if(!actWin)return;try{window.lobbyGames.unmount()}catch(e){}
   actWin.ov.remove();document.removeEventListener('keydown',actWin.esc,true);actWin=null;
@@ -17569,26 +17574,51 @@ function actOpen(o){
     if(o.chan&&window.hubApi)window.hubApi.postActivity(o.chan,g);
   }
   back.onclick=()=>show('');
-  // starting a game: the Hub steps aside, and comes back when the game is over
-  ov.addEventListener('click',e=>{
-    const b=e.target.closest&&e.target.closest('button');
-    if(!b||!detail.contains(b))return;
-    const home=$('home'),was=window.hubApi&&window.hubApi.isOpen&&window.hubApi.isOpen();
-    if(!was)return;backToHub=true;$('hxback').click();ov.style.visibility='hidden';
-    let n=0;const w=setInterval(()=>{n++;
-      if(home.hidden){clearInterval(w);return}
-      if(n>12){clearInterval(w);backToHub=false;ov.style.visibility='';$('playhub').click()}
-    },150);
-  },true);
   actWin={ov,esc,show};show(o.game||'');
 }
-// when a game ends the lobby comes back: go on into the Hub again
-new MutationObserver(()=>{
-  const home=$('home');if(!home)return;
-  if(home.hidden){if(backToHub)armed=true}
-  else if(backToHub&&armed){backToHub=false;armed=false;actClose();if($('playhub'))$('playhub').click()}
-}).observe($('home'),{attributes:true,attributeFilter:['hidden']});
-let armed=false;
+/* ---- games play in the middle of the Hub, with a button to go full screen and back ---- */
+const GAMES=['game','studio','draw','cards_game','poker_game','last_game','mystery_game','roast_game','weave_game','lantern_game','mosaic_game','bell_game','golf_game'];
+let hgFull=false,hgBtn=null;
+const hgOn=()=>GAMES.map(i=>$(i)).filter(g=>g&&!g.hidden&&g.classList.contains('hgm'));
+function hgRect(){
+  const m=$('hxmain');if(!m)return;const r=m.getBoundingClientRect(),d=document.documentElement.style;
+  d.setProperty('--hgl',r.left+'px');d.setProperty('--hgt',(r.top)+'px');d.setProperty('--hgr',(innerWidth-r.right)+'px');d.setProperty('--hgb',(innerHeight-r.bottom)+'px');
+  if(hgBtn){hgBtn.style.bottom=(hgFull?16:innerHeight-r.bottom+14)+'px';hgBtn.style.right=(hgFull?24:innerWidth-r.right+24)+'px'}
+}
+function hgButton(){
+  if(hgBtn)return hgBtn;
+  hgBtn=el('button','hgbtn');hgBtn.type='button';hgBtn.hidden=true;document.body.append(hgBtn);
+  hgBtn.onclick=()=>{hgFull=!hgFull;hgApply()};return hgBtn;
+}
+const FS_ON='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>',FS_OFF='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
+function hgApply(){
+  const on=hgOn(),b=hgButton();
+  for(const g of GAMES){const e=$(g);if(e)e.classList.toggle('hgfull',hgFull&&e.classList.contains('hgm'))}
+  b.hidden=!on.length;b.innerHTML=(hgFull?FS_OFF:FS_ON)+'<span>'+(hgFull?'Back to the Hub':'Full screen')+'</span>';b.classList.toggle('full',hgFull);
+  hgRect();setTimeout(()=>window.dispatchEvent(new Event('resize')),30);
+}
+function hgSync(){
+  const open=document.body.classList.contains('hubopen');
+  for(const g of GAMES){
+    const e=$(g);if(!e)continue;
+    const live=open&&!e.hidden;
+    if(live!==e.classList.contains('hgm')){e.classList.toggle('hgm',live);if(live&&window.hubActivities)window.hubActivities.close()}
+  }
+  if(!hgOn().length)hgFull=false;
+  const home=$('home');
+  // the lobby behind the Hub stays out of sight; when the Hub is left in the middle of a game, the game fills the page
+  if(home&&!home.hidden&&(open||GAMES.some(i=>$(i)&&!$(i).hidden)))home.hidden=true;
+  hgApply();
+}
+{
+  const mo=new MutationObserver(hgSync);
+  for(const g of GAMES){const e=$(g);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden']})}
+  mo.observe($('home'),{attributes:true,attributeFilter:['hidden']});
+  mo.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('resize',hgRect);
+  if(window.ResizeObserver&&$('hxmain'))new ResizeObserver(hgRect).observe($('hxmain'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hgFull&&!document.querySelector('.hxs,.hbmodal')){hgFull=false;hgApply()}},true);
+}
 window.hubActivities={open:actOpen,close:actClose};
 window.hubSettings={open:openSettings};
 window.hubAdmin={open:openAdmin};
