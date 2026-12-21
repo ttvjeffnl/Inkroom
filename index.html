@@ -2684,6 +2684,7 @@ html.wide #cards{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
 #emojipop .erail button{width:32px;height:32px;font-size:18px;background:none;border:0;border-radius:8px;cursor:pointer;opacity:.6;line-height:1;padding:0}#emojipop .erail button:hover{opacity:1;background:#ffffff14}#emojipop .erail button.on{opacity:1;background:#ffffff22}
 #emojipop .escroll{flex:1;overflow-y:auto;padding:0 6px 6px;position:relative}
 #emojipop section h4{margin:0;padding:10px 4px 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#9fb3ab;position:sticky;top:0;background:#16221e;z-index:1}
+#emojipop section{content-visibility:auto;contain-intrinsic-size:auto 300px}#emojipop .escroll{contain:layout paint}
 #emojipop .egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(36px,1fr));gap:2px}
 #emojipop .egrid button{font-size:24px;padding:3px 0;background:none;border:0;border-radius:8px;cursor:pointer;line-height:1.25}
 #emojipop .egrid button:hover,#emojipop .egrid button:focus-visible{background:#ffffff26}
@@ -4370,7 +4371,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='203f03ed1f'; // replaced when the page is built
+const BUILD='4428fb54da'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -10806,7 +10807,7 @@ class World{
           const dx=lx-cpx,dy=ly-cpy,d2=dx*dx+dy*dy;
           if(d2<r*r){const cz=clamp(p[2],hc-q.thick,hc),dz=p[2]-cz,dist2=d2+dz*dz;
             if(dist2<r*r&&dist2>1e-10){const dist=Math.sqrt(dist2),[wx,wy]=rot2(c,s,dx/dist,dy/dist),cc=push(wx,wy,dz/dist,r-dist,1,.1,.4);
-              if(cc){cc.roll=dz/dist>.45;if(cc.roll)cc.mu=M.roll;cc.sx=vwx;cc.sy=vwy}}}
+              if(cc){cc.roll=dz/dist>.45;cc.rim=true;if(cc.roll)cc.mu=M.roll;cc.sx=vwx;cc.sy=vwy}}}
         }
       }
       switch(q.type){
@@ -10906,14 +10907,14 @@ class World{
       const [c,s]=this.cs[k],lx=ddx*c+ddy*s,ly=-ddx*s+ddy*c;if(Math.abs(lx)<=q.w/2&&Math.abs(ly)<=q.l/2)return q.z}
     return null;
   }
-  newBall(){return{p:[0,0,0],v:[0,0,0],w:[0,0,0],q:[1,0,0,0,1,0,0,0,1],onGround:false,restT:0,sunk:-1,hit:0,hitKind:0,skid:0,pit:false,warp:0,inWater:false,waterT:0,noWaterT:0,entryV:0,entryT:0,splash:0,terrT:0}}
+  newBall(){return{p:[0,0,0],v:[0,0,0],w:[0,0,0],q:[1,0,0,0,1,0,0,0,1],onGround:false,restT:0,sunk:-1,hit:0,hitKind:0,skid:0,pit:false,warp:0,inWater:false,waterT:0,noWaterT:0,entryV:0,entryT:0,splash:0,terrT:0,supT:0}}
   ballToTee(B,pi){const q=this.pieces[pi];Object.assign(B,this.newBall());B.p=[q.x,q.y,q.z+BALLR];B.onGround=true}
   step(B,dt){
     B.v[2]-=GRAV*dt;for(let i=0;i<3;i++)B.p[i]+=B.v[i]*dt;this.simT+=dt;B.onGround=false;
     const supportN=[0,0,0];let nSupport=0,cupZone=false,touchT=false,touchO=false;
     for(let pass=0;pass<3;pass++){
       const {L,cupZone:cz}=this.collect(B);if(cz)cupZone=true;if(!L.length)break;
-      for(const c of L){if(c.kind===7)touchT=true;else if(c.roll||c.kind===1||c.kind===4||c.kind===5||c.kind===6)touchO=true}
+      for(const c of L){if(c.kind===7)touchT=true;else if((c.roll&&!c.rim)||c.kind===4||c.kind===5||c.kind===6)touchO=true} // only a surface that holds the ball up counts: not the side or underside of a piece
       let ax=0,ay=0,az=0;
       for(const c of L){
         const rem=c.depth-(ax*c.nx+ay*c.ny+az*c.nz);
@@ -10941,6 +10942,7 @@ class World{
       else if(B.p[2]-BALLR>ws+.03)B.inWater=false}
     else B.inWater=false;
     if(touchO||B.inWater)B.terrT=0;else if(touchT)B.terrT+=dt;
+    B.supT=touchO||B.inWater?0:B.supT+dt;
     if(touchO||!overWater)B.waterT=0;else B.waterT+=dt;
     if(nSupport>0){const nl=Math.hypot(...supportN);if(nl>1e-5){const nx=supportN[0]/nl,ny=supportN[1]/nl,nz=supportN[2]/nl,w=[(ny*B.v[2]-nz*B.v[1])/BALLR,(nz*B.v[0]-nx*B.v[2])/BALLR,(nx*B.v[1]-ny*B.v[0])/BALLR];B.w=w;spin(B,w,dt)}}
     else if(!B.inWater){const k=Math.max(0,1-.25*dt);B.w=B.w.map(x=>x*k);spin(B,B.w,dt)} // in the air it keeps turning
@@ -10981,7 +10983,7 @@ class Play{
     const vb=Math.sqrt(2*GRAV*1.1),vmax=Math.sqrt(2*GRAV*2.4);let bonus=Math.max(0,B.v[2])*1.2;if(this.w.simT-B.entryT<.4)bonus+=B.entryV*.5;
     const vz=Math.min(vmax,vb+bonus);B.v[2]=vz;B.v[0]=B.v[0]*.4+Math.cos(yaw)*vz*.4;B.v[1]=B.v[1]*.4+Math.sin(yaw)*vz*.4;B.inWater=false;B.noWaterT=.12;this.jumping=true;this.jumped=true;this.state='roll';this.rest=0;return true;
   }
-  outOfBounds(water){const B=this.ball;this.strokes++;B.terrT=0;B.waterT=0;B.noWaterT=0;B.inWater=false;B.p=this.last.slice();B.v=[0,0,0];B.w=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say(water?'TOO LONG IN THE WATER  +1 STROKE':'OUT OF BOUNDS  +1 STROKE');this.state='aim';this.events.push('oob')}
+  outOfBounds(water){const B=this.ball;this.strokes++;B.terrT=0;B.supT=0;B.waterT=0;B.noWaterT=0;B.inWater=false;B.p=this.last.slice();B.v=[0,0,0];B.w=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say(water?'TOO LONG IN THE WATER  +1 STROKE':'OUT OF BOUNDS  +1 STROKE');this.state='aim';this.events.push('oob')}
   finish(){this.state='result';this.done=true;this.events.push(this.strokes<=this.hole.par?'birdie':'sink')}
   update(dt){
     const w=this.w,B=this.ball;this.t+=dt;this.msgT=Math.max(0,this.msgT-dt);
@@ -11001,20 +11003,21 @@ class Play{
     if(this.state==='aim'){
       const sp=Math.hypot(...B.v);this._airT=(B.onGround||B.inWater)?0:(this._airT||0)+dt;
       const pv=this._pv||[0,0,0],dv=Math.abs(B.v[0]-pv[0])+Math.abs(B.v[1]-pv[1])+Math.abs(B.v[2]-pv[2]);this._pv=B.v.slice();
-      if(B.waterT>3||B.terrT>.6)this.outOfBounds(B.waterT>3);
+      if(B.waterT>3||B.terrT>.6||(B.supT>1.5&&Math.hypot(...B.v)<.3))this.outOfBounds(B.waterT>3);
       else if(dv>.8||sp>7||this._airT>.1){this.state='roll';this.rest=0;this._airT=0}
       return;
     }
     if(this.state==='roll'){
-      if(B.sunk>=0){this.state='sunk';this.sinkT=0;B.v[0]*=.2;B.v[1]*=.2}
+      if(B.sunk>=0&&w.pieces[B.sunk].num!==this.hole.num){B.sunk=-1;this.outOfBounds(false)} // the cup of another hole does not count
+      else if(B.sunk>=0){this.state='sunk';this.sinkT=0;B.v[0]*=.2;B.v[1]*=.2}
       else if(B.warp){const q=w.pieces[B.warp-1],[c,sn]=w.cs[B.warp-1],ex=GP.pipeDims(q),ly=ex.hl+.5+.3,zz=ex.zE+BALLR+.01,z0=Math.max(B.p[2],zz);B.warp=0;
         // the ball rolls down the tube: the pipe hides it, then it comes out of the wall
         const down=Math.max(0,z0-zz),len=down+ly,spd=3.6;this.tube={q,c,sn,down,ly,z0,zz,len,dur:Math.max(.5,len/spd),t:0};this.state='tube';B.v=[0,0,0];B.w=[0,0,0];B.skid=0;this.events.push('sink')}
       else if(B.pit){B.pit=false;this.strokes++;B.p=this.last.slice();B.v=[0,0,0];B.q=[1,0,0,0,1,0,0,0,1];this.say('IN THE TRAP  +1 STROKE');this.state='aim';this.events.push('sink')}
-      else if(B.p[2]<w.lowZ-6||B.terrT>.6||B.waterT>3)this.outOfBounds(B.waterT>3);
+      else if(B.p[2]<w.lowZ-6||B.terrT>.6||B.waterT>3||(B.supT>1.5&&Math.hypot(...B.v)<.3))this.outOfBounds(B.waterT>3);
       else{const sp=Math.hypot(...B.v);
         if((B.onGround||B.inWater)&&sp<(B.inWater?.1:.05)&&B.terrT<.01)this.rest+=dt;else this.rest=0;
-        if(this.rest>.4){this.state='aim';this.rest=0;this.last=B.p.slice();if(this.strokes>=12){this.say('12 STROKES  PICKED UP');this.finish()}}}
+        if(this.rest>.4){this.state='aim';this.rest=0;if(B.supT<.3)this.last=B.p.slice();if(this.strokes>=12){this.say('12 STROKES  PICKED UP');this.finish()}}}
     }else if(this.state==='sunk'){this.sinkT+=dt;if(this.sinkT>.7)this.finish()}
   }
 }
@@ -12090,7 +12093,7 @@ function startMatch(o){
   ed.keys.clear();ed.mvm=null;if($('gfmvl'))$('gfmvl').replaceChildren();if($('gfdock'))$('gfdock').hidden=true;$('gfedit').classList.add('mt');$('gfset').hidden=true;$('gfpow').hidden=false;$('gfplay').hidden=false;$('gfinfo').hidden=false;$('gftools').style.visibility='hidden';$('gfcross').style.visibility='hidden';$('gfkeys').hidden=true;$('gfhint').textContent='Tab: scoreboard · wheel: zoom · A D turn · Esc: menu';$('gfxyz').textContent='';
   return true;
 }
-function endMatch(){if(ed&&ed.mt){ed.mt=null;ed.pl=null;$('gfedit').classList.remove('mt');for(const id of['gfmtbox','gfmtcard','gfmtmenu','gftags'])if($(id))$(id).replaceChildren();exit()}}
+function endMatch(){if(ed&&ed.mt){ed.mt=null;ed.pl=null;$('gfedit').classList.remove('mt');for(const id of['gfmtbox','gfmtcard','gfmtmenu','gftags'])if($(id)){$(id).replaceChildren();if(id==='gfmtcard'||id==='gfmtmenu')$(id).hidden=true}exit()}}
 const q2m=(x,y,z,w)=>[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)];
 function matchFeed(d){
   const mt=ed&&ed.mt;if(!mt)return;
@@ -22870,13 +22873,21 @@ let target=input,anchor=btn;
 const RK='emo:recent';
 const recent=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]').filter(x=>typeof x==='string').slice(0,30)}catch(e){return[]}};
 const byChar=new Map();for(const k of Object.keys(DB))for(const r of DB[k])byChar.set(r[0],r);
-function emojiBtn(r){const b=E('button',null,r[0]);b.type='button';b.title=':'+r[1]+':';
-  b.onmouseenter=b.onfocus=()=>{big.textContent=r[0];nm.textContent=':'+r[1]+':'};
-  b.onclick=()=>{put(r[0]);remember(r[0])};return b}
+const byName=new Map(),customOf=new Map(); // delegated handling: one listener instead of about 1900
+function emojiBtn(r){const b=E('button',null,r[0]);b.type='button';b.dataset.c=r[0];return b}
+function customBtn(it){const b=E('button');b.type='button';b.append(it.img());customOf.set(b,it);return b}
+scroll.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!scroll.contains(b))return;const it=customOf.get(b);
+  if(it){big.textContent='';big.append(it.img());nm.textContent=':'+it.name+':';return}
+  const r=byChar.get(b.dataset.c);if(r){big.textContent=r[0];nm.textContent=':'+r[1]+':'}});
+scroll.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||!scroll.contains(b))return;const it=customOf.get(b);
+  if(it){put(':'+it.name+': ');return}
+  if(b.dataset.c){put(b.dataset.c);remember(b.dataset.c);built=''}});
 function remember(c){try{const l=[c,...recent().filter(x=>x!==c)].slice(0,30);localStorage.setItem(RK,JSON.stringify(l))}catch(e){}}
-const sections=[];
+const sections=[];let built='';
 function build(){
-  scroll.replaceChildren();rail.replaceChildren();sections.length=0;
+  let sig=recent().join('');try{const ex=window.emojiExtra&&window.emojiExtra();if(ex)sig+='|'+ex.title+ex.items.map(i=>i.name).join(',')}catch(x){}
+  if(sig===built&&sections.length&&!searching){scroll.scrollTop=0;mark();return}
+  built=sig;scroll.replaceChildren();rail.replaceChildren();sections.length=0;
   const mk=(key,icon,title,items)=>{
     if(!items.length)return;
     const sec=E('section'),h=E('h4',null,title),g=E('div','egrid');for(const r of items)g.append(emojiBtn(r));sec.append(h,g);scroll.append(sec);sections.push(sec);
@@ -22885,7 +22896,7 @@ function build(){
   // a server's own emoji come first
   try{const ex=window.emojiExtra&&window.emojiExtra();if(ex&&ex.items.length){
     const sec=E('section'),h=E('h4',null,ex.title),g=E('div','egrid');
-    for(const it of ex.items){const b=E('button');b.type='button';b.title=':'+it.name+':';b.append(it.img());b.onmouseenter=b.onfocus=()=>{big.textContent='';big.append(it.img());nm.textContent=':'+it.name+':'};b.onclick=()=>put(':'+it.name+': ');g.append(b)}
+    for(const it of ex.items)g.append(customBtn(it));
     sec.append(h,g);scroll.append(sec);sections.push(sec);
     const t=E('button',null,'★');t.type='button';t.title=ex.title;t.onclick=()=>{search.value='';if(searching)build();scroll.scrollTop=sec.offsetTop};rail.append(t);t._sec=sec;
   }}catch(x){}
@@ -22911,11 +22922,11 @@ function find(q){
 }
 search.oninput=()=>{
   const q=search.value;if(!q.trim()){build();return}
-  searching=true;scroll.replaceChildren();[...rail.children].forEach(t=>t.classList.remove('on'));
+  searching=true;built='';scroll.replaceChildren();[...rail.children].forEach(t=>t.classList.remove('on'));
   const res=find(q);
   let cu=[];try{const ex=window.emojiExtra&&window.emojiExtra();if(ex){const qq=q.trim().toLowerCase().replace(/^:|:$/g,'');cu=ex.items.filter(it=>it.name.toLowerCase().includes(qq))}}catch(x){}
   if(!res.length&&!cu.length){scroll.append(E('div','eempty','No emoji found for “'+q.trim().slice(0,30)+'”'));return}
-  const g=E('div','egrid');for(const it of cu){const b=E('button');b.type='button';b.title=':'+it.name+':';b.append(it.img());b.onclick=()=>put(':'+it.name+': ');g.append(b)}for(const r of res)g.append(emojiBtn(r));const sec=E('section');sec.append(E('h4',null,'Results'),g);scroll.append(sec);scroll.scrollTop=0;
+  const g=E('div','egrid');for(const it of cu)g.append(customBtn(it));for(const r of res)g.append(emojiBtn(r));const sec=E('section');sec.append(E('h4',null,'Results'),g);scroll.append(sec);scroll.scrollTop=0;
 };
 search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=scroll.querySelector('.egrid button');if(f)f.click()}};
 let cb=null;
