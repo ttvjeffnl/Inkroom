@@ -2325,6 +2325,7 @@ body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bott
 .hbmpspd{position:absolute;right:10px;bottom:62px;width:300px;max-width:calc(100% - 20px);padding:14px 18px 18px;border-radius:12px;background:#2b2d3bf2;box-shadow:0 8px 30px #0008;line-height:1.2;backdrop-filter:blur(6px)}
 .hbmpspd h4{margin:0 0 14px;text-align:center;font-size:15px}.hbmpspd .lab{display:flex;justify-content:space-between;margin-bottom:10px;color:#b7bac4;font-size:12px}.hbmpspd .lab .on{color:#fff;font-weight:800}
 .hbmps.spd{height:5px;background:#ffffff30}.hbmps.spd b{width:18px;height:18px;margin:-9px 0 0 -9px}
+.hbmps em.tip{position:absolute;bottom:24px;transform:translateX(-50%);padding:7px 12px;border-radius:8px;background:#202230;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 4px 14px #0007}.hbmps em.tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#202230}.hbmps:hover em.tip,.hbmps.drag em.tip{opacity:1}
 </style>
 <section id="hub_game" hidden>
   <div id="hxtop">
@@ -4434,7 +4435,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='64d0d9faa6'; // replaced when the page is built
+const BUILD='c15f6510f6'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -12950,12 +12951,13 @@ const MPI={
   dl:'<svg viewBox="0 0 24 24"><path d="M11 3h2v9.200l3.300-3.300 1.400 1.400L12 16l-5.700-5.700 1.400-1.400L11 12.200zM5 18h14v2H5z"/></svg>'
 };
 const MP_SPEEDS=[.5,.75,1,1.25,1.5,1.75,2];
-function mpSlider(cls,on,steps){
-  const s=el('div','hbmps '+cls),f=el('i'),k=el('b');s.append(f,k);let drag=false;
-  s.set=x=>{x=Math.max(0,Math.min(1,x||0));f.style.width=x*100+'%';k.style.left=x*100+'%'};
+function mpSlider(cls,on,steps,tip,mouse){
+  const s=el('div','hbmps '+cls),f=el('i'),k=el('b'),u=tip?el('em','tip'):null;s.append(f,k);if(u)s.append(u);let drag=false;
+  s.set=x=>{x=Math.max(0,Math.min(1,x||0));f.style.width=x*100+'%';k.style.left=x*100+'%';if(u&&!mouse){u.style.left=x*100+'%';u.textContent=tip(x)}};
+  if(u&&mouse)s.addEventListener('pointermove',e=>{const r=s.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));u.textContent=tip(x);u.style.left=Math.max(22,Math.min(r.width-22,x*r.width))+'px'});
   const at=e=>{const r=s.getBoundingClientRect();let x=Math.max(0,Math.min(1,(e.clientX-r.left)/(r.width||1)));if(steps)x=Math.round(x*steps)/steps;s.set(x);on(x)};
-  s.onpointerdown=e=>{drag=true;s.dragging=true;s.setPointerCapture(e.pointerId);at(e);e.stopPropagation()};
-  s.onpointermove=e=>{if(drag)at(e)};s.onpointerup=s.onpointercancel=()=>{drag=false;s.dragging=false};
+  s.onpointerdown=e=>{drag=true;s.dragging=true;s.classList.add('drag');s.setPointerCapture(e.pointerId);at(e);e.stopPropagation()};
+  s.onpointermove=e=>{if(drag)at(e)};s.onpointerup=s.onpointercancel=()=>{drag=false;s.dragging=false;s.classList.remove('drag')};
   s.onclick=e=>e.stopPropagation();return s;
 }
 function mediaPlayer(v,o){
@@ -12966,10 +12968,10 @@ function mediaPlayer(v,o){
   let vol=1;try{const x=parseFloat(localStorage.getItem('hub:vol'));if(x>=0&&x<=1)vol=x}catch(e){}
   v.volume=vol;
   const toggle=()=>{if(v.paused)v.play().catch(()=>{});else v.pause()};
-  const seek=mpSlider('seek',x=>{if(v.duration)v.currentTime=x*v.duration});
+  const seek=mpSlider('seek',x=>{if(v.duration)v.currentTime=x*v.duration},0,x=>clock((v.duration||0)*x),true);
   const pp=btn(MPI.play,'Play (space)',toggle),sk=(d)=>{v.currentTime=Math.max(0,Math.min(v.duration||1e9,v.currentTime+d))};
   const back=btn(MPI.back,'Back 10 seconds',()=>sk(-10)),fwd=btn(MPI.fwd,'Forward 10 seconds',()=>sk(10));
-  const mute=btn(MPI.vol,'Mute (m)',()=>{v.muted=!v.muted;if(!v.muted&&v.volume===0)v.volume=.5}),vs=mpSlider('vol',x=>{v.volume=x;v.muted=false;try{localStorage.setItem('hub:vol',String(x))}catch(e){}});
+  const mute=btn(MPI.vol,'Mute (m)',()=>{v.muted=!v.muted;if(!v.muted&&v.volume===0)v.volume=.5}),vs=mpSlider('vol',x=>{v.volume=x;v.muted=false;try{localStorage.setItem('hub:vol',String(x))}catch(e){}},0,x=>Math.round(x*100)+'%');
   const time=el('span','t','0:00 / 0:00'),gap=el('span','gap');
   // playback speed: a small panel with a slider that snaps to the steps
   const pop=el('div','hbmpspd');pop.hidden=true;pop.append(el('h4',null,'Playback speed'));
