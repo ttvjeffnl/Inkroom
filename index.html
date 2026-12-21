@@ -31,7 +31,7 @@ h1{margin:0 0 4px;font-size:30px}
 .pager select{font:inherit;color:var(--ink);background:#22312d;border:1px solid #2f423d;border-radius:8px;padding:4px 6px}
 .card{position:relative;background:var(--panel);border-radius:12px;overflow:hidden;border:2px solid transparent}
 .card.sel{border-color:var(--accent)}
-#picpop{position:fixed;z-index:60;pointer-events:none;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:6px;box-shadow:0 14px 40px #000c}
+#picpop{position:fixed;z-index:300;pointer-events:none;background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:6px;box-shadow:0 14px 40px #000c}
 #picpop[hidden]{display:none}
 #picpop img{display:block;max-width:min(560px,52vw);max-height:72vh;border-radius:8px}
 .card>button{display:block;width:100%;padding:0;border:0;border-radius:0;text-align:left}
@@ -3220,8 +3220,8 @@ async function addFiles(files){
 }
 /* the pictures come a page at a time: so many in a row, so many rows */
 const kept=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v||0}catch(e){return d}};
-let gpage=0,gseen=null,gshape=0,gcols=kept('jig:gcols',0),grows=kept('jig:grows',4)||4;
-const perRow=()=>gcols||Math.max(2,Math.min(8,Math.floor((($('grid').clientWidth||800)+14)/194)));
+let gpage=0,gseen=null,gshape=0,gcols=Math.min(4,kept('jig:gcols',0)),grows=kept('jig:grows',4)||4;
+const perRow=()=>gcols||Math.max(2,Math.min(4,Math.floor((($('grid').clientWidth||800)+14)/194)));
 const pagers=[0,1].map(i=>{const d=document.createElement('nav');d.className='pager';d.setAttribute('aria-label','Pages of pictures');$('grid')[i?'after':'before'](d);return d});
 function turnPage(to,below){gpage=to;renderGrid();if(below)pagers[0].scrollIntoView({block:'start'})}
 function drawPagers(pages){
@@ -3244,7 +3244,7 @@ function drawPagers(pages){
     if(!i){
       out.push(Object.assign(document.createElement('span'),{textContent:images.length+(images.length===1?' picture':' pictures'),className:'count'}));
       const pick=(label,value,choices,set)=>{const l=document.createElement('label'),s=document.createElement('select');for(const [v,t] of choices)s.append(new Option(t,v));s.value=value;s.onchange=()=>set(+s.value);l.append(label+' ',s);return l};
-      out.push(pick('Per row',gcols,[[0,'Auto'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[7,'7'],[8,'8']],v=>{gcols=v;try{localStorage.setItem('jig:gcols',v)}catch(e){}gpage=0;gseen=null;renderGrid()}),
+      out.push(pick('Per row',gcols,[[0,'Auto'],[2,'2'],[3,'3'],[4,'4']],v=>{gcols=v;try{localStorage.setItem('jig:gcols',v)}catch(e){}gpage=0;gseen=null;renderGrid()}),
         pick('Rows',grows,[[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8']],v=>{grows=v;try{localStorage.setItem('jig:grows',v)}catch(e){}gpage=0;gseen=null;renderGrid()}));
     }
     nav.replaceChildren(...out);nav.hidden=!out.length;
@@ -4399,7 +4399,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='996bc70e06'; // replaced when the page is built
+const BUILD='92fd361cab'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
