@@ -4607,7 +4607,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='aa904aeec1'; // replaced when the page is built
+const BUILD='9b433acd51'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -13515,7 +13515,7 @@ function shotAngle(s){ // where the cue ball set off to, from the first pictures
 function resetCamera(){camMode='free';view.cam.fov=SET.fov*Math.PI/180;const c=view.canvas,up=c.clientWidth<c.clientHeight*.75;Object.assign(view.cam,{yaw:up?Math.PI/2:0,pitch:topView?1.5533:up?.98:.78,dist:topView?3.6:up?3.6:3.35,at:[0,-.05,0]})}
 
 /* ---- settings, and what the hands are doing ---- */
-const SET={fov:41,bridge:.25,aim:'parallel',stroke:1,view:'cue',pitch:.2,dist:.95};
+const SET={fov:41,bridge:.25,aim:'parallel',stroke:1,pitch:.2,dist:.95};
 try{Object.assign(SET,JSON.parse(localStorage.getItem('pl:set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('pl:set',JSON.stringify(SET))}catch(e){}};
 const REACH=.65; // how far from the middle of the ball the tip can be put, in ball radii
@@ -13634,7 +13634,7 @@ function frame(now){
       const d=v.q[0]*n.q[0]+v.q[1]*n.q[1]+v.q[2]*n.q[2]+v.q[3]*n.q[3]<0?-1:1,q=v.q.map((x,j)=>x*(1-f)+n.q[j]*d*f),len=Math.hypot(...q)||1;
       cur.set(k,{x:v.x+(n.x-v.x)*f,z:v.z+(n.z-v.z)*f,y:v.y+(n.y-v.y)*f,q:q.map(x=>x/len)})}
     // once the cue has struck, step back from behind it to watch the balls; the next turn goes back there (camKey)
-    if(T>=0&&!anim.cut){anim.cut=true;if(camMode==='stance')resetCamera()}
+    if(T>=0&&!anim.cut){anim.cut=true;if(anim.by===window.uid()){topView=false;$('pltop').textContent='Top view';resetCamera()}else if(camMode==='stance')resetCamera()}
     // the cue drives forward, then comes away
     if(T<.35){const cb=unpack(s.start).get(0);if(cb){const pull=T<0?Math.max(0,.35*(-T/.26)):-.02;const c=aimCue(cb,anim.aim.a,pull,0,0,shooter.colour,anim.aim.e);c.al=T<0?1:Math.max(0,1-T/.35);cues.push(c)}}
     let settled=true;
@@ -13662,7 +13662,8 @@ function frame(now){
     }
   }
   if(!anim&&camKey!==turnKey){camKey=turnKey;
-    if(SET.view==='cue'&&!topView){if(m.turn===window.uid()&&!m.over)stance();else if(camMode==='stance')resetCamera()}}
+    // your turn always starts behind the cue, whichever view was picked before; other people's turns keep yours
+    if(m.turn===window.uid()&&!m.over)stance();else if(camMode==='stance')resetCamera()}
   if(camMode==='stance'&&!anim&&!m.over){const cb=cur.get(0);if(cb){
     const mineNow=m.turn===window.uid(),a=mineNow?aim.a:(m.aim.A||0),e=cues.length?Math.asin(cues[0].dir[1]):0;
     Object.assign(view.cam,{yaw:Math.PI/2-a,pitch:clamp(Math.max(SET.pitch,e+.11),.11,1.45),dist:SET.dist,at:[cb.x,R,cb.z],fov:SET.fov*Math.PI/180})}}
@@ -13890,10 +13891,10 @@ const locked=()=>document.pointerLockElement===$('plcanvas');
   $('plkeys').onclick=()=>{$('plhelp').hidden=!$('plhelp').hidden};$('plhelpx').onclick=()=>{$('plhelp').hidden=true};
   $('plcall').onclick=()=>{picking=true;call={b:0,p:0};toast('Tap the ball, then the pocket.')};
 }
-function toggleTop(){topView=!topView;SET.view=topView?'free':'cue';$('pltop').textContent=topView?'3D view':'Top view';if(view)resetCamera()}
+function toggleTop(){topView=!topView;$('pltop').textContent=topView?'3D view':'Top view';if(view)resetCamera()}
 $('pltop').onclick=toggleTop;
-$('plbehind').onclick=()=>{SET.view='cue';saveSet();stance()};
-$('plwhole').onclick=()=>{topView=false;SET.view='free';saveSet();$('pltop').textContent='Top view';view&&resetCamera()};
+$('plbehind').onclick=stance;
+$('plwhole').onclick=()=>{topView=false;$('pltop').textContent='Top view';view&&resetCamera()};
 $('plquit').onclick=()=>{const l=mine(),b=$('plquit');if(l&&l.match&&!l.match.over&&b.textContent!=='Sure? Leave'){b.textContent='Sure? Leave';setTimeout(()=>b.textContent='Leave game',3000);return}b.textContent='Leave game';send({do:'leave'})};
 
 /* ---- staying up to date ---- */
