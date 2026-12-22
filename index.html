@@ -4594,7 +4594,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='ff6f119cba'; // replaced when the page is built
+const BUILD='05f7203876'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14128,7 +14128,7 @@ function path(x,angle,power,spin){
   return out;
 }
 /* nobody stands there, so the ball swings by itself: up, back, and down to the foul line, where it is let go */
-const SWING=2.6,GUIDE=14; // metres of the path that are drawn: past the oil, where the curve takes hold
+const SWING=2.6,GUIDE=18.29*.4,TAIL=1.8; // the aim line covers 40% of the lane, its last metres thinning out
 function swing(u,x,power){
   const BACK=1.9,D=SWING-BACK,far=1.9,high=1,v=4.2+5.3*power;
   if(u<BACK){const s=clamp(u/1.7,0,1),k=s*s*(3-2*s);return{x,y:-.28-(far-.28)*k,z:R+(high-R)*Math.pow(k,1.6)}}
@@ -14145,7 +14145,7 @@ function newAnim(i,n,by,pins,age){
   const l=state.lanes[i],p=l.players.find(p=>p.id===by)||{};
   return anims[i]={n,t0:performance.now()-age,i:0,ev:0,pins,ball:null,next:null,s:null,colour:p.colour||'#e5524e',by,mine:!!p.you,path:null,sent:false,q:[0,0,0,1],at:null,spin:0};
 }
-function aimed(a,x,angle,power,spin){a.x=x;a.a=angle;a.p=power;a.spin=spin;a.path=path(x,angle,power,spin)}
+function aimed(a,x,angle,power,spin){a.x=x;a.a=angle;a.p=power;a.spin=spin;a.path=path(x,angle,power,spin);if(!a.guide)a.guide=a.path} // the guide keeps the throw as it was aimed: spin put on later does not move it
 function apply(d){
   if(state&&d.v<state.v&&d.v>state.v-50)return;
   const old=state;state=Object.assign(d,{menuWanted:old&&old.menuWanted});
@@ -14362,15 +14362,24 @@ function run(i,now,dt){ // move one lane's throw along; returns where its ball a
     if(!a.rolled){a.rolled=true;if(i===focus&&T<.5){sound(3,.3);sound(4,2.2)}}
     if(a.mine&&!a.sent){if(s)a.sent=true;else finishRoll(a);prompt()}
   }
-  // the guide: where the ball will go over the first half of the lane, bending as spin is put on
-  let line=null;
-  if(a.path&&T<.5){const cx=window.bowlLaneX(i),pts=[];for(let k=0;k<a.path.length;k+=12){const p=a.path[k];if(p[1]>GUIDE)break;pts.push([cx+p[0],-p[1]])}line={pts,alpha:clamp(1-T/.5,0,1)}}
+  // the aim line stays where it was aimed and fades out while the arm swings
+  if(a.guide&&T<0)line=guideLines(a.guide,window.bowlLaneX(i),.85*clamp(-T/SWING,0,1));
   if(s){
     const end=s.frames.length*s.step;
     if(T>end+1.3){anims[i]=null;doneAt[i]=now;kept[i]=state.lanes[i];if(i===focus&&s.msg)flash(s.msg,2500);hud()}
     else if(T>end*.72&&!a.said&&i===focus){a.said=true;flash(s.msg,4200)}
   }
   return{ball,pins,T,line,x:a.x,colour:a.colour,by:a.by};
+}
+// a path drawn as the aim line: solid at first, then in fainter and fainter pieces until it is gone
+function guideLines(p,cx,alpha){
+  const out=[],solid=GUIDE-TAIL,N=6;let pts=[],piece=0;
+  for(let k=0;k<p.length;k+=12){
+    const [x,y]=p[k];if(y>GUIDE)break;pts.push([cx+x,-y]);
+    if(piece<N-1&&y>=solid+piece*TAIL/N){out.push({pts,alpha:alpha*(1-piece/N)});pts=[pts[pts.length-1]];piece++}
+  }
+  if(pts.length>1)out.push({pts,alpha:alpha*(1-piece/N)});
+  return out;
 }
 let guideKey='',guidePts=[];
 let mouse=null; // where the mouse is over the hall, for our own pointer
@@ -14390,7 +14399,7 @@ function frame(now){
     const cx=window.bowlLaneX(i);
     let rolling=null;
     if(anims[i])rolling=run(i,now,dt);
-    if(rolling&&rolling.line)scene.lines.push(rolling.line);
+    if(rolling&&rolling.line)scene.lines.push(...rolling.line);
     const l=laneNow(i);
     // the pins: flying, standing as the machine left them, or a full set on a lane nobody is using
     if(rolling&&anims[i])for(const p of rolling.pins.values()){if(p.z>-.2&&p.y<19.85)scene.pins.push({p:[cx+p.x,p.z,-p.y],q:p.q})}
@@ -14416,11 +14425,11 @@ function frame(now){
     }
   }
   for(const[id,t]of tags)if(!seen.has(id)){t.remove();tags.delete(id)}
-  // before the throw: the line from where the ball is, bending as the upward move drifts
-  if(ctl&&ctl.ph<2&&state.me===focus&&!anims[focus]){
-    const k=[ctl.x,...ctl.line].join();
-    if(k!==guideKey){guideKey=k;const cx=window.bowlLaneX(focus);guidePts=[];const p=path(ctl.x,ctl.line[0],.6,ctl.line[1]);for(let i=0;i<p.length;i+=12){if(p[i][1]>GUIDE)break;guidePts.push([cx+p[i][0],-p[i][1]])}}
-    scene.lines.push({pts:guidePts,alpha:.85});
+  // no line while picking the spot; during the flick it starts at the ball and bends as the upward move drifts
+  if(ctl&&ctl.ph===1&&state.me===focus&&!anims[focus]){
+    const k=[focus,ctl.x,...ctl.line].join();
+    if(k!==guideKey){guideKey=k;guidePts=guideLines(path(ctl.x,ctl.line[0],.6,ctl.line[1]),window.bowlLaneX(focus),.85)}
+    scene.lines.push(...guidePts);
   }
   const spin=spinning();if(!spin)spinHold=0;else if(spinHold)setSpin(spin.spin+spinHold*dt*1.3);
   const swinging=anims[state.me]&&anims[state.me].mine&&sinceRelease(anims[state.me],now)<0;
