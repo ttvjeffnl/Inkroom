@@ -4607,7 +4607,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='1505a1b800'; // replaced when the page is built
+const BUILD='f0b1d4dbd1'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14282,9 +14282,12 @@ function setUp(){
   ac=new AudioContext();const sr=ac.sampleRate,buf=(...ch)=>{const b=ac.createBuffer(ch.length,ch[0].length,sr);ch.forEach((d,i)=>b.getChannelData(i).set(d));return b};
   const n=new Float32Array(sr*2);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;noise=buf(n);
   // everything goes through a limiter, so that ten pins at once do not crackle; the pins also go out into the room
-  const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.2;lim.connect(ac.destination);
+  const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.2;
+  // how loud the pins are: set after the limiter, so it turns down all of a crash and not just its quiet parts
+  const PINS=.65,level_=ac.createGain(),other=ac.createGain();level_.gain.value=PINS;lim.connect(level_).connect(ac.destination);
+  other.gain.value=1/PINS;other.connect(lim); // the ball and the gutter stay as loud as they were
   const room=ac.createConvolver(),wet=ac.createGain();room.buffer=buf(...roomData(sr));wet.gain.value=.3;room.connect(wet).connect(lim);
-  out={dry:lim,room};
+  out={dry:lim,room,other};
   const clacks=[560,640,710,790,880,970].map(f=>clackData(sr,f));
   pinBufs={clack:clacks.map(c=>buf(c)),crash:[.1,.4,.7,1,1].map(size=>({size,b:buf(crashData(sr,clacks,size))}))};
 }
@@ -14295,7 +14298,7 @@ function sound(kind,v,size){
   const on=$('sound');if(on&&!on.checked)return;
   try{
     if(!ac)setUp();if(ac.state==='suspended')ac.resume();
-    const t=ac.currentTime,hit=(freq,dur,vol,type)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=1.4;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(out.dry);s.start(t,Math.random(),dur+.05)};
+    const t=ac.currentTime,hit=(freq,dur,vol,type)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=1.4;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(out.other);s.start(t,Math.random(),dur+.05)};
     const loud=clamp(v,.1,1);
     if(kind===0&&size){ // the first pin the ball reaches: the whole crash, as big as what follows
       const c=pinBufs.crash.reduce((a,b)=>Math.abs(b.size-size)<Math.abs(a.size-size)?b:a);play(c.b,.45+.55*loud,.94+Math.random()*.12);
