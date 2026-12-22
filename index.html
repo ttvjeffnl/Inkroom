@@ -76,7 +76,7 @@ h1{margin:0 0 4px;font-size:30px}
 </main>
 <main id="home" hidden>
   <h1>Inkroom</h1>
-  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playlantern" type="button">Lantern Night</button><button class="primary" id="playbell" type="button">The Bell Thief</button><button class="primary" id="playgolf" type="button">Open Minigolf</button><button class="primary" id="playpool" type="button">Open 8-ball pool</button><button class="primary" id="playhub" type="button">Hub</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
+  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playlantern" type="button">Lantern Night</button><button class="primary" id="playbell" type="button">The Bell Thief</button><button class="primary" id="playgolf" type="button">Open Minigolf</button><button class="primary" id="playpool" type="button">Open 8-ball pool</button><button class="primary" id="playbowl" type="button">Open the bowling hall</button><button class="primary" id="playhub" type="button">Hub</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
@@ -1696,6 +1696,50 @@ button.lncard:disabled{cursor:default;opacity:1}
   </div>
 </section>
 <style>
+#bowl_game:not([hidden]){position:absolute;inset:0;overflow:auto;box-sizing:border-box;background:radial-gradient(ellipse at 50% 30%,#2a1c4e,#0c0d1c 60%,#05060c);color:#e8e6f4}
+#bwmenu{max-width:900px;margin:0 auto;padding:12px 14px 70px}#bwmenu[hidden],#bwhall[hidden]{display:none}
+#bwmenu .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bwlanes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
+.bwlane{border:2px solid #ffffff1f;border-radius:14px;background:#0006;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:190px}
+.bwlane.mine{border-color:#7ff6ff;background:#0e3a4a55}.bwlane h3{margin:0;display:flex;justify-content:space-between;align-items:baseline}.bwlane h3 small{font:600 12px system-ui;color:#ffe678}
+.bwp{display:flex;gap:7px;align-items:center;font-size:14px}.bwdot{width:12px;height:12px;border-radius:50%;flex:none}.bwlane .gap{flex:1}
+#bwnote{color:#ffb4a6;min-height:1em;margin:4px 0}
+#bwhall{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+#bwcanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#bwtags{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.bwtag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:2px 9px 2px 6px;border-radius:10px;background:#000b;font:700 12px system-ui;color:#fff;white-space:nowrap;border:1px solid transparent}
+.bwtag i{width:9px;height:9px;border-radius:50%}.bwtag.on{border-color:#ffe678}.bwtag[hidden]{display:none}
+#bwtop{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}#bwtop>*{pointer-events:auto}
+#bwsheet{max-width:100%;overflow-x:auto;border-radius:12px;background:#07081ae6;border:1px solid #ffffff22;padding:6px 8px;font:600 12px system-ui}
+#bwsheet table{border-collapse:collapse}#bwsheet th{color:#9fa3d8;font-size:10px;padding:0 3px}#bwsheet td{border:1px solid #ffffff1f;text-align:center;min-width:27px;padding:1px 2px;line-height:1.25;white-space:nowrap}
+#bwsheet td.nm{text-align:left;max-width:110px;overflow:hidden;text-overflow:ellipsis;padding:1px 7px}#bwsheet td small{display:block;color:#ffe678;min-height:1.25em}#bwsheet td.tot{font-size:15px;min-width:34px}
+#bwsheet tr.turn td{background:#ffe67820}#bwsheet tr.gone{opacity:.4}#bwsheet caption{text-align:left;color:#7ff6ff;letter-spacing:.12em;text-transform:uppercase;font-size:11px;padding-bottom:2px}
+#bwbtns{display:flex;flex-wrap:wrap;gap:5px}#bwbtns button{padding:5px 10px;font-size:13px;background:#07081ad9;border:1px solid #ffffff2a;color:#fff}#bwbtns button.on{background:#3a3f8f}
+#bwctl{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:min(430px,calc(100% - 24px));box-sizing:border-box;padding:10px 14px;border-radius:14px;background:#07081af0;border:1px solid #7ff6ff55;text-align:center;font:700 14px system-ui}#bwctl[hidden],#bwover[hidden],#bwmsg:empty{display:none}
+#bwctl input[type=range]{width:100%;margin:8px 0}#bwctl .row{display:flex;gap:10px;align-items:center;justify-content:center}#bwctl small{display:block;color:#b9bce8;font-weight:600}
+#bwcount{font:900 34px system-ui;color:#ffe678;line-height:1}
+#bwmsg{position:absolute;left:50%;top:36%;transform:translateX(-50%);max-width:80%;padding:7px 16px;border-radius:12px;background:#07081ae6;border:1px solid #ffffff22;font:800 16px system-ui;text-align:center;pointer-events:none;white-space:nowrap}
+#bwover{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);min-width:260px;max-width:90%;padding:16px 20px;border-radius:14px;background:#07081af7;border:1px solid #7ff6ff66;text-align:center}#bwover h3{margin:0 0 6px;font-size:22px}
+@media(max-width:700px){#bwsheet{font-size:11px}#bwsheet td{min-width:22px}#bwsheet td.nm{max-width:64px}#bwbtns button{font-size:12px;padding:4px 7px}}
+</style>
+<section id="bowl_game" hidden>
+  <div id="bwmenu">
+    <div class="bar"><button id="bwback" type="button">← Menu</button><h2 style="margin:0">Bowling</h2><span style="flex:1"></span><button id="bwwatch" type="button">Walk into the hall</button></div>
+    <p>Four lanes, up to 6 players on each. Open a lane or join one that has not started.</p>
+    <p id="bwnote" role="status"></p>
+    <div id="bwlanes"></div>
+  </div>
+  <div id="bwhall" hidden>
+    <canvas id="bwcanvas" aria-label="Bowling hall"></canvas>
+    <div id="bwtags"></div>
+    <div id="bwtop"><div id="bwsheet" hidden></div>
+    <div id="bwbtns"><button type="button" data-cam="0">Lane 1</button><button type="button" data-cam="1">Lane 2</button><button type="button" data-cam="2">Lane 3</button><button type="button" data-cam="3">Lane 4</button><button type="button" data-cam="hall">Whole hall</button><button id="bwlist" type="button">Lanes list</button><button id="bwquit" type="button" hidden>Leave game</button></div></div>
+    <div id="bwmsg" role="status"></div>
+    <div id="bwctl" hidden></div>
+    <div id="bwover" hidden></div>
+  </div>
+</section>
+<style>
 #hub_game{position:fixed;inset:0;z-index:45;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;font-size:15px}
 #hub_game[hidden]{display:none}
 body.hubopen #adminfloat{display:none!important}
@@ -3022,6 +3066,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
       <div class="box setup" id="bellpanel" hidden><h3>The Bell Thief</h3><p id="bellinfo"></p><div class="row" id="bellspot"></div></div>
       <div class="box setup" id="golfpanel" hidden><h3>Minigolf</h3><p id="golfinfo">Look around every public course.</p><div class="row" id="golfspot"></div></div>
       <div class="box setup" id="poolpanel" hidden><h3>8-ball pool</h3><p id="poolinfo">Pick how to play, make a lobby and invite friends.</p><div class="row" id="poolspot"></div></div>
+      <div class="box setup" id="bowlpanel" hidden><h3>Bowling</h3><p id="bowlinfo">A hall with four lanes. Open one or join one.</p><div class="row" id="bowlspot"></div></div>
       <div class="box setup" id="lanternpanel" hidden><h3>Lantern Night</h3><p id="lanterninfo"></p><div class="row" id="lanternspot"></div></div>
       <div class="box setup" id="weavepanel" hidden><h3>Word Weave</h3><p id="weaveinfo"></p><div class="row" id="weavespot"></div></div>
       <div class="box setup" id="pixelpanel" hidden><h3>Pixel wall</h3><p id="pixelinfo"></p><div class="row" id="pixelspot"></div></div>
@@ -4524,7 +4569,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='45303120d4'; // replaced when the page is built
+const BUILD='545b659690'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -5557,6 +5602,7 @@ async function comeIn(colour){
     window.mystery={get:async(v,signal)=>(await api('GET','/mystery?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mystery?v=-1&peek=1')).json(),send:data=>api('POST','/mystery',JSON.stringify(data))};
     window.golfmatch={get:async(since,mv,signal)=>{const r=await api('GET','/golfmatch?since='+since+'&mv='+mv,undefined,signal);return r.json()},send:async data=>(await api('POST','/golfmatch',JSON.stringify(data))).json()};
     window.pool={get:async(v,shot,signal)=>(await api('GET','/pool?v='+v+'&shot='+shot,undefined,signal)).json(),send:async data=>(await api('POST','/pool',JSON.stringify(data))).json()};
+    window.bowl={get:async(v,have,signal)=>(await api('GET','/bowl?v='+v+'&have='+have,undefined,signal)).json(),send:async data=>(await api('POST','/bowl',JSON.stringify(data))).json()};
     window.golfplay={get:async(v,signal)=>(await api('GET','/golfplay?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/golfplay?v=-1&peek=1')).json(),send:async data=>(await api('POST','/golfplay',JSON.stringify(data))).json()};
     window.lastcard={get:async(v,signal)=>(await api('GET','/lastcard?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/lastcard?v=-1&peek=1')).json(),send:data=>api('POST','/lastcard',JSON.stringify(data))};
     link.open();loop();connect().catch(shareError);
@@ -13556,6 +13602,472 @@ window.poolGame={enter,leave,_state:()=>state,_aim:()=>aim,_view:()=>view,_busy:
 })();
 </script>
 <script>
+/* ---- the bowling hall in 3D: four lanes, pins and balls (our own small WebGL renderer, no libraries) ---- */
+(()=>{
+const PI=Math.PI,R=0.1085,HALF=0.53,GUT=0.235,END=19.2,HEAD=18.29,PITCH=1.87;
+const laneX=i=>(i-1.5)*PITCH;
+
+const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 t;uniform mat4 vp,mdl;varying vec3 wp,wn;varying vec2 uv;
+void main(){vec4 w=mdl*vec4(p,1.);wp=w.xyz;wn=mat3(mdl)*n;uv=t;gl_Position=vp*w;}`;
+// mat: 0 matte, 1 lane boards, 3 polished (balls, pins), 4 flat colour or light, 5 soft round shadow, 6 carpet
+const FS=`precision highp float;varying vec3 wp,wn;varying vec2 uv;uniform vec3 col,eye;uniform float mat,alpha;uniform sampler2D tex;uniform float useTex;
+float hash(vec2 g){return fract(sin(dot(g,vec2(12.9898,78.233)))*43758.5453);}
+float noise(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+void main(){
+  if(mat>4.5&&mat<5.5){float d=length(uv);gl_FragColor=vec4(col,alpha*smoothstep(1.,.15,d));return;}
+  vec3 c=col;if(useTex>.5)c=texture2D(tex,uv).rgb;
+  if(mat>3.5&&mat<4.5){gl_FragColor=vec4(c,alpha);return;}
+  vec3 N=normalize(wn);if(!gl_FrontFacing)N=-N;vec3 V=normalize(eye-wp);
+  float gloss=0.;
+  if(mat>.5&&mat<1.5){
+    float board=floor(wp.x/.0272);float tone=hash(vec2(board,3.));
+    float grain=noise(vec2(wp.x*260.,wp.z*3.+tone*40.));c*=.82+.22*tone+.14*grain;
+    if(fract(wp.x/.0272)<.05)c*=.75;
+    gloss=1.;
+  }
+  if(mat>5.5){c*=.75+.5*noise(wp.xz*30.)*noise(wp.xz*7.);}
+  vec3 sum=c*(.46+.14*N.y);float spec=0.;
+  if(mat>2.5&&mat<3.5)sum=c*(.50+.14*N.y+.20*max(dot(N,V),0.));
+  // a row of lamps over the approach, the middle of the lanes and the pins
+  for(int i=0;i<4;i++){
+    float z=i==0?1.5:i==1?-5.:i==2?-11.:-17.6;
+    vec3 lp=vec3(clamp(wp.x,-3.,3.),2.6,z);vec3 L=normalize(lp-wp);float d2=dot(lp-wp,lp-wp);
+    float fall=1./(1.+.09*d2);sum+=c*max(dot(N,L),0.)*fall*(i==3?.75:.42);
+    vec3 H=normalize(L+V);float s=max(dot(N,H),0.);
+    if(mat>2.5&&mat<3.5)spec+=pow(s,90.)*.45*fall*2.;else if(gloss>.5)spec+=pow(s,260.)*.5*fall*3.;
+  }
+  if(mat>2.5&&mat<3.5){float fr=pow(1.-max(dot(N,V),0.),3.);sum+=vec3(.35,.42,.55)*fr*.3;}
+  float far=clamp((length(wp-eye)-14.)/30.,0.,.45);
+  gl_FragColor=vec4(mix(sum+spec,vec3(.03,.035,.06),far),alpha);
+}`;
+
+const M={
+  mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o},
+  id:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+  persp(f,a,n,far){const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/a;o[5]=t;o[10]=(far+n)/(n-far);o[11]=-1;o[14]=2*far*n/(n-far);return o},
+  pose(p,q){const[x,y,z,w]=q;return new Float32Array([1-2*(y*y+z*z),2*(x*y+z*w),2*(x*z-y*w),0,2*(x*y-z*w),1-2*(x*x+z*z),2*(y*z+x*w),0,2*(x*z+y*w),2*(y*z-x*w),1-2*(x*x+y*y),0,p[0],p[1],p[2],1])},
+  flat:(x,y,z,sx,sz)=>new Float32Array([sx,0,0,0,0,1,0,0,0,0,sz,0,x,y,z,1])
+};
+
+function mesh(){
+  const d=[];
+  const v=(p,n,t)=>d.push(p[0],p[1],p[2],n[0],n[1],n[2],t?t[0]:0,t?t[1]:0);
+  const norm=(a,b,c)=>{const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],w=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...n)||1;return n.map(x=>x/l)};
+  const tri=(a,b,c,ta,tb,tc)=>{const n=norm(a,b,c);v(a,n,ta);v(b,n,tb);v(c,n,tc)};
+  const quad=(a,b,c,e,t)=>{tri(a,b,c,t&&t[0],t&&t[1],t&&t[2]);tri(a,c,e,t&&t[0],t&&t[2],t&&t[3])};
+  const box=(x0,x1,y0,y1,z0,z1)=>{
+    quad([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);quad([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);
+    quad([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);quad([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);
+    quad([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);quad([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0])};
+  const lathe=(prof,seg)=>{
+    for(let i=0;i<prof.length-1;i++){const[r0,h0]=prof[i],[r1,h1]=prof[i+1],dr=r1-r0,dh=h1-h0,l=Math.hypot(dr,dh)||1,nr=dh/l,nh=-dr/l;
+      for(let j=0;j<seg;j++){const a=j/seg*2*PI,b=(j+1)/seg*2*PI,P=(r,h,t)=>[r*Math.cos(t),h,r*Math.sin(t)],N=t=>[nr*Math.cos(t),nh,nr*Math.sin(t)];
+        const p00=P(r0,h0,a),p01=P(r0,h0,b),p10=P(r1,h1,a),p11=P(r1,h1,b);v(p00,N(a));v(p10,N(a));v(p11,N(b));v(p00,N(a));v(p11,N(b));v(p01,N(b))}}};
+  const disc=(r,seg)=>{for(let j=0;j<seg;j++){const a=j/seg*2*PI,b=(j+1)/seg*2*PI;v([0,0,0],[0,1,0],[0,0]);v([r*Math.cos(b),0,r*Math.sin(b)],[0,1,0],[Math.cos(b),Math.sin(b)]);v([r*Math.cos(a),0,r*Math.sin(a)],[0,1,0],[Math.cos(a),Math.sin(a)])}};
+  const ball=(r,a,b)=>{const P=(i,j)=>{const th=i/a*PI,ph=j/b*2*PI,n=[Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)];return[n.map(x=>x*r),n,[j/b,i/a]]};
+    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);for(const q of[A,B,C,A,C,D])v(...q)}};
+  return{d,v,tri,quad,box,lathe,disc,ball};
+}
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
+
+// a marbled ball with three finger holes, so that you can see it turn
+function ballPicture(col){
+  const c=document.createElement('canvas');c.width=256;c.height=128;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,256,128);
+  let s=[...col].reduce((a,ch)=>a*31+ch.charCodeAt(0)|0,7)>>>0;const rnd=()=>(s=Math.imul(s,1664525)+1013904223>>>0)/4294967296;
+  for(let i=0;i<46;i++){g.strokeStyle=i%2?'rgba(255,255,255,.16)':'rgba(0,0,0,.2)';g.lineWidth=2+rnd()*9;const x=rnd()*256,y=rnd()*128;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(x+rnd()*80-40,y+rnd()*60-30,x+rnd()*90-45,y+rnd()*60-30,x+rnd()*110-55,y+rnd()*40-20);g.stroke()}
+  g.fillStyle='#0b0b0d';for(const[x,y,r]of[[118,36,7],[138,36,7],[128,58,8]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  return c;
+}
+function numberPicture(n){
+  const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+  const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#24154a');gr.addColorStop(1,'#0d2a4a');g.fillStyle=gr;g.fillRect(0,0,512,256);
+  g.strokeStyle='#ff4fa3';g.lineWidth=8;g.strokeRect(10,10,492,236);g.fillStyle='#7ff6ff';g.textAlign='center';g.textBaseline='middle';
+  g.font='900 130px system-ui,sans-serif';g.fillText(String(n),256,138);g.font='700 34px system-ui,sans-serif';g.fillText('LANE',256,48);return c;
+}
+
+class BowlView{
+  constructor(canvas){
+    const gl=canvas.getContext('webgl',{antialias:true});
+    if(!gl)throw new Error('This browser cannot show 3D (WebGL is off).');
+    this.gl=gl;this.canvas=canvas;
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    this.u={};for(const n of['vp','mdl','col','eye','mat','alpha','tex','useTex'])this.u[n]=gl.getUniformLocation(pr,n);
+    this.a={p:gl.getAttribLocation(pr,'p'),n:gl.getAttribLocation(pr,'n'),t:gl.getAttribLocation(pr,'t')};
+    for(const k in this.a)gl.enableVertexAttribArray(this.a[k]);
+    this.eye=[0,3,7];this.at=[0,0,-8];this.parts=[];this.balls=new Map();
+    this.build();
+    gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  }
+  buf(m){const gl=this.gl,b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.d),gl.STATIC_DRAW);return{b,n:m.d.length/8}}
+  texture(pic){const gl=this.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pic);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t}
+  part(col,mat,fill,tex){const m=mesh();fill(m);this.parts.push({g:this.buf(m),col,mat,tex})}
+  build(){
+    const flatQ=(m,x0,x1,z0,z1,y)=>m.quad([x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]); // z0 is the nearer
+    // the hall: carpet, walls and the dark behind the pins
+    this.part([.09,.07,.17],6,m=>flatQ(m,-7,7,12,-22,-.32));
+    this.part([.075,.085,.15],0,m=>{m.box(-7.1,-7,-.32,3.2,-22,12);m.box(7,7.1,-.32,3.2,-22,12);m.box(-7,7,-.32,3.4,-22.1,-22)});
+    this.part([1,.31,.64],4,m=>{for(const x of[-6.98,6.98])for(const y of[1.5,2.3])m.box(x-.01,x+.01,y,y+.035,-21,11)});
+    this.part([.5,.96,1],4,m=>{m.box(-7,7,2.05,2.09,-21.98,-21.96);for(const x of[-6.98,6.98])m.box(x-.01,x+.01,1.9,1.925,-21,11)});
+    for(let i=0;i<4;i++){
+      const c=laneX(i),o=HALF+GUT;
+      this.part([.79,.56,.3],1,m=>flatQ(m,c-HALF,c+HALF,0,-END,0));
+      this.part([.55,.35,.18],1,m=>flatQ(m,c-PITCH/2+.02,c+PITCH/2-.02,4.6,0,0));
+      this.part([.85,.13,.16],4,m=>flatQ(m,c-HALF,c+HALF,.012,-.012,.001));
+      // the arrows and dots bowlers aim with
+      this.part([.32,.13,.07],4,m=>{
+        for(let k=-3;k<=3;k++){const x=c+k*.136,z=-4.6+Math.abs(k)*.15;m.tri([x-.022,.0012,z],[x+.022,.0012,z],[x,.0012,z-.17])}
+        for(let k=-4;k<=4;k+=2){if(!k)continue;flatQ(m,c+k*.1-.015,c+k*.1+.015,-2.1,-2.13,.0012);flatQ(m,c+k*.1-.012,c+k*.1+.012,3.02,2.996,.0012)}
+      });
+      this.part([.16,.17,.2],3,m=>{for(const s of[-1,1]){const a=c+s*HALF,b=c+s*o;m.quad([a,-.062,0],[b,-.03,0],[b,-.03,-END],[a,-.062,-END]);m.box(a-.004,a+.004,-.065,0,-END,0);m.box(b-.006,b+.006,-.065,.0,-END,0)}});
+      // the wooden caps between the lanes
+      this.part([.24,.12,.08],0,m=>{for(const s of[-1,1])m.box(c+s*o-(s<0?.17:0),c+s*o+(s<0?0:.17),-.3,.012,-END,0)});
+      // the boards beside the pins, the pit and its cushion
+      this.part([.2,.09,.1],0,m=>{for(const s of[-1,1])m.box(c+s*(o+.02)-.018,c+s*(o+.02)+.018,-.3,.42,-20.25,-17.95)});
+      this.part([.02,.02,.025],0,m=>{flatQ(m,c-o,c+o,-END,-20.25,-.3);m.box(c-o,c+o,-.3,.5,-20.3,-20.25)});
+      this.part([1,1,1],4,m=>{const y0=.62,y1=1.2,z=-18.8;m.quad([c-o,y0,z],[c+o,y0,z],[c+o,y1,z],[c-o,y1,z],[[0,1],[1,1],[1,0],[0,0]])},this.texture(numberPicture(i+1)));
+      this.part([.12,.1,.22],0,m=>m.box(c-o-.03,c+o+.03,1.2,1.3,-20.2,-18.78));
+      this.part([.6,.95,1],4,m=>m.box(c-o,c+o,.605,.62,-18.81,-18.79));
+    }
+    // ball returns: a rack beside each lane, to its right
+    for(let i=0;i<4;i++){const c=laneX(i)+PITCH/2;
+      this.part([.13,.14,.2],3,m=>{m.box(c-.15,c+.15,0,.17,1.2,3.4);m.box(c-.16,c-.13,.17,.27,1.2,3.4);m.box(c+.13,c+.16,.17,.27,1.2,3.4)});
+      this.part([.95,.8,.35],3,m=>m.box(c-.16,c+.16,.17,.2,1.16,1.2))}
+    let m=mesh();m.ball(R,22,30);this.ballG=this.buf(m);
+    m=mesh();m.lathe([[.001,0],[.026,0],[.032,.008],[.047,.045],[.0605,.105],[.0605,.125],[.05,.165],[.034,.205],[.0245,.235]],28);this.pinLow=this.buf(m);
+    m=mesh();m.lathe([[.0245,.235],[.023,.249]],28);m.lathe([[.0232,.261],[.025,.275]],28);this.pinRed=this.buf(m);
+    m=mesh();m.lathe([[.023,.249],[.0232,.261]],28);m.lathe([[.025,.275],[.029,.3],[.033,.33],[.032,.355],[.026,.372],[.014,.38],[.001,.381]],28);this.pinTop=this.buf(m);
+    m=mesh();m.disc(1,24);this.discG=this.buf(m);
+  }
+  size(){const c=this.canvas,r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[r.width,r.height,w,h]}
+  camera(){
+    const[cw,ch]=this.size(),e=this.eye,a=this.at,sub=(p,q)=>p.map((v,i)=>v-q[i]),unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+    const f=unit(sub(a,e)),r=unit(cross(f,[0,1,0])),u=cross(r,f),view=new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1]);
+    const asp=cw/ch,fov=.85,fy=asp<1.2?2*Math.atan(Math.tan(fov/2)*Math.min(1.9,1.2/asp)):fov;
+    this.w=cw;this.h=ch;this.vp=M.mul(M.persp(fy,asp,.08,60),view);
+  }
+  project(p){const m=this.vp,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15],x=(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y=(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w;return{x:(x+1)/2*this.w,y:(1-y)/2*this.h,front:w>0}}
+  put(g,m,col,mat,alpha,tex){
+    const gl=this.gl,a=this.a,u=this.u;gl.bindBuffer(gl.ARRAY_BUFFER,g.b);
+    gl.vertexAttribPointer(a.p,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(a.n,3,gl.FLOAT,false,32,12);gl.vertexAttribPointer(a.t,2,gl.FLOAT,false,32,24);
+    gl.uniformMatrix4fv(u.mdl,false,m);gl.uniform3fv(u.col,col);gl.uniform1f(u.mat,mat);gl.uniform1f(u.alpha,alpha==null?1:alpha);
+    if(tex){gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1f(u.useTex,1)}else gl.uniform1f(u.useTex,0);
+    gl.drawArrays(gl.TRIANGLES,0,g.n);
+  }
+  // scene: {balls:[{p:[x,y,z],q,col}], pins:[{p,q}]}
+  draw(s){
+    const gl=this.gl;this.camera();const[,,w,h]=this.size();
+    gl.viewport(0,0,w,h);gl.clearColor(.03,.035,.06,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(this.u.vp,false,this.vp);gl.uniform3fv(this.u.eye,this.eye);
+    const id=M.id();for(const p of this.parts)this.put(p.g,id,p.col,p.mat,1,p.tex);
+    gl.depthMask(false);
+    for(const p of s.pins)if(p.p[1]>-.05&&p.p[2]>-END)this.put(this.discG,M.flat(p.p[0],.002,p.p[2],.085,.085),[0,0,0],5,.55);
+    for(const b of s.balls)if(b.p[1]>0&&b.p[1]<.2)this.put(this.discG,M.flat(b.p[0],.0025,b.p[2],R*1.3,R*1.3),[0,0,0],5,.6);
+    gl.depthMask(true);
+    for(const p of s.pins){const m=M.pose(p.p,p.q);this.put(this.pinLow,m,[.95,.93,.88],3);this.put(this.pinTop,m,[.95,.93,.88],3);this.put(this.pinRed,m,[.82,.1,.12],3)}
+    for(const b of s.balls){let t=this.balls.get(b.col);if(!t){t=this.texture(ballPicture(b.col));this.balls.set(b.col,t)}this.put(this.ballG,M.pose(b.p,b.q),[1,1,1],3,1,t)}
+  }
+}
+window.BowlView=BowlView;window.bowlLaneX=laneX;
+})();
+</script>
+<script>
+/* ---- bowling: the list of lanes, and the hall with its turns ---- */
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const R=0.1085,HALF=0.53,PI=Math.PI,sleep=ms=>new Promise(r=>setTimeout(r,ms)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const myName=()=>{try{return String((typeof nick!=='undefined'&&nick)||'Friend').slice(0,20)}catch(e){return'Friend'}};
+const SPOTS=[[0,0],[-.5,1],[.5,1],[-1,2],[0,2],[1,2],[-1.5,3],[-.5,3],[.5,3],[1.5,3]].map(([c,r])=>[c*.3048,18.29+r*.264]);
+let shown=false,polling=false,stop=null,state=null,view=null,raf=0,inHall=false,watching=false,focus=0,hallCam=false,lastT=0;
+const have=[-1,-1,-1,-1],anims=[null,null,null,null],kept=[null,null,null,null],doneAt=[0,0,0,0];
+let ctl=null,lastX=0,sent='',sentAt=0,msgUntil=0,turnSeen='';
+
+const note=t=>{$('bwnote').textContent=t||''};
+function flash(t,ms){$('bwmsg').textContent=t;msgUntil=performance.now()+(ms||3500)}
+const send=async data=>{try{const d=await window.bowl.send(data);if(d&&d.lanes)apply(d);return true}catch(e){note(e.message||'That did not work.');if(inHall)flash(e.message||'That did not work.');return false}};
+// what a lane shows: while a ball is rolling, the score sheet waits for it
+const laneNow=i=>state&&kept[i];
+const pending=i=>!!anims[i]||!!(state.lanes[i]&&state.lanes[i].n>have[i]); // a throw on lane i not yet shown
+const mineLane=()=>state&&state.me>=0?state.lanes[state.me]:null;
+const meIn=l=>l&&l.players.find(p=>p.you);
+
+/* ---- the list of lanes ---- */
+let painted='';
+function paintMenu(){
+  const key=JSON.stringify([state.me,state.lanes.map(l=>l&&[l.stage,l.over,l.players.map(p=>[p.id,p.name,p.gone])])]);
+  if(key===painted)return;painted=key;
+  const box=$('bwlanes');box.replaceChildren();
+  state.lanes.forEach((l,i)=>{
+    const card=el('div','bwlane'+(state.me===i?' mine':'')),h=el('h3',null,'Lane '+(i+1));
+    const ps=l?l.players.filter(p=>!p.gone):[];
+    h.append(el('small',null,!l?'free':l.stage==='lobby'?ps.length+'/6 · waiting':l.over?'finished':'playing'));card.append(h);
+    for(const p of ps){const r=el('div','bwp'),d=el('i','bwdot');d.style.background=p.colour;r.append(d,el('span',null,p.name+(p.host?' (host)':'')+(p.you?' · you':'')));card.append(r)}
+    card.append(el('span','gap'));
+    const btn=(t,f,prim)=>{const b=el('button',prim?'primary':null,t);b.type='button';b.onclick=f;card.append(b);return b};
+    const me=meIn(l);
+    if(!l)btn('Open a lobby here',()=>{note('');send({do:'create',lane:i,name:myName()})},true);
+    else if(state.me===i){
+      if(l.stage==='lobby'){if(me&&me.host)btn('Start the game',()=>{note('');send({do:'start'}).then(ok=>ok&&walkIn(i))},true);else card.append(el('small',null,'Waiting for the host to start.'))}
+      else btn('Back to your lane',()=>walkIn(i),true);
+      btn('Leave',()=>send({do:'leave'}));
+    }else if(l.stage==='lobby'&&ps.length<6)btn('Join',()=>{note('');send({do:'join',lane:i,name:myName()})},true);
+    else btn('Watch',()=>walkIn(i));
+    box.append(card);
+  });
+}
+function walkIn(i){focus=i;hallCam=false;watching=true;show()}
+
+/* ---- which of the two is on the screen ---- */
+function show(){
+  if(!shown||!state)return;
+  const l=mineLane();
+  if(l&&l.stage==='play'&&!inHall&&!state.menuWanted&&!watching){watching=true;focus=state.me;hallCam=false}
+  const hall=watching;
+  if(hall!==inHall){inHall=hall;$('bwhall').hidden=!hall;$('bwmenu').hidden=hall;painted='';if(hall)startView();else stopView()}
+  if(hall)hud();else paintMenu();
+}
+
+/* ---- the throws as they arrive ---- */
+const q3=a=>[a[0]/1000,a[2]/1000,-a[1]/1000,a[3]/1000]; // the server's z-up turn, as ours
+function apply(d){
+  if(state&&d.v<state.v&&d.v>state.v-50)return;
+  const old=state;state=Object.assign(d,{menuWanted:old&&old.menuWanted});
+  d.lanes.forEach((l,i)=>{
+    const n=l&&l.n||0;
+    if(have[i]<0){have[i]=n;kept[i]=l;return}
+    if(l&&l.shot&&l.shot.n>have[i]){
+      have[i]=l.shot.n;
+      const pins=new Map();for(let k=0;k<l.shot.before.length;k+=3)pins.set(l.shot.before[k],{x:l.shot.before[k+1]/1000,y:l.shot.before[k+2]/1000,z:0,q:[0,0,0,1]});
+      const colour=(l.players.find(p=>p.id===l.shot.by)||{}).colour||'#e5524e';
+      if(!inHall){kept[i]=l;return}
+      anims[i]={s:l.shot,t0:performance.now(),i:0,ev:0,pins,ball:null,next:null,colour,by:l.shot.by};
+    }else if(!anims[i]&&!(n>have[i]&&inHall))kept[i]=l; // a result waits for its replay
+    if(!l){anims[i]=null;kept[i]=null}
+  });
+  // my game began: go to the lane
+  const me=mineLane();if(me&&me.stage==='play'&&old&&old.lanes[d.me]&&old.lanes[d.me].stage==='lobby'){watching=true;focus=d.me;hallCam=false;state.menuWanted=false}
+  show();
+}
+async function loop(){
+  if(polling||!window.bowl)return;polling=true;stop=new AbortController();let v=-1;
+  while(shown){
+    try{const d=await window.bowl.get(v,have.join(),stop.signal);if(!shown)break;v=d.v;apply(d)}catch(e){if(!shown)break;await sleep(2000);v=-1}
+  }
+  polling=false;
+}
+
+/* ---- sounds ---- */
+let ac=null,noise=null;
+function sound(kind,v){
+  const on=$('sound');if(on&&!on.checked)return;
+  try{
+    ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();
+    if(!noise){noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    const t=ac.currentTime,hit=(freq,dur,vol,type,at)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=1.4;g.gain.setValueAtTime(vol,t+(at||0));g.gain.exponentialRampToValueAtTime(.001,t+(at||0)+dur);s.connect(f).connect(g).connect(ac.destination);s.start(t+(at||0),Math.random(),dur+.05)};
+    const loud=clamp(v,.1,1);
+    if(kind===0){hit(900,.25,.7*loud);hit(2400,.12,.5*loud)}
+    else if(kind===1){hit(1500+Math.random()*900,.09,.4*loud,'bandpass',Math.random()*.02)}
+    else if(kind===2)hit(160,.3,.7,'lowpass');
+    else if(kind===3)hit(110,.45,.8,'lowpass');
+    else hit(240,v,.22,'lowpass'); // the ball rolling
+  }catch(e){}
+}
+
+/* ---- your turn: where to stand, how hard, and the spin ---- */
+const myTurn=()=>{const l=mineLane(),me=meIn(l);return !!(me&&l.stage==='play'&&!l.over&&l.turn===me.id&&!pending(state.me))};
+function syncControls(){
+  const l=mineLane(),key=myTurn()?state.me+':'+l.n+':'+l.turn:'';
+  if(key===turnSeen)return;turnSeen=key;
+  if(!key){ctl=null;$('bwctl').hidden=true;return}
+  focus=state.me;hallCam=false;
+  ctl={ph:0,x:lastX,p:.6,s:0,end:0};paintControls();
+}
+function paintControls(){
+  const box=$('bwctl');box.replaceChildren();box.hidden=!ctl;if(!ctl)return;
+  const range=(min,max,step,val,set)=>{const r=el('input');r.type='range';r.min=min;r.max=max;r.step=step;r.value=val;r.oninput=()=>set(+r.value);return r};
+  const button=(t,f)=>{const b=el('button','primary',t);b.type='button';b.onclick=f;return b};
+  if(ctl.ph===0){
+    const r=range(-420,420,5,ctl.x*1000,v=>{ctl.x=v/1000});r.id='bwx';r.setAttribute('aria-label','Where the ball starts');
+    box.append(el('div',null,'1 of 3 · Where do you start?'),el('small',null,'Slide, drag on the lane or use ← →. Enter to set.'),r,button('Set position',step));
+  }else if(ctl.ph===1){
+    const out=el('div',null,'2 of 3 · Power '+Math.round(ctl.p*100)+'%'),r=range(0,100,1,ctl.p*100,v=>{ctl.p=v/100;out.textContent='2 of 3 · Power '+Math.round(v)+'%'});r.id='bwpow';r.setAttribute('aria-label','Power');
+    const back=el('button',null,'Back');back.type='button';back.onclick=()=>{ctl.ph=0;paintControls()};
+    const row=el('div','row');row.append(back,button('Set power',step));box.append(out,el('small',null,'Slide or use ← →. Enter to set, then you have 3 seconds for spin.'),r,row);
+  }else{
+    const count=el('div');count.id='bwcount';
+    const out=el('div');out.id='bwspinword';
+    const r=range(-100,100,1,ctl.s*100,v=>{ctl.s=v/100;spinWord()});r.id='bwspin';r.setAttribute('aria-label','Spin, left or right');
+    box.append(el('div',null,'3 of 3 · Spin!'),count,r,out,el('small',null,'Move the mouse left or right, drag, or use ← →. It rolls when the count ends.'));
+    spinWord();
+  }
+}
+function spinWord(){const o=$('bwspinword');if(o&&ctl)o.textContent=Math.abs(ctl.s)<.03?'No spin':(ctl.s<0?'◀ Left ':'Right ▶ ')+Math.round(Math.abs(ctl.s)*100)+'%'}
+function setSpin(v){ctl.s=clamp(v,-1,1);const r=$('bwspin');if(r)r.value=ctl.s*100;spinWord()}
+function step(){
+  if(!ctl||ctl.ph>1)return;ctl.ph++;
+  if(ctl.ph===2){ctl.end=performance.now()+3000;ctl.s=0}
+  paintControls();
+}
+function release(){
+  const d={do:'throw',x:ctl.x,p:ctl.p,s:ctl.s};lastX=ctl.x;ctl.ph=3;$('bwctl').hidden=true;
+  send(d).then(ok=>{if(!ok){turnSeen=''}});
+}
+function tellAim(now){
+  if(!ctl||ctl.ph>2)return;const k=[ctl.ph,ctl.x.toFixed(2),ctl.p.toFixed(2),ctl.s.toFixed(1)].join();
+  if(k===sent||now-sentAt<150)return;sent=k;sentAt=now;window.bowl.send({do:'aim',x:ctl.x,p:ctl.p,s:ctl.s,ph:ctl.ph}).catch(()=>{});
+}
+
+/* ---- the score sheet and the words ---- */
+function hud(){
+  syncControls();
+  const l=laneNow(focus),box=$('bwsheet'),me=meIn(mineLane());
+  $('bwquit').hidden=!me;
+  for(const b of $('bwbtns').querySelectorAll('[data-cam]'))b.classList.toggle('on',b.dataset.cam===(hallCam?'hall':String(focus)));
+  const key=JSON.stringify([focus,l&&[l.stage,l.turn,l.players]]);
+  if(box.dataset.k!==key){box.dataset.k=key;box.replaceChildren();box.hidden=!l;
+    if(l){const t=el('table');t.append(el('caption',null,'Lane '+(focus+1)+(l.stage==='lobby'?' · waiting to start':'')));
+      const h=el('tr');h.append(el('th'));for(let f=1;f<=10;f++)h.append(el('th',null,String(f)));h.append(el('th',null,'TOTAL'));t.append(h);
+      for(const p of l.players){const r=el('tr',(l.turn===p.id?'turn':'')+(p.gone?' gone':'')),nm=el('td','nm',p.name);nm.style.borderLeft='4px solid '+p.colour;r.append(nm);
+        for(let f=0;f<10;f++){const c=el('td',null,(p.marks||[])[f]||'\u00a0');c.append(el('small',null,(p.totals||[])[f]!=null?String(p.totals[f]):''));r.append(c)}
+        const tt=p.totals||[];r.append(el('td','tot',String(tt.length?tt[tt.length-1]:0)));t.append(r)}
+      box.append(t)}
+  }
+  const over=$('bwover'),mine=mineLane();
+  const ended=!!(mine&&mine.over&&!anims[state.me]&&focus===state.me);
+  over.hidden=!ended;
+  if(ended&&over.dataset.k!==mine.msg+(me&&me.host)){over.dataset.k=mine.msg+(me&&me.host);
+    over.replaceChildren(el('h3',null,'Game over'),el('p',null,mine.msg));const row=el('div');row.style.cssText='display:flex;gap:8px;justify-content:center';
+    const b=(t,f,prim)=>{const x=el('button',prim?'primary':null,t);x.type='button';x.onclick=f;row.append(x)};
+    if(me&&me.host)b('Another game',()=>send({do:'again'}).then(ok=>ok&&toList()),true);
+    b('Leave',()=>send({do:'leave'}).then(toList));over.append(row)}
+}
+function toList(){watching=false;if(state)state.menuWanted=true;painted='';anims.fill(null);turnSeen='';ctl=null;$('bwctl').hidden=true;$('bwover').dataset.k='';show()}
+
+/* ---- drawing one picture ---- */
+const tags=new Map();
+function tag(id,text,col,p,on){
+  let t=tags.get(id);if(!t){t=el('div','bwtag');t.append(el('i'),el('span'));$('bwtags').append(t);tags.set(id,t)}
+  const q=view.project(p);t.hidden=!q.front||q.x<-60||q.x>view.w+60;t.firstChild.style.background=col;if(t.lastChild.textContent!==text)t.lastChild.textContent=text;t.classList.toggle('on',!!on);
+  t.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-130%)`;
+}
+function run(i,now){ // move one lane's throw along; returns where its ball and pins are
+  const a=anims[i],s=a.s,T=(now-a.t0)/1000,step=s.step;
+  while(a.i<s.frames.length&&a.i*step<=T){
+    const f=s.frames[a.i];
+    if(a.next){a.ball=a.next.ball;for(const[k,v]of a.next.pins)a.pins.set(k,v)}
+    const nx={ball:{x:f[0]/1000,y:f[1]/1000,z:f[2]/1000,q:q3(f.slice(3,7))},pins:new Map()};
+    for(let k=7;k+8<=f.length;k+=8)nx.pins.set(f[k],{x:f[k+1]/1000,y:f[k+2]/1000,z:f[k+3]/1000,q:q3(f.slice(k+4,k+8))});
+    a.next=nx;a.i++;
+  }
+  while(a.ev<s.events.length&&s.events[a.ev][0]/1000<=T){const[,kind,v]=s.events[a.ev++];if(i===focus||hallCam)sound(kind,v/(kind===1?2500:7000))}
+  if(!a.rolled){a.rolled=true;if(i===focus)sound(4,2.2)}
+  const k=clamp((T-(a.i-2)*step)/step,0,1),mix=(u,v)=>{const d=u.q[0]*v.q[0]+u.q[1]*v.q[1]+u.q[2]*v.q[2]+u.q[3]*v.q[3]<0?-1:1,q=u.q.map((x,j)=>x*(1-k)+v.q[j]*d*k),len=Math.hypot(...q)||1;return{x:u.x+(v.x-u.x)*k,y:u.y+(v.y-u.y)*k,z:u.z+(v.z-u.z)*k,q:q.map(x=>x/len)}};
+  const pins=new Map();for(const[n,v]of a.pins){const w=a.next&&a.next.pins.get(n);pins.set(n,w?mix(v,w):v)}
+  const ball=a.next?(a.ball?mix(a.ball,a.next.ball):a.next.ball):null;
+  const end=s.frames.length*step;
+  if(T>end+1.3){anims[i]=null;doneAt[i]=now;kept[i]=state.lanes[i];if(i===focus&&s.msg)flash(s.msg,2500);hud()}
+  else if(T>end*.72&&!a.said&&i===focus){a.said=true;flash(s.msg,4200)}
+  return{ball,pins,T,colour:a.colour,by:a.by};
+}
+function frame(now){
+  raf=requestAnimationFrame(frame);
+  if(!view||!state||!inHall)return;
+  const dt=Math.min(.1,(now-lastT)/1000)||.016;lastT=now;
+  const scene={balls:[],pins:[]},want=[];
+  view.camera();const seen=new Set();let follow=null;
+  for(let i=0;i<4;i++){
+    const l=laneNow(i),cx=window.bowlLaneX(i);
+    let rolling=null;
+    if(anims[i])rolling=run(i,now);
+    // the pins: flying, standing as the machine left them, or a full set on a lane nobody is using
+    if(rolling)for(const p of rolling.pins.values()){if(p.z>-.2&&p.y<19.85)scene.pins.push({p:[cx+p.x,p.z,-p.y],q:p.q})}
+    else if(l&&l.pins)for(let k=0;k<l.pins.length;k+=3)scene.pins.push({p:[cx+l.pins[k+1]/1000,0,-l.pins[k+2]/1000],q:[0,0,0,1]});
+    else for(const[x,y]of SPOTS)scene.pins.push({p:[cx+x,0,-y],q:[0,0,0,1]});
+    const live=l;
+    let rack=0;
+    for(const p of live?live.players:[]){
+      if(p.gone)continue;const id=i+':'+p.id;seen.add(id);
+      const up=rolling?rolling.by===p.id:live.turn===p.id&&!live.over;
+      if(rolling&&up){
+        const b=rolling.ball;if(b&&b.y<19.75){const at=[cx+b.x,b.z,-b.y];scene.balls.push({p:at,q:b.q,col:p.colour});tag(id,p.name,p.colour,[at[0],at[1]+.14,at[2]],true);if(i===focus)follow={cx,b,T:rolling.T}}else{if(tags.get(id))tags.get(id).hidden=true;if(i===focus&&b)follow={cx,b,T:rolling.T}}
+        continue;
+      }
+      if(up){
+        const x=p.you&&ctl?ctl.x:live.aim?live.aim.X:0,at=[cx+x,R,.28];
+        scene.balls.push({p:at,q:[0,0,0,1],col:p.colour});tag(id,p.name,p.colour,[at[0],.25,at[2]],true);
+        if(i===focus)want.push(x);continue;
+      }
+      const at=[cx+1.87/2,.27,1.45+rack*.34];rack++;
+      scene.balls.push({p:at,q:[0,0,0,1],col:p.colour});tag(id,p.name,p.colour,[at[0],.4,at[2]],false);
+    }
+  }
+  for(const[id,t]of tags)if(!seen.has(id)){t.remove();tags.delete(id)}
+  // the camera
+  const cx=window.bowlLaneX(focus);let eye,at,speed=4;
+  if(hallCam){eye=[0,5.2,8.6];at=[0,-.6,-8]}
+  else if(follow){ // after the ball, and stopping short to watch the pins
+    const b=follow.b,z=Math.max(-b.y+2.5,-15.4),near=clamp((b.y-11)/6,0,1);
+    eye=[cx+clamp(b.x,-.5,.5)*.6,1.15+near*.45,z];at=[cx+b.x*(1-near)*.8,.1+near*.1,Math.min(-b.y-2.5,-7)*(1-near)-18.6*near];speed=follow.T<.15?30:14}
+  else if(performance.now()-doneAt[focus]<700){eye=view.eye.slice();at=view.at.slice()}
+  else if(ctl&&ctl.ph<3&&state.me===focus){eye=[cx+ctl.x*.85,1.2,3.1];at=[cx+ctl.x*.55,.0,-7]}
+  else{eye=[cx+(want[0]||0)*.4,1.75,4.6];at=[cx,0,-9]}
+  const k=1-Math.exp(-speed*dt);view.eye=view.eye.map((v,i)=>v+(eye[i]-v)*k);view.at=view.at.map((v,i)=>v+(at[i]-v)*k);
+  view.draw(scene);
+  if(ctl&&ctl.ph===2){const left=(ctl.end-performance.now())/1000;const c=$('bwcount');if(c)c.textContent=String(Math.max(1,Math.ceil(left)));if(left<=0)release()}
+  tellAim(now);
+  if(msgUntil&&performance.now()>msgUntil){msgUntil=0;$('bwmsg').textContent=''}
+  if(!msgUntil){const l=laneNow(focus),p=l&&l.stage==='play'&&!l.over&&!anims[focus]&&l.players.find(x=>x.id===l.turn);$('bwmsg').textContent=p&&!p.you?p.name+' is up'+(l.aim&&l.aim.Ph===2?' · spinning it…':''):''}
+}
+function startView(){
+  if(raf)return;
+  if(!view){try{view=new window.BowlView($('bwcanvas'))}catch(e){note(e.message);watching=false;inHall=false;$('bwhall').hidden=true;$('bwmenu').hidden=false;return}}
+  view.eye=[window.bowlLaneX(focus),1.9,5];view.at=[window.bowlLaneX(focus),0,-9];lastT=performance.now();
+  raf=requestAnimationFrame(frame);
+}
+function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(null);ctl=null;turnSeen='';msgUntil=0;$('bwmsg').textContent='';$('bwctl').hidden=true;$('bwtags').replaceChildren();tags.clear();if(state)state.lanes.forEach((l,i)=>kept[i]=l)}
+
+/* ---- hands ---- */
+{
+  const cv=$('bwcanvas');let drag=null;
+  const byPointer=e=>{if(!ctl)return;const r=cv.getBoundingClientRect(),f=((e.clientX-r.left)/r.width-.5);
+    if(ctl.ph===2)setSpin(f*3);else if(ctl.ph===0&&drag){ctl.x=clamp(drag.x+(e.clientX-drag.px)/r.width*1.4,-.42,.42);const s=$('bwx');if(s)s.value=ctl.x*1000}};
+  cv.addEventListener('pointerdown',e=>{if(!ctl)return;cv.setPointerCapture(e.pointerId);drag={px:e.clientX,x:ctl.x};if(ctl.ph===2)byPointer(e)});
+  cv.addEventListener('pointermove',e=>{if(ctl&&(ctl.ph===2||drag))byPointer(e)});
+  cv.addEventListener('pointerup',()=>drag=null);cv.addEventListener('pointercancel',()=>drag=null);
+  addEventListener('keydown',e=>{
+    if(!shown||!inHall||!ctl||ctl.ph>2)return;const tg=e.target;if(tg&&(/TEXTAREA|SELECT/.test(tg.tagName)||tg.tagName==='INPUT'&&tg.type!=='range'||tg.isContentEditable))return;
+    const d=e.code==='ArrowLeft'||e.code==='KeyA'?-1:e.code==='ArrowRight'||e.code==='KeyD'?1:0;
+    if(d){e.preventDefault();e.stopPropagation();
+      if(ctl.ph===0){ctl.x=clamp(ctl.x+d*(e.shiftKey?.005:.025),-.42,.42);const s=$('bwx');if(s)s.value=ctl.x*1000}
+      else if(ctl.ph===1){ctl.p=clamp(ctl.p+d*(e.shiftKey?.01:.04),0,1);paintControls()}
+      else setSpin(ctl.s+d*.12)}
+    else if((e.code==='Enter'||e.code==='Space')&&ctl.ph<2){e.preventDefault();e.stopPropagation();if(!e.repeat)step()}
+  },true);
+  for(const b of $('bwbtns').querySelectorAll('[data-cam]'))b.onclick=()=>{if(b.dataset.cam==='hall')hallCam=true;else{hallCam=false;focus=+b.dataset.cam}msgUntil=0;$('bwmsg').textContent='';$('bwsheet').dataset.k='';hud()};
+  $('bwlist').onclick=toList;
+  $('bwquit').onclick=()=>{const l=mineLane(),b=$('bwquit');if(l&&l.stage==='play'&&!l.over&&b.textContent!=='Sure? Leave'){b.textContent='Sure? Leave';setTimeout(()=>b.textContent='Leave game',3000);return}b.textContent='Leave game';send({do:'leave'}).then(toList)};
+}
+function enter(){
+  if(shown)return;shown=true;state=null;painted='';watching=false;inHall=false;have.fill(-1);anims.fill(null);
+  $('home').hidden=true;$('bowl_game').hidden=false;$('bwmenu').hidden=false;$('bwhall').hidden=true;note('');$('bwlanes').replaceChildren(el('p',null,'Loading…'));loop();
+  try{room.presence({t:'bowl',pid:window.uid(),n:myName(),col:ncolor,c:null,h:null}).catch(()=>{})}catch(e){}
+}
+function leave(){
+  if(state&&state.me>=0&&window.bowl)window.bowl.send({do:'leave'}).catch(()=>{});
+  if(stop)stop.abort();shown=false;watching=false;inHall=false;stopView();state=null;
+  $('bowl_game').hidden=true;$('home').hidden=false;
+  try{room.presence({t:null}).catch(()=>{})}catch(e){}
+}
+$('playbowl').onclick=()=>{if(!window.bowl){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+$('bwback').onclick=leave;
+$('bwwatch').onclick=()=>{if(state)walkIn(state.me>=0?state.me:Math.max(0,state.lanes.findIndex(Boolean)))};
+window.bowlGame={enter,leave,_state:()=>state,_ctl:()=>ctl,_view:()=>view,_busy:()=>anims.map(Boolean)};
+})();
+</script>
+<script>
 /* Voice clean-up that runs on each person's own computer: nothing is sent anywhere.
    Contains GTCRN (MIT, Rong Xiaobin) and RNNoise (BSD, Xiph.Org / Apache-2.0 build by Shiguredo),
    packed for the browser by @sapphi-red/web-noise-suppressor (MIT). Their licence texts are inside the strings below. */
@@ -14124,7 +14636,7 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
 
 /* ---- the history of one channel: what each entry means ---- */
 const scache=new Map();
-const ACT_OK=new Set(['wall','pixels','puzzle','draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pool']);
+const ACT_OK=new Set(['wall','pixels','puzzle','draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pool','bowl']);
 const QUIET=new Set(['rx','e','d','pn','v','pe','x']);
 function fresh(ch){return{id:ch.id,kind:ch.kind,thread:!!ch.thread,dm:ch.dm?(ch.group?ch.id:ch.with):'',board:ch.board||'hub-'+ch.id,since:0,seq:0,live:false,msgs:new Map(),order:[],threads:new Map(),posts:new Map(),nodes:new Map(),reply:null,thread:0,composing:false,show:200,ac:null}}
 
@@ -18299,7 +18811,7 @@ function toolsInit(){
 /* ---- activities: the games, started from a voice channel or from the message bar ---- */
 const ACT_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 2.200l3.800 2v4.200l-3.800 2-3.800-2V4.200z"/><path d="M2.700 4.200l3.800 2 3.800-2M6.500 6.200v4.200"/><path d="M17.500 2.800l4 7h-8z"/><circle cx="6.600" cy="17.400" r="4"/><path d="M17.500 13.400l1.200 2.700 2.900.3-2.200 2 .7 2.900-2.600-1.500-2.600 1.500.7-2.900-2.200-2 2.900-.3z"/></svg>';
 function actButton(cls){const b=el('button',cls);b.type='button';b.title='Start An Activity';b.setAttribute('aria-label','Start An Activity');b.innerHTML=ACT_ICON;return b}
-const ACT_NAMES={wall:'Whiteboard',pixels:'Pixel wall',puzzle:'Jigsaw puzzle',draw:'Draw and guess',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool'};
+const ACT_NAMES={wall:'Whiteboard',pixels:'Pixel wall',puzzle:'Jigsaw puzzle',draw:'Draw and guess',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',bowl:'Bowling'};
 function actCard(c,m){
   const d=el('div','hbact'),t=el('div','hbactt');t.append(el('small',null,who(m.by).n+' started an activity'),el('b',null,ACT_NAMES[m.act]||m.act));
   d.dataset.g=m.act;d.dataset.ts=m.ts||0;
@@ -18791,6 +19303,7 @@ const ACT_G={
   weave:['#3f8f8a','<text x="12" y="17" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="sans-serif">Aa</text>'],
   lantern:['#b58a2a','<path d="M10 6V3.500h4V6M10 20.500h4"/><rect x="7.500" y="6" width="9" height="13" rx="3.500"/><circle cx="12" cy="12.500" r="2.200" fill="#fff"/>'],
   bell:['#8f6a3a','<path fill="#fff" stroke="none" d="M12 2.500a6 6 0 0 0-6 6v4.200L4 16h16l-2-3.300V8.500a6 6 0 0 0-6-6zM9.800 18a2.200 2.200 0 0 0 4.400 0z"/>'],
+  bowl:['#8a3a5c','<g stroke="none"><circle cx="9" cy="15" r="6.500" fill="#fff"/><circle cx="7.600" cy="12.600" r="1" fill="#333"/><circle cx="10.400" cy="12.400" r="1" fill="#333"/><circle cx="9.400" cy="15" r="1" fill="#333"/><path d="M17.500 2c1.600 0 2.200 1.500 1.700 3.200-.3 1-.3 1.700.3 2.700 1.200 2 1.300 4.600.2 7.600h-4.4c-1.100-3-1-5.600.2-7.600.6-1 .6-1.700.3-2.700C15.300 3.500 15.900 2 17.500 2z" fill="#fff"/><path d="M15.900 5.800h3.200v1.100h-3.200z" fill="#d1372c"/></g>'],
   pool:['#1d7a63','<circle cx="12" cy="12" r="9" fill="#111" stroke="none"/><circle cx="12" cy="10" r="4.200" fill="#fff" stroke="none"/><text x="12" y="12.300" font-size="6.500" font-weight="800" text-anchor="middle" fill="#111" stroke="none" font-family="sans-serif">8</text>'],
   golf:['#3f9a4a','<path d="M8 3v15M8 3l8 3-8 3"/><circle cx="15.500" cy="18.500" r="2" fill="#fff"/><path d="M3 21h18"/>']
 };
@@ -18844,7 +19357,7 @@ function actOpen(o){
   actWin={ov,esc,show};show(o.game||'');
 }
 /* ---- games play in the middle of the Hub, with a button to go full screen and back ---- */
-const GAMES=['game','studio','draw','cards_game','poker_game','last_game','mystery_game','roast_game','weave_game','lantern_game','mosaic_game','bell_game','golf_game','pool_game'];
+const GAMES=['game','studio','draw','cards_game','poker_game','last_game','mystery_game','roast_game','weave_game','lantern_game','mosaic_game','bell_game','golf_game','pool_game','bowl_game'];
 let hgFull=false,hgBtn=null;
 const hgOn=()=>GAMES.map(i=>$(i)).filter(g=>g&&!g.hidden&&g.classList.contains('hgm'));
 function hgRect(){
@@ -18864,7 +19377,7 @@ function hgApply(){
   b.hidden=!on.length;b.innerHTML=(hgFull?FS_OFF:FS_ON)+'<span>'+(hgFull?'Back to the Hub':'Full screen')+'</span>';b.classList.toggle('full',hgFull);
   hgRect();if(on.length)setTimeout(()=>{if(hgOn().length)window.dispatchEvent(new Event('resize'))},30);
 }
-const KEY={game:'puzzle',studio:'',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',bell_game:'bell',golf_game:'golf',pool_game:'pool'};
+const KEY={game:'puzzle',studio:'',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',bell_game:'bell',golf_game:'golf',pool_game:'pool',bowl_game:'bowl'};
 // tell the channel about a game when the player is really in it, waiting for others: not for playing alone
 function hgAnnounce(root){
   const L=actLaunch;actLaunch=null;
@@ -23349,8 +23862,8 @@ addEventListener('resize',draw);
 <script>
 /* ---------- the lobby: who is here, open games, chat and notices ---------- */
 (()=>{
-const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',hub:'the Hub'};
-const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',weave:'playweave',lantern:'playlantern',bell:'playbell',golf:'playgolf',pool:'playpool',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
+const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',bowl:'Bowling',hub:'the Hub'};
+const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',weave:'playweave',lantern:'playlantern',bell:'playbell',golf:'playgolf',pool:'playpool',bowl:'playbowl',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
 const title='Inkroom';document.title=title;
 let started=0,missed=0,shownGames='',published='';
 const known=new Map();
@@ -23376,7 +23889,7 @@ function beep(high){
 
 /* who is here and what they are doing */
 const clean=n=>String(n||'Friend').slice(0,20);
-const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='weave'||q.t==='lantern'||q.t==='bell'||q.t==='golf'||q.t==='pool'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':q.hub?'hub':'lobby';
+const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='weave'||q.t==='lantern'||q.t==='bell'||q.t==='golf'||q.t==='pool'||q.t==='bowl'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':q.hub?'hub':'lobby';
 const doing=w=>w==='lobby'?'in the lobby':w==='solo'?'doing a puzzle alone':w==='puzzle'?'doing the shared puzzle':'in '+GAMES[w];
 function publish(){
   const mine={pid:window.uid(),n:nick||'Friend',col:ncolor,solo:!!(G&&!G.co),hub:!!(window.hubOpen&&window.hubOpen())},key=JSON.stringify(mine),now=room.peers()[0].presence;
@@ -23388,7 +23901,7 @@ const activity=w=>w==='lobby'?'In the lobby':w==='hub'?'In the Hub':w==='solo'?'
 window.hubWhere=id=>{for(const p of people().values())if(id===window.uid()?p.you:p.member===id)return p.w||'';return ''};
 window.hubDoing=id=>{for(const p of people().values())if(p.member===id)return p.w?activity(p.w):'';return ''};
 function people(){
-  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':!$('lantern_game').hidden?'lantern':!$('bell_game').hidden?'bell':!$('golf_game').hidden?'golf':!$('pool_game').hidden?'pool':window.hubOpen&&window.hubOpen()?'hub':'lobby'),you:true,member:window.account.id}]]);
+  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':!$('lantern_game').hidden?'lantern':!$('bell_game').hidden?'bell':!$('golf_game').hidden?'golf':!$('pool_game').hidden?'pool':!$('bowl_game').hidden?'bowl':window.hubOpen&&window.hubOpen()?'hub':'lobby'),you:true,member:window.account.id}]]);
   for(const p of room.peers()){const q=p.presence;if(p.sameTab||typeof q.pid!=='string'||list.has(q.pid))continue;list.set(q.pid,{n:clean(q.n),col:HEX.test(q.col)?q.col:'#5ec8f2',w:where(q),member:p.member})}
   return list;
 }
@@ -23456,7 +23969,7 @@ $('watchtoggle').onclick=()=>{watchOpen=!watchOpen;try{localStorage.setItem('ink
 const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['moderate','Moderator: let people in, remove and ban people ranked below them'],['manage','Helper: all of that, and set what people may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
 const STAFF=['moderate','manage'];
-const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave'],['lantern','Lantern Night'],['bell','The Bell Thief'],['golf','Minigolf'],['pool','8-ball pool'],['hub','Hub (channels, forum, files)']];
+const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave'],['lantern','Lantern Night'],['bell','The Bell Thief'],['golf','Minigolf'],['pool','8-ball pool'],['bowl','Bowling'],['hub','Hub (channels, forum, files)']];
 const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
 const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
 const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
@@ -23924,7 +24437,7 @@ function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
   if(table&&window.may('see_jigsaw')){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pool','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
+  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pool','bowl','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=g==='hub'?(window.hubUnreadText||''):n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
@@ -23942,7 +24455,7 @@ function showGames(list){
 function build(){
   // drawing together comes first; the games are extras
   const cards=[['hub','Hub','Text channels and forum threads, with pictures and videos, all private to us'],['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
-    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players'],['golf','Minigolf','Putt around in 18 holes of courses. 1-12 players'],['pool','8-ball pool','A 3D pool table: 1 against 1, doubles, cutthroat or killer. 2 to 8 players']];
+    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players'],['golf','Minigolf','Putt around in 18 holes of courses. 1-12 players'],['pool','8-ball pool','A 3D pool table: 1 against 1, doubles, cutthroat or killer. 2 to 8 players'],['bowl','Bowling','A 3D hall with four lanes, up to 6 players on each']];
   window.lobbyGames={list:()=>cards.filter(c=>c[0]!=='hub'&&PANEL[c[0]]).map(([g,n,w])=>({g,n,w})),inside:g=>[...people().values()].filter(p=>p.w===g).map(p=>p.you?'you':p.n),mount:gameMount,unmount:gameUnmount};
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>g==='hub'?$('playhub').click():show(g);return b}));
   $('card-hub').before(el('h2','Discord & Forum'));$('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
@@ -23954,7 +24467,7 @@ function build(){
   box.onchange=()=>{try{localStorage.setItem('jig:wide',box.checked?'1':'0')}catch(e){}widen()};widen();
   bar.append(box,words);home.prepend(bar);
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('golfspot').append($('playgolf'));$('poolspot').append($('playpool'));$('cards').before($('playhub'));$('playhub').hidden=true;$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('golfspot').append($('playgolf'));$('poolspot').append($('playpool'));$('bowlspot').append($('playbowl'));$('cards').before($('playhub'));$('playhub').hidden=true;$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
@@ -23962,7 +24475,7 @@ function build(){
   for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns'],['lgoal','cgoal'],['lcsecs','csecs']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
 }
 /* the choices for one game at a time */
-const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',weave:'weavepanel',lantern:'lanternpanel',bell:'bellpanel',golf:'golfpanel',pool:'poolpanel',pixels:'pixelpanel',wall:'wallpanel'};
+const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',weave:'weavepanel',lantern:'lanternpanel',bell:'bellpanel',golf:'golfpanel',pool:'poolpanel',bowl:'bowlpanel',pixels:'pixelpanel',wall:'wallpanel'};
 let opened=null,wall=null,looking=false;
 function show(g){
   opened=opened===g?null:g;
