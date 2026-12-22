@@ -1717,7 +1717,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #bwsheet[hidden],#bwpins[hidden],#bwzones[hidden],#bwcur[hidden],#bwframe[hidden],#bwprompt[hidden],#bwover[hidden],#bwmsg:empty{display:none}
 #bwpins{position:absolute;left:10px;top:10px;pointer-events:none;background:#07081ab0;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #bwpins div{display:flex;gap:4px}#bwpins i{width:11px;height:11px;border-radius:50%;background:#ffffff1c}#bwpins i.up{background:#fff;box-shadow:inset 0 -3px 0 #d1372c}
-#bwbtns{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;align-items:stretch}#bwbtns button{padding:3px 9px;font-size:12px;background:#07081ab8;border:1px solid #ffffff24;color:#fff}#bwbtns button.on{background:#3a3f8f}
+#bwbtns{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;align-items:stretch}#bwbtns button{padding:3px 9px;font-size:12px;background:#07081ab8;border:1px solid #ffffff24;color:#fff}#bwbtns button.on{background:#3a3f8f}#bwbtns button::after{content:attr(data-key);float:right;margin-left:10px;opacity:.55;font-size:10px}@media(pointer:coarse){#bwbtns button::after{content:none}}
 #bwframe{position:absolute;right:10px;bottom:96px;pointer-events:none;background:#07081ae6;border:1px solid #ffffff2a;border-radius:8px;padding:6px 12px;font:800 13px system-ui;letter-spacing:.06em}
 #bwframe b{display:inline-block;min-width:1.6em;margin-left:10px;font-size:19px;color:#ffe678;text-align:right}#bwframe b.low{color:#ff6b5e}#bwframe b:empty{display:none}
 #bwprompt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);pointer-events:none;background:#07081ae6;border:1px solid #7ff6ff66;border-radius:10px;padding:8px 18px;text-align:center;width:max-content;max-width:calc(100% - 270px);box-sizing:border-box;font:900 17px system-ui;letter-spacing:.05em}
@@ -4595,7 +4595,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='9755c3ca6e'; // replaced when the page is built
+const BUILD='353361bb7d'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14246,6 +14246,19 @@ function sound(kind,v){
 const myTurn=()=>{const l=mineLane(),me=meIn(l);return !!(me&&l.stage==='play'&&!l.over&&l.turn===me.id&&!l.roll&&!pending(state.me))};
 const spinning=()=>{const a=state&&state.me>=0&&anims[state.me];return a&&a.mine&&a.path&&!a.sent&&sinceRelease(a,performance.now())<0?a:null};
 const touch=()=>matchMedia('(pointer:coarse)').matches;
+/* While it is your turn the mouse is held in the hall (the browser's pointer lock), and we keep our own idea of
+   where it is, which cannot leave the hall. A browser only takes hold after a click, and Esc always lets go. */
+const held_=()=>document.pointerLockElement===$('bwhall');
+let vm={x:0,y:0},noLock=false; // where the held mouse is; the browser would not take hold last time
+function grab(){
+  const failed=()=>{noLock=true};
+  try{const p=$('bwhall').requestPointerLock();if(p&&p.catch)p.catch(failed)}catch(e){failed()}
+}
+function letGo(){if(held_())document.exitPointerLock()}
+function keepHold(){ // your turn lasts until the last ball of it has left your hand
+  if(spinning())return true;
+  const l=mineLane(),me=meIn(l);return !!(inHall&&me&&l.stage==='play'&&!l.over&&l.turn===me.id&&$('bwhall').offsetParent);
+}
 function syncControls(){
   const l=mineLane(),key=myTurn()?[state.me,l.n,l.turn,l.frame,l.ball].join():'';
   if(key!==turnSeen){turnSeen=key;ctl=null;if(key){focus=state.me;hallCam=false;ctl={ph:0,x:lastX,flick:{},line:[0,0]}}}
@@ -14253,7 +14266,8 @@ function syncControls(){
 }
 function prompt(){
   const box=$('bwprompt'),a=spinning(),up=!!(ctl&&ctl.ph===1&&ctl.flick.armed);
-  const key=a?'spin':ctl&&ctl.ph<2?'ph'+ctl.ph+(up?'u':''):'';
+  const hold=held_();
+  const key=a?'spin':ctl&&ctl.ph<2?'ph'+ctl.ph+(up?'u':'')+(hold?'h':''):'';
   const zones=$('bwzones');zones.hidden=!(ctl&&ctl.ph===1);zones.classList.toggle('up',up);
   if(box.dataset.k!==key){
     box.dataset.k=key;box.hidden=!key;box.replaceChildren();box.className=ctl&&ctl.ph===1&&!a?'gold':'';
@@ -14262,12 +14276,12 @@ function prompt(){
       const row=el('div','bwspinrow'),track=el('div','bwspin');track.append(el('i'));row.append(icon('l'),track,icon('r'));
       box.append(row,el('span',null,'APPLY SPIN'),el('em'));
       small(phone?'Before the ball is let go: hold the left or right half.':'Before the ball is let go: hold the left or right mouse button.');
-    }else if(key==='ph0'){
+    }else if(key&&ctl.ph===0){
       box.append(el('span',null,'SET BOWL POSITION'),icon('l'));
-      small(phone?'Drag left or right, lift your finger to set.':'Move the mouse left and right, click to set.');
+      small(phone?'Drag left or right, lift your finger to set.':hold?'Move the mouse left and right, click to set. Esc frees the mouse.':'Click once to hold the mouse in the lane, then move and click to set.');
     }else if(key){
       box.append(el('span',null,up?(phone?'NOW SWIPE UPWARDS':'NOW MOVE MOUSE UPWARDS'):(phone?'SWIPE DOWNWARDS':'MOVE MOUSE DOWNWARDS')));
-      small(up?'The faster, the harder the throw.':phone?'Into the bottom box.':'Into the bottom box. Right click: move again.');
+      small(!phone&&!hold?'Click once to hold the mouse in the lane again.':up?'The faster, the harder the throw.':phone?'Into the bottom box.':'Into the bottom box. Right click: move again.');
     }
   }
   if(a){ // the bar follows the spin smoothly, with arrows running the way the ball will curve
@@ -14351,7 +14365,7 @@ function hud(){
 function clock(){ // the seconds left to throw
   const b=$('bwframe').querySelector('b');if(!b)return;
   const l=state.lanes[focus],show=l&&l.stage==='play'&&!l.over&&!l.roll&&!pending(focus);
-  const t=show?String(Math.max(0,Math.min(16,Math.ceil((l.deadline-performance.now())/1000)))):'';
+  const t=show?String(Math.max(0,Math.min(45,Math.ceil((l.deadline-performance.now())/1000)))):'';
   if(b.textContent!==t){b.textContent=t;b.className=t&&+t<=5?'low':''}
 }
 function hang(){ // keep the score sheet above the pins of the lane being looked at
@@ -14433,6 +14447,7 @@ function pointer(){
 }
 function frame(now){
   raf=requestAnimationFrame(frame);
+  if(held_()&&!(state&&keepHold()))letGo();
   if(!view||!state||!inHall)return;
   now=performance.now();
   const dt=Math.min(.1,(now-lastT)/1000)||.016;lastT=now;
@@ -14500,35 +14515,55 @@ function startView(){
   view.eye=[window.bowlLaneX(focus),1.9,5];view.at=[window.bowlLaneX(focus),0,-9];lastT=performance.now();
   raf=requestAnimationFrame(frame);
 }
-function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(null);ctl=null;turnSeen='';msgUntil=0;$('bwmsg').textContent='';$('bwprompt').dataset.k='';$('bwprompt').hidden=true;$('bwzones').hidden=true;$('bwtags').replaceChildren();tags.clear();if(state)state.lanes.forEach((l,i)=>kept[i]=l)}
+function stopView(){letGo();if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(null);ctl=null;turnSeen='';msgUntil=0;$('bwmsg').textContent='';$('bwprompt').dataset.k='';$('bwprompt').hidden=true;$('bwzones').hidden=true;$('bwtags').replaceChildren();tags.clear();if(state)state.lanes.forEach((l,i)=>kept[i]=l)}
 
 /* ---- hands ---- */
 {
   const hall=$('bwhall');let held=null;
   const onButton=e=>e.target.closest&&e.target.closest('button,#bwover');
   const buttons=e=>(e.buttons&2?1:0)-(e.buttons&1?1:0);
-  const spot=(e,r)=>{ctl.x=clamp(((e.clientX-r.left)/r.width-.5)*1.3,-.42,.42)};
+  const spot=(px,r)=>{ctl.x=clamp((px/r.width-.5)*1.3,-.42,.42)};
+  // where a mouse or finger is over the hall; a held mouse only says how far it moved
+  const at=(e,r)=>held_()&&e.pointerType==='mouse'?{x:vm.x,y:vm.y}:{x:e.clientX-r.left,y:e.clientY-r.top};
+  const move=(e,r)=>{if(!held_()||e.pointerType!=='mouse')return;const d=v=>Math.abs(v)<900?v:0;vm={x:clamp(vm.x+d(e.movementX),0,r.width-1),y:clamp(vm.y+d(e.movementY),0,r.height-1)}};
+  document.addEventListener('pointerlockchange',()=>{
+    if(held_())noLock=false;
+    else{holdSpin(0);mouse=null;if(ctl&&ctl.ph===1){ctl.flick={};ctl.line=[0,0]}}
+    if(shown)prompt();
+  });
+  document.addEventListener('pointerlockerror',()=>{noLock=true});
   hall.addEventListener('contextmenu',e=>e.preventDefault());
   hall.addEventListener('pointerdown',e=>{
     if(!inHall||onButton(e))return;const r=hall.getBoundingClientRect();
-    if(spinning()){e.preventDefault();hall.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')holdSpin(buttons(e));else holdSpin(e.clientX-r.left<r.width/2?-1:1);return}
+    if(e.pointerType==='mouse'&&!held_()&&(spinning()||ctl&&ctl.ph<2)){
+      vm={x:e.clientX-r.left,y:e.clientY-r.top};const wait=!noLock&&!spinning();grab();
+      // the click that takes hold does nothing else, unless the browser refused to take hold before
+      if(wait){e.preventDefault();mouse={...vm};return}
+    }
+    if(spinning()){e.preventDefault();if(!held_())hall.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')holdSpin(buttons(e));else holdSpin(e.clientX-r.left<r.width/2?-1:1);return}
     if(!ctl)return;e.preventDefault();
     if(e.pointerType!=='mouse'){held=e.pointerId;hall.setPointerCapture(e.pointerId)}
-    if(ctl.ph===0){spot(e,r);if(e.pointerType==='mouse'&&e.button===0)lockSpot()}
-    else if(ctl.ph===1){if(e.button===2){ctl.ph=0;prompt()}else{ctl.flick={};flick(e.clientX-r.left,e.clientY-r.top,e.timeStamp,r.height)}}
+    if(ctl.ph===0){spot(at(e,r).x,r);if(e.pointerType==='mouse'&&e.button===0)lockSpot()}
+    else if(ctl.ph===1){if(e.button===2){ctl.ph=0;prompt()}else{const p=at(e,r);ctl.flick={};flick(p.x,p.y,e.timeStamp,r.height)}}
   });
   hall.addEventListener('pointermove',e=>{
+    const r=hall.getBoundingClientRect(),all=e.getCoalescedEvents&&e.getCoalescedEvents(),steps=all&&all.length?all:[e];
+    const flicking=inHall&&ctl&&ctl.ph===1&&(e.pointerType==='mouse'||e.pointerId===held);
+    for(const m of steps){
+      move(m,r);
+      if(flicking&&ctl&&ctl.ph===1&&!spinning()){const p=at(m,r);flick(p.x,p.y,m.timeStamp,r.height)}
+    }
     // the second button of a mouse that is already held arrives as a move
-    if(e.pointerType==='mouse'){const r=hall.getBoundingClientRect();mouse=onButton(e)?null:{x:e.clientX-r.left,y:e.clientY-r.top};if(spinning()){holdSpin(buttons(e));return}}
-    if(!inHall||!ctl)return;const r=hall.getBoundingClientRect();
+    if(e.pointerType==='mouse'){mouse=!held_()&&onButton(e)?null:at(e,r);if(spinning()){holdSpin(buttons(e));return}}
+    if(!inHall||!ctl)return;
     if(e.pointerType!=='mouse'&&e.pointerId!==held)return;
-    if(ctl.ph===0)spot(e,r);
-    else if(ctl.ph===1){const all=e.getCoalescedEvents&&e.getCoalescedEvents();for(const m of all&&all.length?all:[e]){if(!ctl||ctl.ph!==1)break;flick(m.clientX-r.left,m.clientY-r.top,m.timeStamp,r.height)}prompt()}
+    if(ctl.ph===0)spot(at(e,r).x,r);
+    else if(ctl.ph===1)prompt();
   });
   const up=e=>{
     if(spinHold)holdSpin(e.pointerType==='mouse'&&e.type==='pointerup'?buttons(e):0);
     if(e.pointerId!==held)return;held=null;if(ctl&&ctl.ph===0&&e.type==='pointerup')lockSpot();else if(ctl){ctl.flick={};ctl.line=[0,0];prompt()}};
-  hall.addEventListener('pointerleave',()=>{mouse=null});
+  hall.addEventListener('pointerleave',()=>{if(!held_())mouse=null});
   addEventListener('keyup',e=>{if(/^(Arrow(Left|Right)|Key[AD])$/.test(e.code))holdSpin(0)},true);addEventListener('blur',()=>holdSpin(0));
   hall.addEventListener('pointerup',up);hall.addEventListener('pointercancel',up);
   addEventListener('keydown',e=>{
@@ -14538,11 +14573,28 @@ function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(null);ctl=
     if(a){if(d){e.preventDefault();e.stopPropagation();holdSpin(d)}return}
     if(d&&ctl.ph===0){e.preventDefault();e.stopPropagation();ctl.x=clamp(ctl.x+d*(e.shiftKey?.005:.025),-.42,.42)}
     else if((e.code==='Enter'||e.code==='Space')&&ctl.ph===0){e.preventDefault();e.stopPropagation();if(!e.repeat)lockSpot()}
-    else if(e.code==='Backspace'&&ctl.ph===1){e.preventDefault();e.stopPropagation();ctl.ph=0;prompt()}
   },true);
   for(const b of $('bwbtns').querySelectorAll('[data-cam]'))b.onclick=()=>{if(b.dataset.cam==='hall')hallCam=true;else{hallCam=false;focus=+b.dataset.cam}msgUntil=0;$('bwmsg').textContent='';$('bwsheet').dataset.k='';hud()};
   $('bwlist').onclick=toList;
   $('bwquit').onclick=()=>{const l=mineLane(),b=$('bwquit');if(l&&l.stage==='play'&&!l.over&&b.textContent!=='Sure? Leave'){b.textContent='Sure? Leave';setTimeout(()=>b.textContent='Leave game',3000);return}b.textContent='Leave game';send({do:'leave'}).then(toList)};
+}
+/* the buttons at the side each have a key, which works whether or not it is your turn */
+{
+  const btns=$('bwbtns'),cam=c=>btns.querySelector('[data-cam="'+c+'"]');
+  const keys={Digit1:cam(0),Digit2:cam(1),Digit3:cam(2),Digit4:cam(3),Digit5:cam('hall'),Backspace:$('bwlist'),Escape:$('bwquit')};
+  for(const[code,b]of Object.entries(keys))b.dataset.key=code==='Escape'?'Esc':code==='Backspace'?'⌫':code.slice(5);
+  let freed=0; // when the mouse was last let go, so the Esc that freed it does nothing else
+  document.addEventListener('pointerlockchange',()=>{if(!held_())freed=performance.now()});
+  // something lying over the hall, which has its own use for these keys
+  const covered=()=>!!document.querySelector('.hbmodal,.hbctx,.hxs,#lb:not([hidden]),#admin:not([hidden]),#prof:not([hidden]),#emojipop:not([hidden])');
+  addEventListener('keydown',e=>{
+    const b=keys[e.code.replace('Numpad','Digit')];
+    if(!b||!shown||!inHall||!$('bwhall').offsetParent||e.ctrlKey||e.altKey||e.metaKey||covered())return;
+    const tg=e.target;if(tg&&(/TEXTAREA|SELECT|INPUT/.test(tg.tagName)||tg.isContentEditable))return;
+    e.preventDefault();e.stopPropagation();
+    if(e.repeat||b.hidden||e.code==='Escape'&&(held_()||performance.now()-freed<400))return;
+    b.click();
+  },true);
 }
 function enter(){
   if(shown)return;shown=true;state=null;painted='';watching=false;inHall=false;have.fill(-1);anims.fill(null);
