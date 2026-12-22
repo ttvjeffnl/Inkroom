@@ -1628,7 +1628,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #plwho{position:absolute;left:10px;top:10px;min-width:190px;max-width:44%;padding:8px 10px;border-radius:12px;background:#050b10d0;border:1px solid #ffffff22;font:600 13px system-ui;pointer-events:none}
 #plwho .plmodename{color:#9fc7b4;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
 .plw{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.plw.turn{border-color:#ffe678;background:#ffe67818}.plw.out{opacity:.4}.plw .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plw .lives{color:#ff7a6b;letter-spacing:2px}.plw .balls{display:flex;gap:2px;align-items:center}
+.plw .lives{color:#ff7a6b;letter-spacing:2px}.plw .balls{display:flex;gap:2px;align-items:center}.plgrp{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;margin-right:3px;border-radius:7px;background:#ffffff1a;white-space:nowrap}
 .plb{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--c);color:#fff;font:800 8px system-ui;font-style:normal;text-shadow:0 0 2px #000}
 .plb.str{background:linear-gradient(#f4efe2 22%,var(--c) 22%,var(--c) 78%,#f4efe2 78%)}
 #plclock{margin-top:4px;text-align:center;font:800 18px system-ui}#plclock.low{color:#ff8b7a}
@@ -1646,6 +1646,12 @@ button.lncard:disabled{cursor:default;opacity:1}
 .plbtns{display:flex;gap:8px;justify-content:center;margin-top:8px}
 #pltoast{position:absolute;left:50%;top:56px;transform:translateX(-50%);background:#000c;border-radius:10px;padding:6px 12px;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap;font:600 13px system-ui}#pltoast.on{opacity:1}
 @media(max-width:700px){#plwho{max-width:62%;min-width:0;font-size:12px}#plbtns{max-width:34%}#plmsg{bottom:126px;max-width:92%}#plhint{display:none}}
+#plcursor{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #ffd84a;border-radius:50%;box-shadow:0 0 0 1px #000a;pointer-events:none}#plcursor[hidden],#plhelp[hidden],#plcall[hidden]{display:none}
+#plsmall{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:flex;gap:10px;align-items:center;font:700 13px system-ui;color:#ffe678;text-shadow:0 1px 3px #000;white-space:nowrap}#plsmall button{padding:4px 10px;font-size:13px}
+#plraisebox{display:block;margin-top:6px}#plraisebox[hidden]{display:none}#plraisebox input{display:block;width:90px;margin:2px auto 0}
+#plhelp{position:absolute;right:10px;top:54px;bottom:62px;width:min(330px,calc(100% - 20px));overflow:auto;box-sizing:border-box;padding:12px 14px;border-radius:12px;background:#08131af5;border:1px solid #ffffff30;font:13px/1.35 system-ui;z-index:3}
+#plhelp .hd{display:flex;justify-content:space-between;align-items:center}#plhelp dl{margin:8px 0}#plhelp dt{font-weight:700;color:#ffe678;margin-top:6px}#plhelp dd{margin:0;color:#cfdcd7}#plhelp dd i{font-style:normal;color:#fff}#plhelp label{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:7px 0}
+@media(max-width:700px){#plsmall{bottom:170px}}
 </style>
 <section id="pool_game" hidden>
   <div id="plmenu">
@@ -1657,13 +1663,36 @@ button.lncard:disabled{cursor:default;opacity:1}
     <canvas id="plcanvas" tabindex="0" aria-label="Pool table"></canvas>
     <div id="pltags"></div>
     <div id="plwho"></div>
-    <div id="plbtns"><button id="plbehind" type="button">Behind cue</button><button id="pltop" type="button">Top view</button><button id="plwhole" type="button">Whole table</button><button id="plquit" type="button">Leave game</button></div>
+    <div id="plbtns"><button id="plkeys" type="button">Controls</button><button id="plbehind" type="button">Behind cue</button><button id="pltop" type="button">Top view</button><button id="plwhole" type="button">Whole table</button><button id="plquit" type="button">Leave game</button></div>
     <div id="plpow" hidden><span>POWER</span><div id="plpowbar"><div id="plpowfill"></div></div><span id="plpowval"></span></div>
-    <div id="plspin" hidden><div id="plspinball" title="Where the tip hits: top, bottom or side spin. Double-click to centre."><span id="pldotspin"></span></div>SPIN</div>
+    <div id="plspin" hidden><div id="plspinball" title="Where the tip hits: top, bottom or side spin. Double-click to centre."><span id="pldotspin"></span></div>SPIN<label id="plraisebox">RAISE<input id="plraise" type="range" min="0" max="70" step="1" aria-label="Raise the butt of the cue"></label></div>
     <div id="plmsg" role="status"></div>
     <div id="plhint"></div>
     <div id="plover" hidden></div>
     <div id="pltoast"></div>
+    <div id="plcursor" hidden></div>
+    <div id="plsmall"><span id="plcalled"></span><button id="plcall" type="button" hidden>Call shot</button><span id="plelev"></span></div>
+    <div id="plhelp" hidden role="dialog" aria-label="Pool controls">
+      <div class="hd"><b>Controls</b><button id="plhelpx" type="button" aria-label="Close">✕</button></div>
+      <dl>
+        <dt>Click the table</dt><dd>take the cue (Esc gives the mouse back)</dd>
+        <dt>Mouse left / right</dt><dd>aim · <i>up / down</i> tilts the view (Shift: fine)</dd>
+        <dt>Left button + move</dt><dd>zoom (the wheel works too)</dd>
+        <dt>E + move</dt><dd>where the tip hits: follow, draw, side</dd>
+        <dt>S + pull back, push</dt><dd>stroke: the faster forward, the harder</dd>
+        <dt>Space</dt><dd>automatic stroke (↑ ↓ sets the strength)</dd>
+        <dt>B + move</dt><dd>raise the butt for massé and jump shots</dd>
+        <dt>V + move</dt><dd>look somewhere else; then move to circle it</dd>
+        <dt>S or A</dt><dd>back down behind the cue</dd>
+        <dt>M + move</dt><dd>ball in hand</dd>
+        <dt>Right button + left click</dt><dd>call the ball, then the pocket</dd>
+        <dt>H · T</dt><dd>this list · top view</dd>
+      </dl>
+      <label>Field of view <input id="plfov" type="range" min="28" max="70" step="1"></label>
+      <label>Bridge length <input id="plbridge" type="range" min="0.15" max="0.4" step="0.01"></label>
+      <label>Stroke strength <input id="plstroke" type="range" min="0.5" max="2" step="0.05"></label>
+      <label>Aiming <select id="plaimmode"><option value="parallel">Parallel (cue shifts sideways)</option><option value="pivot">Pivot (from the bridge hand)</option></select></label>
+    </div>
   </div>
 </section>
 <style>
@@ -4495,7 +4524,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='7a175fc986'; // replaced when the page is built
+const BUILD='45303120d4'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -13057,13 +13086,13 @@ const MODES={
   cutthroat:['Cutthroat','3 to 5 players','Everyone owns a set of balls. Sink the others’. The last player with a ball on the table wins.'],
   killer:['Killer','2 to 8 players','Three lives each, one shot per turn. Sink any ball or lose a life. The last one standing wins.']};
 const RULES={
-  standard:['Groups are decided by the first ball sunk after the break.','Foul: the cue ball goes in, nothing is hit, the wrong ball is hit first, or nothing reaches a cushion. The other player then puts the cue ball where they like.','Sinking the 8 too early, or with a foul, loses the game. An 8 sunk on the break goes back on the table.'],
+  standard:['Groups are decided by the first ball sunk after the break.','Foul: the cue ball goes in, nothing is hit, the wrong ball is hit first, or nothing reaches a cushion. The other player then puts the cue ball where they like.','Sinking the 8 too early, or with a foul, loses the game. An 8 sunk on the break goes back on the table.','A ball knocked off the table is a foul; it comes back (the 8 loses the game).'],
   cutthroat:['3 players own five balls each, 4 or 5 players own three each (with 4 players, balls 13 to 15 stay out).','Sink someone else’s ball to shoot again.','Foul: every other player gets one of their sunk balls back.'],
   killer:['Any ball counts, the 8 too. Sink the cue ball and you lose a life.','A break that sinks nothing costs nothing.','When the table is empty the balls are racked again.']};
 RULES.doubles=RULES.standard;
 const wantMode=()=>{try{const v=localStorage.getItem('pl:mode');return MODES[v]?v:''}catch(e){return''}};
 let shown=false,polling=false,stop=null,state=null,pick='',view=null,raf=0;
-let played=-1,anim=null,aim={a:0,p:0,s:0,t:0},placing=null,sentAim='',sentAt=0,myAim=false,turnKey='',topView=false,leftAt=0;
+let played=-1,anim=null,aim={a:0,p:0,s:0,t:0,e:0},placing=null,sentAim='',sentAt=0,myAim=false,turnKey='',topView=false,leftAt=0;
 const mine=()=>state&&state.me?state.lobbies.find(l=>l.id===state.me):null;
 const note=t=>{$('plnote').textContent=t||''};
 const send=async(data,quiet)=>{try{const d=await window.pool.send(data);if(d&&d.lobbies){apply(d)}return true}catch(e){if(!quiet){note(e.message||'That did not work.');toast(e.message||'That did not work.')}return false}};
@@ -13077,7 +13106,7 @@ function paint(){
   $('plmatch').hidden=!playing;$('plmenu').hidden=!!playing;
   if(playing){painted='';startView();hud();return}
   stopView();
-  const key=JSON.stringify([state.me,pick,state.lobbies.map(x=>[x.id,x.stage,x.limit,x.guide,x.each,x.mode,x.players.map(p=>[p.id,p.name,p.colour])])]);
+  const key=JSON.stringify([state.me,pick,state.lobbies.map(x=>[x.id,x.stage,x.limit,x.guide,x.each,x.calls,x.mode,x.players.map(p=>[p.id,p.name,p.colour])])]);
   if(key===painted)return;painted=key;
   const box=$('plbody');box.replaceChildren();
   if(l){box.append(lobbyPanel(l));return}
@@ -13106,6 +13135,7 @@ function lobbyPanel(l){
   const opt=(label,list,cur,set)=>{const r=el('div','plrule'),g=el('span','plseg');r.append(el('span',null,label));for(const[v,tx]of list){const b=el('button',v===cur?'on':'',tx);b.type='button';b.disabled=!host;b.onclick=()=>set(v);g.append(b)}r.append(g);box.append(r)};
   opt('Time per shot',[[0,'No limit'],[30,'30 s'],[60,'1 min'],[120,'2 min']],l.limit,v=>send({do:'set',limit:v}));
   opt('Aiming line',[[true,'Show'],[false,'Hide']],l.guide,v=>send({do:'set',guide:v}));
+  if(teams)opt('Called shots',[[false,'Off'],[true,'Call ball and pocket']],!!l.calls,v=>send({do:'set',calls:v}));
   if(l.mode==='doubles')opt('Partners swap',[[false,'When one misses'],[true,'After every shot']],l.each,v=>send({do:'set',each:v}));
   const rules=el('ul','plrules');for(const x of RULES[l.mode])rules.append(el('li',null,x));box.append(el('h3','plh','Rules'),rules);
   if(host){const go=el('button','primary plbig','Start the game');go.type='button';go.id='plstart';go.disabled=l.players.length<l.min;go.onclick=()=>{note('');send({do:'start'})};box.append(go)}
@@ -13115,25 +13145,26 @@ function lobbyPanel(l){
 
 /* ---- the game ---- */
 const Q=a=>[a[0]/10000,a[2]/10000,-a[1]/10000,a[3]/10000]; // the server's z-up turn, as ours
-function unpack(list){const m=new Map();for(let i=0;i+7<=list.length;i+=7)m.set(list[i],{x:list[i+1]/10000,z:-list[i+2]/10000,q:Q(list.slice(i+3,i+7))});return m}
+function unpack(list){const m=new Map();for(let i=0;i+8<=list.length;i+=8)m.set(list[i],{x:list[i+1]/10000,z:-list[i+2]/10000,y:list[i+3]/10000,q:Q(list.slice(i+4,i+8))});return m}
 function startView(){
   if(raf)return;
   if(!view){try{view=new window.PoolView($('plcanvas'))}catch(e){toast(e.message);return}}
   resetCamera(); // only now is the size of the window known
   raf=requestAnimationFrame(frame);
 }
-function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;anim=null;played=-1;turnKey='';myAim=false;placing=null;$('pltags').replaceChildren();tags.clear()}
+function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;held={};cursor=null;picking=false;camKey='';if(document.pointerLockElement===$('plcanvas'))document.exitPointerLock();$('plhelp').hidden=true;anim=null;played=-1;turnKey='';myAim=false;placing=null;$('pltags').replaceChildren();tags.clear()}
 const myTurn=()=>{const l=mine();return !!(l&&l.match&&!l.match.over&&!anim&&l.match.turn===window.uid()&&!(l.match.wait>600&&Date.now()<l.match.until))};
 // a new state of the game: start the replay of a shot, or set up the next turn
 function takeMatch(l){
   const m=l.match;m.until=Date.now()+m.wait;m.clock=Date.now()+m.wait+m.left;
-  if(played<0){played=m.n;const now=unpack(m.balls),cb=now.get(0);aim.a=cb?Math.atan2(-cb.z,.6-cb.x):0;view&&resetCamera()}
+  if(played<0){played=m.n;const now=unpack(m.balls),cb=now.get(0);aim.a=cb?Math.atan2(-cb.z,.6-cb.x):0;camKey='';view&&resetCamera()}
   if(m.shot&&m.shot.n>played){
     const s=m.shot;played=s.n;
-    anim={s,at:performance.now()+260,cur:unpack(s.start),next:null,i:0,ev:0,drop:new Map(),aim:{a:shotAngle(s),p:.5},by:s.by};
+    const was=m.aim||{},st=unpack(s.start),cb0=st.get(0),a0=s.n===m.n&&was.A!=null?was.A:shotAngle(s);
+    anim={s,at:performance.now()+260,cur:st,next:null,i:0,ev:0,drop:new Map(),aim:{a:a0,e:cb0?elevation(st,cb0,a0,0,0,0):.1},by:s.by};
   }
   const key=m.turn+':'+m.n;
-  if(key!==turnKey){turnKey=key;aim.p=0;aim.s=0;aim.t=0;myAim=m.turn===window.uid();setPower(0);drawSpin();
+  if(key!==turnKey){turnKey=key;aim.p=0;aim.s=0;aim.t=0;aim.e=0;call={b:0,p:0};picking=false;pull=0;myAim=m.turn===window.uid();setPower(0);drawSpin();
     if(myAim){const b=unpack(m.balls),cb=b.get(0);if(cb){ // start aimed at the nearest ball that is fair to hit
       let best=null,bd=9;for(const[n,o]of b)if(n&&fair(l,n)){const d=Math.hypot(o.x-cb.x,o.z-cb.z);if(d<bd){bd=d;best=o}}
       aim.a=best?Math.atan2(-(best.z-cb.z),best.x-cb.x):m.breaking?0:aim.a}}}
@@ -13149,7 +13180,31 @@ function fair(l,n){
 function shotAngle(s){ // where the cue ball set off to, from the first pictures
   const a=unpack(s.start).get(0);for(const f of s.frames){const b=unpack(f).get(0);if(a&&b&&Math.hypot(b.x-a.x,b.z-a.z)>.01)return Math.atan2(-(b.z-a.z),b.x-a.x)}return 0;
 }
-function resetCamera(){const c=view.canvas,up=c.clientWidth<c.clientHeight*.75;Object.assign(view.cam,{yaw:up?Math.PI/2:0,pitch:topView?1.5533:up?.98:.78,dist:topView?3.6:up?3.6:3.35,at:[0,-.05,0]})}
+function resetCamera(){camMode='free';view.cam.fov=SET.fov*Math.PI/180;const c=view.canvas,up=c.clientWidth<c.clientHeight*.75;Object.assign(view.cam,{yaw:up?Math.PI/2:0,pitch:topView?1.5533:up?.98:.78,dist:topView?3.6:up?3.6:3.35,at:[0,-.05,0]})}
+
+/* ---- settings, and what the hands are doing ---- */
+const SET={fov:41,bridge:.25,aim:'parallel',stroke:1,view:'cue',pitch:.2,dist:.95};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('pl:set')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('pl:set',JSON.stringify(SET))}catch(e){}};
+const REACH=.65; // how far from the middle of the ball the tip can be put, in ball radii
+let camMode='free',camKey='',held={},pull=0,pullMax=0,track=[],cursor=null,call={b:0,p:0},auto=.45,autoAt=0,warned=0,picking=false;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// which way the cue really points: with pivot aiming the butt swings about the bridge hand as the tip is moved
+const cueAngle=()=>aim.a-(SET.aim==='pivot'?Math.atan(aim.s*REACH*R/SET.bridge):0);
+// how far the butt has to come up to pass over the cushion and any ball behind (the server does the same sum)
+function clearance(balls,cb,a,side,top){
+  const bx=-Math.cos(a),bz=Math.sin(a),off=side*REACH*R,ox=cb.x+Math.sin(a)*off,oz=cb.z+Math.cos(a)*off,h=R+top*REACH*R;
+  let need=.05;const rise=(hi,d)=>{need=Math.max(need,Math.atan2(hi-h,Math.max(d,.012)))};
+  let rail=9;if(Math.abs(bx)>1e-9)rail=Math.min(rail,((bx>0?W:-W)-ox)/bx);if(Math.abs(bz)>1e-9)rail=Math.min(rail,((bz>0?H:-H)-oz)/bz);
+  rise(.047+.008,rail);
+  for(const[n,o]of balls){if(!n)continue;const along=(o.x-ox)*bx+(o.z-oz)*bz,side2=Math.abs((o.x-ox)*bz-(o.z-oz)*bx);
+    if(along>0&&side2<R+.007)rise(R+Math.sqrt(Math.max(0,(R+.007)**2-side2*side2)),along)}
+  return Math.min(need,1.25);
+}
+const elevation=(balls,cb,a,side,top,e)=>Math.max(clearance(balls,cb,a,side,top),Math.min(1.25,e||0));
+const POCKETNAME=['','near left','near middle','near right','far left','far middle','far right'];
+const POCKETXZ=[null,[-W,H],[0,H+.02],[W,H],[-W,-H],[0,-H-.02],[W,-H]]; // as the server numbers them
+const calling=l=>!!(l&&l.calls&&l.match&&!l.match.breaking&&(l.mode==='standard'||l.mode==='doubles'));
 
 /* ---- sounds ---- */
 let ac=null;
@@ -13162,6 +13217,7 @@ function sound(kind,v){
     if(kind===0){tone(2600,.035,.22*vol,'triangle');tone(1450,.05,.14*vol)}
     else if(kind===1)tone(190,.09,.28*vol);
     else if(kind===2){tone(140,.22,.3);tone(95,.3,.2)}
+    else if(kind===4){tone(3400,.09,.2,'sawtooth');tone(600,.12,.14,'square')}
     else{tone(900,.05,.22*vol,'triangle');tone(330,.07,.18*vol)}
   }catch(e){}
 }
@@ -13175,12 +13231,10 @@ function tag(id,text,col,p,on){
 }
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
 // a cue for the player who is shooting: it lies behind the cue ball, lifted enough to clear the rail
-function aimCue(cb,a,pull,side,top,col){
+function aimCue(cb,a,pull,side,top,col,elev){
   const dx=Math.cos(a),dz=-Math.sin(a),back=[-dx,-dz];
-  let dist=9;for(const[k,lim]of[[0,W],[1,H]]){const p=k?cb.z:cb.x,d=back[k];if(Math.abs(d)>1e-6){const t=((d>0?lim:-lim)-p)/d;if(t>=0)dist=Math.min(dist,t)}}
-  const lift=Math.max(.085,Math.atan2(.06-R,Math.max(.05,dist))),elev=Math.min(.7,lift);
-  const gap=R+.008+pull*.3,sx=-dz*side*R*.5,sz=dx*side*R*.5,dir=[back[0]*Math.cos(elev),Math.sin(elev),back[1]*Math.cos(elev)];
-  return{tip:[cb.x+sx+dir[0]*gap,R+top*R*.5+dir[1]*gap,cb.z+sz+dir[2]*gap],dir,col:rgb(col)};
+  const gap=R+.008+pull*.55,sx=-dz*side*REACH*R,sz=dx*side*REACH*R,dir=[back[0]*Math.cos(elev),Math.sin(elev),back[1]*Math.cos(elev)];
+  return{tip:[cb.x+sx+dir[0]*gap,R+(cb.y||0)+top*REACH*R+dir[1]*gap,cb.z+sz+dir[2]*gap],dir,col:rgb(col)};
 }
 // the aiming line: up to the first ball or cushion, with where the two balls would go
 function guide(balls,cb,a,lines,rings){
@@ -13204,31 +13258,40 @@ function frame(now){
   if(anim){
     const s=anim.s,step=s.step,T=(now-anim.at)/1000;
     while(anim.i<s.frames.length&&anim.i*step<=T){if(anim.next)for(const[k,v]of anim.next)anim.cur.set(k,v);anim.next=unpack(s.frames[anim.i]);anim.i++}
-    while(anim.ev<s.events.length&&s.events[anim.ev][0]/1000<=T){const[at,kind,v]=s.events[anim.ev++];if(kind===2){anim.drop.set(v,at/1000);sound(2,1)}else sound(kind,v/1000)}
+    while(anim.ev<s.events.length&&s.events[anim.ev][0]/1000<=T){const[at,kind,v]=s.events[anim.ev++];if(kind===2){anim.drop.set(v,at/1000);sound(2,1);dropped()}else sound(kind,v/1000)}
     const f=Math.max(0,Math.min(1,(T-(anim.i-2)*step)/step));
     cur=new Map();
     for(const[k,v]of anim.cur){const n=anim.i>1&&anim.next&&anim.next.get(k);
       if(!n){cur.set(k,v);continue}
       const d=v.q[0]*n.q[0]+v.q[1]*n.q[1]+v.q[2]*n.q[2]+v.q[3]*n.q[3]<0?-1:1,q=v.q.map((x,j)=>x*(1-f)+n.q[j]*d*f),len=Math.hypot(...q)||1;
-      cur.set(k,{x:v.x+(n.x-v.x)*f,z:v.z+(n.z-v.z)*f,q:q.map(x=>x/len)})}
+      cur.set(k,{x:v.x+(n.x-v.x)*f,z:v.z+(n.z-v.z)*f,y:v.y+(n.y-v.y)*f,q:q.map(x=>x/len)})}
     // the cue drives forward, then comes away
-    if(T<.35){const cb=unpack(s.start).get(0);if(cb){const pull=T<0?Math.max(0,.35*(-T/.26)):-.02;const c=aimCue(cb,anim.aim.a,pull,0,0,shooter.colour);c.al=T<0?1:Math.max(0,1-T/.35);cues.push(c)}}
-    for(const[k,v]of cur){const at=anim.drop.get(k);let y=0;if(at!=null){const d=T-at;if(d>.35)continue;y=-d*d*1.1}balls.push({n:k,x:v.x,z:v.z,y,q:v.q})}
+    if(T<.35){const cb=unpack(s.start).get(0);if(cb){const pull=T<0?Math.max(0,.35*(-T/.26)):-.02;const c=aimCue(cb,anim.aim.a,pull,0,0,shooter.colour,anim.aim.e);c.al=T<0?1:Math.max(0,1-T/.35);cues.push(c)}}
+    for(const[k,v]of cur){const at=anim.drop.get(k);let y=v.y||0;if(at!=null){const d=T-at;if(d>.35)continue;y=-d*d*1.1}balls.push({n:k,x:v.x,z:v.z,y,q:v.q})}
     if(anim.i>=s.frames.length&&T>s.frames.length*step+.25)anim=null;
     if(!anim)hud();
   }else{
     cur=unpack(m.balls);
     if(placing&&cur.get(0))Object.assign(cur.get(0),placing);
-    for(const[k,v]of cur)balls.push({n:k,x:v.x,z:v.z,y:0,q:v.q});
+    for(const[k,v]of cur)balls.push({n:k,x:v.x,z:v.z,y:v.y||0,q:v.q});
     const cb=cur.get(0);
     if(!m.over&&cb){
-      const me=m.turn===window.uid(),a=me?aim.a:(m.aim.A||0),p=me?aim.p:(m.aim.P||0);
-      cues.push(aimCue(cb,a,p,me?aim.s:(m.aim.S||0),me?aim.t:(m.aim.T||0),shooter.colour));
+      const me=m.turn===window.uid(),a=me?cueAngle():(m.aim.A||0),side=me?aim.s:(m.aim.S||0),top=me?aim.t:(m.aim.T||0);
+      const p=me?(held.KeyS?pull:autoAt?auto*.6*Math.min(1,(now-autoAt)/350):aim.p*.55):(m.aim.P||0)*.55;
+      const e=elevation(cur,cb,a,side,top,me?aim.e:(m.aim.E||0));
+      cues.push(aimCue(cb,a,p,side,top,shooter.colour,e));
       if(me&&l.guide)guide(cur,cb,a,lines,rings);
+      if(me&&calling(l)){const o=call.b&&cur.get(call.b),q=POCKETXZ[call.p];if(o)rings.push({x:o.x,z:o.z,r:R*1.5,col:[1,.85,.25],al:.95});if(q)rings.push({x:q[0],z:q[1],r:.085,col:[1,.85,.25],al:.95})}
+      $('plelev').textContent=me&&(aim.e>.001||e>.12)?'Cue raised '+Math.round(e*180/Math.PI)+'°':'';
       if(me&&m.hand)rings.push({x:cb.x,z:cb.z,r:R*1.7,col:[.5,1,.7],al:.5+.3*Math.sin(now/220)});
       if(me&&myTurn())sendAim(now);
     }
   }
+  if(!anim&&camKey!==turnKey){camKey=turnKey;
+    if(SET.view==='cue'&&!topView){if(m.turn===window.uid()&&!m.over)stance();else if(camMode==='stance')resetCamera()}}
+  if(camMode==='stance'&&!anim&&!m.over){const cb=cur.get(0);if(cb){
+    const mineNow=m.turn===window.uid(),a=mineNow?aim.a:(m.aim.A||0),e=cues.length?Math.asin(cues[0].dir[1]):0;
+    Object.assign(view.cam,{yaw:Math.PI/2-a,pitch:clamp(Math.max(SET.pitch,e+.11),.11,1.45),dist:SET.dist,at:[cb.x,R,cb.z],fov:SET.fov*Math.PI/180})}}
   // the other players' cues stand round the back of the table until it is their turn
   const SPOTS=[[-.95,-1.02],[-.35,-1.02],[.35,-1.02],[.95,-1.02],[-1.66,-.5],[1.66,-.5],[-1.66,.25],[1.66,.25]];
   const seen=new Set();let spot=0;
@@ -13243,31 +13306,62 @@ function frame(now){
   if(m.clock&&l.limit&&!m.over){const s=Math.max(0,Math.ceil((m.clock-Math.max(Date.now(),m.until))/1000));const c=$('plclock');if(c.textContent!==s+' s'){c.textContent=s+' s';c.classList.toggle('low',s<=10)}}
 }
 function sendAim(now){
-  const k=[aim.a.toFixed(3),aim.p.toFixed(2),aim.s.toFixed(2),aim.t.toFixed(2)].join();
-  if(k===sentAim||now-sentAt<120)return;sentAim=k;sentAt=now;window.pool.send({do:'aim',a:aim.a,p:aim.p,s:aim.s,t:aim.t}).catch(()=>{});
+  const a=cueAngle(),p=held.KeyS?clamp(pull/.4,0,1):aim.p;
+  const k=[a.toFixed(3),p.toFixed(2),aim.s.toFixed(2),aim.t.toFixed(2),aim.e.toFixed(2)].join();
+  if(k===sentAim||now-sentAt<120)return;sentAim=k;sentAt=now;window.pool.send({do:'aim',a,p,s:aim.s,t:aim.t,e:aim.e}).catch(()=>{});
 }
 
 /* ---- what is written over the table ---- */
+const SIDE=['Open','Solids 1–7','Stripes 9–15'];
+let wasOpen=false,pickedAt=-1; // the shot that decided who has which
+// the line about the last shot, with the sides spelled out when they matter
+function story(l){
+  const m=l.match;if(l.mode!=='standard'&&l.mode!=='doubles')return m.msg;
+  if(!m.group[0]){wasOpen=true;pickedAt=-1;return m.msg+(m.n===1&&!m.breaking&&!m.over?' The table is still open: balls sunk on the break don’t pick a side.':'')}
+  if(wasOpen){wasOpen=false;pickedAt=m.n}
+  const me=l.players.find(p=>p.you);
+  return pickedAt===m.n&&me&&!m.over?(l.mode==='doubles'?'Your team is ':'You are ')+(m.group[me.team]===1?'SOLIDS (1–7)':'STRIPES (9–15)')+'. '+m.msg:m.msg;
+}
 const dotFor=n=>{const d=el('i','plb'+(n>8?' str':''),String(n));d.style.setProperty('--c',window.poolColour(n));return d};
-function hud(){
-  const l=mine();if(!l||!l.match)return;const m=l.match,box=$('plwho');box.replaceChildren();
-  const busy=!!anim;
-  if(!busy)$('plmsg').textContent=m.msg;
-  const left=new Set([...unpack(m.balls).keys()]);
-  if(busy)return;
+// a ball has just gone in: take it off the list at once, and say whose side is which as soon as it is known
+function dropped(){
+  const l=mine();if(!l||!l.match||l.mode==='killer')return;
+  const m=l.match,left=new Set([...unpack(anim.s.start).keys()]);for(const n of anim.drop.keys())left.delete(n);
+  const decided=[...anim.drop.keys()].some(n=>n&&n!==8);
+  names(l,decided&&m.group[0]?m.group:shownSides,left,anim.by);
+}
+// who is playing, which side each has and the balls they still have to sink
+let shownSides=[0,0];
+function names(l,group,left,turn){
+  const m=l.match,box=$('plwho');box.replaceChildren();
   box.append(el('small','plmodename',MODES[l.mode][0]));
   l.players.forEach(p=>{
-    const row=el('div','plw'+(m.turn===p.id&&!m.over?' turn':'')+(p.gone||p.alive===false?' out':'')),dot=el('i','pldot');dot.style.background=p.colour;
+    const row=el('div','plw'+(turn===p.id&&!m.over?' turn':'')+(p.gone||p.alive===false?' out':'')),dot=el('i','pldot');dot.style.background=p.colour;
     row.append(dot,el('span','nm',p.name+(p.you?' (you)':'')));
     if(l.mode==='killer')row.append(el('span','lives','♥'.repeat(Math.max(0,p.lives||0))+'♡'.repeat(3-Math.max(0,p.lives||0))));
     else if(l.mode==='cutthroat'){const s=el('span','balls');for(const n of p.balls||[])if(left.has(n))s.append(dotFor(n));row.append(s)}
-    else{const g=m.group[p.team],s=el('span','balls');if(l.mode==='doubles')s.append(el('em','plteam t'+p.team,'T'+(p.team+1)));
+    else{const g=group[p.team],s=el('span','balls');if(l.mode==='doubles')s.append(el('em','plteam t'+p.team,'T'+(p.team+1)));
+      s.append(el('em','plgrp',SIDE[g]));
       if(g){const list=(g===1?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15]).filter(n=>left.has(n));for(const n of list.length?list:[8])s.append(dotFor(n))}row.append(s)}
     box.append(row)});
   const clock=el('div');clock.id='plclock';clock.hidden=!l.limit||m.over;box.append(clock);
+}
+function hud(){
+  const l=mine();if(!l||!l.match)return;const m=l.match,box=$('plwho');
+  const busy=!!anim;
+  if(!busy)$('plmsg').textContent=story(l);
+  // while the balls roll, the names stay where they are (they are kept up to date as balls drop, below)
+  if(busy&&box.childElementCount)return;
+  shownSides=m.group;
+  names(l,m.group,new Set([...unpack(m.balls).keys()]),m.turn);
+  if(busy)return;
   const me=m.turn===window.uid()&&!m.over;
   $('plpow').hidden=!me;$('plspin').hidden=!me;
-  $('plhint').textContent=m.over?'':me?(m.hand?'Ball in hand: drag the white ball'+(m.breaking?' behind the line':'')+'. ':'')+'Aim by dragging on the cloth (← → for fine aim), then pull the power bar down and let go.':(l.players.find(p=>p.id===m.turn)||{}).name+' is at the table. Drag to look around.';
+  const hand=m.hand?'Ball in hand: drag the white ball, or hold M and move the mouse'+(m.breaking?' (behind the line)':'')+'. ':'';
+  $('plhint').textContent=m.over?'':me?(!m.breaking&&(l.mode==='standard'||l.mode==='doubles')&&!m.group[0]?'Open table: the first ball you sink picks your side. ':'')+hand+(document.pointerLockElement===$('plcanvas')?'Move to aim · hold S and stroke · E spin · B raise · V look · Esc frees the mouse':matchMedia('(pointer:fine)').matches?'Click the table to take the cue · H shows the controls':'Drag to aim, then pull the power bar down and let go.'):(l.players.find(p=>p.id===m.turn)||{}).name+' is at the table. Drag to look around.';
+  $('plraisebox').hidden=!me;if(me)$('plraise').value=Math.round(aim.e*180/Math.PI);
+  $('plcall').hidden=!(me&&calling(l));
+  $('plcalled').textContent=calling(l)&&me?(call.b||call.p?'Called: '+(call.b?call.b+' ball':'…')+' → '+(call.p?POCKETNAME[call.p]+' pocket':'…'):'Call your shot'):'';
   const over=$('plover');over.hidden=!m.over;
   if(m.over){
     over.replaceChildren(el('h3',null,(m.winners||[]).includes(window.uid())?'You win!':'Game over'),el('p',null,m.msg));
@@ -13281,51 +13375,151 @@ function setPower(p){aim.p=p;$('plpowfill').style.height=(p*100)+'%';$('plpowval
 function drawSpin(){$('pldotspin').style.left=(50+aim.s*34)+'%';$('pldotspin').style.top=(50-aim.t*34)+'%'}
 function shoot(){
   if(!myTurn()||aim.p<.02){setPower(0);return}
-  const d={do:'shoot',a:aim.a,p:aim.p,s:aim.s,t:aim.t};sentAim='';$('plpow').hidden=true;
+  const l=mine();
+  if(calling(l)&&!(call.b&&call.p)&&Date.now()-warned>6000){warned=Date.now();toast('Nothing is called. Shoot again to play it as a safety.');setPower(0);return}
+  const d={do:'shoot',a:cueAngle(),p:aim.p,s:aim.s,t:aim.t,e:aim.e,cb:call.b,cp:call.p};sentAim='';$('plpow').hidden=true;warned=0;
   send(d).then(ok=>{if(!ok){$('plpow').hidden=false}});setPower(0);
 }
+/* ---- the camera behind the cue ---- */
+function stance(){const l=mine();if(!view||!l||!l.match)return;topView=false;$('pltop').textContent='Top view';camMode='stance'}
+function orbit(dx,dy){camMode='free';view.cam.yaw-=dx*.005;view.cam.pitch=clamp(view.cam.pitch+dy*.004,.1,1.5533)}
+function zoom(f){if(camMode==='stance'){SET.dist=clamp(SET.dist*f,.4,2.6);saveSet()}else view.cam.dist=clamp(view.cam.dist*f,.5,6)}
+// the ways over the cloth that are "right" and "forward" as the camera sees them
+const ground=()=>{const y=view.cam.yaw;return[[Math.cos(y),Math.sin(y)],[Math.sin(y),-Math.cos(y)]]};
+function inHand(x,z){const m=mine().match;x=clamp(x,-W+R,W-R);if(m.breaking)x=Math.min(x,-W/2);placing={x,z:clamp(z,-H+R,H-R),y:0}}
+async function putDown(){if(!placing)return;const p=placing;await send({do:'place',x:p.x,y:-p.z});placing=null}
+// the mouse moving: what it does depends on the key that is held, as at a real table it depends on what you are doing
+function moved(dx,dy,buttons,fine){
+  if(!view||!mine()||!mine().match)return;const me=myTurn(),f=fine?.2:1;
+  if(cursor){const c=$('plcanvas');cursor.x=clamp(cursor.x+dx,0,c.clientWidth);cursor.y=clamp(cursor.y+dy,0,c.clientHeight);drawCursor();return}
+  if(held.KeyE&&me){aim.s+=dx*f/220;aim.t-=dy*f/220;const l=Math.hypot(aim.s,aim.t);if(l>1){aim.s/=l;aim.t/=l}drawSpin();return}
+  if(held.KeyB&&me){aim.e=clamp(aim.e-dy*f*.004,0,1.25);return}
+  if(held.KeyS&&me){stroke(dy);return}
+  if(held.KeyV){camMode='free';const[r,u]=ground(),k=.0022*f,at=view.cam.at;view.cam.at=[clamp(at[0]+(r[0]*dx-u[0]*dy)*k,-W,W),R,clamp(at[2]+(r[1]*dx-u[1]*dy)*k,-H,H)];return}
+  if(held.KeyM&&me&&mine().match.hand){const cb=placing||unpack(mine().match.balls).get(0);if(cb){const[r,u]=ground(),k=.0018*f;inHand(cb.x+(r[0]*dx-u[0]*dy)*k,cb.z+(r[1]*dx-u[1]*dy)*k)}return}
+  if(buttons&1){zoom(Math.exp(dy*.004));return}
+  if(camMode==='stance'&&me){aim.a-=dx*f*.0025;SET.pitch=clamp(SET.pitch+dy*f*.0025,.11,1.2);saveSet()}
+  else if(camMode==='stance'){SET.pitch=clamp(SET.pitch+dy*.0025,.11,1.2)}
+  else orbit(dx,dy);
+}
+// S held: draw the mouse back for the backswing, push it forward to hit. How fast it comes forward is how hard.
+// Sideways movement is ignored, so a shaky hand cannot spoil a straight shot.
+function stroke(dy){
+  const t=performance.now();track.push([t,dy]);while(track.length&&t-track[0][0]>90)track.shift();
+  pull=clamp(pull+dy*.0016,-.02,.4);pullMax=Math.max(pullMax,pull);$('plpowfill').style.height=(clamp(pull/.4,0,1)*100)+'%';
+  if(pull<=0&&dy<0&&pullMax>.03){
+    let d=0;for(const[,v]of track)d-=v;const span=Math.max(30,t-track[0][0]+12),speed=d/span*1000*SET.stroke;
+    const p=clamp(Math.pow(clamp(speed/4200,0,1),1/1.6),.03,1);
+    held.KeyS=false;pull=0;pullMax=0;track=[];setPower(p);shoot();
+  }
+}
+function autoStroke(){if(!myTurn()||autoAt)return;autoAt=performance.now();setTimeout(()=>{autoAt=0;if(myTurn()){setPower(auto);shoot()}},380)}
+// calling the shot: point at a ball, then at a pocket
+function callPick(px,py){
+  const l=mine();if(!l||!calling(l))return;const cur=unpack(l.match.balls);let best=null,bd=34;
+  for(const[n,o]of cur){if(!n)continue;const q=view.project([o.x,R,o.z]),d=Math.hypot(q.x-px,q.y-py);if(q.front&&d<bd){bd=d;best={b:n}}}
+  POCKETXZ.forEach((p,i)=>{if(!p)return;const q=view.project([p[0],0,p[1]]),d=Math.hypot(q.x-px,q.y-py);if(q.front&&d<Math.max(bd,best?0:44)){bd=d;best={p:i}}});
+  if(!best)return;Object.assign(call,best);hud();
+  if(picking&&call.b&&call.p)picking=false;
+}
+function drawCursor(){const c=$('plcursor');c.hidden=!cursor;if(cursor){c.style.left=cursor.x+'px';c.style.top=cursor.y+'px'}}
+let lockedAt=-1000;
+const locked=()=>document.pointerLockElement===$('plcanvas');
 {
   const cv=$('plcanvas');let drag=null;
   const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   const aimAt=(px,py)=>{const l=mine(),p=view.onTable(px,py,R),cb=unpack(l.match.balls).get(0);if(p&&cb&&Math.hypot(p[0]-cb.x,p[1]-cb.z)>R)aim.a=Math.atan2(-(p[1]-cb.z),p[0]-cb.x)};
   cv.addEventListener('contextmenu',e=>e.preventDefault());
   cv.addEventListener('pointerdown',e=>{
-    if(!view||!mine()||!mine().match)return;const[px,py]=pos(e),m=mine().match;cv.setPointerCapture(e.pointerId);
+    if(!view||!mine()||!mine().match)return;const[px,py]=pos(e),m=mine().match;
+    if(locked()){
+      if(e.button===2&&calling(mine())&&myTurn()){cursor={x:cv.clientWidth/2,y:cv.clientHeight/2};drawCursor()}
+      else if(e.button===0&&cursor)callPick(cursor.x,cursor.y);
+      return;
+    }
+    if(picking&&myTurn()){callPick(px,py);return}
+    cv.setPointerCapture(e.pointerId);
     const p=view.onTable(px,py,R),cb=unpack(m.balls).get(0),on=p&&Math.abs(p[0])<W+.03&&Math.abs(p[1])<H+.03;
     let kind='orbit';
-    if(e.button===0&&myTurn()){if(m.hand&&p&&cb&&Math.hypot(p[0]-cb.x,p[1]-cb.z)<R*2.6){kind='place';placing={x:cb.x,z:cb.z}}else if(on){kind='aim';aimAt(px,py)}}
-    drag={kind,x:px,y:py};
+    if(e.button===0&&myTurn()){
+      if(m.hand&&p&&cb&&Math.hypot(p[0]-cb.x,p[1]-cb.z)<R*2.6){kind='place';placing={x:cb.x,z:cb.z,y:0}}
+      else if(camMode==='stance')kind='stance';
+      else if(on){kind='aim';aimAt(px,py)}
+    }
+    drag={kind,x:px,y:py,far:0,mouse:e.pointerType==='mouse'&&e.button===0};
   });
   cv.addEventListener('pointermove',e=>{
-    if(!drag)return;const[px,py]=pos(e),dx=px-drag.x,dy=py-drag.y;drag.x=px;drag.y=py;
-    if(drag.kind==='orbit'){view.cam.yaw-=dx*.006;view.cam.pitch=Math.max(.12,Math.min(1.5533,view.cam.pitch+dy*.005))}
+    if(!drag||locked())return;const[px,py]=pos(e),dx=px-drag.x,dy=py-drag.y;drag.x=px;drag.y=py;drag.far+=Math.abs(dx)+Math.abs(dy);
+    if(held.KeyE||held.KeyS||held.KeyV||held.KeyB||held.KeyM)return; // the keys have the mouse (handled below)
+    if(drag.kind==='orbit')orbit(dx,dy);
+    else if(drag.kind==='stance'){aim.a-=dx*.0025;SET.pitch=clamp(SET.pitch+dy*.0025,.11,1.2)}
     else if(drag.kind==='aim')aimAt(px,py);
-    else{const p=view.onTable(px,py,R);if(p){let x=Math.max(-W+R,Math.min(W-R,p[0]));if(mine().match.breaking)x=Math.min(x,-W/2);placing={x,z:Math.max(-H+R,Math.min(H-R,p[1]))}}}
+    else{const p=view.onTable(px,py,R);if(p)inHand(p[0],p[1])}
   });
-  const up=async()=>{if(drag&&drag.kind==='place'&&placing){const p=placing;const ok=await send({do:'place',x:p.x,y:-p.z});const l=mine();if(ok&&l&&l.match){/* the new state has it */}placing=null}drag=null};
+  const up=async e=>{
+    if(e.button===2&&cursor){cursor=null;drawCursor()}
+    if(!drag)return;const d=drag;drag=null;
+    if(d.kind==='place')await putDown();
+    // a plain click takes hold of the mouse: from then on just moving it aims and looks round
+    else if(d.mouse&&d.far<5&&e.type==='pointerup'&&cv.requestPointerLock){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(x){}}
+    saveSet();
+  };
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-  cv.addEventListener('wheel',e=>{e.preventDefault();if(view)view.cam.dist=Math.max(.8,Math.min(6,view.cam.dist*Math.exp(e.deltaY*.0012)))},{passive:false});
-  // the power bar: pull down, let go to shoot; back to the top cancels
+  // with the mouse taken, or with a key held over the table, movement goes to the cue
+  addEventListener('mousemove',e=>{
+    if(!shown||$('plmatch').hidden)return;
+    const keys=held.KeyE||held.KeyS||held.KeyV||held.KeyB||held.KeyM;
+    // (browsers can report one wild jump as the mouse is taken hold of: leave that out)
+    if(performance.now()-lockedAt<80||Math.abs(e.movementX||0)>300||Math.abs(e.movementY||0)>300)return;
+    if(locked()||keys)moved(e.movementX||0,e.movementY||0,e.buttons,e.shiftKey);
+  });
+  addEventListener('mouseup',e=>{if(e.button===2&&cursor){cursor=null;drawCursor()}});
+  document.addEventListener('pointerlockchange',()=>{lockedAt=performance.now();if(!locked()){cursor=null;drawCursor()}if(shown&&!$('plmatch').hidden)hud()});
+  cv.addEventListener('wheel',e=>{e.preventDefault();if(view)zoom(Math.exp(e.deltaY*.0012))},{passive:false});
+  // the power bar (for touch, or if you would rather): pull down, let go to shoot; back to the top cancels
   const bar=$('plpowbar');let pulling=false;
-  const pull=e=>{const r=bar.getBoundingClientRect();setPower(Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)))};
-  bar.addEventListener('pointerdown',e=>{if(!myTurn())return;pulling=true;bar.setPointerCapture(e.pointerId);pull(e)});
-  bar.addEventListener('pointermove',e=>{if(pulling)pull(e)});
+  const pullBar=e=>{const r=bar.getBoundingClientRect();setPower(clamp((e.clientY-r.top)/r.height,0,1));if(aim.p>.02)auto=aim.p};
+  bar.addEventListener('pointerdown',e=>{if(!myTurn())return;pulling=true;bar.setPointerCapture(e.pointerId);pullBar(e)});
+  bar.addEventListener('pointermove',e=>{if(pulling)pullBar(e)});
   bar.addEventListener('pointerup',()=>{if(pulling){pulling=false;shoot()}});bar.addEventListener('pointercancel',()=>{pulling=false;setPower(0)});
   const spin=$('plspinball');let spinning=false;
   const set=e=>{const r=spin.getBoundingClientRect();let x=((e.clientX-r.left)/r.width-.5)/.34,y=(.5-(e.clientY-r.top)/r.height)/.34;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}aim.s=x;aim.t=y;drawSpin()};
   spin.addEventListener('pointerdown',e=>{spinning=true;spin.setPointerCapture(e.pointerId);set(e)});spin.addEventListener('pointermove',e=>{if(spinning)set(e)});spin.addEventListener('pointerup',()=>spinning=false);
   spin.addEventListener('dblclick',()=>{aim.s=0;aim.t=0;drawSpin()});
+  $('plraise').oninput=e=>{aim.e=(+e.target.value)*Math.PI/180};
+  const KEYS=['KeyE','KeyS','KeyV','KeyB','KeyM','KeyH'];
+  const typing=e=>/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')&&e.target.type!=='range'||(e.target&&e.target.isContentEditable);
   addEventListener('keydown',e=>{
-    if(!shown||$('plmatch').hidden||!view||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(myTurn()){aim.a+=(e.key==='ArrowLeft'?1:-1)*(e.shiftKey?.0012:.006);e.preventDefault()}}
-    else if(e.key==='v'||e.key==='V')toggleTop();
-  });
+    if(!shown||$('plmatch').hidden||!view||typing(e)||e.ctrlKey||e.metaKey||e.altKey)return;
+    const c=e.code;
+    if(KEYS.includes(c)){e.preventDefault();e.stopPropagation();if(e.repeat)return;held[c]=true;
+      if(c==='KeyS'){stance();pull=0;pullMax=0;track=[]}
+      if(c==='KeyH')$('plhelp').hidden=false;
+      return}
+    if(c==='KeyA'){stance();e.preventDefault()}
+    else if(c==='Space'){e.preventDefault();e.stopPropagation();if(!e.repeat)autoStroke()}
+    else if(c==='ArrowLeft'||c==='ArrowRight'){if(myTurn()){aim.a+=(c==='ArrowLeft'?1:-1)*(e.shiftKey?.0012:.006);e.preventDefault()}}
+    else if(c==='ArrowUp'||c==='ArrowDown'){if(myTurn()){auto=clamp(auto+(c==='ArrowUp'?.05:-.05),.05,1);setPower(auto);e.preventDefault()}}
+    else if(c==='KeyT'&&!e.repeat){toggleTop()}
+  },true);
+  addEventListener('keyup',e=>{
+    const c=e.code;if(!held[c])return;held[c]=false;
+    if(c==='KeyM')putDown();
+    if(c==='KeyS'){pull=0;pullMax=0;track=[];setPower(0)}
+    if(c==='KeyH')$('plhelp').hidden=true;
+    if(c==='KeyE'||c==='KeyB')saveSet();
+  },true);
+  addEventListener('blur',()=>{held={};pull=0});
+  // the settings in the help panel
+  const bind=(id,key,num)=>{const n=$(id);n.value=SET[key];n.oninput=()=>{SET[key]=num?+n.value:n.value;saveSet();if(view&&key==='fov')view.cam.fov=SET.fov*Math.PI/180}};
+  bind('plfov','fov',true);bind('plbridge','bridge',true);bind('plaimmode','aim');bind('plstroke','stroke',true);
+  $('plkeys').onclick=()=>{$('plhelp').hidden=!$('plhelp').hidden};$('plhelpx').onclick=()=>{$('plhelp').hidden=true};
+  $('plcall').onclick=()=>{picking=true;call={b:0,p:0};toast('Tap the ball, then the pocket.')};
 }
-function toggleTop(){topView=!topView;$('pltop').textContent=topView?'3D view':'Top view';if(view)resetCamera()}
+function toggleTop(){topView=!topView;SET.view=topView?'free':'cue';$('pltop').textContent=topView?'3D view':'Top view';if(view)resetCamera()}
 $('pltop').onclick=toggleTop;
-$('plbehind').onclick=()=>{const l=mine();if(!view||!l||!l.match)return;const cb=unpack(l.match.balls).get(0);if(!cb)return;const a=l.match.turn===window.uid()?aim.a:(l.match.aim.A||0);
-  topView=false;$('pltop').textContent='Top view';Object.assign(view.cam,{yaw:Math.PI/2-a,pitch:.36,dist:1.25,at:[cb.x+Math.cos(a)*.25,0,cb.z-Math.sin(a)*.25]})};
-$('plwhole').onclick=()=>{topView=false;$('pltop').textContent='Top view';view&&resetCamera()};
+$('plbehind').onclick=()=>{SET.view='cue';saveSet();stance()};
+$('plwhole').onclick=()=>{topView=false;SET.view='free';saveSet();$('pltop').textContent='Top view';view&&resetCamera()};
 $('plquit').onclick=()=>{const l=mine(),b=$('plquit');if(l&&l.match&&!l.match.over&&b.textContent!=='Sure? Leave'){b.textContent='Sure? Leave';setTimeout(()=>b.textContent='Leave game',3000);return}b.textContent='Leave game';send({do:'leave'})};
 
 /* ---- staying up to date ---- */
