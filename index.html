@@ -4581,8 +4581,181 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a363a77bbf'; // replaced when the page is built
+const BUILD='315f29ced0'; // replaced when the page is built
 
+/* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
+   where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
+function stripBytes(u){
+  const n=u.length,at=(i,s)=>{for(let k=0;k<s.length;k++)if(u[i+k]!==s.charCodeAt(k))return false;return true};
+  const zero=(a,b)=>u.fill(0,a,Math.min(b,n)),put=(i,s)=>{for(let k=0;k<s.length;k++)u[i+k]=s.charCodeAt(k)};
+  const be=(i,k)=>{let v=0;for(let j=0;j<k;j++)v=v*256+u[i+j];return v},le=(i,k)=>{let v=0;for(let j=k-1;j>=0;j--)v=v*256+u[i+j];return v};
+  // which way up, from a block of camera details (TIFF)
+  const turned=(a,len)=>{if(len<14||!(at(a,'II')||at(a,'MM')))return 1;const rd=u[a]===73?le:be,d=rd(a+4,4);if(d+2>len)return 1;
+    for(let k=0,c=rd(a+d,2);k<c&&d+2+k*12+12<=len;k++){const e=a+d+2+k*12;if(rd(e,2)===0x112){const o=rd(e+8,2);return o>1&&o<9?o:1}}return 1};
+  const onlyTurn=o=>[77,77,0,42,0,0,0,8,0,1,1,18,0,3,0,0,0,1,0,o,0,0,0,0,0,0];
+  if(u[0]===0xff&&u[1]===0xd8){ // JPEG
+    let i=2;
+    while(i+1<n){
+      if(u[i]!==0xff)break;const m=u[i+1];
+      if(m===0xff){i++;continue}
+      if(m===0xd9){zero(i+2,n);break} // nothing may ride along after the picture (a motion clip, a second copy)
+      if(m===1||(m>=0xd0&&m<=0xd7)){i+=2;continue}
+      const len=be(i+2,2),a=i+4,b=i+2+len;if(len<2||b>n)break;
+      if(m===0xe1&&at(a,'Exif\0\0')){const o=turned(a+6,b-a-6);zero(a,b);if(o>1&&b-a>=32){put(a,'Exif\0\0');u.set(onlyTurn(o),a+6)}}
+      else if(m===0xfe||(m>=0xe1&&m<=0xef&&m!==0xee&&!(m===0xe2&&at(a,'ICC_PROFILE')))||(m===0xe0&&at(a,'JFXX')))zero(a,b);
+      i=b;
+      if(m===0xda)while(i+1<n&&!(u[i]===0xff&&u[i+1]!==0&&u[i+1]!==0xff&&!(u[i+1]>=0xd0&&u[i+1]<=0xd7)))i++;
+    }
+  }else if(at(0,'\x89PNG\r\n\x1a\n')){
+    const table=Array.from({length:256},(_,c)=>{for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
+    for(let i=8;i+12<=n;){
+      const len=be(i,4),a=i+8,b=a+len;if(b+4>n)break;
+      if(at(i+4,'IEND')){zero(b+4,n);break}
+      if(['eXIf','tEXt','zTXt','iTXt','tIME'].some(t=>at(i+4,t))){
+        const o=at(i+4,'eXIf')?turned(a,len):1;zero(a,b);
+        if(o>1&&len>=26)u.set(onlyTurn(o),a);else put(i+4,'prVt');
+        let c=0xffffffff;for(let k=i+4;k<b;k++)c=table[(c^u[k])&255]^(c>>>8);c=(c^0xffffffff)>>>0;u.set([c>>>24,c>>>16&255,c>>>8&255,c&255],b);
+      }
+      i=b+4;
+    }
+  }else if(at(0,'RIFF')&&at(8,'WEBP')){
+    const end=Math.min(n,8+le(4,4));let flags=-1;
+    for(let i=12;i+8<=end;){
+      const len=le(i+4,4),a=i+8,b=a+len;if(b>n)break;
+      if(at(i,'VP8X'))flags=a;
+      else if(at(i,'EXIF')){const p=at(a,'Exif\0\0')?6:0,o=turned(a+p,len-p);zero(a,b);if(o>1&&len>=26)u.set(onlyTurn(o),a);else{put(i,'JUNK');if(flags>=0)u[flags]&=~8}}
+      else if(at(i,'XMP ')){zero(a,b);put(i,'JUNK');if(flags>=0)u[flags]&=~4}
+      i=b+(len&1);
+    }
+    zero(end,n);
+  }else if(at(0,'GIF87a')||at(0,'GIF89a')){
+    let i=13+(u[10]&128?3<<((u[10]&7)+1):0);
+    const skip=wipe=>{while(i<n&&u[i]){if(wipe)zero(i+1,i+1+u[i]);i+=1+u[i]}i++};
+    while(i<n){
+      const t=u[i];
+      if(t===0x3b){zero(i+1,n);break}
+      if(t===0x2c){const f=u[i+9];i+=10+(f&128?3<<((f&7)+1):0)+1;skip(false)}
+      else if(t===0x21){
+        const kind=u[i+1];i+=2;
+        if(kind===0xff&&u[i]===11){const keep=['NETSCAPE2.0','ANIMEXTS1.0','ICCRGBG1012'].some(s=>at(i+1,s));i+=12;skip(!keep)}
+        else skip(kind===0xfe);
+      }else break;
+    }
+  }else if(at(4,'ftyp')&&['heic','heix','hevc','heim','heis','mif1','msf1','avif','avis'].some(s=>at(8,s))){ // HEIC and AVIF
+    const boxes=(a,b)=>{const out=[];while(a+8<=b){let len=be(a,4),h=8;if(len===1){len=be(a+8,8);h=16}else if(!len)len=b-a;if(len<h||a+len>b)break;out.push({t:String.fromCharCode(u[a+4],u[a+5],u[a+6],u[a+7]),a:a+h,b:a+len});a+=len}return out};
+    const meta=boxes(0,n).find(x=>x.t==='meta');if(!meta)return u;
+    const inner=boxes(meta.a+4,meta.b),iinf=inner.find(x=>x.t==='iinf'),iloc=inner.find(x=>x.t==='iloc'),idat=inner.find(x=>x.t==='idat');if(!iinf||!iloc)return u;
+    const hidden=new Set(),details=new Set();
+    for(const e of boxes(iinf.a+4+(u[iinf.a]?4:2),iinf.b)){
+      if(e.t!=='infe'||u[e.a]<2)continue;const w=u[e.a]===2?2:4,id=be(e.a+4,w),ty=e.a+4+w+2;
+      let text='';for(let k=ty+4;k<e.b;k++)text+=String.fromCharCode(u[k]);
+      if(at(ty,'Exif')){hidden.add(id);details.add(id)}else if(at(ty,'mime')&&/xmp|rdf/i.test(text))hidden.add(id);
+    }
+    const v=u[iloc.a];let i=iloc.a+4;const os=u[i]>>4,ls=u[i]&15,bs=u[i+1]>>4,xs=v?u[i+1]&15:0;i+=2;
+    const take=k=>{const x=be(i,k);i+=k;return x};
+    for(let k=0,c=take(v<2?2:4);k<c&&i<iloc.b;k++){
+      const id=take(v<2?2:4),how=v?take(2)&15:0;take(2);const base=take(bs);
+      for(let j=0,e=take(2);j<e&&i<iloc.b;j++){take(xs);const off=take(os),len=take(ls);
+        if(!hidden.has(id)||how>1||!len)continue;const from=(how?(idat?idat.a:n):0)+base+off;zero(from,from+len);
+        if(details.has(id)&&len>=30&&from+len<=n)u.set(onlyTurn(1),from+4)} // readers still expect a well-formed block there
+    }
+  }
+  return u;
+}
+// Video (and sound) files carry the same kind of details: where and when it was filmed, on which camera or phone,
+// and sometimes a whole track of GPS positions. They can be large, so only the parts that need it are read, and
+// the answer is a list of [position, new bytes] of the same length, so that nothing else in the file moves.
+async function mp4Patches(blob){
+  const out=[],size=blob.size,read=async(a,b)=>new Uint8Array(await blob.slice(a,Math.min(b,size)).arrayBuffer());
+  const be=(u,i,k)=>{let v=0;for(let j=0;j<k;j++)v=v*256+u[i+j];return v},name=(u,i)=>String.fromCharCode(u[i],u[i+1],u[i+2],u[i+3]);
+  const boxes=(u,a,b)=>{const l=[];while(a+8<=b){let len=be(u,a,4),h=8;if(len===1){len=be(u,a+8,8);h=16}else if(!len)len=b-a;if(len<h||a+len>b)break;l.push({t:name(u,a+4),s:a,a:a+h,b:a+len});a+=len}return l};
+  const blank=(u,x)=>{u.set([102,114,101,101],x.s+4);u.fill(0,x.a,x.b)}; // the box becomes empty space
+  const times=(u,x)=>u.fill(0,x.a+4,x.a+4+(u[x.a]===1?16:8)); // when it was made and changed
+  const hush=u=>x=>{if(x.t==='udta'||x.t==='meta'||x.t==='uuid'){blank(u,x);return true}return false};
+  // a track that only holds positions and sensor readings: wipe its samples where they lie, then the track itself
+  const wipeTrack=(u,table)=>{
+    const sz=table.stsz,sc=table.stsc,co=table.stco||table.co64;if(!sz||!sc||!co)return;
+    const each=be(u,sz.a+4,4),count=be(u,sz.a+8,4),wide=co.t==='co64'?8:4,chunks=Math.min(be(u,co.a+4,4),(co.b-co.a-8)/wide|0),runs=Math.min(be(u,sc.a+4,4),(sc.b-sc.a-8)/12|0);
+    let s=0,r=0;
+    for(let c=0;c<chunks&&s<count;c++){
+      while(r+1<runs&&be(u,sc.a+8+(r+1)*12,4)<=c+1)r++;
+      let len=0;for(let k=be(u,sc.a+8+r*12+4,4);k>0&&s<count;k--,s++)len+=each||(sz.a+16+s*4<=sz.b?be(u,sz.a+12+s*4,4):0);
+      const off=be(u,co.a+8+c*wide,wide);if(len>0&&len<=1<<24&&off+len<=size)out.push([off,new Uint8Array(len)]);
+    }
+  };
+  for(let at=0,guard=0;at+8<=size&&guard<100000;guard++){
+    const head=await read(at,at+16);let len=be(head,0,4),h=8;const t=name(head,4);
+    if(len===1){len=be(head,8,8);h=16}else if(!len)len=size-at;
+    if(len<h||at+len>size)break;
+    if(t==='udta'||t==='meta'||t==='uuid'||t==='XMP_'){if(len<=1<<24){const u=new Uint8Array(len);u.set(head.subarray(0,h));u.set([102,114,101,101],4);out.push([at,u])}}
+    else if((t==='free'||t==='skip')&&len<=1<<24){if(len>h)out.push([at+h,new Uint8Array(len-h)])} // may hold an older copy of the details
+    else if(t==='moov'&&len<=1<<26){
+      const u=await read(at,at+len);
+      for(const x of boxes(u,h,len)){
+        if(hush(u)(x))continue;
+        if(x.t==='mvhd')times(u,x);
+        if(x.t!=='trak')continue;
+        let kind='',format='';const table={};
+        for(const y of boxes(u,x.a,x.b)){
+          if(hush(u)(y))continue;
+          if(y.t==='tkhd')times(u,y);
+          if(y.t!=='mdia')continue;
+          for(const z of boxes(u,y.a,y.b)){
+            if(z.t==='mdhd')times(u,z);
+            if(z.t==='hdlr')kind=name(u,z.a+8);
+            if(z.t!=='minf')continue;
+            const st=boxes(u,z.a,z.b).find(q=>q.t==='stbl');if(!st)continue;
+            for(const q of boxes(u,st.a,st.b))table[q.t]=q;
+            if(table.stsd&&table.stsd.b-table.stsd.a>=16)format=name(u,table.stsd.a+12);
+          }
+        }
+        if(kind==='meta'||['gpmd','mebx','camm','djmd','dbgi'].includes(format)){wipeTrack(u,table);blank(u,x)}
+      }
+      out.push([at,u]);
+    }
+    at+=len;
+  }
+  return out;
+}
+async function webmPatches(blob){
+  const out=[],size=blob.size,read=async(a,b)=>new Uint8Array(await blob.slice(a,Math.min(b,size)).arrayBuffer());
+  // an element's name and length are both written in a number that says how long it is itself
+  const num=(u,i,keep)=>{let n=1,m=0x80;while(n<=8&&!(u[i]&m)){n++;m>>=1}if(n>8||i+n>u.length)return null;
+    let v=keep?u[i]:u[i]&(m-1),open=(u[i]&(m-1))===m-1;for(let k=1;k<n;k++){v=v*256+u[i+k];if(u[i+k]!==255)open=false}return{v,n,open}};
+  const element=(u,i)=>{const id=num(u,i,true);if(!id)return null;const len=num(u,i+id.n,false);return len&&{id:id.v,head:id.n+len.n,len:len.open?-1:len.v}};
+  const empty=total=>{const u=new Uint8Array(total);u[0]=0xec;if(total>=9){u[1]=1;for(let k=8,v=total-9;k>1;k--,v=Math.floor(v/256))u[k]=v&255}else u[1]=0x80|(total-2);return u}; // the format's own "nothing here"
+  for(let at=0,end=size,guard=0;at+2<=end&&guard<200000;guard++){
+    const e=element(await read(at,at+12),0);if(!e)break;
+    if(e.id===0x18538067){at+=e.head;if(e.len>=0)end=Math.min(size,at+e.len);continue} // the whole film: look inside
+    if(e.len<0||at+e.head+e.len>size)break;
+    const total=e.head+e.len;
+    if((e.id===0x1254c367||e.id===0x1941a469)&&total<=1<<24)out.push([at,empty(total)]); // tags, attached files
+    else if(e.id===0x1549a966&&total<=1<<20){
+      const u=await read(at,at+total),inner=[];
+      for(let i=e.head;i+2<=total;){const c=element(u,i);if(!c||c.len<0||i+c.head+c.len>total)break;inner.push({id:c.id,i,n:c.head+c.len});i+=c.head+c.len}
+      const tell=inner.filter(c=>[0x4461,0x7ba9,0x7384,0x73a4].includes(c.id)); // date, title, file name, serial
+      if(tell.length){for(const c of[...tell,...inner.filter(c=>c.id===0xbf)])u.set(empty(c.n),c.i);out.push([at,u])}
+    }
+    at+=total;
+  }
+  return out;
+}
+async function patched(blob,list){
+  if(!list.length)return blob;
+  const parts=[];let pos=0;
+  for(const[at,u]of list.sort((a,b)=>a[0]-b[0])){if(at<pos)continue;parts.push(blob.slice(pos,at),u);pos=at+u.length}
+  parts.push(blob.slice(pos));
+  return new Blob(parts,{type:blob.type});
+}
+async function stripMeta(blob){
+  const h=String.fromCharCode(...new Uint8Array(await blob.slice(0,12).arrayBuffer()));
+  if(/^(\xff\xd8|\x89PNG|GIF8|RIFF....WEBP|....ftyp(heic|heix|hevc|heim|heis|mif1|msf1|avif|avis))/s.test(h))
+    return new Blob([stripBytes(new Uint8Array(await blob.arrayBuffer()))],{type:blob.type});
+  if(/^....(ftyp|moov|mdat|wide|free|skip)/s.test(h))return patched(blob,await mp4Patches(blob));
+  if(h.startsWith('\x1a\x45\xdf\xa3'))return patched(blob,await webmPatches(blob));
+  return blob;
+}
+window.stripMeta=stripMeta;
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
 let fileKey=null,changing=false;
@@ -4772,7 +4945,7 @@ const db={
 const assets={
   // fetch cannot tell how much has been sent, so pictures go up the older way
   upload:async(blob,progress)=>{
-    const body=await seal(new Uint8Array(await blob.arrayBuffer()),'picture');
+    const body=await seal(new Uint8Array(await (await stripMeta(blob)).arrayBuffer()),'picture');
     return new Promise((ok,no)=>{
       const x=new XMLHttpRequest(),failed=message=>no({code:'unavailable',message});
       x.open('POST',base+'/blob');x.setRequestHeader('Authorization','Bearer '+token);x.setRequestHeader('X-Device',device);
@@ -5019,7 +5192,7 @@ async function takeSettings(resumed){
 }
 // the page hands its sign-in to the next load of itself (this tab only; gone when the tab closes)
 let stayWanted=false;
-const loginState=()=>({base,token,file:b64(fileKey),device,secret,userKey,dm:dmHex,vault,username,owner,stay:stayWanted});
+const loginState=()=>({ring:inviteRing,base,token,file:b64(fileKey),device,secret,userKey,dm:dmHex,vault,username,owner,stay:stayWanted});
 function stashLogin(){
   try{if(!token||!fileKey||!userKey)return false;sessionStorage.setItem('jig:resume',JSON.stringify(loginState()));return true}catch(e){return false}
 }
@@ -5111,7 +5284,7 @@ $('login').onsubmit=async e=>{
       if(x){
       if(x.status===401&&x.message==='totp'){$('totp2').hidden=false;$('totp').focus();throw new Error('Type the 6-digit code from your authenticator app, then sign in again. A recovery code works too.')}
       if(x.message==='wrong code')throw new Error('That code is not right. Wait for a new one and try again.');
-      if(x.message==='wrong')throw new Error('That is not the password for this username.');
+      if(x.message==='wrong')throw new Error(inviteH?'That is not the password for this username. A password reset code that has run out, or was made for somebody else, does not work: ask the host for a new one.':'That is not the password for this username.');
       if(x.status===403&&!inviteH)throw new Error('New accounts need an invite code. Ask the host for one and type it in the invite field.');
       if(x.status===403&&inviteH)throw new Error('That invite code has been used up or has run out. Ask the host for a new one.');
       if(x.status!==404)throw x.status===429?new Error(x.message):x;
@@ -5161,7 +5334,7 @@ async function comeIn(colour){
         if(me)me.card={t:o.t||'',b:o.b||null,s:o.s||'',se:o.se||0};
       },
       setBio:async t=>window.net.setCard({t:String(t||'').trim().slice(0,300)}),
-      setAvatar:async blob=>{const r=await (await api('POST','/avatar',await seal(new Uint8Array(await blob.arrayBuffer()),'avatar:'+window.account.id))).json();avatars.delete(window.account.id);return r},
+      setAvatar:async blob=>{blob=await stripMeta(blob);const r=await (await api('POST','/avatar',await seal(new Uint8Array(await blob.arrayBuffer()),'avatar:'+window.account.id))).json();avatars.delete(window.account.id);return r},
       clearAvatar:async()=>{avatars.delete(window.account.id);return (await api('DELETE','/avatar')).json()},
       leaderboard:async()=>(await api('GET','/leaderboard')).json(),
       stats:body=>api('POST','/stats',JSON.stringify(body)),
@@ -5203,7 +5376,13 @@ async function comeIn(colour){
       hubSizes:async()=>(await api('GET','/hubfile?sizes=1')).json(),
       hubUsed:async()=>{const r=await api('GET','/hubfile?used=1');return r.json()},
       password:changePassword,
-      reset:id=>api('POST','/account',JSON.stringify({do:'reset',id})),
+      // a forgotten password: a one-time code, shown to the host only, that carries the keys like an invite does
+      async reset(id,name,srv){
+        const code=await window.net.invite.create('Password reset: '+name,24,srv),ik=await inviteKeys(codeBytes(code.slice(4)));
+        try{await api('POST','/account',JSON.stringify({do:'reset',id,invite:ik.h}))}
+        catch(e){try{const d=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(ik.h)));await window.net.invite.revoke(hex(d).slice(0,8))}catch(x){}throw e}
+        return code;
+      },
       get username(){return username},
       async ownPassword(now,next){
         if((await accountKeys(username,now)).secret!==secret)throw new Error('The current password is not right.');
@@ -5251,6 +5430,61 @@ async function comeIn(colour){
     const sealFile=(id,bytes,label)=>{const bn=fileBind.get(id);return bn&&dmBoardKey.get(bn)?sealK(dmBoardKey.get(bn),bytes,label):bn&&bn.startsWith('hub-')?ring.seal(bn,bytes,label):seal(bytes,label)};
     const openFile=(id,bytes,label)=>{const bn=fileBind.get(id);return bn&&dmBoardKey.get(bn)?openK(dmBoardKey.get(bn),bytes,label):ring.open(bytes,label)};
     const ECDH={name:'ECDH',namedCurve:'P-256'};
+    /* Who can read what. The server says who is to be given each key, so a server that somebody got into could
+       name a member who should not be there. This browser remembers who it has seen for every server, private
+       channel and group chat, and says so plainly, until you press OK, when there is somebody new. */
+    const readers={data:null,uid:'',shown:'',
+      load(){
+        const uid=window.account.id;if(readers.uid===uid)return;readers.uid=uid;readers.data=null;
+        try{const d=JSON.parse(localStorage.getItem('ink:readers:'+uid));if(d&&d.k)readers.data=d}catch(e){}
+      },
+      save(){try{localStorage.setItem('ink:readers:'+readers.uid,JSON.stringify(readers.data))}catch(e){}},
+      // entries: [scope, ids, quiet]. quiet: seeing it for the first time only means I have just arrived there
+      watch(entries){
+        if(!window.account||!window.account.id||!entries.length)return;readers.load();
+        const first=!readers.data,d=readers.data||(readers.data={k:{},p:[]}),me=readers.uid;
+        const before=new Set(Object.values(d.k).flat()),seen=new Set(before);
+        for(const[s,ids,quiet]of[...entries].sort((a,b)=>b[2]-a[2])){
+          const now=[...new Set(ids)].filter(u=>u&&u!==me).sort(),had=d.k[s];
+          const fresh=first?[]:had?now.filter(u=>!had.includes(u)):quiet?[]:now.filter(u=>!seen.has(u));
+          d.k[s]=now;for(const u of now)seen.add(u);
+          for(const u of fresh)if(!d.p.some(p=>p.u===u&&p.s===s))d.p.push({u,s,never:!before.has(u)});
+        }
+        d.p=d.p.slice(-200);readers.save();readers.draw();
+      },
+      place(s){
+        const api_=window.hubApi;if(s==='all')return'older messages';
+        if(s.startsWith('g:')){const g=api_&&api_.dmInfo().find(c=>c.id===s);return'the group chat'+(g&&g.t?' “'+g.t+'”':'')}
+        const srv=api_&&api_.srvs().find(c=>c.id===s);if(srv)return'the server “'+(srv.t||'?')+'”';
+        const ch=api_&&api_.chans().find(c=>c.id===s);return ch?'#'+(ch.t||'?'):'a private channel';
+      },
+      draw(){
+        const list=readers.data&&readers.data.p||[];let box=document.getElementById('inkreaders');
+        if(!list.length){if(box)box.remove();readers.shown='';return}
+        const people=new Map();
+        for(const p of list){const o=people.get(p.u)||{never:false,at:[]};o.never=o.never||p.never;o.at.push(readers.place(p.s));people.set(p.u,o)}
+        const rows=[...people].map(([u,o])=>{
+          const m=window.folk.get(u),name=m&&m.n||'Someone without a name';
+          const twin=m&&m.n&&[...window.folk.values()].some(x=>x.id!==u&&String(x.n).trim().toLowerCase()===String(m.n).trim().toLowerCase());
+          return{name,text:' can now read '+o.at.join(', ')+'.',new_:o.never,twin};
+        });
+        const sig=JSON.stringify(rows);if(box&&sig===readers.shown)return;readers.shown=sig;
+        if(!box){box=document.createElement('div');box.id='inkreaders';box.setAttribute('role','alert');
+          box.style.cssText='position:fixed;right:16px;top:16px;z-index:100001;width:min(360px,calc(100vw - 32px));max-height:60vh;overflow:auto;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid #d9b36a;background:#14201d;color:#f3ecd8;box-shadow:0 10px 30px #0008;font:14px/1.45 system-ui,sans-serif';
+          document.body.append(box)}
+        const node=(tag,text,css)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(css)e.style.cssText=css;return e};
+        box.replaceChildren(node('b','🔑 New reader',"display:block;margin-bottom:6px"));
+        for(const r of rows){
+          const line=node('p',null,'margin:6px 0');line.append(node('b',r.name),r.text);
+          if(r.new_)line.append(node('small',' You have not seen this person before.','opacity:.75'));
+          if(r.twin)line.append(node('small',' ⚠ Somebody else already uses this name.','color:#ff9c8a'));
+          box.append(line);
+        }
+        box.append(node('small','If you do not know why, ask the host before you write anything private.','display:block;opacity:.75;margin:8px 0'));
+        const ok=node('button','OK, I have seen it','padding:7px 14px;border-radius:8px;border:1px solid #d9b36a99;background:#1d3a31;color:inherit;font:inherit;cursor:pointer');ok.type='button';
+        ok.onclick=()=>{readers.data.p=[];readers.save();readers.draw()};box.append(ok);
+      }
+    };
     const dmw={
       me:null,pend:null,pairs:new Map(),
       wrapKey:()=>crypto.subtle.importKey('raw',Uint8Array.from(dmHex.match(/../g)||[],x=>parseInt(x,16)),'AES-GCM',false,['encrypt','decrypt']),
@@ -5314,6 +5548,9 @@ async function comeIn(colour){
         const kp=await crypto.subtle.generateKey(ECDH,true,['deriveBits']),pk=new Uint8Array(await crypto.subtle.exportKey('pkcs8',kp.privateKey)),pub=b64(new Uint8Array(await crypto.subtle.exportKey('raw',kp.publicKey)));
         await api('POST','/dmkey',JSON.stringify({pub,wrapped:await dmw.lock(pk),mode:'reset'}));
         dmw.me=null;dmw.pend=null;dmw.pairs.clear();dmw.callKeys.clear();dmBoardKey.clear();
+        // my copies of the channel keys were locked for the old pair: forget them, so they are stored or handed out again
+        const ring=window.ring;
+        if(ring){for(const[s,st]of ring.scopes)if((st.view&&st.view.mine||[]).some(x=>x))await ring.post({do:'drop',scope:s});await ring.refresh()}
       },
       // a new password: lock the key again with it (undo() puts the old lock back if the change fails)
       async relock(newHex){
@@ -5356,6 +5593,7 @@ async function comeIn(colour){
       // group chats: one random key per chat, locked for each member with the key they share with whoever locked it
       groups:new Map(),
       groupSeen(list){
+        readers.watch(list.filter(g=>Array.isArray(g.members)).map(g=>[g.id,g.members,true]));
         for(const g of list){
           const had=dmw.groups.get(g.id);dmw.groups.set(g.id,g);
           if(had&&had.wraps&&g.wraps&&had.wraps.length!==g.wraps.length)dmw.groupKeys(g.id).then(({out})=>{if(out.size)dmBoardKey.set(g.board,{gens:out,cur:Math.max(...out.keys())})}).catch(()=>{}); // a new key was made
@@ -5419,6 +5657,9 @@ async function comeIn(colour){
       take(v){ring.chain=ring.chain.then(()=>ring.apply(v)).catch(()=>{});return ring.chain},
       async apply(v){
         for(const c of v.chans||[])if(c.ks)ring.of.set('hub-'+c.id,c.ks);
+        // before any key is handed to anybody
+        const servers=new Set((v.chans||[]).filter(c=>c.kind==='srv').map(c=>c.id));
+        readers.watch(Object.entries(v.keys||{}).filter(([s,k])=>Array.isArray(k.who)&&(s!=='all'||k.n)).map(([s,k])=>[s,[...k.who,...(k.miss||[]),...(k.need||[])],s==='all'||servers.has(s)]));
         let got=false;
         for(const[s,k]of Object.entries(v.keys||{})){
           let st=ring.scopes.get(s);if(!st){st={keys:new Map(),raws:new Map()};ring.scopes.set(s,st)}
@@ -5511,7 +5752,8 @@ async function comeIn(colour){
       }
       if(lacking)ring.refresh();
     },5000);
-    dmw.ready().catch(()=>{}); // make this person's key pair now, so others can write to them at once
+    // make this person's key pair now, so others can write to them at once. Locked (the password was reset): say so now
+    dmw.ready().catch(e=>{if(e&&e.locked)setTimeout(()=>dispatchEvent(new Event('ink:dmlocked')),2500)});
     window.boards={
       owner,
       async read(name,since,signal,now){
@@ -5538,7 +5780,7 @@ async function comeIn(colour){
         await api('POST',`/log/${name}/compact?upto=${upto}`,JSON.stringify(sealed));
         return sealed.reduce((n,d)=>n+d.length,0);
       },
-      upload:async blob=>(await (await api('POST','/blob',await seal(new Uint8Array(await blob.arrayBuffer()),'picture'))).json()).id,
+      upload:async blob=>(await (await api('POST','/blob',await seal(new Uint8Array(await (await stripMeta(blob)).arrayBuffer()),'picture'))).json()).id,
       picture:pictureURL
     };
     // the Hub: channel names, files and the list of channels. Everything is sealed here, in this browser.
@@ -5553,6 +5795,7 @@ async function comeIn(colour){
       chunks:size=>Math.max(1,Math.ceil(size/HUBCH)),
       // a file goes up in sealed pieces of 1 MB, a few at a time
       async put(id,blob,onProgress,kind){
+        blob=await stripMeta(blob); // same size, so the number of pieces the caller worked out still holds
         const hist=fileBind.get(id); // the history it is sent in, so that a time limit there reaches the file
         const total=Math.max(1,Math.ceil(blob.size/HUBCH));let next=0,done=0;
         const worker=async()=>{for(;;){const n=next++;if(n>=total)return;
@@ -5627,7 +5870,7 @@ addEventListener('load',async()=>{
   stayWanted=!!r.stay||fromStay;
   $('go').disabled=true;$('loginmsg').textContent=fromStay?'Signing you in…':'Bringing your settings…';
   try{
-    base=r.base;token=r.token;fileKey=unb64(r.file);device=r.device;secret=r.secret||'';userKey=r.userKey;dmHex=r.dm||'';vault=r.vault||null;username=r.username;owner=r.owner;
+    base=r.base;token=r.token;fileKey=unb64(r.file);device=r.device;secret=r.secret||'';userKey=r.userKey;dmHex=r.dm||'';inviteRing=r.ring||null;vault=r.vault||null;username=r.username;owner=r.owner;
     key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);
     $('addr').value=base;$('gname').value=username;
     await takeSettings(true);
@@ -14515,8 +14758,8 @@ function embeds(list,hidden){
     let m=u.match(YT),card=el('div','hbemb');
     if(m){
       const player=play=>{const f=document.createElement('iframe');f.loading='lazy';f.src='https://www.youtube-nocookie.com/embed/'+m[1]+(play?'?autoplay=1':'');f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.className='hbyt';f.title='YouTube video';return f};
-      // shown right away unless this person turned that off; a link sent inside a spoiler stays behind a click
-      if(!hidden&&(!window.hubPrefs||window.hubPrefs.get().yt!=='off')){out.append(player(false));continue}
+      // loaded only on a click, unless this person turned that on; a link sent inside a spoiler stays behind a click
+      if(!hidden&&window.hubPrefs&&window.hubPrefs.get().ytauto==='on'){out.append(player(false));continue}
       card.append(el('b',null,'▶ YouTube video'),el('small',null,host+' · click to load the player (YouTube will see your address)'));
       card.onclick=()=>card.replaceWith(player(true));
     }else if(IMGURL.test(u)){
@@ -15743,7 +15986,7 @@ for(const t of['pointerdown','keydown','pointermove'])addEventListener(t,()=>{la
 setInterval(()=>{if(window.hub){pushStat();if(isOpen)renderWho()}},30000);
 
 /* ---- what each person chooses for themselves, kept in this browser ---- */
-const PD={yt:'on',ai:'off',filters:{mature:{chan:'show',forum:'show'},graphic:{chan:'show',forum:'show'}},spoilers:'click',embeds:'on',
+const PD={ytauto:'off',ai:'off',filters:{mature:{chan:'show',forum:'show'},graphic:{chan:'show',forum:'show'}},spoilers:'click',embeds:'on',
   mic:'',spk:'',micVol:100,spkVol:100,profile:'isolation',noise:true,echo:true,agc:true,autoSens:true,sens:0.35,sdb:-42,ptt:false,pttKey:'',pttName:'',pttRel:250};
 let prefs=null,prefsFor='';
 const pkey=()=>'hub:prefs:'+(window.uid?window.uid():'');
@@ -16677,12 +16920,13 @@ async function openDm(other){
   try{localStorage.setItem('hub:lastdm:'+window.uid(),other)}catch(e){}
   openChan('dm:'+other);
 }
+addEventListener('ink:dmlocked',()=>{if(!document.querySelector('.hbmodal'))recoveryDialog()});
 async function recoveryDialog(after){
   const st=await window.dm.recStatus().catch(()=>({has:false}));
   const again=el('button',null,'Start again');again.type='button';again.style.cssText='margin-right:auto;color:#ff8a8a';
   again.onclick=async()=>{if(!await window.hubConfirm('Start again with new keys? Your old private chats will stay unreadable for good.','Start again'))return;try{await window.dm.reset();document.querySelector('.hbmodal')?.remove();if(window.hubToast)window.hubToast('Private messages are set up again.')}catch(x){alert('That did not work.')}};
   dialog('Your private messages are locked',card=>{
-    card.append(el('p',null,st.has?'They are locked with an older password. Paste your recovery key to open them again.':'They are locked with an older password and this account has no recovery key, so the old chats cannot be opened. You can start again with new keys.'));
+    card.append(el('p',null,st.has?'They are locked with an older password. Paste your recovery key to open them again.':'They are locked with an older password and this account has no recovery key, so the old chats cannot be opened. You can start again with new keys.'),el('p',null,'Do this before you close the page, or encrypted channels may not open next time.'));
     let inp=null;
     if(st.has){inp=el('input');inp.type='text';inp.placeholder='XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX';inp.style.fontFamily='ui-monospace,Consolas,monospace';inp.autocomplete='off';inp.spellcheck=false;card.append(inp)}
     return async()=>{if(!inp)throw new Error('There is no recovery key to use. Press Start again if you want new keys.');await window.dm.recRestore(inp.value);if(window.hubToast)window.hubToast('Your private messages are open again.');if(after)after()};
@@ -19227,7 +19471,7 @@ function messagingTab(box){
   box.append(el('div','hxlist').appendChild(row('Spoiler pictures and text','Hidden behind a cover until you click it',select([['click','On click'],['always','Always show']],P().get().spoilers,v=>P().set({spoilers:v})))).parentNode);
   box.append(el('h3',null,'Links'));
   box.append(el('div','hxlist').appendChild(row('Link previews','YouTube, pictures and videos from links appear under a message. Pictures and videos from other sites only load when you click them',toggle(P().get().embeds!=='off',v=>P().set({embeds:v?'on':'off'})))).parentNode);
-  box.append(el('div','hxlist').appendChild(row('Show YouTube videos right away','The player is there without a click. YouTube then sees your IP address when such a message is on your screen.',toggle(P().get().yt!=='off',v=>P().set({yt:v?'on':'off'})))).parentNode);
+  box.append(el('div','hxlist').appendChild(row('Show YouTube videos right away','The player is there without a click. YouTube then sees your IP address when such a message is on your screen.',toggle(P().get().ytauto==='on',v=>P().set({ytauto:v?'on':'off'})))).parentNode);
   box.append(el('h3',null,'Sounds'));
   {const sd=document.getElementById('sound');
   box.append(el('div','hxlist').appendChild(row('Game and activity sounds','A short sound when someone joins a game, and the sounds inside the games',toggle(!sd||sd.checked,v=>{const e=document.getElementById('sound');if(e){e.checked=v;e.dispatchEvent(new Event('change'))}}))).parentNode)}
@@ -24142,7 +24386,7 @@ const mod=()=>window.may('manage')||window.may('moderate');
 const myRank=()=>rk(window.account.can||[],window.account.host);
 // you act only on people ranked below you; never on the host or yourself
 const mayManage=m=>mod()&&!m.host&&m.id!==window.account.id&&rk(m.can,false)<myRank();
-const unfolded=new Set();let removing='',forgetting='',banning='',deleting='';const banPick=new Map();
+const unfolded=new Set();let removing='',forgetting='',resetCode=null,banning='',deleting='';const banPick=new Map();
 const banLengths=[['1','Ban for 1 hour'],['24','Ban for 1 day'],['168','Ban for 1 week'],['720','Ban for 30 days'],['0','Ban for good']];
 const allKeys=()=>ALLP.map(x=>x[0]);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'just now':m<90?m+' minutes ago':m<2880?Math.round(m/60)+' hours ago':Math.round(m/1440)+' days ago'};
@@ -24213,7 +24457,7 @@ function openAdmin(t,id){
   if(hubUp()){window.hubAdmin.open({people:'ppl',roles:'roles',access:'acc',theme:'theme',server:'srvr'}[t]||'ppl',id);return}tab=TABS().includes(t)?t:'people';if(id)picked=id;
   $('admin').hidden=false;adminDraw(true);
 }
-function closeAdmin(){$('admin').hidden=true;banning=removing=forgetting=''}
+function closeAdmin(){$('admin').hidden=true;banning=removing=forgetting='';resetCode=null}
 $('adminopen').onclick=()=>openAdmin('people');
 $('adminfloat').onclick=()=>openAdmin('people');
 // inside a game the lobby is hidden: this button brings the admin window up on top of it
@@ -24312,9 +24556,12 @@ function detail(m){
     if(host){const so=smallButton('Sign them out of all devices',()=>window.net.kick(m.id).then(()=>toast(m.n+' was signed out everywhere'),x=>toast(x.message||'That did not work.')));
       const t0=smallButton('Reset their two-step sign-in',()=>window.net.totp.reset(m.id).then(()=>toast('Two-step sign-in is off for '+m.n),x=>toast(x.message||'That did not work.')));
       mc.append(el('p',''),so,t0)}
-    if(host){const forgot=smallButton(forgetting===m.id?'Click again: their next password becomes the new one':'Forgot their password',()=>{
-      if(forgetting===m.id){forgetting='';window.net.reset(m.id).then(()=>toast(m.n+' can now sign in with a new password'),x=>toast(x.message||'That did not work.'));adminDraw(true)}
-      else{forgetting=m.id;setTimeout(()=>{if(forgetting===m.id){forgetting='';adminDraw(true)}},5000);adminDraw(true)}});forgot.dataset.forgot=m.id;mc.append(el('p',''),forgot)}
+    if(host){const forgot=smallButton(forgetting===m.id?'Click again to make a reset code':'Forgot their password',()=>{
+      if(forgetting===m.id){forgetting='';const srv=window.hubApi&&window.hubApi.curSrv()||'';window.net.reset(m.id,m.n,srv).then(code=>{resetCode={id:m.id,code};adminDraw(true)},x=>toast(x.message||'That did not work.'));adminDraw(true)}
+      else{forgetting=m.id;setTimeout(()=>{if(forgetting===m.id){forgetting='';adminDraw(true)}},5000);adminDraw(true)}});forgot.dataset.forgot=m.id;mc.append(el('p',''),forgot);
+      if(resetCode&&resetCode.id===m.id){const code=el('b',resetCode.code);code.id='resetcode';code.style.userSelect='all';
+        const copy=smallButton('Copy',()=>navigator.clipboard.writeText(resetCode.code).then(()=>toast('Copied'),()=>toast('Select the code and copy it.')));
+        const line=el('p','Send this code to '+m.n+' only. They sign in with their username, a new password, and this code in the invite box. It works once, for 24 hours. ');line.append(document.createElement('br'),code,' ',copy);mc.append(line)}}
     box.append(mc);
   }
   return box;
@@ -24420,7 +24667,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('lb').hidden){e.stopPropa
 /* host settings */
 let tidiedDisk=false,freshFixed=false;
 function hostSettings(){
-  const host=window.account.host;$('adminopen').hidden=!mod();adminNav();
+  const host=window.account.host;$('adminopen').hidden=!mod();adminNav();$('seclog').hidden=$('seclist').hidden=!host;
   if(!host||!window.settings)return;
   if(document.activeElement!==$('approve'))$('approve').checked=!window.settings.open;
   if(document.activeElement!==$('needinvite'))$('needinvite').checked=window.settings.invite!==false;
