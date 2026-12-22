@@ -4595,7 +4595,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='07d8b8a762'; // replaced when the page is built
+const BUILD='9755c3ca6e'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -13234,10 +13234,12 @@ function mesh(){
         const P=(r,h,t)=>axis==='x'?[cx+h,cy+r*Math.cos(t),cz+r*Math.sin(t)]:[cx+r*Math.cos(t),cy+h,cz+r*Math.sin(t)];
         const N=t=>axis==='x'?[nh,nr*Math.cos(t),nr*Math.sin(t)]:[nr*Math.cos(t),nh,nr*Math.sin(t)];
         const p00=P(r0,h0,a),p01=P(r0,h0,b),p10=P(r1,h1,a),p11=P(r1,h1,b);
-        v(p00,N(a));v(p10,N(a));v(p11,N(b));v(p00,N(a));v(p11,N(b));v(p01,N(b))}}};
+        // (along x the same order would face inwards)
+        const out=axis==='x'?[[p00,a],[p11,b],[p10,a],[p00,a],[p01,b],[p11,b]]:[[p00,a],[p10,a],[p11,b],[p00,a],[p11,b],[p01,b]];
+        for(const[q,t]of out)v(q,N(t))}}};
   const disc=(cx,cy,cz,r,seg)=>{for(let j=0;j<seg;j++){const a=j/seg*2*PI,b=(j+1)/seg*2*PI;v([cx,cy,cz],[0,1,0],[0,0]);v([cx+r*Math.cos(b),cy,cz+r*Math.sin(b)],[0,1,0],[Math.cos(b),Math.sin(b)]);v([cx+r*Math.cos(a),cy,cz+r*Math.sin(a)],[0,1,0],[Math.cos(a),Math.sin(a)])}};
   const ball=(r,a,b)=>{const P=(i,j)=>{const th=i/a*PI,ph=j/b*2*PI,n=[Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)];return[n.map(x=>x*r),n,[j/b,i/a]]};
-    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);for(const q of[A,B,C,A,C,D])v(...q)}};
+    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);for(const q of[A,C,B,A,D,C])v(...q)}}; // wound to face outwards, or the light falls on the wrong side
   return{d,v,tri,quad,box,lathe,disc,ball};
 }
 
@@ -13320,6 +13322,7 @@ class PoolView{
       for(let k=-3;k<=3;k++){if(!k)continue;for(const s of[1,-1])m.disc(k*W/4,.0482,s*(H+.113),.009,4)}
       for(let k=-1;k<=1;k++)for(const s of[1,-1])m.disc(s*(W+.113),.0482,k*H/2,.009,4)});
     this.part([.55,.75,.7],4,m=>{m.quad([-W/2-.0015,.0004,H],[-W/2+.0015,.0004,H],[-W/2+.0015,.0004,-H],[-W/2-.0015,.0004,-H]);m.disc(W/2,.0005,0,.007,16)});
+    this.parts[this.parts.length-1].mark=true; // hidden with the aiming line
     // legs, turned
     this.part(wood,2,m=>{for(const x of[-W+.14,W-.14])for(const z of[-H+.1,H-.1])m.lathe([[.045,-.80],[.062,-.78],[.05,-.75],[.043,-.70],[.075,-.52],[.082,-.40],[.055,-.30],[.078,-.27],[.078,-.245],[.062,-.23],[.085,-.215],[.085,-.17]],x,0,z,24)});
     this.part(brass,3,m=>{for(const x of[-W+.14,W-.14])for(const z of[-H+.1,H-.1])m.lathe([[.001,-.815],[.042,-.815],[.048,-.80],[.046,-.79]],x,0,z,24)});
@@ -13371,7 +13374,7 @@ class PoolView{
     gl.uniformMatrix4fv(this.u.vp,false,this.vp);gl.uniform3fv(this.u.eye,this.basis.e);
     const flat=(x,y,z,sx,sz,ang)=>{const c=Math.cos(ang||0),n=Math.sin(ang||0);return new Float32Array([c*sx,0,-n*sx,0,0,1,0,0,n*sz,0,c*sz,0,x,y,z,1])};
     gl.depthMask(false);this.put(this.glowG,flat(0,-.82,0,2.6,1.8),[.16,.34,.45],5,.34);gl.depthMask(true);
-    const id=M.id();for(const p of this.parts)this.put(p.g,id,p.col,p.mat,1,null,p.holes);
+    const id=M.id();for(const p of this.parts)if(!p.mark||s.marks!==false)this.put(p.g,id,p.col,p.mat,1,null,p.holes);
     gl.depthMask(false);
     for(const b of s.balls)if(b.y>-.01)this.put(this.discG,flat(b.x+(b.x>0?.006:-.006),.0012,b.z+.004,R*1.35,R*1.35),[0,0,0],5,.62,null,true);
     gl.depthMask(true);
@@ -13381,10 +13384,11 @@ class PoolView{
     for(const r of s.rings||[])this.put(this.ringG,flat(r.x,.0025,r.z,r.r,r.r),r.col,4,r.al);
     gl.depthMask(true);
     for(const c of s.cues||[]){const m=M.along(c.tip,c.dir),al=c.al==null?1:c.al;
-      this.put(this.cueShaft,m,[.86,.66,.4],3,al);this.put(this.cueFer,m,[.94,.92,.85],3,al);this.put(this.cueTip,m,[.2,.4,.65],0,al);
+      this.put(this.cueShaft,m,[.74,.55,.32],3,al);this.put(this.cueFer,m,[.94,.92,.85],3,al);this.put(this.cueTip,m,[.2,.4,.65],0,al);
       this.put(this.cueButt,m,c.col,3,al);this.put(this.cueGrip,m,[.1,.1,.11],0,al);this.put(this.cueRing,m,[.92,.82,.5],3,al)}
   }
 }
+PoolView.POCKETS=POCKETS;
 window.PoolView=PoolView;window.poolColour=colourOf;
 })();
 </script>
@@ -13467,7 +13471,7 @@ function startView(){
   resetCamera(); // only now is the size of the window known
   raf=requestAnimationFrame(frame);
 }
-function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;held={};cursor=null;picking=false;camKey='';if(document.pointerLockElement===$('plcanvas'))document.exitPointerLock();$('plhelp').hidden=true;anim=null;played=-1;turnKey='';myAim=false;placing=null;$('pltags').replaceChildren();tags.clear()}
+function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;held={};cursor=null;picking=false;camKey='';if(document.pointerLockElement===$('plcanvas'))document.exitPointerLock();$('plhelp').hidden=true;anim=null;played=-1;turnKey='';sunk.clear();myAim=false;placing=null;$('pltags').replaceChildren();tags.clear()}
 const myTurn=()=>{const l=mine();return !!(l&&l.match&&!l.match.over&&!anim&&l.match.turn===window.uid()&&!(l.match.wait>600&&Date.now()<l.match.until))};
 // a new state of the game: start the replay of a shot, or set up the next turn
 function takeMatch(l){
@@ -13537,6 +13541,40 @@ function sound(kind,v){
   }catch(e){}
 }
 
+/* ---- a ball going into a pocket ---- */
+const sunk=new Map(); // balls lying in the pockets: number -> {k: pocket, x, y, z, q}
+// starts where the ball was last seen, carrying the speed it had, and rolls on over the lip
+function startDrop(s,n,at){
+  const seen=[];
+  const first=unpack(s.start).get(n);if(first)seen.push({t:0,...first});
+  for(let i=0;i<s.frames.length&&i*s.step<=at;i++){const b=unpack(s.frames[i]).get(n);if(b)seen.push({t:i*s.step,...b})}
+  const b=seen[seen.length-1];if(!b)return null;
+  const a=seen[seen.length-2]||b,dt=Math.max(b.t-a.t,s.step);
+  let k=0,near=9;window.PoolView.POCKETS.forEach(([x,z],i)=>{const d=Math.hypot(b.x-x,b.z-z);if(d<near){near=d;k=i}});
+  let vx=(b.x-a.x)/dt,vz=(b.z-a.z)/dt;const sp=Math.hypot(vx,vz),[px,pz]=window.PoolView.POCKETS[k],tx=(px-b.x)/(near||1),tz=(pz-b.z)/(near||1);
+  // at least a crawl towards the hole, and not so fast that it cannot be followed
+  if(sp<.25){vx=tx*.25;vz=tz*.25}else if(sp>1.4){vx*=1.4/sp;vz*=1.4/sp}
+  const floor=-.15+[...sunk].filter(([m,o])=>m!==n&&o.k===k).length%3*R*1.6;
+  return{k,t:Math.max(at,b.t),end:Math.max(at,b.t)+1.1,x:b.x,z:b.z,y:b.y||0,vx,vz,vy:0,q:b.q,floor,off:near>.2};
+}
+function stepDrop(d,T){
+  const[px,pz,r]=window.PoolView.POCKETS[d.k];
+  while(d.t<T&&d.t<d.end){
+    const h=Math.min(.004,T-d.t);d.t+=h;
+    if(d.off){d.vy-=9.81*h;d.y+=d.vy*h;d.x+=d.vx*h;d.z+=d.vz*h;continue} // flew off the table
+    let dx=d.x-px,dz=d.z-pz,dist=Math.hypot(dx,dz)||1e-6;
+    const over=dist<r-R*.35||d.y<-.002; // past the lip: nothing under it any more
+    if(over){d.vy-=9.81*h;const slow=Math.exp(-h*5);d.vx=d.vx*slow-dx*40*h;d.vz=d.vz*slow-dz*40*h}
+    else{d.vx-=dx/dist*3*h;d.vz-=dz/dist*3*h}
+    d.x+=d.vx*h;d.z+=d.vz*h;d.y+=d.vy*h;
+    if(d.y<d.floor){d.y=d.floor;d.vy=d.vy<-.35?-d.vy*.22:0}
+    // the leather throat narrows as it goes down; the ball knocks against it and stays inside
+    const wide=d.y>-.09?r*.95+(r*.05+.002)*Math.max(0,1+d.y/.09):r*.55+r*.4*Math.max(0,(d.y+.15)/.06);
+    dx=d.x-px;dz=d.z-pz;dist=Math.hypot(dx,dz);const room=Math.max(.004,wide-R);
+    if(over&&dist>room){const nx=dx/dist,nz=dz/dist,vn=d.vx*nx+d.vz*nz;d.x=px+nx*room;d.z=pz+nz*room;if(vn>0){d.vx-=1.3*vn*nx;d.vz-=1.3*vn*nz}}
+  }
+}
+
 /* ---- drawing one picture ---- */
 const tags=new Map();
 function tag(id,text,col,p,on){
@@ -13573,7 +13611,7 @@ function frame(now){
   if(anim){
     const s=anim.s,step=s.step,T=(now-anim.at)/1000;
     while(anim.i<s.frames.length&&anim.i*step<=T){if(anim.next)for(const[k,v]of anim.next)anim.cur.set(k,v);anim.next=unpack(s.frames[anim.i]);anim.i++}
-    while(anim.ev<s.events.length&&s.events[anim.ev][0]/1000<=T){const[at,kind,v]=s.events[anim.ev++];if(kind===2){anim.drop.set(v,at/1000);sound(2,1);dropped()}else sound(kind,v/1000)}
+    while(anim.ev<s.events.length&&s.events[anim.ev][0]/1000<=T){const[at,kind,v]=s.events[anim.ev++];if(kind===2){const d=startDrop(s,v,at/1000);if(d){anim.drop.set(v,d);sunk.delete(v)}sound(2,1);dropped()}else sound(kind,v/1000)}
     const f=Math.max(0,Math.min(1,(T-(anim.i-2)*step)/step));
     cur=new Map();
     for(const[k,v]of anim.cur){const n=anim.i>1&&anim.next&&anim.next.get(k);
@@ -13582,13 +13620,17 @@ function frame(now){
       cur.set(k,{x:v.x+(n.x-v.x)*f,z:v.z+(n.z-v.z)*f,y:v.y+(n.y-v.y)*f,q:q.map(x=>x/len)})}
     // the cue drives forward, then comes away
     if(T<.35){const cb=unpack(s.start).get(0);if(cb){const pull=T<0?Math.max(0,.35*(-T/.26)):-.02;const c=aimCue(cb,anim.aim.a,pull,0,0,shooter.colour,anim.aim.e);c.al=T<0?1:Math.max(0,1-T/.35);cues.push(c)}}
-    for(const[k,v]of cur){const at=anim.drop.get(k);let y=v.y||0;if(at!=null){const d=T-at;if(d>.35)continue;y=-d*d*1.1}balls.push({n:k,x:v.x,z:v.z,y,q:v.q})}
-    if(anim.i>=s.frames.length&&T>s.frames.length*step+.25)anim=null;
+    let settled=true;
+    for(const[k,v]of cur){const d=anim.drop.get(k);if(!d){balls.push({n:k,x:v.x,z:v.z,y:v.y||0,q:v.q});continue}
+      stepDrop(d,T);if(d.t<d.end)settled=false;if(!d.off||d.y>-.5)balls.push({n:k,x:d.x,z:d.z,y:d.y,q:d.q})}
+    for(const[k,v]of sunk)if(!cur.has(k))balls.push({n:k,x:v.x,z:v.z,y:v.y,q:v.q});
+    if(anim.i>=s.frames.length&&T>s.frames.length*step+.25&&settled){for(const[k,d]of anim.drop)if(!d.off)sunk.set(k,d);anim=null}
     if(!anim)hud();
   }else{
     cur=unpack(m.balls);
     if(placing&&cur.get(0))Object.assign(cur.get(0),placing);
-    for(const[k,v]of cur)balls.push({n:k,x:v.x,z:v.z,y:v.y||0,q:v.q});
+    for(const[k,v]of cur){sunk.delete(k);balls.push({n:k,x:v.x,z:v.z,y:v.y||0,q:v.q})} // on the table: not in a pocket
+    for(const[k,v]of sunk)balls.push({n:k,x:v.x,z:v.z,y:v.y,q:v.q});
     const cb=cur.get(0);
     if(!m.over&&cb){
       const me=m.turn===window.uid(),a=me?cueAngle():(m.aim.A||0),side=me?aim.s:(m.aim.S||0),top=me?aim.t:(m.aim.T||0);
@@ -13617,7 +13659,7 @@ function frame(now){
     cues.push({tip:[x,.6,z],dir:[.035,-1,.02],col:rgb(p.colour),al:p.alive===false?.3:1});tag(id,p.name,p.colour,[x,.62,z],false);
   });
   for(const[id,t]of tags)if(!seen.has(id)){t.remove();tags.delete(id)}
-  view.draw({balls,lines,rings,cues});
+  view.draw({balls,lines,rings,cues,marks:!!l.guide});
   if(m.clock&&l.limit&&!m.over){const s=Math.max(0,Math.ceil((m.clock-Math.max(Date.now(),m.until))/1000));const c=$('plclock');if(c.textContent!==s+' s'){c.textContent=s+' s';c.classList.toggle('low',s<=10)}}
 }
 function sendAim(now){
@@ -13697,7 +13739,7 @@ function shoot(){
 }
 /* ---- the camera behind the cue ---- */
 function stance(){const l=mine();if(!view||!l||!l.match)return;topView=false;$('pltop').textContent='Top view';camMode='stance'}
-function orbit(dx,dy){camMode='free';view.cam.yaw-=dx*.005;view.cam.pitch=clamp(view.cam.pitch+dy*.004,.1,1.5533)}
+function orbit(dx,dy){camMode='free';view.cam.yaw+=dx*.005;view.cam.pitch=clamp(view.cam.pitch+dy*.004,.1,1.5533)}
 function zoom(f){if(camMode==='stance'){SET.dist=clamp(SET.dist*f,.4,2.6);saveSet()}else view.cam.dist=clamp(view.cam.dist*f,.5,6)}
 // the ways over the cloth that are "right" and "forward" as the camera sees them
 const ground=()=>{const y=view.cam.yaw;return[[Math.cos(y),Math.sin(y)],[Math.sin(y),-Math.cos(y)]]};
@@ -13841,7 +13883,7 @@ $('plquit').onclick=()=>{const l=mine(),b=$('plquit');if(l&&l.match&&!l.match.ov
 function apply(d){
   if(state&&d.v<state.v&&d.v>state.v-50)return; // an older answer arriving late
   state=d;const l=mine();if(l&&l.stage==='play'&&l.match){if(!l.match.shot||l.match.shot.n<=played||played<0){ // a result without its replay waits for it
-      if(played>=0&&l.match.n>played&&!l.match.shot){state=Object.assign({},d,{lobbies:d.lobbies.map(x=>x.id===l.id&&prev?prev:x)})}else takeMatch(l)}else takeMatch(l)}else{played=-1;anim=null;turnKey=''}
+      if(played>=0&&l.match.n>played&&!l.match.shot){state=Object.assign({},d,{lobbies:d.lobbies.map(x=>x.id===l.id&&prev?prev:x)})}else takeMatch(l)}else takeMatch(l)}else{played=-1;anim=null;turnKey='';sunk.clear()}
   const now=mine();if(now&&now.match&&(!now.match.shot||now.match.n<=played))prev=now;
   paint();
 }
@@ -13867,7 +13909,7 @@ function leave(){
 }
 $('playpool').onclick=()=>{if(!window.pool){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
 $('plback').onclick=leave;
-window.poolGame={enter,leave,_state:()=>state,_aim:()=>aim,_view:()=>view,_busy:()=>!!anim};
+window.poolGame={enter,leave,_state:()=>state,_aim:()=>aim,_view:()=>view,_busy:()=>!!anim,_anim:()=>anim,_sunk:()=>sunk};
 })();
 </script>
 <script>
@@ -13934,7 +13976,7 @@ function mesh(){
         const p00=P(r0,h0,a),p01=P(r0,h0,b),p10=P(r1,h1,a),p11=P(r1,h1,b);v(p00,N(a));v(p10,N(a));v(p11,N(b));v(p00,N(a));v(p11,N(b));v(p01,N(b))}}};
   const disc=(r,seg)=>{for(let j=0;j<seg;j++){const a=j/seg*2*PI,b=(j+1)/seg*2*PI;v([0,0,0],[0,1,0],[0,0]);v([r*Math.cos(b),0,r*Math.sin(b)],[0,1,0],[Math.cos(b),Math.sin(b)]);v([r*Math.cos(a),0,r*Math.sin(a)],[0,1,0],[Math.cos(a),Math.sin(a)])}};
   const ball=(r,a,b)=>{const P=(i,j)=>{const th=i/a*PI,ph=j/b*2*PI,n=[Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)];return[n.map(x=>x*r),n,[j/b,i/a]]};
-    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);for(const q of[A,B,C,A,C,D])v(...q)}};
+    for(let i=0;i<a;i++)for(let j=0;j<b;j++){const A=P(i,j),B=P(i+1,j),C=P(i+1,j+1),D=P(i,j+1);for(const q of[A,C,B,A,D,C])v(...q)}}; // wound to face outwards, or the light falls on the wrong side
   return{d,v,tri,quad,box,lathe,disc,ball};
 }
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255);
