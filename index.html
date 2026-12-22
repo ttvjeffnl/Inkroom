@@ -1717,7 +1717,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #bwsheet[hidden],#bwpins[hidden],#bwzones[hidden],#bwcur[hidden],#bwframe[hidden],#bwprompt[hidden],#bwover[hidden],#bwmsg:empty{display:none}
 #bwpins{position:absolute;left:10px;top:10px;pointer-events:none;background:#07081ab0;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #bwpins div{display:flex;gap:4px}#bwpins i{width:11px;height:11px;border-radius:50%;background:#ffffff1c}#bwpins i.up{background:#fff;box-shadow:inset 0 -3px 0 #d1372c}
-#bwbtns{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;align-items:stretch}#bwbtns button{padding:3px 9px;font-size:12px;background:#07081ab8;border:1px solid #ffffff24;color:#fff}#bwbtns button.on{background:#3a3f8f}#bwbtns button::after{content:attr(data-key);float:right;margin-left:10px;opacity:.55;font-size:10px}@media(pointer:coarse){#bwbtns button::after{content:none}}
+#bwbtns{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;align-items:stretch}#bwbtns button{padding:3px 9px;font-size:12px;background:#07081ab8;border:1px solid #ffffff24;color:#fff}#bwbtns button.on{background:#3a3f8f}.bwfinal{margin:0 0 12px}.bwfinal p{display:flex;justify-content:center;align-items:baseline;gap:12px;margin:2px 0}.bwfinal b{font-size:22px;color:#ffe678}#bwbtns button::after{content:attr(data-key);float:right;margin-left:10px;opacity:.55;font-size:10px}@media(pointer:coarse){#bwbtns button::after{content:none}}
 #bwframe{position:absolute;right:10px;bottom:96px;pointer-events:none;background:#07081ae6;border:1px solid #ffffff2a;border-radius:8px;padding:6px 12px;font:800 13px system-ui;letter-spacing:.06em}
 #bwframe b{display:inline-block;min-width:1.6em;margin-left:10px;font-size:19px;color:#ffe678;text-align:right}#bwframe b.low{color:#ff6b5e}#bwframe b:empty{display:none}
 #bwprompt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);pointer-events:none;background:#07081ae6;border:1px solid #7ff6ff66;border-radius:10px;padding:8px 18px;text-align:center;width:max-content;max-width:calc(100% - 270px);box-sizing:border-box;font:900 17px system-ui;letter-spacing:.05em}
@@ -4595,7 +4595,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='353361bb7d'; // replaced when the page is built
+const BUILD='7187e8c744'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14226,21 +14226,77 @@ async function loop(){
 }
 
 /* ---- sounds ---- */
-let ac=null,noise=null;
-function sound(kind,v){
+/* The pins are built from scratch rather than recorded: a struck pin is a hard knock and then a few short, hollow,
+   wooden rings, and the crash is many of those tumbling over each other in a big room. */
+//<pins>
+function clackData(sr,f0){ // one pin knocking against another
+  const n=Math.floor(sr*.24),d=new Float32Array(n);
+  for(const[ratio,amp,tau]of[[.42,.5,.03],[1,1,.045],[1.62,.8,.032],[2.37,.4,.022],[3.4,.2,.012],[4.9,.08,.006]]){
+    const w=2*Math.PI*f0*ratio*(.97+Math.random()*.06)/sr,ph=Math.random()*.6;
+    for(let i=0;i<n;i++)d[i]+=amp*Math.sin(w*i+ph)*Math.exp(-i/sr/tau);
+  }
+  let low=0;
+  for(let i=0;i<sr*.012;i++){const x=Math.random()*2-1;low+=(x-low)*.35;d[i]+=low*2*Math.exp(-i/sr/.0022)} // the knock itself
+  for(let i=0;i<n;i++)d[i]*=Math.min(1,i/(sr*.0004))*Math.min(1,(n-i)/(sr*.02));
+  return level(d,.9);
+}
+function level(d,peak){let m=0;for(const x of d)m=Math.max(m,Math.abs(x));for(let i=0;i<d.length;i++)d[i]*=peak/(m||1);return d}
+function crashData(sr,clacks,size){ // the ball going into the rack; size is how much gets knocked about, 0 to 1
+  const d=new Float32Array(Math.floor(sr*(.7+size*.9)));
+  const lay=(at,amp,rate)=>{const c=clacks[Math.floor(Math.random()*clacks.length)],o=Math.floor(at*sr),n=Math.floor((c.length-1)/rate);
+    for(let i=0;i<n&&o+i<d.length;i++){const p=i*rate,k=Math.floor(p);d[o+i]+=amp*(c[k]+(c[k+1]-c[k])*(p-k))}};
+  lay(0,1,.8);lay(.004,.9,1.07);
+  const first=Math.round(4+size*16),later=Math.round(size*14);
+  for(let i=0;i<first;i++)lay(.008+Math.pow(Math.random(),1.5)*(.09+size*.2),.35+Math.random()*.6,.75+Math.random()*.6); // the burst
+  for(let i=0;i<later;i++){const u=Math.random();lay(.2+u*(.25+size*.6),(.12+Math.random()*.35)*(1-u*.6),.7+Math.random()*.55)} // pins still tumbling
+  let low=0,lower=0;
+  for(let i=0;i<d.length;i++){
+    const t=i/sr,x=Math.random()*2-1;low+=(x-low)*.2;lower+=(low-lower)*.02;
+    d[i]+=(low-lower)*(1.8*Math.exp(-t/.012)+.4*size*Math.exp(-t/.14)) // the smack and the spray of wood after it
+      +Math.sin(2*Math.PI*(95*t-60*t*t))*1.3*Math.exp(-t/.07)*(t<.4?1:0) // the weight of the ball
+      +lower*2.2*size*Math.exp(-t/.45); // rumble from the deck and the pit
+  }
+  for(let i=0;i<d.length;i++)d[i]=Math.tanh(d[i]*.75)*Math.min(1,(d.length-i)/(sr*.1));
+  return level(d,.95);
+}
+function roomData(sr){ // the echo of a bowling hall
+  const n=Math.floor(sr*.9),pre=Math.floor(sr*.018);
+  return[0,1].map(()=>{const d=new Float32Array(n);let low=0;for(let i=pre;i<n;i++){low+=(Math.random()*2-1-low)*.25;d[i]=low*Math.exp(-(i-pre)/sr/.2)}return d});
+}
+//</pins>
+let ac=null,noise=null,out=null,pinBufs=null,lastClack=0;
+function setUp(){
+  ac=new AudioContext();const sr=ac.sampleRate,buf=(...ch)=>{const b=ac.createBuffer(ch.length,ch[0].length,sr);ch.forEach((d,i)=>b.getChannelData(i).set(d));return b};
+  const n=new Float32Array(sr*2);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1;noise=buf(n);
+  // everything goes through a limiter, so that ten pins at once do not crackle; the pins also go out into the room
+  const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.2;lim.connect(ac.destination);
+  const room=ac.createConvolver(),wet=ac.createGain();room.buffer=buf(...roomData(sr));wet.gain.value=.3;room.connect(wet).connect(lim);
+  out={dry:lim,room};
+  const clacks=[560,640,710,790,880,970].map(f=>clackData(sr,f));
+  pinBufs={clack:clacks.map(c=>buf(c)),crash:[.1,.4,.7,1,1].map(size=>({size,b:buf(crashData(sr,clacks,size))}))};
+}
+function play(b,vol,rate,at){
+  const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=rate;g.gain.value=vol;s.connect(g);g.connect(out.dry);g.connect(out.room);s.start(ac.currentTime+(at||0));
+}
+function sound(kind,v,size){
   const on=$('sound');if(on&&!on.checked)return;
   try{
-    ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();
-    if(!noise){noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-    const t=ac.currentTime,hit=(freq,dur,vol,type,at)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=1.4;g.gain.setValueAtTime(vol,t+(at||0));g.gain.exponentialRampToValueAtTime(.001,t+(at||0)+dur);s.connect(f).connect(g).connect(ac.destination);s.start(t+(at||0),Math.random(),dur+.05)};
+    if(!ac)setUp();if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,hit=(freq,dur,vol,type)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;f.type=type||'bandpass';f.frequency.value=freq;f.Q.value=1.4;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f).connect(g).connect(out.dry);s.start(t,Math.random(),dur+.05)};
     const loud=clamp(v,.1,1);
-    if(kind===0){hit(900,.25,.7*loud);hit(2400,.12,.5*loud)}
-    else if(kind===1){hit(1500+Math.random()*900,.09,.4*loud,'bandpass',Math.random()*.02)}
+    if(kind===0&&size){ // the first pin the ball reaches: the whole crash, as big as what follows
+      const c=pinBufs.crash.reduce((a,b)=>Math.abs(b.size-size)<Math.abs(a.size-size)?b:a);play(c.b,.45+.55*loud,.94+Math.random()*.12);
+    }else if(kind<2){
+      if(t-lastClack<.018)return;lastClack=t;
+      play(pinBufs.clack[Math.floor(Math.random()*pinBufs.clack.length)],(kind?.5:.8)*loud,.85+Math.random()*.35,Math.random()*.012);
+    }
     else if(kind===2)hit(160,.3,.7,'lowpass');
     else if(kind===3)hit(110,.45,.8,'lowpass');
     else hit(240,v,.22,'lowpass'); // the ball rolling
   }catch(e){}
 }
+// how big a crash the first hit sets off: by the knocks that follow it closely
+function crashSize(ev,t){let n=0;for(const[u,kind]of ev)if(kind<2&&u>=t&&u<t+900)n++;return clamp((n-1)/14,.1,1)}
 
 /* ---- your turn: where to stand, the flick, and spin while it rolls ---- */
 const myTurn=()=>{const l=mineLane(),me=meIn(l);return !!(me&&l.stage==='play'&&!l.over&&l.turn===me.id&&!l.roll&&!pending(state.me))};
@@ -14356,8 +14412,15 @@ function hud(){
   const over=$('bwover'),mine=mineLane();
   const ended=!!(mine&&mine.over&&!anims[state.me]&&focus===state.me);
   over.hidden=!ended;
-  if(ended&&over.dataset.k!==mine.msg+(me&&me.host)){over.dataset.k=mine.msg+(me&&me.host);
-    over.replaceChildren(el('h3',null,'Game over'),el('p',null,mine.msg));const row=el('div');row.style.cssText='display:flex;gap:8px;justify-content:center';
+  const score=p=>{const t=p.totals||[];return t.length?t[t.length-1]:0};
+  const rank=ended?mine.players.filter(p=>!p.gone).sort((a,b)=>score(b)-score(a)):[];
+  const result=rank.map(p=>p.name+':'+score(p)).join()+(me&&me.host);
+  if(ended&&over.dataset.k!==result){over.dataset.k=result;
+    const top=rank.filter(p=>score(p)===score(rank[0]));
+    const title=rank.length<2?'Final score':top.length>1?'It\'s a tie!':top[0].name+' wins!';
+    const list=el('div','bwfinal');
+    for(const p of rank){const line=el('p');line.append(el('span',null,p.name),el('b',null,String(score(p))));list.append(line)}
+    over.replaceChildren(el('h3',null,title),list);const row=el('div');row.style.cssText='display:flex;gap:8px;justify-content:center';
     const b=(t,f,prim)=>{const x=el('button',prim?'primary':null,t);x.type='button';x.onclick=f;row.append(x)};
     if(me&&me.host)b('Another game',()=>send({do:'again'}).then(ok=>ok&&toList()),true);
     b('Leave',()=>send({do:'leave'}).then(toList));over.append(row)}
@@ -14406,7 +14469,7 @@ function run(i,now,dt){ // move one lane's throw along; returns where its ball a
       for(let k=7;k+8<=f.length;k+=8)nx.pins.set(f[k],{x:f[k+1]/1000,y:f[k+2]/1000,z:f[k+3]/1000,q:q3(f.slice(k+4,k+8))});
       a.next=nx;a.i++;
     }
-    while(a.ev<s.events.length&&s.events[a.ev][0]/1000<=T){const[t,kind,v]=s.events[a.ev++];if(T-t/1000<.3&&(i===focus||hallCam))sound(kind,v/(kind===1?2500:7000))}
+    while(a.ev<s.events.length&&s.events[a.ev][0]/1000<=T){const[t,kind,v]=s.events[a.ev++];if(T-t/1000<.3&&(i===focus||hallCam)){let size=0;if(kind===0&&!a.crashed){a.crashed=true;size=crashSize(s.events,t)}sound(kind,v/(kind===1?2500:7000),size)}}
     const k=clamp((T-(a.i-2)*step)/step,0,1);
     for(const[n,v]of a.pins){const w=a.next&&a.next.pins.get(n);pins.set(n,w?mix(v,w,k):v)}
     if(a.next)ball=a.ball?mix(a.ball,a.next.ball,k):a.next.ball;
@@ -14438,7 +14501,6 @@ function guideLines(p,cx,alpha){
   if(pts.length>1)out.push({pts,alpha:alpha*(1-piece/N)});
   return out;
 }
-let guideKey='',guidePts=[];
 let mouse=null; // where the mouse is over the hall, for our own pointer
 function pointer(){
   const c=$('bwcur'),on=!!(mouse&&ctl&&ctl.ph===1);
@@ -14483,12 +14545,7 @@ function frame(now){
     }
   }
   for(const[id,t]of tags)if(!seen.has(id)){t.remove();tags.delete(id)}
-  // no line while picking the spot; during the flick it starts at the ball and bends as the upward move drifts
-  if(ctl&&ctl.ph===1&&state.me===focus&&!anims[focus]){
-    const k=[focus,ctl.x,...ctl.line].join();
-    if(k!==guideKey){guideKey=k;guidePts=guideLines(path(ctl.x,ctl.line[0],.6,ctl.line[1]),window.bowlLaneX(focus),.85)}
-    scene.lines.push(...guidePts);
-  }
+  // no aim line while picking the spot or flicking: it shows as the arm swings (see run), then fades
   const spin=spinning();if(!spin)spinHold=0;else if(spinHold)setSpin(spin.spin+spinHold*dt*1.3);
   const swinging=anims[state.me]&&anims[state.me].mine&&sinceRelease(anims[state.me],now)<0;
   $('bwhall').classList.toggle('nocur',!!(ctl&&(ctl.ph<2||swinging)));
