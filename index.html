@@ -4607,7 +4607,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='f0b1d4dbd1'; // replaced when the page is built
+const BUILD='e53d7f6fb9'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14284,7 +14284,7 @@ function setUp(){
   // everything goes through a limiter, so that ten pins at once do not crackle; the pins also go out into the room
   const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.2;
   // how loud the pins are: set after the limiter, so it turns down all of a crash and not just its quiet parts
-  const PINS=.65,level_=ac.createGain(),other=ac.createGain();level_.gain.value=PINS;lim.connect(level_).connect(ac.destination);
+  const PINS=.325,level_=ac.createGain(),other=ac.createGain();level_.gain.value=PINS;lim.connect(level_).connect(ac.destination);
   other.gain.value=1/PINS;other.connect(lim); // the ball and the gutter stay as loud as they were
   const room=ac.createConvolver(),wet=ac.createGain();room.buffer=buf(...roomData(sr));wet.gain.value=.3;room.connect(wet).connect(lim);
   out={dry:lim,room,other};
@@ -24825,7 +24825,7 @@ setInterval(()=>adminDraw(false),500);
 
 /* leaderboards */
 document.body.append($('lb'));
-const TIMEHEAD='Time played (Y:M:D:H:M:S)';
+const TIMEHEAD='Time played';
 const HANDS=['','High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
 const fmt={
   // whole numbers in full with separators (12 digits fit); from a trillion up: 1.25T, 3.4Q
@@ -25348,7 +25348,12 @@ function report(){
   if(inGame&&inGame!==g)window.net.playing(inGame); // the last stretch of the game just left
   inGame=g;told=now;if(g)window.net.playing(g);
 }
-function secs(s){s=Math.max(0,Math.floor(s));const Y=Math.floor(s/31536e3);s-=Y*31536e3;const M=Math.floor(s/2592e3);s-=M*2592e3;const D=Math.floor(s/86400);s-=D*86400;const H=Math.floor(s/3600);s-=H*3600;const m=Math.floor(s/60);return [Y,M,D,H,m,s-m*60].map((n,i)=>i?String(n).padStart(2,'0'):String(n)).join(':')}
+// a length of time as 1d 21h 48m: days and hours only once there are any
+function secs(s){
+  s=Math.max(0,Math.floor(s));if(s>0&&s<60)return'<1m';
+  const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
+  return(d?d+'d ':'')+(d||h?h+'h ':'')+m+'m';
+}
 window.xpTime=secs;
 function paintBar(p,animate){
   const bar=$('xpbar');if(!bar)return;
@@ -25478,7 +25483,7 @@ window.progressPanel=async host=>{
   }
   const names=new Map((window.lobbyGames?window.lobbyGames.list():[]).map(z=>[z.g,z.n]));
   const list=[...rows.values()].filter(r=>r.secs||r.played).sort((a,b)=>b.secs-a.secs||(b.played||0)-(a.played||0));
-  const time=s=>s<60?Math.floor(s)+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h '+Math.floor(s/60)%60+'m';
+  const time=secs;
   const total=list.reduce((n,r)=>n+r.secs,0),games=Math.max(p.played,list.reduce((n,r)=>n+(r.played||0),0));
   const name=g=>names.get(g)||g[0].toUpperCase()+g.slice(1);
   const lv=el('div',null,'pglv'),badge_=window.levelBadge(p.level),mid=el('div'),meter=el('div',null,'meter'),fill=el('i');paint(lv,p.level);
@@ -25555,7 +25560,7 @@ async function openProfile(id){
   const mid=el('div');mid.append(el('div','Level '+p.level),meter,el('small',p.level>=p.max?'Max level':`${p.into.toLocaleString()} / ${p.need.toLocaleString()} XP to level ${p.level+1}`));
   lv.append(lb,mid);info.append(lv);top.append(info);
   const st=el('div',null,'stats');
-  st.append(stat('First joined',dateOf(p.joined)),stat('Total online time (Y:M:D:H:M:S)',secs(p.online)),stat('Games played',String(p.played)),stat('Total XP',p.xp.toLocaleString()));
+  st.append(stat('First joined',dateOf(p.joined)),stat('Total online time',secs(p.online)),stat('Games played',String(p.played)),stat('Total XP',p.xp.toLocaleString()));
   const bio=bioBox(m,mine);body.replaceChildren(...[top,bio,st].filter(Boolean));
   if(mine){
     const bx=el('div',null,'box');bx.append(el('h4','Picture'));
