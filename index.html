@@ -76,7 +76,7 @@ h1{margin:0 0 4px;font-size:30px}
 </main>
 <main id="home" hidden>
   <h1>Inkroom</h1>
-  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playlantern" type="button">Lantern Night</button><button class="primary" id="playbell" type="button">The Bell Thief</button><button class="primary" id="playgolf" type="button">Open Minigolf</button><button class="primary" id="playpool" type="button">Open 8-ball pool</button><button class="primary" id="playbowl" type="button">Open the bowling hall</button><button class="primary" id="playhub" type="button">Hub</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
+  <div id="tabs"><button class="primary" id="playdraw" type="button">Play Draw and guess</button><button class="primary" id="playcards" type="button">Fill the Blank</button><button class="primary" id="playpoker" type="button">Texas Hold 'Em</button><button class="primary" id="playlast" type="button">Last Card</button><button class="primary" id="playmystery" type="button">Meridian Mystery</button><button class="primary" id="playroast" type="button">Worm Roast</button><button class="primary" id="playmosaic" type="button">Palace Mosaic</button><button class="primary" id="playpenny" type="button">Penny Pass</button><button class="primary" id="playweave" type="button">Word Weave</button><button class="primary" id="playlantern" type="button">Lantern Night</button><button class="primary" id="playbell" type="button">The Bell Thief</button><button class="primary" id="playgolf" type="button">Open Minigolf</button><button class="primary" id="playpool" type="button">Open 8-ball pool</button><button class="primary" id="playbowl" type="button">Open the bowling hall</button><button class="primary" id="playhub" type="button">Hub</button><button class="primary" id="playpixels" type="button">Pixel wall</button><button class="primary" id="playwall" type="button">Whiteboard</button></div>
   <h2>Jigsaw puzzle</h2>
   <p>Add a picture, pick how many pieces, and play. <span id="where">Your pictures stay in this browser.</span></p>
   <div class="row">
@@ -218,7 +218,7 @@ h1{margin:0 0 4px;font-size:30px}
 </style>
 <section id="draw" hidden>
   <div id="dbar">
-    <button id="dback">← Menu</button>
+    <button id="dback">← Quit to setup</button>
     <span id="dturn"></span>
     <span id="dword"></span>
     <span id="dtime"></span>
@@ -319,7 +319,7 @@ h1{margin:0 0 4px;font-size:30px}
 </style>
 <section id="cards_game" hidden>
   <div id="cbar">
-    <button id="cback" type="button">← Menu</button>
+    <button id="cback" type="button">← Quit to setup</button>
     <span id="cturn"></span>
     <span id="ctime"></span>
     <span class="gap"></span>
@@ -473,7 +473,7 @@ h1{margin:0 0 4px;font-size:30px}
   <div id="pbank" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pbtitle"><header><h3 id="pbtitle">🏦 Casino bank</h3><button id="pbx" type="button" aria-label="Close">✕</button></header><div id="pbbody"></div></div></div>
   <div id="pranks" hidden aria-label="All poker hands from best to worst"></div>
   <div id="pbar">
-    <button id="pback" type="button">← Menu</button>
+    <button id="pback" type="button">← Quit to setup</button>
     <button id="phow" type="button">❓ How to play</button>
     <button id="pbankbtn" type="button">🏦 Bank</button>
     <button id="pranksbtn" type="button">🃏 Hands</button>
@@ -574,7 +574,7 @@ h1{margin:0 0 4px;font-size:30px}
 </style>
 <section id="last_game" hidden>
   <div id="lcbar">
-    <button id="lcback" type="button">← Menu</button>
+    <button id="lcback" type="button">← Quit to setup</button>
     <span class="info" id="lcinfo"></span>
     <span class="gap"></span>
     <span class="info" id="lcstat" role="status"></span>
@@ -675,7 +675,7 @@ button.mycard:disabled{opacity:.45;cursor:default;transform:none}
 </style>
 <section id="mystery_game" hidden>
   <div id="mybar">
-    <button id="myback" type="button">← Menu</button>
+    <button id="myback" type="button">← Quit to setup</button>
     <strong>Murder Aboard the Meridian</strong>
     <span class="info" id="myinfo"></span>
     <span class="gap"></span>
@@ -844,7 +844,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
 @media(prefers-reduced-motion:reduce){#roast_game *{animation:none!important}}
 </style>
 <section id="roast_game" hidden>
-  <div id="wrbar"><button id="wrback" type="button">← Menu</button><strong>Worm Roast</strong><span class="info" id="wrinfo"></span><span class="gap"></span><button id="wrhow" type="button">❓ How to play</button></div>
+  <div id="wrbar"><button id="wrback" type="button">← Quit to setup</button><strong>Worm Roast</strong><span class="info" id="wrinfo"></span><span class="gap"></span><button id="wrhow" type="button">❓ How to play</button></div>
   <div id="wrtable">
     <div id="wrtop"></div>
     <div id="wrleft"></div>
@@ -885,6 +885,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
   background:radial-gradient(ellipse at 50% 45%,#1f4a63,#132f45 55%,#0a1a2a);border:10px solid #6b4423;
   box-shadow:inset 0 0 0 2px #e3bd73,inset 0 0 70px #000a,0 0 0 2px #2b1808,0 18px 50px #000b}
 #pmtable:not(.stacked){min-height:calc(100vh - 140px);align-content:center}
+body.hubopen #mosaic_game.hgm{padding-bottom:56px}
 #pmtable::before{content:"";position:absolute;inset:6px;border-radius:14px;pointer-events:none;border:2px solid #e3bd7344;box-shadow:inset 0 0 0 5px #0000,inset 0 0 0 6px #e3bd7322}
 #pmleft,#pmright{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;position:relative}
 #pmleft{grid-area:left}#pmright{grid-area:right}#pmmid{grid-area:mid;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
@@ -989,7 +990,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
 @media(prefers-reduced-motion:reduce){#mosaic_game *{animation:none!important}}
 </style>
 <section id="mosaic_game" hidden>
-  <div id="pmbar"><button id="pmback" type="button">← Menu</button><strong>Palace Mosaic</strong><span class="info" id="pminfo"></span><span class="gap"></span><button id="pmhow" type="button">❓ How to play</button></div>
+  <div id="pmbar"><button id="pmback" type="button">← Quit to setup</button><strong>Palace Mosaic</strong><span class="info" id="pminfo"></span><span class="gap"></span><button id="pmhow" type="button">❓ How to play</button></div>
   <div id="pmtable">
     <div id="pmleft"></div>
     <div id="pmmid">
@@ -1016,6 +1017,97 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
   <div id="pmfx"></div>
   <div id="pmhelp" hidden><div class="pmsheet" role="dialog" aria-modal="true" aria-labelledby="pmhelptitle"><h3 id="pmhelptitle"></h3><div id="pmhelpbody"></div>
     <div class="btns"><button id="pmhprev" type="button">Back</button><span id="pmhpage"></span><button id="pmhnext" type="button" class="primary">Next</button><button id="pmhx" type="button">Close</button></div></div></div>
+</section>
+<style>
+#penny_game:not([hidden]){display:flex;flex-direction:column;box-sizing:border-box;height:100vh;height:100dvh;padding:8px 10px;gap:8px}
+#penny_game.hgm:not([hidden]){height:auto;padding-bottom:56px}
+#pnbar{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px}
+#pnbar .gap{flex:1}#pnbar .info{color:#c9b79a}
+#pntable{--big:150px;--mine:96px;--small:56px;flex:1;min-height:0;position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:12px;overflow:auto;
+  border-radius:22px;border:8px solid #6b4423;background:radial-gradient(ellipse at 50% 48%,#2c6a4d,#1b4a36 55%,#0e2a1f);box-shadow:inset 0 0 0 2px #e3bd73,inset 0 0 60px #000a}
+#pnothers{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px}
+.pnseat{min-width:0;box-sizing:border-box;padding:8px 10px;border-radius:12px;background:#0007;border:2px solid #ffffff1c;color:#f4ead2}
+#pnothers .pnseat{flex:1 1 200px;max-width:430px}
+.pnseat.act{border-color:#ffd25a;box-shadow:0 0 18px #ffb02e99}
+.pnhead{display:flex;align-items:center;gap:7px;font-weight:800;font-size:14px;margin-bottom:6px;min-width:0}
+.pnhead .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#14100c;font-weight:900;flex:none}
+.pnhead .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.pnhead .tag{font-size:12px;color:#c9b79a;white-space:nowrap;font-weight:600}
+.pncards{display:flex;flex-wrap:wrap;gap:calc(var(--cw)*.14);min-height:calc(var(--cw)*1.45);align-items:center}
+.pnrun{display:flex}.pnrun .pncard+.pncard{margin-left:calc(var(--cw)*-.52)}
+#pnothers .pncards{--cw:var(--small)}
+#pnmine{display:flex;justify-content:center}
+#pnmine:empty{display:none}
+#pnmine .pnseat{width:min(100%,1100px)}
+#pnmine .pncards{--cw:var(--mine);justify-content:center}
+#pnmid{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;color:#fff3d4}
+#pnbanner{font-weight:900;font-size:clamp(15px,1.5vw,22px);text-shadow:0 2px 4px #000c;min-height:1.4em}
+#pnrow{margin-bottom:16px;display:flex;align-items:center;justify-content:center;gap:calc(var(--big)*.3)}
+#pndeck{--cw:var(--big);position:relative;width:var(--big);height:calc(var(--big)*1.45)}
+#pndeck .pnback{position:absolute;inset:0}
+#pndeck b{position:absolute;left:0;right:0;bottom:calc(var(--big)*-.02);transform:translateY(100%);font-size:13px}
+#pncentre{--cw:var(--big);position:relative;width:var(--big);height:calc(var(--big)*1.45)}
+#pnpot{position:relative;width:var(--big);height:calc(var(--big)*1.45);display:flex;flex-wrap:wrap;gap:4px;align-content:center;justify-content:center;--coin:calc(var(--big)*.2)}
+#pnpot b{width:100%;font-size:15px}
+#pnbtns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;min-height:44px}
+#pnbtns button{font-weight:900;font-size:16px;padding:10px 20px;border-radius:12px}
+#pnpass{background:#8d3426;border:2px solid #ffb59b;color:#fff}#pntake{background:#d9a441;border:2px solid #ffe9a8;color:#221503}
+#pnbtns button:disabled{opacity:.45}
+#pntime{width:min(320px,70%);height:4px;border-radius:2px;background:#0006;overflow:hidden}
+#pntime i{display:block;height:100%;width:100%;background:#ffd25a}
+#pnmsg{margin:0;color:#ffd0c8;font-weight:700}#pnmsg:empty{display:none}
+/* the cards and pennies, all drawn here */
+.pncard{display:block;position:relative;flex:none;width:var(--cw);height:calc(var(--cw)*1.45);border-radius:calc(var(--cw)*.11);box-sizing:border-box;border:calc(var(--cw)*.055) solid #fbf3df;
+  background:repeating-linear-gradient(135deg,#ffffff14 0 6%,#0000 6% 12%),linear-gradient(165deg,hsl(var(--h) 62% 52%),hsl(var(--h) 68% 28%));box-shadow:-2px 3px 8px #0009;color:#fff;font-weight:900;font-style:normal;user-select:none}
+.pncard b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--cw)*.72);height:calc(var(--cw)*.72);border-radius:50%;display:grid;place-items:center;background:#fbf3df;color:hsl(var(--h) 70% 24%);font-size:calc(var(--cw)*.42);box-shadow:0 0 0 calc(var(--cw)*.03) hsl(var(--h) 55% 22%),inset 0 0 0 calc(var(--cw)*.025) hsl(var(--h) 50% 55%)}
+.pncard i,.pncard u{position:absolute;font-style:normal;text-decoration:none;font-size:calc(var(--cw)*.19);line-height:1;text-shadow:0 1px 2px #000a}
+.pncard i{left:8%;top:6%}.pncard u{right:8%;bottom:6%;transform:rotate(180deg)}
+.pncard.free b{opacity:.55}
+.pnrun{isolation:isolate}.pncard.free i{left:auto;right:8%}
+.pncard.free{filter:saturate(.55) brightness(.8)}
+.pncard.fits{box-shadow:0 0 0 3px #7dffb0,0 0 16px #7dffb0}
+.pnback{display:block;width:var(--cw);height:calc(var(--cw)*1.45);border-radius:calc(var(--cw)*.11);box-sizing:border-box;border:calc(var(--cw)*.055) solid #fbf3df;box-shadow:-2px 3px 8px #0009;
+  background:radial-gradient(circle,#c97b3d 0 17%,#f0b877 18% 21%,#0000 22%),repeating-linear-gradient(45deg,#23577a 0 7%,#1a4260 7% 14%)}
+.pncoin{display:inline-block;width:var(--coin,18px);height:var(--coin,18px);border-radius:50%;flex:none;vertical-align:middle;background:radial-gradient(circle at 34% 30%,#ffd7ab,#c9773a 55%,#8a4718);box-shadow:inset 0 0 0 calc(var(--coin,18px)*.09) #7a3d12,0 2px 3px #0008}
+.pnpurse{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#0008;font-weight:900;font-size:13px;white-space:nowrap;--coin:15px}
+.pnscore{min-width:2.2em;text-align:center;padding:2px 8px;border-radius:999px;background:linear-gradient(#26688e,#133f5b);color:#ffe7a8;border:2px solid #d9ae5e;font-weight:900}
+#pnsetup,#pnend{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 20px;text-align:center;color:#f4ead2;
+  background:#0c1c2cf4;border:2px solid #d9ae5e;border-radius:18px;box-shadow:0 14px 40px #000c;width:min(94%,440px);max-height:96%;overflow:auto;box-sizing:border-box}
+#pnsetup[hidden],#pnend[hidden],#pnhelp[hidden],#pntime[hidden]{display:none}
+#pnend table{border-collapse:collapse;font-size:14px;width:100%}#pnend td,#pnend th{padding:3px 6px;text-align:right}#pnend td:first-child,#pnend th:first-child{text-align:left}
+#pnend tr.first{color:#ffd25a;font-weight:900}
+#pnlogbox{font-size:13px;color:#d9ccb5}#pnlog{list-style:none;margin:6px 0 0;padding:0;max-height:110px;overflow:auto}
+#pnfx{position:fixed;inset:0;pointer-events:none;z-index:13;overflow:hidden}#pnfx>*{position:fixed;margin:0}
+#pnhelp{position:fixed;inset:0;z-index:14;background:#0a0402cc;display:flex;align-items:center;justify-content:center;padding:12px}
+#pnhelp .pnsheet{background:#12243a;color:#f4ead2;border:2px solid #d9ae5e;border-radius:16px;padding:14px 18px;width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column;gap:10px}
+#pnhelp h3{margin:0;color:#ffdf9e}#pnhelpbody{overflow:auto;font-size:15px;line-height:1.55;--cw:52px}#pnhelpbody p{margin:0 0 10px}
+#pnhelpbody h4{margin:12px 0 6px;color:#ffdf9e}
+#pnhelpbody .demo{display:flex;gap:10px;align-items:center;margin:4px 0 14px;flex-wrap:wrap;--coin:22px}
+#pnhelpbody .demo .note{font-weight:800}
+#pnhelpbody table{border-collapse:collapse;margin:0 0 12px}#pnhelpbody td,#pnhelpbody th{border-bottom:1px solid #ffffff22;padding:5px 16px 5px 0;text-align:left}
+#pnhelpbody .ex{background:#0005;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+#pnhelp .btns{display:flex;gap:10px;justify-content:space-between;align-items:center}
+@media(max-width:700px){#pntable{padding:8px;border-width:5px}#pnothers .pnseat{flex-basis:140px}}
+</style>
+<section id="penny_game" hidden>
+  <div id="pnbar"><button id="pnback" type="button">← Quit to setup</button><strong>Penny Pass</strong><span class="info" id="pninfo"></span><span class="gap"></span><button id="pnhow" type="button">❓ How to play</button></div>
+  <div id="pntable">
+    <div id="pnothers"></div>
+    <div id="pnmid">
+      <div id="pnbanner" role="status"></div>
+      <div id="pnrow"><div id="pndeck"></div><div id="pncentre"></div><div id="pnpot"></div></div>
+      <div id="pntime" hidden><i></i></div>
+      <div id="pnbtns"><button id="pnpass" type="button">No, pay 1 penny</button><button id="pntake" type="button">Take the card</button></div>
+      <p id="pnmsg" role="alert"></p>
+    </div>
+    <div id="pnmine"></div>
+    <div id="pnsetup" hidden><strong id="pnseats"></strong><span>Penny Pass is for 3 to 7 players.</span><button id="pnstart" class="primary" type="button">Start the game</button><button id="pnsit" type="button">Sit down</button></div>
+    <div id="pnend" hidden></div>
+  </div>
+  <details id="pnlogbox"><summary>What happened</summary><ul id="pnlog"></ul></details>
+  <div id="pnfx"></div>
+  <div id="pnhelp" hidden><div class="pnsheet" role="dialog" aria-modal="true" aria-labelledby="pnhelptitle"><h3 id="pnhelptitle"></h3><div id="pnhelpbody"></div>
+    <div class="btns"><button id="pnhprev" type="button">Back</button><span id="pnhpage"></span><button id="pnhnext" type="button" class="primary">Next</button><button id="pnhx" type="button">Close</button></div></div></div>
 </section>
 <style>
 #weave_game{padding:8px 10px 64px;box-sizing:border-box;--w:40px;--r:46px}
@@ -1116,7 +1208,7 @@ button.wrtile.can{cursor:pointer;animation:wrlift .7s ease-in-out infinite alter
 @media(prefers-reduced-motion:reduce){#weave_game *{animation:none!important}}
 </style>
 <section id="weave_game" hidden>
-  <div id="wwbar"><button id="wwleave" type="button">← Menu</button><strong>Word Weave</strong><span class="wwinfo" id="wwinfo"></span><span class="wwgap"></span><button id="wwhow" type="button">❓ How to play</button></div>
+  <div id="wwbar"><button id="wwleave" type="button">← Quit to setup</button><strong>Word Weave</strong><span class="wwinfo" id="wwinfo"></span><span class="wwgap"></span><button id="wwhow" type="button">❓ How to play</button></div>
   <div id="wwroom">
     <div id="wwtop"></div><div id="wwleft"></div><div id="wwright"></div>
     <div id="wwfeltbox">
@@ -1272,7 +1364,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 @media(prefers-reduced-motion:reduce){#lantern_game *{animation:none!important;transition:none!important}}
 </style>
 <section id="lantern_game" hidden>
-  <div id="lnbar"><button id="lnback" type="button">← Menu</button><strong>Lantern Night</strong><span class="info" id="lninfo"></span><span class="gap"></span><button id="lnhow" type="button">❓ How to play</button></div>
+  <div id="lnbar"><button id="lnback" type="button">← Quit to setup</button><strong>Lantern Night</strong><span class="info" id="lninfo"></span><span class="gap"></span><button id="lnhow" type="button">❓ How to play</button></div>
   <div id="lntable">
     <div class="lnrow" id="lnstatus"></div>
     <div id="lnbanner" role="status"></div>
@@ -1439,7 +1531,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 @media(prefers-reduced-motion:reduce){#bell_game *{animation:none!important;transition:none!important}}
 </style>
 <section id="bell_game" hidden>
-  <div id="blbar"><button id="blback" type="button">← Menu</button><strong>The Bell Thief</strong><span class="info" id="blinfo"></span><span class="gap"></span><button id="blnight" type="button" title="Switch between day and night">🌙 Night</button><button id="blhow" type="button">❓ How to play</button></div>
+  <div id="blbar"><button id="blback" type="button">← Quit to setup</button><strong>The Bell Thief</strong><span class="info" id="blinfo"></span><span class="gap"></span><button id="blnight" type="button" title="Switch between day and night">🌙 Night</button><button id="blhow" type="button">❓ How to play</button></div>
   <div id="blmain">
     <div id="blwrap"><div id="blsus"></div><div id="blboard"></div></div>
     <div id="blside">
@@ -1576,7 +1668,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 </style>
 <section id="golf_game" hidden>
   <div id="gfmenu">
-    <div class="bar"><button id="gfback" type="button">← Menu</button><h2 style="margin:0">Minigolf</h2><span class="gap"></span><button id="gfimport" type="button" hidden>⇪ Import .gfc</button><input id="gffile" type="file" accept=".gfc,.txt" hidden><button id="gfnew" type="button" class="primary" hidden>＋ New course</button></div>
+    <div class="bar"><button id="gfback" type="button">← Quit to setup</button><h2 style="margin:0">Minigolf</h2><span class="gap"></span><button id="gfimport" type="button" hidden>⇪ Import .gfc</button><input id="gffile" type="file" accept=".gfc,.txt" hidden><button id="gfnew" type="button" class="primary" hidden>＋ New course</button></div>
     <p id="gfnote" style="color:#a9bdb6;margin:4px 0 10px">Look around every public course, or start a session and play with friends.</p>
     <div id="gfsess"></div><h3 class="gfh" id="gfcourses">Courses</h3><div id="gflist"></div>
   </div>
@@ -1655,7 +1747,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 </style>
 <section id="pool_game" hidden>
   <div id="plmenu">
-    <div class="bar"><button id="plback" type="button">← Menu</button><h2 style="margin:0">8-ball pool</h2></div>
+    <div class="bar"><button id="plback" type="button">← Quit to setup</button><h2 style="margin:0">8-ball pool</h2></div>
     <p id="plnote" role="status"></p>
     <div id="plbody"></div>
   </div>
@@ -1744,7 +1836,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 </style>
 <section id="bowl_game" hidden>
   <div id="bwmenu">
-    <div class="bar"><button id="bwback" type="button">← Menu</button><h2 style="margin:0">Bowling</h2><span style="flex:1"></span><button id="bwwatch" type="button">Walk into the hall</button></div>
+    <div class="bar"><button id="bwback" type="button">← Quit to setup</button><h2 style="margin:0">Bowling</h2><span style="flex:1"></span><button id="bwwatch" type="button">Walk into the hall</button></div>
     <p>Four lanes, up to 6 players on each. Open a lane or join one that has not started.</p>
     <p id="bwnote" role="status"></p>
     <div id="bwlanes"></div>
@@ -2475,6 +2567,11 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 
 body.hubopen .hgm{position:fixed!important;inset:auto!important;left:var(--hgl)!important;top:var(--hgt)!important;right:var(--hgr)!important;bottom:var(--hgb)!important;overflow:auto;z-index:46;background:var(--bg)}
 body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bottom:0!important;z-index:110;box-shadow:0 0 0 100vmax var(--bg)}
+body.hubopen :is(#draw,#cards_game,#last_game,#mystery_game,#roast_game,#poker_game).hgm{max-width:none!important;margin:0!important;padding-bottom:58px!important;box-sizing:border-box}
+body.hubopen #last_game.hgm #lctable{display:flex;flex-direction:column;justify-content:space-evenly;box-sizing:border-box}
+body.hubopen #roast_game.hgm #wrtable{align-content:space-evenly;box-sizing:border-box}
+body.hubopen :is(#cards_game.hgm #cmain,#mystery_game.hgm #mywrap){align-content:center;box-sizing:border-box}
+body.hubopen #bell_game.hgm #blside{flex:1 1 280px;max-width:420px}
 .hgbtn{position:fixed;z-index:111;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:9px;background:#141f1ccc;border:1px solid #3d5a52;color:#d7e3de;font:inherit;font-size:13px;cursor:pointer;backdrop-filter:blur(4px)}
 .hgbtn:hover{background:#22312d;color:#fff}.hgbtn[hidden]{display:none}
 .hbact.ended{opacity:.55}.hbact button:disabled{cursor:default;background:#3a3f45;color:#9aa3a0}
@@ -2508,7 +2605,14 @@ body.hubopen .hgm.hgfull{left:0!important;top:0!important;right:0!important;bott
 .hbmpspd h4{margin:0 0 14px;text-align:center;font-size:15px}.hbmpspd .lab{display:flex;justify-content:space-between;margin-bottom:10px;color:#b7bac4;font-size:12px}.hbmpspd .lab .on{color:#fff;font-weight:800}
 .hbmps.spd{height:5px;background:#ffffff30}.hbmps.spd b{width:18px;height:18px;margin:-9px 0 0 -9px}
 .hbmps em.tip{position:absolute;bottom:24px;transform:translateX(-50%);padding:7px 12px;border-radius:8px;background:#202230;color:#fff;font-style:normal;font-size:14px;font-weight:700;line-height:1;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 4px 14px #0007}.hbmps em.tip::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#202230}.hbmps:hover em.tip,.hbmps.drag em.tip{opacity:1}
-body:has(#gfedit:not([hidden])) .hgbtn{display:none!important}
+body.hubopen #golf_game.hgm:has(#gfedit:not([hidden])){overflow:hidden}
+body.hubopen #golf_game.hgm #gfedit{position:absolute}
+body.hubopen #golf_game.hgm #gfdock{padding-right:150px}
+body.hubopen #golf_game.hgm #gfmtcard{max-width:94%;max-height:84%}
+/* in the smaller window: the long hints step aside, and the key list scrolls above the piece shelf */
+body.hubopen #golf_game.hgm:not(.hgfull) :is(#gfhint,#gfhud){display:none!important}
+body.hubopen #golf_game.hgm:not(.hgfull) #gfkeys{max-height:calc(100% - 320px);overflow:auto}
+body.hubopen #golf_game.hgm:not(.hgfull) #gfedit.dockon #gfxyz{display:none}
 .hbpl .nl{display:flex;align-items:center;min-width:0;gap:0}.hbpl .nl b{min-width:0;flex:0 1 auto}.hbpl .nl .hbtagc{flex:none}.hbpl>div:last-child{min-width:0}
 .hbdmlock.warn{color:#ffd25a!important;border:1px solid #ffd25a!important;font-weight:700}
 .hbmodal select.hxsel+small{display:block;margin-top:8px}
@@ -2733,7 +2837,7 @@ body:has(#studio:not([hidden])) #chatfab{bottom:38px}
 </style>
 <section id="studio" hidden>
   <div id="smenu">
-    <button id="sback">← Lobby</button>
+    <button id="sback">← Quit to setup</button>
     <span id="smenus"></span>
     <span class="sgap"></span>
     <button id="sbg" title="White or transparent background (for everyone)"><span class="bgchip"></span><span id="sbgname">White</span></button>
@@ -3089,6 +3193,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
         </div><div class="row" id="roastspot"></div></div>
       <div class="box setup" id="mosaicpanel" hidden><h3>Palace Mosaic</h3><p id="mosaicinfo"></p>
         <div class="row" id="mosaicsettings"><label><input type="checkbox" id="lpmfree"> Free wall (the grey side)</label></div><div class="row" id="mosaicspot"></div></div>
+      <div class="box setup" id="pennypanel" hidden><h3>Penny Pass</h3><p id="pennyinfo"></p><div class="row" id="pennyspot"></div></div>
       <div class="box setup" id="bellpanel" hidden><h3>The Bell Thief</h3><p id="bellinfo"></p><div class="row" id="bellspot"></div></div>
       <div class="box setup" id="golfpanel" hidden><h3>Minigolf</h3><p id="golfinfo">Look around every public course.</p><div class="row" id="golfspot"></div></div>
       <div class="box setup" id="poolpanel" hidden><h3>8-ball pool</h3><p id="poolinfo">Pick how to play, make a lobby and invite friends.</p><div class="row" id="poolspot"></div></div>
@@ -3305,7 +3410,7 @@ body.hubopen .hgm{bottom:calc(var(--hgb) + var(--xpres,0px))!important}body.hubo
 <section id="game" hidden>
   <canvas id="table"></canvas>
   <div id="bar">
-    <button id="back">← Pictures</button>
+    <button id="back">← Quit to setup</button>
     <span id="stat"></span>
     <button id="pv" aria-pressed="false" title="The finished picture in a little window (P)">Preview</button>
     <button id="opts" aria-expanded="false">Options</button>
@@ -4607,7 +4712,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='9b433acd51'; // replaced when the page is built
+const BUILD='adc394c884'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5881,6 +5986,7 @@ async function comeIn(colour){
     window.bell={get:async(v,signal)=>(await api('GET','/bell?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/bell?v=-1&peek=1')).json(),send:data=>api('POST','/bell',JSON.stringify(data))};
     window.golfmaps={list:async()=>(await api('GET','/golfmaps')).json(),get:async id=>(await api('GET','/golfmaps?id='+encodeURIComponent(id))).json(),save:async m=>(await api('POST','/golfmaps',JSON.stringify(m))).json(),remove:async id=>(await api('DELETE','/golfmaps?id='+encodeURIComponent(id))).json()};
     window.mosaic={get:async(v,signal)=>(await api('GET','/mosaic?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mosaic?v=-1&peek=1')).json(),send:data=>api('POST','/mosaic',JSON.stringify(data))};
+    window.penny={get:async(v,signal)=>(await api('GET','/penny?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/penny?v=-1&peek=1')).json(),send:data=>api('POST','/penny',JSON.stringify(data))};
     window.mystery={get:async(v,signal)=>(await api('GET','/mystery?v='+v,undefined,signal)).json(),peek:async()=>(await api('GET','/mystery?v=-1&peek=1')).json(),send:data=>api('POST','/mystery',JSON.stringify(data))};
     window.golfmatch={get:async(since,mv,signal)=>{const r=await api('GET','/golfmatch?since='+since+'&mv='+mv,undefined,signal);return r.json()},send:async data=>(await api('POST','/golfmatch',JSON.stringify(data))).json()};
     window.pool={get:async(v,shot,signal)=>(await api('GET','/pool?v='+v+'&shot='+shot,undefined,signal)).json(),send:async data=>(await api('POST','/pool',JSON.stringify(data))).json()};
@@ -6614,10 +6720,11 @@ function layout(){
   const wrap=$('pwrap'),width=wrap.clientWidth||innerWidth,tall=width<700;
   const L=tall?{w:660,h:1040,cx:330,cy:520,rx:252,ry:430,railW:500,railH:860,pw:132,mine:64,other:40,board:58,gap:62}
     :{w:1240,h:720,cx:620,cy:360,rx:512,ry:282,railW:960,railH:500,pw:156,mine:66,other:46,board:72,gap:80};
-  const room=Math.max(300,innerHeight-$('pbar').offsetHeight-$('pacts').offsetHeight-22);
+  const g=$('poker_game'),inHub=g.classList.contains('hgm');
+  const room=Math.max(300,(inHub?g.clientHeight-58:innerHeight)-$('pbar').offsetHeight-$('pacts').offsetHeight-22);
   L.s=Math.min(width/L.w,tall?width/L.w:room/L.h);
-  wrap.style.height=Math.round(L.h*L.s)+'px';
-  const st=$('pstage');st.style.width=L.w+'px';st.style.height=L.h+'px';st.style.transform=`scale(${L.s})`;st.style.marginLeft=-(L.w*L.s/2)+'px';
+  wrap.style.height=Math.round(inHub?Math.max(L.h*L.s,room):L.h*L.s)+'px';
+  const st=$('pstage');st.style.width=L.w+'px';st.style.height=L.h+'px';st.style.transform=`scale(${L.s})`;st.style.marginLeft=-(L.w*L.s/2)+'px';st.style.marginTop=(inHub?Math.max(0,(room-L.h*L.s)/2):0)+'px';
   st.style.setProperty('--pw',L.pw+'px');
   L.deck={x:L.cx-(tall?0:2.5*L.gap+56),y:tall?L.cy+110:L.cy+6};
   L.pot={x:L.cx,y:L.cy-(tall?110:88)};
@@ -7200,7 +7307,7 @@ window.lastGame={
 };
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;pileKey='';pileCards=[];handKey='';picking=null;heard=-1;leaving=0;
-  $('lcpile').replaceChildren();$('lchand').replaceChildren();$('lcplayers').replaceChildren();set($('lcmsg'),'');set($('lcback'),'← Menu');
+  $('lcpile').replaceChildren();$('lchand').replaceChildren();$('lcplayers').replaceChildren();set($('lcmsg'),'');set($('lcback'),'← Quit to setup');
   $('home').hidden=true;$('last_game').hidden=false;
   room.presence({t:'last',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stop=poll;
@@ -7213,7 +7320,7 @@ function close(){
   $('lcfly').replaceChildren();$('last_game').hidden=true;$('home').hidden=false;
 }
 $('lcback').onclick=async()=>{
-  if(view?.stage==='play'&&me()?.in&&Date.now()>leaving){leaving=Date.now()+4000;set($('lcback'),'Leave the game? Click again');setTimeout(()=>set($('lcback'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()?.in&&Date.now()>leaving){leaving=Date.now()+4000;set($('lcback'),'Leave the game? Click again');setTimeout(()=>set($('lcback'),'← Quit to setup'),4000);return}
   await send({do:'leave'});close();
 };
 $('playlast').onclick=()=>{if(!window.lastcard){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
@@ -7832,7 +7939,7 @@ window.mysteryGame={
 };
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;base=null;shown=[];walk=null;dice=null;handKey='';refuteKey='';seenKey='';notesKey='';markKey='';heard=-1;rolls=-1;movedN=-1;leaving=0;
-  for(const id of ['myplayers','myhand','mylog','mypicks'])$(id).replaceChildren();$('mypicks').dataset.key='';$('mylog').dataset.key='';set($('mymsg'),'');set($('myback'),'← Menu');
+  for(const id of ['myplayers','myhand','mylog','mypicks'])$(id).replaceChildren();$('mypicks').dataset.key='';$('mylog').dataset.key='';set($('mymsg'),'');set($('myback'),'← Quit to setup');
   $('myseen').hidden=true;$('myrefute').hidden=true;closeSheet();hideHelp();
   $('home').hidden=true;$('mystery_game').hidden=false;
   room.presence({t:'mystery',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
@@ -7848,7 +7955,7 @@ function close(){
   $('mystery_game').hidden=true;$('home').hidden=false;
 }
 $('myback').onclick=async()=>{
-  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('myback'),'Leave the case? Click again');setTimeout(()=>set($('myback'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('myback'),'Leave the case? Click again');setTimeout(()=>set($('myback'),'← Quit to setup'),4000);return}
   await send({do:'leave'});close();
 };
 $('playmystery').onclick=()=>{if(!window.mystery){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
@@ -8351,7 +8458,7 @@ window.roastGame={
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;dice=null;rolls=-1;lastEvent=0;keys={};hover=0;leaving=0;bustShown=-1;
   for(const id of ['wrtop','wrleft','wrright','wrme','wrgrill','wrkept','wracts','wrlog','wrfx'])$(id).replaceChildren();
-  set($('wrmsg'),'');set($('wrbanner'),'');set($('wrback'),'← Menu');$('wrhelp').hidden=true;$('wrend').hidden=true;$('wrsetup').hidden=true;$('wrstamp').hidden=true;
+  set($('wrmsg'),'');set($('wrbanner'),'');set($('wrback'),'← Quit to setup');$('wrhelp').hidden=true;$('wrend').hidden=true;$('wrsetup').hidden=true;$('wrstamp').hidden=true;
   $('home').hidden=true;$('roast_game').hidden=false;
   room.presence({t:'roast',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stop=poll;
@@ -8366,7 +8473,7 @@ function close(){
   $('roast_game').hidden=true;$('home').hidden=false;
 }
 $('wrback').onclick=async()=>{
-  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('wrback'),'Leave the game? Click again');setTimeout(()=>set($('wrback'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('wrback'),'Leave the game? Click again');setTimeout(()=>set($('wrback'),'← Quit to setup'),4000);return}
   await send({do:'leave'});close();
 };
 $('playroast').onclick=()=>{if(!window.roast){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
@@ -8441,13 +8548,13 @@ function confetti(){
 /* ---- sizes: the table is measured, so that it fills a big screen and still fits a small one ---- */
 function size(){
   const t=$('pmtable'),n=Math.max(2,view?.seats.length||2),W=$('mosaic_game').clientWidth-24;
-  const H=Math.max(520,innerHeight-$('pmbar').offsetHeight-64);
+  const root=$('mosaic_game'),hub=root.classList.contains('hgm'),H=hub?Math.max(360,root.clientHeight-$('pmbar').offsetHeight-118):Math.max(520,innerHeight-$('pmbar').offsetHeight-64);
   const stacked=W<1000||W<H*1.2;t.classList.toggle('stacked',stacked);
   // a board is about 12.4 tiles wide and 8.8 high
   let c,mine,ring;
   if(stacked){
-    ring=Math.min(W-28,640,Math.max(340,innerHeight*.8));
-    mine=Math.min((W-36)/12.4,46);c=Math.min(mine,Math.max((W-52)/2/12.4,12));
+    ring=Math.min(W-28,640,hub?H*.54:Math.max(340,innerHeight*.8));
+    mine=Math.min((W-36)/12.4,46,hub?Math.max(14,(H-ring-60)*.62/8.9):46);c=Math.min(mine,Math.max((W-52)/2/12.4,12),hub?Math.max(10,(H-ring-60)*.38/8.9):99);
   }else{
     const inColumn=Math.min(2,Math.max(1,n-2));
     c=Math.min((H-14*inColumn)/(inColumn>1?2*8.9:8.9),W*.29/12.4,62);
@@ -8455,7 +8562,8 @@ function size(){
     if(n===2)c=mine;
     ring=Math.min(H-46,W-12.4*(c+mine)-100,1150);
   }
-  t.style.setProperty('--c',Math.floor(c)+'px');t.style.setProperty('--me',Math.floor(mine)+'px');t.style.setProperty('--ring',Math.floor(Math.max(300,ring))+'px');
+  t.style.setProperty('--c',Math.floor(c)+'px');t.style.setProperty('--me',Math.floor(mine)+'px');t.style.setProperty('--ring',Math.floor(Math.max(hub?240:300,ring))+'px');
+  t.style.minHeight=hub?H+'px':'';t.style.alignContent='center';
 }
 
 /* ---- the boards ---- */
@@ -8792,7 +8900,7 @@ window.mosaicGame={
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;sel=null;lastPick=0;lastReport=0;lastRound=0;leaving=0;stop();
   for(const id of ['pmleft','pmright','pmplates','pmcenter','pmlog','pmfx'])$(id).replaceChildren();
-  set($('pmmsg'),'');set($('pmbanner'),'');set($('pmback'),'← Menu');$('pmhelp').hidden=true;$('pmend').hidden=true;$('pmsetup').hidden=true;
+  set($('pmmsg'),'');set($('pmbanner'),'');set($('pmback'),'← Quit to setup');$('pmhelp').hidden=true;$('pmend').hidden=true;$('pmsetup').hidden=true;
   $('home').hidden=true;$('mosaic_game').hidden=false;
   room.presence({t:'mosaic',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stopper=poll;
@@ -8807,10 +8915,259 @@ function close(){
   $('mosaic_game').hidden=true;$('home').hidden=false;
 }
 $('pmback').onclick=async()=>{
-  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('pmback'),'Leave the game? Click again');setTimeout(()=>set($('pmback'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('pmback'),'Leave the game? Click again');setTimeout(()=>set($('pmback'),'← Quit to setup'),4000);return}
   await send({do:'leave'});close();
 };
 $('playmosaic').onclick=()=>{if(!window.mosaic){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
+})();
+</script>
+<script>
+/* ---------- Penny Pass: the server holds the deck and checks; this lays the table and sends your choice ---------- */
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const d=document.createElement(tag);if(cls)d.className=cls;if(text!==undefined)d.textContent=text;return d};
+const set=(node,text)=>{if(node.textContent!==text)node.textContent=text};
+const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let open_=false,view=null,poll=null,busy=false,lobby=null,looking=false,asked=0,leaving=0,deadline=0,frame=0;
+const person=id=>{
+  if(id===window.account.id)return{n:nick||'You',col:ncolor};
+  const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
+};
+const me=()=>view?.seats.find(s=>s.id===view.me);
+const myTurn=()=>view?.stage==='play'&&view.turn===view.me;
+
+/* ---- the cards and pennies ---- */
+function card(n,cls=''){
+  const c=el('span','pncard'+(cls?' '+cls:''));c.style.setProperty('--h',String(Math.round(165-(n-3)/32*225+360)%360));
+  c.setAttribute('aria-label','card '+n);c.append(el('i','',String(n)),el('b','',String(n)),el('u','',String(n)));return c;
+}
+const coin=()=>el('span','pncoin');
+// cards side by side, a run lying overlapped: only its lowest card counts, the rest look faded
+function runs(cards){
+  const out=[];let run=null,last=-9;
+  for(const n of cards){
+    if(n!==last+1){run=el('div','pnrun');out.push(run)}
+    const c=card(n,n===last+1?'free':'');c.style.zIndex=String(40-run.childElementCount);run.append(c);last=n;
+  }
+  return out;
+}
+
+/* ---- sound ---- */
+let audio=null;
+function tone(freq,length,volume,when=0){
+  if($('sound')&&!$('sound').checked)return;
+  try{audio||=new AudioContext();audio.resume();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+when;
+    o.type='triangle';o.frequency.value=freq;g.gain.setValueAtTime(volume,t);g.gain.exponentialRampToValueAtTime(.0005,t+length);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+length+.01)}catch(e){}
+}
+
+/* ---- sizes: measured, so that the table fills whatever room it has ---- */
+function size(){
+  const t=$('pntable'),W=t.clientWidth,H=t.clientHeight;if(!W)return;
+  const others=Math.max(2,(view?.seats.length||3)-1),perRow=Math.max(1,Math.min(others,Math.floor(W/220))),rows=Math.ceil(others/perRow);
+  const set_=(k,v,lo,hi)=>t.style.setProperty(k,Math.floor(Math.max(lo,Math.min(hi,v)))+'px');
+  set_('--big',Math.min(H*.17,W*.2),62,190);
+  set_('--mine',Math.min(H*.12,W*.11),42,130);
+  set_('--small',Math.min(H*.085/rows,W/perRow*.17),28,84);
+}
+
+/* ---- the table ---- */
+function seatBox(s,mine){
+  const v=view,p=person(s.id),b=el('div','pnseat');b.dataset.id=s.id;
+  const head=el('div','pnhead'),av=el('span','av',(p.n[0]||'?').toUpperCase());av.style.background=p.col;
+  const purse=el('span','pnpurse');purse.title=s.chips<0?'Pennies are kept secret':'Pennies';
+  purse.append(coin(),document.createTextNode(s.chips<0?'?':String(s.chips)));
+  head.append(av,el('span','nm',mine?p.n+' (you)':p.n));
+  if(s.away&&v.stage==='play')head.append(el('span','tag','away'));
+  head.append(purse);
+  if(s.score!==undefined){const sc=el('span','pnscore',String(s.score));sc.title='Score so far: lowest wins';head.append(sc)}
+  const cards=el('div','pncards');cards.append(...runs(s.cards));
+  b.append(head,cards);b.classList.toggle('act',v.stage==='play'&&v.turn===s.id);
+  return b;
+}
+function draw(){
+  if(!open_||!view)return;
+  const v=view,at=v.seats.findIndex(s=>s.id===v.me),play=v.stage==='play',mine=at>=0?v.seats[at]:null;
+  // everyone else in the order they play, starting with the player after you
+  const others=at<0?v.seats:[...v.seats.slice(at+1),...v.seats.slice(0,at)];
+  size();
+  $('pnothers').replaceChildren(...others.map(s=>seatBox(s,false)));
+  $('pnmine').replaceChildren(...(mine?[seatBox(mine,true)]:[]));
+  $('pndeck').replaceChildren(...(play&&v.deck?[el('span','pnback'),el('b','',v.deck+' left')]:play?[el('b','','last card')]:[]));
+  // lights up when the card in the middle joins a run of yours
+  const joins=mine&&(mine.cards.includes(v.card-1)||mine.cards.includes(v.card+1));
+  $('pncentre').replaceChildren(...(play?[card(v.card,joins?'fits':'')]:[]));
+  const pot=[];
+  if(play){for(let i=0;i<Math.min(v.pot,24);i++)pot.push(coin());pot.push(el('b','',v.pot===1?'1 penny':v.pot+' pennies'))}
+  $('pnpot').replaceChildren(...pot);
+  $('pnrow').hidden=!play;
+  $('pnbtns').hidden=!play||!mine;
+  $('pnpass').disabled=!myTurn()||!mine||mine.chips<1||busy;$('pntake').disabled=!myTurn()||busy;
+  set($('pnpass'),myTurn()&&mine&&!mine.chips?'No pennies left':'No, pay 1 penny');
+  set($('pntake'),play&&v.pot?`Take the card (+${v.pot})`:'Take the card');
+  set($('pnbanner'),play?(myTurn()?(mine.chips?`Your turn: take the ${v.card}, or pay to leave it?`:`You have no pennies: take the ${v.card}.`):`${person(v.turn).n} is deciding about the ${v.card}…`)
+    :v.stage==='over'?v.winners.map(i=>person(i).n).join(' and ')+(v.winners.length>1?' win!':' wins!'):'Waiting for players');
+  set($('pninfo'),play?`${v.seats.length} players · ${v.deck+1} of 24 cards to go`+(mine?'':' · you are watching'):'');
+  $('pntime').hidden=!play;
+  const box=$('pnsetup');box.hidden=v.stage!=='waiting';
+  if(!box.hidden){
+    set($('pnseats'),`${v.seats.length} of ${v.max} seats taken`);
+    $('pnstart').hidden=!window.may('games');$('pnstart').disabled=v.seats.length<v.min;
+    set($('pnstart'),v.seats.length<v.min?`Waiting for ${v.min-v.seats.length} more`:'Start the game');
+    $('pnsit').hidden=!!mine||v.seats.length>=v.max;
+  }
+  end();
+  const log=v.log||[];
+  $('pnlog').replaceChildren(...log.slice().reverse().map(line=>{const i=line.indexOf('|');return el('li','',person(line.slice(0,i)).n+' '+line.slice(i+1))}));
+}
+let endClosed=0;
+function end(){
+  const v=view,box=$('pnend');box.hidden=v.stage!=='over'||endClosed===v.game;if(box.hidden)return;
+  const t=el('table'),head=el('tr');head.append(...['Player','Cards count','Pennies','Score'].map(x=>el('th','',x)));t.append(head);
+  for(const s of v.seats.slice().sort((a,b)=>a.score-b.score)){
+    const r=el('tr',v.winners.includes(s.id)?'first':'');r.append(el('td','',person(s.id).n),el('td','',String(s.score+s.chips)),el('td','','−'+s.chips),el('td','',String(s.score)));t.append(r);
+  }
+  const again=el('button','primary','Play again');again.type='button';again.hidden=!window.may('games');again.disabled=v.seats.length<v.min;again.onclick=()=>send({do:'start'});
+  const x=el('button','','Look at the table');x.type='button';x.onclick=()=>{endClosed=v.game;end()};
+  const sit=el('button','','Sit down');sit.type='button';sit.hidden=!!me()||v.seats.length>=v.max;sit.onclick=()=>send({do:'sit'});
+  box.replaceChildren(el('strong','','Final score: '+v.winners.map(i=>person(i).n).join(' and ')+(v.winners.length>1?' win!':' wins!')),t,el('small','','Lowest score wins.'),again,sit,x);
+}
+
+/* ---- things that move across the table ---- */
+const rectOf=id=>document.querySelector(`#penny_game .pnseat[data-id="${id}"]`)?.getBoundingClientRect();
+function fly(node,from,to,time,cw){
+  if(!from||!to||still())return;
+  node.style.cssText+=`;left:${to.left+to.width/2}px;top:${to.top+to.height/2}px;--cw:${cw}px;--coin:24px`;$('pnfx').append(node);
+  const dx=from.left+from.width/2-to.left-to.width/2,dy=from.top+from.height/2-to.top-to.height/2;
+  node.animate([{transform:`translate(-50%,-50%) translate(${dx}px,${dy}px)`,opacity:1},{transform:`translate(-50%,-50%) translate(${dx/2}px,${dy/2-40}px) scale(1.1)`,opacity:1,offset:.5},{transform:'translate(-50%,-50%) scale(.6)',opacity:.6}],{duration:time,easing:'ease-in-out',fill:'both'}).onfinish=()=>node.remove();
+}
+function take_(v){
+  const before=view,m=v.last;view=v;deadline=performance.now()+v.left;
+  if(!before){draw();return}
+  const from=rectOf(m?.seat),centre=$('pncentre').getBoundingClientRect(),cw=parseFloat($('pntable').style.getPropertyValue('--big'))||100;
+  draw();
+  if(m&&m.n!==before.last?.n){
+    if(m.take){fly(card(m.card),centre,rectOf(m.seat),650,cw);tone(520,.12,.09);tone(780,.2,.07,.09)}
+    else{fly(coin(),from||rectOf(m.seat),$('pnpot').getBoundingClientRect(),500,cw);tone(1900,.07,.05)}
+  }
+  if(v.stage==='play'&&v.turn===v.me&&before.turn!==v.me){tone(660,.14,.1,.2);tone(880,.22,.08,.32)}
+}
+async function send(data){
+  if(busy)return;busy=true;set($('pnmsg'),'');
+  try{await window.penny.send(data)}
+  catch(e){set($('pnmsg'),e.message||'That did not work.')}
+  busy=false;draw();
+}
+async function watch(stopper){
+  while(open_&&!stopper.signal.aborted){
+    try{
+      const v=await window.penny.get(view?view.v:-1,stopper.signal);
+      if(stopper.signal.aborted)return;
+      if(view&&v.v===view.v){view.left=v.left;view.seats.forEach((s,i)=>{if(v.seats[i])s.away=v.seats[i].away});deadline=performance.now()+v.left;continue}
+      take_(v);
+    }catch(e){if(stopper.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
+  }
+}
+function paint(now){
+  if(!open_)return;frame=requestAnimationFrame(paint);
+  if(view?.stage==='play')$('pntime').firstElementChild.style.width=Math.max(0,Math.min(100,(deadline-now)/600))+'%';
+}
+$('pnpass').onclick=()=>send({do:'pass',turn:view.turnNo});
+$('pntake').onclick=()=>send({do:'take',turn:view.turnNo});
+$('pnstart').onclick=()=>send({do:'start'});
+$('pnsit').onclick=()=>send({do:'sit'});
+if(window.ResizeObserver)new ResizeObserver(()=>{if(open_&&view)size()}).observe($('pntable'));
+addEventListener('keydown',e=>{
+  if(!open_||$('pnhelp').hidden)return;
+  if(e.key==='Escape')$('pnhelp').hidden=true;else if(e.key==='ArrowRight')help(page+1);else if(e.key==='ArrowLeft')help(page-1);
+});
+
+/* ---- how to play ---- */
+const P=(...t)=>{const p=el('p');p.append(...t);return p},B=t=>el('b','',t),H=t=>el('h4','',t);
+const demo=(...items)=>{const d=el('div','demo');for(const it of items){
+  if(typeof it==='number')d.append(card(it));else if(Array.isArray(it))d.append(...runs(it));else if(typeof it==='string')d.append(el('span','note',it));else d.append(it)}return d};
+const coins=n=>{const s=el('span','demo');s.style.margin='0';s.style.gap='3px';for(let i=0;i<n;i++)s.append(coin());return s};
+const back=()=>el('span','pnback');
+const table=rows=>{const t=el('table');rows.forEach((r,i)=>{const tr=el('tr');tr.append(...r.map(c=>el(i?'td':'th','',c)));t.append(tr)});return t};
+const box=(...t)=>{const d=el('div','ex');d.append(...t);return d};
+const PAGES=[
+  ['The goal',()=>[P('Penny Pass is a quick push-your-luck card game for ',B('3 to 7 players'),'. A game takes about 15 minutes.'),
+    P('Cards are worth ',B('penalty points'),', so you want as few points as possible. ',B('The lowest score wins.')),
+    demo(3,'cheap…',35,'…expensive'),
+    P('You start with a few ',B('pennies'),'. A penny lets you say “no thanks” to a card, and every penny you still have at the end takes 1 point off your score.'),
+    demo(coins(1),'= 1 point less')]],
+  ['Setting up',()=>[P('The deck holds the 33 cards numbered ',B('3 to 35'),'. It is shuffled and ',B('9 cards are put aside unseen'),'. Nobody knows which ones, so 24 cards are played.'),
+    demo(back(),'24 cards to play',back(),'9 out, never shown'),
+    P('Everybody gets the same number of pennies. It depends on how many are playing:'),
+    table([['Players','Pennies each'],['3, 4 or 5','11'],['6','9'],['7','7']]),
+    P('How many pennies another player has is ',B('secret'),'. Cards are in the open for everyone to see.'),
+    P('The first card is turned up, and a player chosen at random begins.')]],
+  ['Your turn',()=>[P('There is one card in the middle. You choose ',B('one of two things'),':'),
+    H('1. Say no: pay 1 penny'),P('Put a penny on the card. The same card goes to the next player, who now has the same choice.'),demo(29,coins(1),'→ next player'),
+    H('2. Take the card'),P('The card goes in front of you, and you get ',B('every penny lying on it'),'.'),demo(29,coins(4),'→ yours: card 29 and 4 pennies'),
+    P('After taking a card, ',B('it is still your turn'),': the next card is turned up and you decide about that one too.'),
+    P('A card can go round the table several times, getting richer each time. You may still take it when it comes back to you.')]],
+  ['Running out of pennies',()=>[P('With ',B('no pennies left'),' you cannot say no. You must take the card (and you get the pennies on it, so you are back in business).'),
+    demo(34,coins(6),'no pennies = you have to take it'),
+    P('This is the heart of the game: every time you pass, you get a bit closer to being forced into something ugly.')]],
+  ['Runs: the big trick',()=>[P('Cards with numbers that follow each other form a ',B('run'),'. In a run ',B('only the lowest card counts'),'. The others are free.'),
+    demo([13,14,15],'scores 13, not 42'),
+    P('At this table a run lies overlapped, and the cards that cost nothing look faded.'),
+    H('Joining two runs'),P('One card can glue two pieces together:'),
+    demo([13],[15],'13 + 15 = 28'),demo([13,14,15],'after taking the 14: only 13'),
+    P('So a high card can be good for you! When the card in the middle touches one you already have, it gets a ',B('green glow'),'.'),
+    P('Careful: the card you are waiting for may be one of the 9 that are out of the game.')]],
+  ['Scoring: a full example',()=>[P('The game ends as soon as somebody takes the ',B('24th and last card'),'. Then everybody adds up.'),
+    P(B('Your score = the cards that count − your pennies.')),
+    P('Say you finish with these cards and 5 pennies:'),
+    box(demo([8],[13,14,15],[17],coins(5)),table([['Cards','Counts as'],['8 on its own','8'],['13-14-15 run','13'],['17 on its own','17'],['Total','38'],['Minus 5 pennies','−5'],['Score','33']])),
+    P('Had you also picked up the 16, everything from 13 to 17 would be one run:'),
+    box(demo([8],[13,14,15,16,17],coins(5)),P('8 + 13 = 21, minus 5 pennies = ',B('16'),'. That one card saved 17 points.')),
+    P('A score can be zero or even below zero. If players tie for the lowest score, they share the win.')]],
+  ['Tips',()=>[P(B('Pennies are power.'),' With a purse full of them you can wait. Nearly empty, the others can squeeze you.'),
+    P(B('Milk your own cards.'),' If the card in the middle fits your run and nobody else wants it, pass a round or two and let pennies pile up. It will probably still be there.'),
+    P(B('But watch the neighbours.'),' If the card helps somebody else as well, do not wait too long.'),
+    P(B('Low cards are cheap.'),' A 4 with a few pennies on it can be worth more than it costs.'),
+    P(B('Count the gaps.'),' Nine cards are missing, so chasing one exact number is a gamble.')]],
+  ['At this table',()=>[P('Sit down before the game starts. It needs at least 3 players. Somebody allowed to start games presses ',B('Start the game'),'.'),
+    P('You have ',B('60 seconds'),' to choose. After that you pay a penny by yourself, or take the card if you have none. Someone whose page has gone quiet is not waited for that long.'),
+    P('Arrive while a game is running and you watch; you can sit down when it ends.'),
+    P('Quitting in the middle takes your cards and pennies out of the game, and the others play on.'),
+    P('The winner gets ',B('150 XP'),'. Wins are kept on the leaderboard.')]]];
+let page=0;
+function help(i){page=Math.max(0,Math.min(PAGES.length-1,i));$('pnhelp').hidden=false;set($('pnhelptitle'),PAGES[page][0]);$('pnhelpbody').replaceChildren(...PAGES[page][1]());$('pnhelpbody').scrollTop=0;
+  set($('pnhpage'),`${page+1} / ${PAGES.length}`);$('pnhprev').disabled=!page;$('pnhnext').disabled=page===PAGES.length-1}
+$('pnhow').onclick=()=>help(0);$('pnhx').onclick=()=>$('pnhelp').hidden=true;$('pnhprev').onclick=()=>help(page-1);$('pnhnext').onclick=()=>help(page+1);
+
+/* ---- in and out ---- */
+window.pennyGame={
+  info(){
+    if(window.penny&&!looking&&Date.now()-asked>2000){looking=true;asked=Date.now();window.penny.peek().then(v=>lobby=v).catch(()=>{}).finally(()=>looking=false)}
+    return lobby;
+  },
+  help
+};
+async function enter(){
+  if(open_)return;open_=true;saveWho();view=null;leaving=0;endClosed=0;
+  for(const id of ['pnothers','pnmine','pndeck','pncentre','pnpot','pnlog','pnfx'])$(id).replaceChildren();
+  set($('pnmsg'),'');set($('pnbanner'),'');set($('pnback'),'← Quit to setup');$('pnhelp').hidden=true;$('pnend').hidden=true;$('pnsetup').hidden=true;
+  $('home').hidden=true;$('penny_game').hidden=false;
+  room.presence({t:'penny',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
+  poll=new AbortController();const stopper=poll;
+  await send({do:'sit'}); // if a game is running you watch
+  set($('pnmsg'),'');
+  frame=requestAnimationFrame(paint);
+  watch(stopper);
+}
+function close(){
+  open_=false;cancelAnimationFrame(frame);poll?.abort();poll=null;view=null;lobby=null;asked=0;
+  room.presence({t:null}).catch(()=>{});
+  $('penny_game').hidden=true;$('home').hidden=false;
+}
+$('pnback').onclick=async()=>{
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('pnback'),'Quit the game? Click again');setTimeout(()=>set($('pnback'),'← Quit to setup'),4000);return}
+  await send({do:'leave'});close();
+};
+$('playpenny').onclick=()=>{if(!window.penny){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
 })();
 </script>
 <script>
@@ -9061,13 +9418,16 @@ function fit(){
   f.style.height='230px';
   const below=$('wwme').offsetHeight,top=$('wwfeltbox').getBoundingClientRect().top+window.scrollY;
   const narrow=$('wwroom').classList.contains('wwnarrow');
-  const H=Math.max(narrow?innerHeight*.5:230,innerHeight-top-$('wwhead').offsetHeight-$('wwdock').offsetHeight-below-100);
+  const hub=root.classList.contains('hgm'),bottom=hub?root.getBoundingClientRect().bottom+window.scrollY:innerHeight;
+  const H=Math.max(narrow?innerHeight*.5:230,bottom-top-$('wwhead').offsetHeight-$('wwdock').offsetHeight-below-(hub?110:100));
   f.style.height=Math.floor(H)+'px';
   // never so small that it cannot be read or touched: past that the felt scrolls
   let lo=narrow?26:22,hi=58;
   while(lo<hi){const mid=Math.ceil((lo+hi)/2);root.style.setProperty('--w',mid+'px');if(f.scrollHeight<=f.clientHeight+1&&f.scrollWidth<=f.clientWidth+1)lo=mid;else hi=mid-1}
   root.style.setProperty('--w',lo+'px');
 }
+
+if(window.ResizeObserver)new ResizeObserver(()=>{if($('weave_game').offsetParent!==null||$('weave_game').classList.contains('hgm'))if(!$('weave_game').hidden)fit()}).observe($('weave_game'));
 
 // every tile glides from where it was to where it is now
 const spots=()=>{const m=new Map();for(const b of document.querySelectorAll('#weave_game .wwt[data-t]'))if(b.offsetParent)m.set(+b.dataset.t,b.getBoundingClientRect());return m};
@@ -9418,7 +9778,7 @@ window.weaveGame={
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;draft=null;order=[];sel=null;lastReport=0;leaving=0;busy=false;tiles=new Map();finishDrag();
   for(const id of ['wwtop','wwleft','wwright','wwfelt','wwrack','wwmyline','wwlog','wwfx'])$(id).replaceChildren();
-  say('');set($('wwbanner'),'');set($('wwleave'),'← Menu');for(const id of ['wwhelp','wwend','wwsetup','wwjoker','wwactions','wwrack'])$(id).hidden=true;
+  say('');set($('wwbanner'),'');set($('wwleave'),'← Quit to setup');for(const id of ['wwhelp','wwend','wwsetup','wwjoker','wwactions','wwrack'])$(id).hidden=true;
   $('home').hidden=true;$('weave_game').hidden=false;
   room.presence({t:'weave',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stopper=poll;
@@ -9432,7 +9792,7 @@ function close(){
   $('weave_game').hidden=true;$('home').hidden=false;
 }
 $('wwleave').onclick=async()=>{
-  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('wwleave'),'Leave the game? Click again');setTimeout(()=>set($('wwleave'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('wwleave'),'Leave the game? Click again');setTimeout(()=>set($('wwleave'),'← Quit to setup'),4000);return}
   try{await window.weave.send({do:'leave'})}catch(e){}close();
 };
 $('playweave').onclick=()=>{if(!window.weave){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
@@ -9498,13 +9858,13 @@ function fit(){
     fitQ=0;
     const t=$('lntable');if(!t||!t.offsetParent)return;
     const room=()=>Math.max(300,window.innerHeight-(t.getBoundingClientRect().top)-14);
-    let best=0.45;
+    t.style.minHeight='';let best=0.45;
     for(let z=1.35;z>=0.45;z-=0.05){
       t.style.zoom=z.toFixed(2);
       const r=t.getBoundingClientRect();
       if(r.height<=room()&&t.scrollWidth<=t.clientWidth+1){best=z;break}
     }
-    t.style.zoom=best.toFixed(2);fitZ=best;
+    t.style.zoom=best.toFixed(2);fitZ=best;t.style.minHeight=Math.floor((room()-($('lantern_game').classList.contains('hgm')?48:0))/best)+'px';t.style.justifyContent='center';
   });
 }
 window.addEventListener('resize',fit);
@@ -9798,7 +10158,7 @@ window.lanternGame={
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;sel=-1;hint=null;leaving=0;fresh=new Set();
   for(const id of ['lnstatus','lnstacks','lnothers','lnmine','lnactions','lndiscard','lnlog','lnover'])$(id).replaceChildren();
-  set($('lnmsg'),'');set($('lnbanner'),'');set($('lnback'),'← Menu');$('lnhelp').hidden=true;
+  set($('lnmsg'),'');set($('lnbanner'),'');set($('lnback'),'← Quit to setup');$('lnhelp').hidden=true;
   $('home').hidden=true;$('lantern_game').hidden=false;
   room.presence({t:'lantern',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stopper=poll;
@@ -9812,7 +10172,7 @@ function close(){
   $('lantern_game').hidden=true;$('home').hidden=false;
 }
 $('lnback').onclick=async()=>{
-  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('lnback'),'Leave the game? Click again');setTimeout(()=>set($('lnback'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('lnback'),'Leave the game? Click again');setTimeout(()=>set($('lnback'),'← Quit to setup'),4000);return}
   await send({do:'leave'});close();
 };
 $('playlantern').onclick=()=>{if(!window.lantern){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
@@ -10352,7 +10712,7 @@ window.bellGame={
 async function enter(){
   if(open_)return;open_=true;saveWho();view=null;pick=[];accuse=-1;leaving=0;lastRolls=0;lastGame=0;
   for(const id of ['blsus','blboard','bldice','blact','blev','blplayers','bllog','blover'])$(id).replaceChildren();
-  set($('blmsg'),'');set($('blbanner'),'');set($('blback'),'← Menu');$('blhelp').hidden=true;
+  set($('blmsg'),'');set($('blbanner'),'');set($('blback'),'← Quit to setup');$('blhelp').hidden=true;
   $('home').hidden=true;$('bell_game').hidden=false;
   room.presence({t:'bell',pid:window.uid(),n:nick||'Friend',col:ncolor,c:null,h:null}).catch(()=>{});
   poll=new AbortController();const stopper=poll;
@@ -10551,8 +10911,16 @@ function help(i){
   const sheet=$('blhelp').querySelector('.dk-panel')||$('blhelp').firstElementChild;sheet.scrollTop=0;
 }
 $('blhow').onclick=()=>help(hpage);$('blhx').onclick=()=>$('blhelp').hidden=true;$('blhprev').onclick=()=>help(hpage-1);$('blhnext').onclick=()=>help(hpage+1);
+function fitBoard(){
+  const g=$('bell_game'),w=$('blwrap');if(!w||g.hidden)return;
+  if(!g.classList.contains('hgm')){w.style.removeProperty('--u');return}
+  const H=g.clientHeight-$('blbar').offsetHeight-120,W=g.clientWidth-20,beside=Math.min((W-350)/16.2,H/16.2),under=Math.min(W/16.2,H/16.2);
+  w.style.setProperty('--u',Math.max(22,Math.min(80,Math.floor((beside>=24?beside:under)-.5)))+'px');
+}
+if(window.ResizeObserver)new ResizeObserver(fitBoard).observe($('bell_game'));
+addEventListener('resize',fitBoard);
 $('blback').onclick=async()=>{
-  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('blback'),'Leave the game? Click again');setTimeout(()=>set($('blback'),'← Menu'),4000);return}
+  if(view?.stage==='play'&&me()&&Date.now()>leaving){leaving=Date.now()+4000;set($('blback'),'Leave the game? Click again');setTimeout(()=>set($('blback'),'← Quit to setup'),4000);return}
   await send({do:'leave'});close();
 };
 $('playbell').onclick=()=>{if(!window.bell){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
@@ -11929,7 +12297,9 @@ const WHEEL=[
  ['MOVING',[230,120,200],[[T.MOVER,'MOVING FLOOR'],[T.WINDMILL,'WINDMILL'],[T.MILL,'WINDMILL BUILDING'],[T.BUMPER,'BUMPER'],[T.WATER,'WATER SQUARE']]],
  ['GROUND',[120,255,220],[['m0','GRASS'],['m1','STONE'],['m2','SAND'],['m3','WOOD'],['m4','ICE'],['b0','SCULPT HILLS'],['b1','SMOOTH GROUND'],['b2','FLATTEN GROUND'],['b3','PAINT DIRT'],['b4','PAINT GRASS'],['b5','PAINT WATER']]],
  ['VIEW',[200,200,255],[['g0','GRID 1'],['g1','GRID 1/2'],['g2','GRID 1/4'],['g3','GRID 1/8'],['g4','GRID 1/16'],['g5','GRID 1/32'],['g6','GRID 1/64'],['x0','PICK UP'],['x1','COPY'],['x2','WELD'],['x3','NO PIECE'],['x7','GRID SNAP ON / OFF'],['x4','GIZMO MOVE'],['x5','GIZMO ROTATE'],['x6','GIZMO SCALE']]]];
-const WS=()=>Math.max(1.5,Math.min(2.7,innerHeight/330));
+// the editor may sit inside the Hub window: everything is measured from its own box, not from the whole page
+const box_=()=>$('gfcanvas').getBoundingClientRect();
+const WS=()=>Math.max(1.5,Math.min(2.7,box_().height/330));
 const chipPos=i=>{const a=-Math.PI/2+i*Math.PI/4;return[Math.cos(a)*42,Math.sin(a)*58]};
 const listW=c=>Math.max(92,Math.max(...WHEEL[c][2].map(i=>i[1].length))*6+14);
 const listPos=c=>{const [cx,cy]=chipPos(c),n=WHEEL[c][2].length;return[cx>=0?68:-68-listW(c),Math.min(Math.max(cy-n*5.5,-134),134-n*11)]};
@@ -11985,11 +12355,11 @@ const gzV={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add:(a,b)=>[a[0]+b[0],a[1]
 /* the soft white pointer: the mouse stays captured, but what you aim with and click with is this cursor */
 const isLocked=()=>document.pointerLockElement===$('gfcanvas');
 const curOn=()=>!!(ed&&isLocked()&&!ed.pl&&!ed.ro&&!ed.wh&&!ed.look&&!ed.menu);
-function aimRay(){if((curOn()||ed.dragCard)&&ed.cur){try{return ed.eng.ray(ed.cur.x,ed.cur.y)}catch(e){}}return{o:ed.eng.cam.p,d:ed.eng.forward()}}
+function aimRay(){if((curOn()||ed.dragCard)&&ed.cur){try{const r=box_();return ed.eng.ray(ed.cur.x-r.left,ed.cur.y-r.top)}catch(e){}}return{o:ed.eng.cam.p,d:ed.eng.forward()}}
 function gzRay(){const r=aimRay(),o=r.o,d=r.d;return{o:[o[0],-o[2],o[1]],d:[d[0],-d[2],d[1]]}} // engine to golf space
 function uiAt(){if(!ed||!ed.cur)return null;const e=document.elementFromPoint(ed.cur.x,ed.cur.y);if(!e||e===$('gfcanvas'))return null;return e.closest('button,input,select,label,summary,[data-esc]')}
 function curShow(){
-  const c=$('gfcur');if(!c)return;const on=curOn();if(on&&!ed.cur)ed.cur={x:innerWidth/2,y:innerHeight/2};
+  const c=$('gfcur');if(!c)return;const on=curOn();if(on&&!ed.cur){const r=box_();ed.cur={x:r.left+r.width/2,y:r.top+r.height/2}}
   c.hidden=!on;$('gfcross').style.display=on?'none':'';
   if(on){c.style.transform=`translate(${ed.cur.x}px,${ed.cur.y}px)`;const t=uiAt();if(t!==ed.hot){if(ed.hot)ed.hot.classList.remove('vh');ed.hot=t;if(t)t.classList.add('vh');c.classList.toggle('hot',!!t)}}
   else if(ed.hot){ed.hot.classList.remove('vh');ed.hot=null;c.classList.remove('hot')}
@@ -12222,7 +12592,7 @@ function moverLabels(){
   const box=$('gfmvl');if(!box)return;const m=ed.pl||ed.ro||!ed.mvm?[]:ed.mvm;
   while(box.children.length>m.length)box.lastChild.remove();
   while(box.children.length<m.length)box.append(el('div','mvl'));
-  const vp=ed.eng.vp,w=innerWidth,h=innerHeight;
+  const vp=ed.eng.vp,{width:w,height:h}=box_();
   m.forEach((o,i)=>{const d=box.children[i],x=o.p[0],y=o.p[2],z=-o.p[1],X=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],Y=vp[1]*x+vp[5]*y+vp[9]*z+vp[13],Wc=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];
     if(Wc<=.05){d.style.display='none';return}
     d.style.display='';d.style.transform='translate('+((X/Wc*.5+.5)*w)+'px,'+((1-(Y/Wc*.5+.5))*h)+'px) translate(-50%,-100%)';
@@ -12616,7 +12986,7 @@ function bind(){
     if(ev.button===0){$('gfcur').classList.add('down');place()}
   });
   window.addEventListener('mouseup',ev=>{if(ev.button===0&&ed&&ed.dragCard)endCardDrag(ev);if(ev.button===0&&ed&&ed.slide){const t=ed.slide;ed.slide=null;t.dispatchEvent(new Event('change',{bubbles:true}))}if(ev.button===1&&ed&&ed.wh)wheelClose(true);if(ev.button===0&&$('gfcur'))$('gfcur').classList.remove('down');if(ev.button===2&&ed){const m=ed.rm;ed.look=false;ed.rm=null;if(m&&m.d<6&&performance.now()-m.t<400&&!ed.pl&&!ed.ro&&ed.ge&&ed.ge.tool<BR0&&isLocked())del()}if(ev.button===0&&ed&&ed.pl)playUp();if(ed&&ed.ge)brushUp();if(ed&&ev.button===0&&ed.gz)ed.gz.down=false});
-  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.dragCard&&!document.pointerLockElement){ed.cur={x:ev.clientX,y:ev.clientY};return}if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(curOn()){const c=ed.cur||(ed.cur={x:innerWidth/2,y:innerHeight/2});c.x=Math.max(0,Math.min(innerWidth-1,c.x+ev.movementX));c.y=Math.max(0,Math.min(innerHeight-1,c.y+ev.movementY));if(ed.slide)slideSet(ed.slide);curShow();return}if(document.pointerLockElement===cv||ed.look){if(ed.rm)ed.rm.d+=Math.abs(ev.movementX)+Math.abs(ev.movementY);const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
+  window.addEventListener('mousemove',ev=>{if(!ed||ed.menu)return;if(ed.dragCard&&!document.pointerLockElement){ed.cur={x:ev.clientX,y:ev.clientY};return}if(ed.wh){wheelMove(ev.movementX,ev.movementY);return}if(ed.pl&&(document.pointerLockElement===cv||ed.look)){playMouse(ev.movementX,ev.movementY);return}if(curOn()){const r=box_(),c=ed.cur||(ed.cur={x:r.left+r.width/2,y:r.top+r.height/2});c.x=Math.max(r.left,Math.min(r.right-1,c.x+ev.movementX));c.y=Math.max(r.top,Math.min(r.bottom-1,c.y+ev.movementY));if(ed.slide)slideSet(ed.slide);curShow();return}if(document.pointerLockElement===cv||ed.look){if(ed.rm)ed.rm.d+=Math.abs(ev.movementX)+Math.abs(ev.movementY);const c=ed.cam;c.yaw-=ev.movementX*.0035;c.pitch=Math.max(-1.5,Math.min(1.3,c.pitch-ev.movementY*.0035))}});
   window.addEventListener('blur',()=>{if(ed)brushUp()});document.addEventListener('pointerlockchange',()=>{if(ed&&!document.pointerLockElement)brushUp()});
   document.addEventListener('pointerlockchange',()=>{if(ed&&ed.mt&&document.pointerLockElement===$('gfcanvas')&&ed.mt.menu)matchMenu(false);if(ed&&document.pointerLockElement!==cv&&!ed.menu&&!ed.ignoreLock){if(ed.mt)matchMenu(true);else if(ed.pl)stopPlay();else if(!ed.ro)escMenu(true)}});
   cv.addEventListener('wheel',ev=>{if(!ed)return;ev.preventDefault();{const t=ed.cur&&isLocked()?uiAt():null;if(t&&t.closest('#gfdock')){$('gfdcards').scrollLeft+=ev.deltaY+ev.deltaX;return}}if(ed.pl){ed.pl.dist=Math.max(1.2,Math.min(ed.mt&&(ed.pl.play.state==='result'||ed.mt.watch>=0)?45:14,ed.pl.dist+ev.deltaY*.004));return}if(ed.ro){const f=fwdVec();ed.cam.x+=f[0]*-ev.deltaY*.02;ed.cam.y+=f[1]*-ev.deltaY*.02;ed.cam.z+=f[2]*-ev.deltaY*.02;return}
@@ -12791,7 +13161,7 @@ function matchTags(){
   const mt=ed.mt,box=$('gftags');if(!box||!mt.meta)return;
   const P=mt.meta.players;while(box.children.length>P.length)box.lastChild.remove();
   while(box.children.length<P.length){const d=el('div','gftag');d.append(el('i'),el('span'));box.append(d)}
-  const vp=ed.eng.vp,w=innerWidth,h=innerHeight;
+  const vp=ed.eng.vp,{width:w,height:h}=box_();
   P.forEach((pp,i)=>{const d=box.children[i],B=mt.balls[i];
     if(!B||B.gone||B.state==='result'||i===mt.me){d.style.display='none';return}
     const x=B.p[0],y=B.p[2]+.45,z=-B.p[1],X=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],Y=vp[1]*x+vp[5]*y+vp[9]*z+vp[13],W=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];
@@ -15260,7 +15630,7 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
 
 /* ---- the history of one channel: what each entry means ---- */
 const scache=new Map();
-const ACT_OK=new Set(['wall','pixels','puzzle','draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pool','bowl']);
+const ACT_OK=new Set(['wall','pixels','puzzle','draw','cards','poker','last','mystery','roast','mosaic','penny','weave','lantern','bell','golf','pool','bowl']);
 const QUIET=new Set(['rx','e','d','pn','v','pe','x']);
 function fresh(ch){return{id:ch.id,kind:ch.kind,thread:!!ch.thread,dm:ch.dm?(ch.group?ch.id:ch.with):'',board:ch.board||'hub-'+ch.id,since:0,seq:0,live:false,msgs:new Map(),order:[],threads:new Map(),posts:new Map(),nodes:new Map(),reply:null,thread:0,composing:false,show:200,ac:null}}
 
@@ -19465,7 +19835,7 @@ function toolsInit(){
 /* ---- activities: the games, started from a voice channel or from the message bar ---- */
 const ACT_ICON='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 2.200l3.800 2v4.200l-3.800 2-3.800-2V4.200z"/><path d="M2.700 4.200l3.800 2 3.800-2M6.500 6.200v4.200"/><path d="M17.500 2.800l4 7h-8z"/><circle cx="6.600" cy="17.400" r="4"/><path d="M17.500 13.400l1.200 2.700 2.900.3-2.200 2 .7 2.900-2.600-1.500-2.600 1.500.7-2.900-2.200-2 2.900-.3z"/></svg>';
 function actButton(cls){const b=el('button',cls);b.type='button';b.title='Start An Activity';b.setAttribute('aria-label','Start An Activity');b.innerHTML=ACT_ICON;return b}
-const ACT_NAMES={wall:'Whiteboard',pixels:'Pixel wall',puzzle:'Jigsaw puzzle',draw:'Draw and guess',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',bowl:'Bowling'};
+const ACT_NAMES={wall:'Whiteboard',pixels:'Pixel wall',puzzle:'Jigsaw puzzle',draw:'Draw and guess',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',penny:'Penny Pass',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',bowl:'Bowling'};
 function actCard(c,m){
   const d=el('div','hbact'),t=el('div','hbactt');t.append(el('small',null,who(m.by).n+' started an activity'),el('b',null,ACT_NAMES[m.act]||m.act));
   d.dataset.g=m.act;d.dataset.ts=m.ts||0;
@@ -19953,6 +20323,7 @@ const ACT_G={
   last:['#b0602f','<rect x="6" y="3" width="12" height="18" rx="3"/><circle cx="12" cy="12" r="3.500" fill="#fff"/><path d="M8.500 6.500h.01M15.500 17.500h.01" stroke-width="2.600"/>'],
   mystery:['#3f5f9a','<circle cx="10" cy="10" r="6"/><path d="M14.500 14.500 21 21" stroke-width="2.600"/><path d="M8 10a2 2 0 0 1 2-2"/>'],
   roast:['#a8452f','<path fill="#fff" stroke="none" d="M12 2c.8 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3-.5-3.500-.5-6.500 1-9z"/>'],
+  penny:['#a8622f','<rect x="4" y="3" width="11" height="16" rx="2" fill="#fff"/><circle cx="16" cy="16" r="6" fill="#e0934f" stroke="#fff" stroke-width="1.500"/><path d="M8 8h3v6" stroke="#a8622f" stroke-width="2" fill="none"/>'],
   mosaic:['#8a5aa8','<rect x="4" y="4" width="7" height="7" rx="1.500" fill="#fff"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500" fill="#fff"/>'],
   weave:['#3f8f8a','<text x="12" y="17" font-size="14" font-weight="800" text-anchor="middle" fill="#fff" stroke="none" font-family="sans-serif">Aa</text>'],
   lantern:['#b58a2a','<path d="M10 6V3.500h4V6M10 20.500h4"/><rect x="7.500" y="6" width="9" height="13" rx="3.500"/><circle cx="12" cy="12.500" r="2.200" fill="#fff"/>'],
@@ -20013,7 +20384,7 @@ function actOpen(o){
   actWin={ov,esc,show};show(o.game||'');
 }
 /* ---- games play in the middle of the Hub, with a button to go full screen and back ---- */
-const GAMES=['game','studio','draw','cards_game','poker_game','last_game','mystery_game','roast_game','weave_game','lantern_game','mosaic_game','bell_game','golf_game','pool_game','bowl_game'];
+const GAMES=['game','studio','draw','cards_game','poker_game','last_game','mystery_game','roast_game','weave_game','lantern_game','mosaic_game','penny_game','bell_game','golf_game','pool_game','bowl_game'];
 let hgFull=false,hgBtn=null;
 const hgOn=()=>GAMES.map(i=>$(i)).filter(g=>g&&!g.hidden&&g.classList.contains('hgm'));
 function hgRect(){
@@ -20027,13 +20398,68 @@ function hgButton(){
   hgBtn.onclick=()=>{hgFull=!hgFull;hgApply()};return hgBtn;
 }
 const FS_ON='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>',FS_OFF='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>';
+/* ---- every game fills the room it has: its table is scaled until it is as large as will fit, and stretched to the bottom ---- */
+const FIT={cards_game:'cmain',last_game:'lctable',roast_game:'wrtable'};
+function hgFit(){
+  for(const g of hgOn()){
+    if(g.id==='draw'){fitDraw(g);continue}
+    if(g.id==='mystery_game'){fitMystery(g);continue}
+    const t=FIT[g.id]&&$(FIT[g.id]);if(!t||!t.offsetParent)continue;
+    const top0=g.scrollTop,cs=getComputedStyle(g);
+    t.style.minHeight='';
+    // what stands above and below the table keeps its own size
+    let other=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+    for(const c of g.children){
+      if(c===t)continue;const s=getComputedStyle(c);if(s.display==='none'||s.position==='fixed'||s.position==='absolute')continue;
+      other+=c.getBoundingClientRect().height+parseFloat(s.marginTop)+parseFloat(s.marginBottom);
+    }
+    const room=Math.max(240,g.clientHeight-other-parseFloat(getComputedStyle(t).marginTop)-4);
+    let lo=.5,hi=1.8;
+    for(let i=0;i<8;i++){const z=(lo+hi)/2;t.style.zoom=z;
+      if(t.getBoundingClientRect().height<=room&&t.scrollWidth<=t.clientWidth+1)lo=z;else hi=z}
+    t.style.zoom=lo;t.style.minHeight=Math.floor(room/lo)+'px';g.scrollTop=top0;
+  }
+}
+// the ship's plan keeps its shape too: the board is made only as wide as leaves it, and the cards under it, inside the window
+function fitMystery(g){
+  const w=$('mywrap'),b=$('myboardbox');if(!w||!b||!w.offsetParent||!b.offsetWidth)return;
+  w.style.maxWidth='';w.style.minHeight='';
+  const above=w.getBoundingClientRect().top-g.getBoundingClientRect().top+g.scrollTop,room=g.clientHeight-above-parseFloat(getComputedStyle(g).paddingBottom);
+  const ratio=b.offsetWidth/b.offsetHeight,under=Math.max(0,b.parentElement.offsetHeight-b.offsetHeight),beside=w.offsetWidth-b.offsetWidth;
+  w.style.maxWidth=Math.floor(Math.max(700,(room-under)*ratio+beside))+'px';w.style.marginLeft=w.style.marginRight='auto';w.style.width='100%';
+}
+// the drawing board keeps its shape, so it is made as wide as the height allows
+function fitDraw(g){
+  const m=$('dmain'),c=m&&m.querySelector('canvas');if(!c||!m.offsetParent)return;
+  m.style.minHeight='';
+  const above=m.getBoundingClientRect().top-g.getBoundingClientRect().top+g.scrollTop,room=g.clientHeight-above-60,ratio=c.width/c.height||1.43,tools=$('tools');
+  const under=tools&&!tools.hidden?tools.offsetHeight+8:0;
+  m.style.maxWidth=Math.floor(Math.max(560,Math.min(g.clientWidth-20,(room-under)*ratio+280)))+'px';m.style.margin='10px auto 0';
+  m.style.minHeight=Math.max(0,room)+'px';m.style.alignContent='center';
+}
+/* ---- quitting a game goes back to the page it was set up on, with every other activity one step behind it ---- */
+const QUIT='#back,#sback,#dback,#cback,#pback,#lcback,#myback,#wrback,#pmback,#pnback,#lnback,#blback,#wwleave,#gfback,#plback,#bwback';
+let quitAt=0;
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest(QUIT))quitAt=Date.now()},true);
+{
+  const gone=new MutationObserver(ms=>{for(const m of ms){const e=m.target;
+    if(e.hidden&&Date.now()-quitAt<8000&&document.body.classList.contains('hubopen')){quitAt=0;setTimeout(()=>{if(!hgOn().length)actOpen({game:KEY[e.id]||''})},80)}}});
+  for(const g of GAMES){const e=$(g);if(e)gone.observe(e,{attributes:true,attributeFilter:['hidden']})}
+}
+let fitT=0;const fitSoon=()=>{if(!fitT)fitT=setTimeout(()=>{fitT=0;hgFit()},120)};
+window.addEventListener('resize',fitSoon);
+{
+  const seen=new MutationObserver(ms=>{if(ms.some(m=>!(m.target.nodeType===1?m.target:m.target.parentElement)?.closest('[id$="fx"]')))fitSoon()});
+  {const e=$('gfedit');if(e)seen.observe(e,{attributes:true,attributeFilter:['hidden']})}
+  for(const id of [...Object.keys(FIT),'draw']){const e=$(id);if(e)seen.observe(e,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','open']})}
+}
 function hgApply(){
   const on=hgOn(),b=hgButton();
   for(const g of GAMES){const e=$(g);if(e)e.classList.toggle('hgfull',hgFull&&e.classList.contains('hgm'))}
   b.hidden=!on.length;b.innerHTML=(hgFull?FS_OFF:FS_ON)+'<span>'+(hgFull?'Back to the Hub':'Full screen')+'</span>';b.classList.toggle('full',hgFull);
-  hgRect();if(on.length)setTimeout(()=>{if(hgOn().length)window.dispatchEvent(new Event('resize'))},30);
+  hgRect();fitSoon();if(on.length)setTimeout(()=>{if(hgOn().length)window.dispatchEvent(new Event('resize'))},30);
 }
-const KEY={game:'puzzle',studio:'',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',bell_game:'bell',golf_game:'golf',pool_game:'pool',bowl_game:'bowl'};
+const KEY={game:'puzzle',studio:'',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',penny_game:'penny',bell_game:'bell',golf_game:'golf',pool_game:'pool',bowl_game:'bowl'};
 // tell the channel about a game when the player is really in it, waiting for others: not for playing alone
 function hgAnnounce(root){
   const L=actLaunch;actLaunch=null;
@@ -24518,8 +24944,8 @@ addEventListener('resize',draw);
 <script>
 /* ---------- the lobby: who is here, open games, chat and notices ---------- */
 (()=>{
-const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',bowl:'Bowling',hub:'the Hub'};
-const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',weave:'playweave',lantern:'playlantern',bell:'playbell',golf:'playgolf',pool:'playpool',bowl:'playbowl',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
+const $=id=>document.getElementById(id),GAMES={puzzle:'Jigsaw puzzle',draw:'Draw and guess',pixels:'Pixel wall',wall:'Whiteboard',cards:'Fill the Blank',poker:"Texas Hold 'Em",last:'Last Card',mystery:'Meridian Mystery',roast:'Worm Roast',mosaic:'Palace Mosaic',penny:'Penny Pass',weave:'Word Weave',lantern:'Lantern Night',bell:'The Bell Thief',golf:'Minigolf',pool:'8-ball pool',bowl:'Bowling',hub:'the Hub'};
+const BUTTON={cards:'playcards',last:'playlast',mystery:'playmystery',roast:'playroast',mosaic:'playmosaic',penny:'playpenny',weave:'playweave',lantern:'playlantern',bell:'playbell',golf:'playgolf',pool:'playpool',bowl:'playbowl',poker:'playpoker',draw:'playdraw',pixels:'playpixels',wall:'playwall'},HEX=/^#[0-9a-f]{6}$/i;
 const title='Inkroom';document.title=title;
 let started=0,missed=0,shownGames='',published='';
 const known=new Map();
@@ -24545,7 +24971,7 @@ function beep(high){
 
 /* who is here and what they are doing */
 const clean=n=>String(n||'Friend').slice(0,20);
-const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='weave'||q.t==='lantern'||q.t==='bell'||q.t==='golf'||q.t==='pool'||q.t==='bowl'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':q.hub?'hub':'lobby';
+const where=q=>q.t==='draw'||q.t==='last'||q.t==='mystery'||q.t==='roast'||q.t==='mosaic'||q.t==='penny'||q.t==='weave'||q.t==='lantern'||q.t==='bell'||q.t==='golf'||q.t==='pool'||q.t==='bowl'||q.t==='poker'||q.t==='cards'||q.t==='pixels'||q.t==='wall'?q.t:q.t?'puzzle':q.solo?'solo':q.hub?'hub':'lobby';
 const doing=w=>w==='lobby'?'in the lobby':w==='solo'?'doing a puzzle alone':w==='puzzle'?'doing the shared puzzle':'in '+GAMES[w];
 function publish(){
   const mine={pid:window.uid(),n:nick||'Friend',col:ncolor,solo:!!(G&&!G.co),hub:!!(window.hubOpen&&window.hubOpen())},key=JSON.stringify(mine),now=room.peers()[0].presence;
@@ -24557,7 +24983,7 @@ const activity=w=>w==='lobby'?'In the lobby':w==='hub'?'In the Hub':w==='solo'?'
 window.hubWhere=id=>{for(const p of people().values())if(id===window.uid()?p.you:p.member===id)return p.w||'';return ''};
 window.hubDoing=id=>{for(const p of people().values())if(p.member===id)return p.w?activity(p.w):'';return ''};
 function people(){
-  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('weave_game').hidden?'weave':!$('lantern_game').hidden?'lantern':!$('bell_game').hidden?'bell':!$('golf_game').hidden?'golf':!$('pool_game').hidden?'pool':!$('bowl_game').hidden?'bowl':window.hubOpen&&window.hubOpen()?'hub':'lobby'),you:true,member:window.account.id}]]);
+  const list=new Map([[window.uid(),{n:nick||'Friend',col:ncolor,w:G?(G.co?'puzzle':'solo'):window.studioOpen||(!$('draw').hidden?'draw':!$('cards_game').hidden?'cards':!$('poker_game').hidden?'poker':!$('last_game').hidden?'last':!$('mystery_game').hidden?'mystery':!$('roast_game').hidden?'roast':!$('mosaic_game').hidden?'mosaic':!$('penny_game').hidden?'penny':!$('weave_game').hidden?'weave':!$('lantern_game').hidden?'lantern':!$('bell_game').hidden?'bell':!$('golf_game').hidden?'golf':!$('pool_game').hidden?'pool':!$('bowl_game').hidden?'bowl':window.hubOpen&&window.hubOpen()?'hub':'lobby'),you:true,member:window.account.id}]]);
   for(const p of room.peers()){const q=p.presence;if(p.sameTab||typeof q.pid!=='string'||list.has(q.pid))continue;list.set(q.pid,{n:clean(q.n),col:HEX.test(q.col)?q.col:'#5ec8f2',w:where(q),member:p.member})}
   return list;
 }
@@ -24576,7 +25002,7 @@ function announce(list){
 function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
 
 /* people who are in the game you are in but not playing: a small list at the side, and a notice when someone joins */
-const SERVER_GAME={poker:'pokerGame',last:'lastGame',mystery:'mysteryGame',roast:'roastGame',mosaic:'mosaicGame',weave:'weaveGame',lantern:'lanternGame',bell:'bellGame'};
+const SERVER_GAME={poker:'pokerGame',last:'lastGame',mystery:'mysteryGame',roast:'roastGame',mosaic:'mosaicGame',penny:'pennyGame',weave:'weaveGame',lantern:'lanternGame',bell:'bellGame'};
 let hereIn='',hereSince=0,hereSeen=new Map(),watchOpen=true;
 try{watchOpen=localStorage.getItem('ink:watch')!=='0'}catch(e){}
 function statusIn(g,list){
@@ -24625,7 +25051,7 @@ $('watchtoggle').onclick=()=>{watchOpen=!watchOpen;try{localStorage.setItem('ink
 const PERMS=[['draw','Draw and play'],['erase','Erase and change other people’s work'],['images','Add pictures'],['clipboard','Copy and paste'],['effects','Effects'],['layers','Manage layers'],['chat','Chat'],['games','Start games and puzzles'],['moderate','Moderator: let people in, remove and ban people ranked below them'],['manage','Helper: all of that, and set what people may do'],['history','See everyone’s history'],['remove','Delete pictures'],['nsfw','See NSFW pictures']];
 const ROLES={friend:['draw','erase','images','clipboard','effects','chat','games'],guest:['draw','chat'],watcher:['chat']};
 const STAFF=['moderate','manage'];
-const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['weave','Word Weave'],['lantern','Lantern Night'],['bell','The Bell Thief'],['golf','Minigolf'],['pool','8-ball pool'],['bowl','Bowling'],['hub','Hub (channels, forum, files)']];
+const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wall'],['draw','Draw and guess'],['chat','Chat'],['cards','Fill the Blank'],['poker',"Texas Hold 'Em"],['last','Last Card'],['mystery','Meridian Mystery'],['roast','Worm Roast'],['mosaic','Palace Mosaic'],['penny','Penny Pass'],['weave','Word Weave'],['lantern','Lantern Night'],['bell','The Bell Thief'],['golf','Minigolf'],['pool','8-ball pool'],['bowl','Bowling'],['hub','Hub (channels, forum, files)']];
 const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
 const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
 const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
@@ -24857,6 +25283,8 @@ const BOARDS={
     cols:[['wins','Cases solved','n'],['games','Cases played','n'],['secs',TIMEHEAD,'t'],['rooms','Rooms visited','n'],['steps','Steps taken','n']]},
   roast:{name:'Worm Roast',area:'roast',sort:['wins','worms'],about:'Ranked by matches won. Worms won with is the worms you held at the end of each match, added up; most worms is your best single match (counted from this update on).',
     cols:[['wins','Matches won','n'],['worms','Worms won with','n'],['mostworms','Most worms in a match','n'],['games','Matches played','n'],['secs',TIMEHEAD,'t']]},
+  penny:{name:'Penny Pass',area:'penny',sort:['wins','games'],about:'Ranked by games won (the lowest score wins).',
+    cols:[['wins','Games won','n'],['games','Games played','n'],['cards','Cards taken','n'],['pennies','Pennies kept','n'],['secs',TIMEHEAD,'t']]},
   mosaic:{name:'Palace Mosaic',area:'mosaic',sort:['wins','points'],about:'Ranked by games won; points add up over all your games.',
     cols:[['wins','Games won','n'],['points','Total points','n'],['best','Best score','n'],['rows','Rows completed','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
   weave:{name:'Word Weave',area:'weave',sort:['wins','words'],about:'Ranked by games won; words made breaks ties. Words made counts every new word you put on the table.',
@@ -25101,7 +25529,7 @@ function showGames(list){
   const inside={};for(const p of list.values())if(GAMES[p.w])(inside[p.w]||=[]).push(p.you?'you':p.n);
   const rows=[];
   if(table&&window.may('see_jigsaw')){const pic=images.find(i=>i.id===table.pic);rows.push({g:'puzzle',info:`${pic?pic.name+', ':''}${table.count} pieces`,names:inside.puzzle,ok:!!pic,close:window.may('games'),sure:closing>Date.now()})}
-  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','weave','lantern','bell','golf','pool','bowl','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
+  for(const g of ['draw','cards','poker','last','mystery','roast','mosaic','penny','weave','lantern','bell','golf','pool','bowl','pixels','wall'])if(inside[g]&&window.may('see_'+g))rows.push({g,names:inside[g],ok:true});
   const key=JSON.stringify(rows);
   for(const c of $('cards').querySelectorAll('button')){const g=c.dataset.game,n=(inside[g]||[]).length,t=g==='hub'?(window.hubUnreadText||''):n?`${n} playing now`:'';if(c.lastChild.textContent!==t)c.lastChild.textContent=t}
   if(key===shownGames)return;shownGames=key;
@@ -25119,7 +25547,7 @@ function showGames(list){
 function build(){
   // drawing together comes first; the games are extras
   const cards=[['hub','Hub','Text channels and forum threads, with pictures and videos, all private to us'],['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
-    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players'],['golf','Minigolf','Putt around in 18 holes of courses. 1-12 players'],['pool','8-ball pool','A 3D pool table: 1 against 1, doubles, cutthroat or killer. 2 to 8 players'],['bowl','Bowling','A 3D hall with four lanes, up to 6 players on each']];
+    ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker',"Texas Hold 'Em",'Poker round a table, up to 11 players, everyone starts with $250'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['penny','Penny Pass','Take the card or pay to pass, 3 to 7 players, lowest score wins'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players'],['golf','Minigolf','Putt around in 18 holes of courses. 1-12 players'],['pool','8-ball pool','A 3D pool table: 1 against 1, doubles, cutthroat or killer. 2 to 8 players'],['bowl','Bowling','A 3D hall with four lanes, up to 6 players on each']];
   window.lobbyGames={list:()=>cards.filter(c=>c[0]!=='hub'&&PANEL[c[0]]).map(([g,n,w])=>({g,n,w})),inside:g=>[...people().values()].filter(p=>p.w===g).map(p=>p.you?'you':p.n),mount:gameMount,unmount:gameUnmount};
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>g==='hub'?$('playhub').click():show(g);return b}));
   $('card-hub').before(el('h2','Discord & Forum'));$('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
@@ -25131,7 +25559,7 @@ function build(){
   box.onchange=()=>{try{localStorage.setItem('jig:wide',box.checked?'1':'0')}catch(e){}widen()};widen();
   bar.append(box,words);home.prepend(bar);
   for(let n=heading;n;){const next=n.nextSibling;if(n.id!=='who'&&n.id!=='tabs'&&n.id!=='lobbyparts')panel.append(n);n=next}
-  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('golfspot').append($('playgolf'));$('poolspot').append($('playpool'));$('bowlspot').append($('playbowl'));$('cards').before($('playhub'));$('playhub').hidden=true;$('wallspot').append($('playwall'));
+  $('drawopen').before($('playdraw'));$('drawopen').remove();$('pixelspot').append($('playpixels'));$('cardspot').append($('playcards'));$('playcards').textContent='Create game';$('pokerspot').append($('playpoker'));$('lastspot').append($('playlast'));$('mysteryspot').append($('playmystery'));$('roastspot').append($('playroast'));$('mosaicspot').append($('playmosaic'));$('pennyspot').append($('playpenny'));$('weavespot').append($('playweave'));$('lanternspot').append($('playlantern'));$('bellspot').append($('playbell'));$('golfspot').append($('playgolf'));$('poolspot').append($('playpool'));$('bowlspot').append($('playbowl'));$('cards').before($('playhub'));$('playhub').hidden=true;$('wallspot').append($('playwall'));
   $('playdraw').textContent='Create game';$('playpixels').textContent='Open the pixel wall';
   $('who').hidden=false;$('who').style.margin='0 0 8px';$('herecount').after($('who'));
   $('tabs').replaceWith($('hub'));
@@ -25139,7 +25567,7 @@ function build(){
   for(const [mine,theirs] of [['lmode','dmode'],['lsecs','dsecs'],['lturns','dturns'],['lgoal','cgoal'],['lcsecs','csecs']]){$(mine).value=$(theirs).value;$(mine).onchange=()=>{$(theirs).value=$(mine).value;$(theirs).onchange();$(mine).value=$(theirs).value}}
 }
 /* the choices for one game at a time */
-const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',weave:'weavepanel',lantern:'lanternpanel',bell:'bellpanel',golf:'golfpanel',pool:'poolpanel',bowl:'bowlpanel',pixels:'pixelpanel',wall:'wallpanel'};
+const PANEL={puzzle:'puzzlepanel',draw:'drawpanel',cards:'cardspanel',poker:'pokerpanel',last:'lastpanel',mystery:'mysterypanel',roast:'roastpanel',mosaic:'mosaicpanel',penny:'pennypanel',weave:'weavepanel',lantern:'lanternpanel',bell:'bellpanel',golf:'golfpanel',pool:'poolpanel',bowl:'bowlpanel',pixels:'pixelpanel',wall:'wallpanel'};
 let opened=null,wall=null,looking=false;
 function show(g){
   opened=opened===g?null:g;
@@ -25222,6 +25650,11 @@ function panels(list){
     $('roastsettings').hidden=!window.may('games')||!d||!idle;
     if(d){$('lrdlc').checked=d.dlc;if(document.activeElement!==$('lrgold'))$('lrgold').value=d.dutch?'dutch':'std';$('lrgoldrow').hidden=!d.dlc}
     $('roastinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':d.dlc?'With the expansion. ':''}${n?who('roast'):'Two to seven players.'}`;
+  }
+  if(opened==='penny'){
+    const d=window.pennyGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
+    $('playpenny').textContent=!d||idle&&n<d.max?'Join the table':'Watch';
+    $('pennyinfo').textContent=!d?'Looking at the table…':`${n?n+' of '+d.max+' seats taken. ':'The table is empty. '}${d.stage==='play'?'A game is running. ':''}${n?who('penny'):'Three to seven players.'}`;
   }
   if(opened==='mosaic'){
     const d=window.mosaicGame.info(),n=d?d.seats.length:0,idle=!d||d.stage!=='play';
@@ -25328,7 +25761,7 @@ let me=null,first=true,hideTimer=0,queue=[],showing=false,shown=null;
 const mode=()=>store.get('ink:xpbar','gain'); // 'always' (while playing), 'gain' or 'off'
 const MODES=[['always','Always while playing'],['gain','Only when I gain XP'],['off','Off']];
 /* ---- which game is on the screen ---- */
-const ROOTS={game:'puzzle',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',bell_game:'bell',golf_game:'golf',pool_game:'pool',bowl_game:'bowl'};
+const ROOTS={game:'puzzle',draw:'draw',cards_game:'cards',poker_game:'poker',last_game:'last',mystery_game:'mystery',roast_game:'roast',weave_game:'weave',lantern_game:'lantern',mosaic_game:'mosaic',penny_game:'penny',bell_game:'bell',golf_game:'golf',pool_game:'pool',bowl_game:'bowl'};
 const playing=()=>Object.keys(ROOTS).map(i=>$(i)).find(e=>e&&!e.hidden&&e.getClientRects().length)||null;
 const ROOM=60; // what the bar needs under a game when it is always shown
 let reserved=0;
