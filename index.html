@@ -4607,7 +4607,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e53d7f6fb9'; // replaced when the page is built
+const BUILD='647a9e5ee6'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -24830,8 +24830,7 @@ const HANDS=['','High card','Pair','Two pair','Three of a kind','Straight','Flus
 const fmt={
   // whole numbers in full with separators (12 digits fit); from a trillion up: 1.25T, 3.4Q
   n:v=>{v=Math.floor(v||0);if(v<1e12)return v.toLocaleString('en-US');const u=v<1e15?[1e12,'T']:[1e15,'Q'];return (v/u[0]).toFixed(2).replace(/\.?0+$/,'')+u[1]},
-  t:v=>{v=Math.max(0,Math.floor(v||0));const Y=Math.floor(v/31536000);v-=Y*31536000;const M=Math.floor(v/2592000);v-=M*2592000;const D=Math.floor(v/86400);v-=D*86400;
-    const H=Math.floor(v/3600);v-=H*3600;const m=Math.floor(v/60);return [Y,M,D,H,m,v-m*60].map(x=>String(x).padStart(2,'0')).join(':')},
+  t:v=>window.xpTime(v||0),
   $:v=>'$'+(v||0).toLocaleString(),
   '+$':v=>'+$'+Math.abs(v||0).toLocaleString(),
   '-$':v=>'-$'+Math.abs(v||0).toLocaleString(),
@@ -25348,11 +25347,13 @@ function report(){
   if(inGame&&inGame!==g)window.net.playing(inGame); // the last stretch of the game just left
   inGame=g;told=now;if(g)window.net.playing(g);
 }
-// a length of time as 1d 21h 48m: days and hours only once there are any
+// a length of time as 1y 6m 19d 7h 14m: years, months (of 30 days), days, hours, minutes; no seconds, and
+// nothing that is zero except the minutes
 function secs(s){
   s=Math.max(0,Math.floor(s));if(s>0&&s<60)return'<1m';
-  const d=Math.floor(s/86400),h=Math.floor(s/3600)%24,m=Math.floor(s/60)%60;
-  return(d?d+'d ':'')+(d||h?h+'h ':'')+m+'m';
+  let out='';
+  for(const[size,unit]of[[31536000,'y'],[2592000,'m'],[86400,'d'],[3600,'h']]){const n=Math.floor(s/size);s-=n*size;if(n)out+=n+unit+' '}
+  return out+Math.floor(s/60)+'m';
 }
 window.xpTime=secs;
 function paintBar(p,animate){
