@@ -1714,7 +1714,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #bwsheet table{border-collapse:collapse}#bwsheet th{color:#9fa3d8;font-size:10px;padding:0 3px}#bwsheet td{border:1px solid #ffffff1f;text-align:center;min-width:25px;padding:0 2px;line-height:1.2;white-space:nowrap}
 #bwsheet td.nm{text-align:left;max-width:100px;overflow:hidden;text-overflow:ellipsis;padding:0 6px}#bwsheet td small{display:block;color:#ffe678;min-height:1.2em}#bwsheet td.tot{font-size:14px;min-width:32px}
 #bwsheet tr.turn td{background:#ffe67820}#bwsheet tr.gone{opacity:.4}#bwsheet caption{text-align:left;color:#7ff6ff;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
-#bwsheet[hidden],#bwpins[hidden],#bwzones[hidden],#bwframe[hidden],#bwprompt[hidden],#bwover[hidden],#bwmsg:empty{display:none}
+#bwsheet[hidden],#bwpins[hidden],#bwzones[hidden],#bwcur[hidden],#bwframe[hidden],#bwprompt[hidden],#bwover[hidden],#bwmsg:empty{display:none}
 #bwpins{position:absolute;left:10px;top:10px;pointer-events:none;background:#07081ab0;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #bwpins div{display:flex;gap:4px}#bwpins i{width:11px;height:11px;border-radius:50%;background:#ffffff1c}#bwpins i.up{background:#fff;box-shadow:inset 0 -3px 0 #d1372c}
 #bwbtns{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;align-items:stretch}#bwbtns button{padding:3px 9px;font-size:12px;background:#07081ab8;border:1px solid #ffffff24;color:#fff}#bwbtns button.on{background:#3a3f8f}
@@ -1725,8 +1725,19 @@ button.lncard:disabled{cursor:default;opacity:1}
 .bwmouse{display:inline-block;width:13px;height:18px;border:2px solid #fff;border-radius:7px;vertical-align:-3px;margin-left:8px;box-sizing:border-box}
 .bwmouse.l{background:linear-gradient(90deg,#ffe678 50%,transparent 50%) top/100% 45% no-repeat}.bwmouse.r{background:linear-gradient(270deg,#ffe678 50%,transparent 50%) top/100% 45% no-repeat}
 #bwzones{position:absolute;inset:0;pointer-events:none}
-.bwzone{position:absolute;left:14%;right:14%;border:2px dashed #7ff6ff88;background:#7ff6ff17;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:800 13px system-ui;text-shadow:0 1px 3px #000}
-.bwzone i{font-style:normal;letter-spacing:.5em;color:#7ff6ff}.bwzone.top{top:16%;height:16%}.bwzone.bot{top:70%;height:16%}.bwzone.hit{background:#ffe67844;border-color:#ffe678}
+.bwzone{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,#e8a91d44 0 6px,#e8a91d26 6px 12px)}
+.bwzone.top{top:0;height:32%;display:none}.bwzone.bot{top:70%;bottom:0}
+#bwzones.up .bwzone.top{display:block}#bwzones.up .bwzone.bot{opacity:.35}
+#bwcur{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2}#bwcur svg{position:absolute;left:-20px;top:-18px;filter:drop-shadow(0 1px 3px #000a)}#bwcur.up svg{transform:rotate(180deg)}#bwcur[hidden]{display:none}
+#bwhall.nocur{cursor:none}#bwhall.nocur button{cursor:pointer}
+#bwprompt.gold{background:#a87a12e8;border-color:#ffd25a}#bwprompt.gold small{color:#fff0c4}
+.bwspinrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px}.bwspinrow .bwmouse{margin:0}
+.bwspin{position:relative;width:min(230px,44vw);height:14px;background:#ffffff26;border-radius:3px;overflow:hidden}
+.bwspin::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff}
+.bwspin i{position:absolute;top:0;bottom:0;background-color:#ffc21f;background-repeat:repeat-x;background-size:12px 14px}
+.bwspin i.r{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14'%3E%3Cpath d='M3 2l5 5-5 5' fill='none' stroke='%23735200' stroke-width='2.6'/%3E%3C/svg%3E");animation:bwrun-r .45s linear infinite}
+.bwspin i.l{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='14'%3E%3Cpath d='M9 2L4 7l5 5' fill='none' stroke='%23735200' stroke-width='2.6'/%3E%3C/svg%3E");animation:bwrun-l .45s linear infinite}
+@keyframes bwrun-r{from{background-position:0 0}to{background-position:12px 0}}@keyframes bwrun-l{from{background-position:0 0}to{background-position:-12px 0}}
 #bwmsg{position:absolute;left:50%;top:44%;transform:translateX(-50%);max-width:80%;padding:7px 16px;border-radius:12px;background:#07081ae6;border:1px solid #ffffff22;font:800 16px system-ui;text-align:center;pointer-events:none;white-space:nowrap}
 #bwover{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);min-width:260px;max-width:90%;padding:16px 20px;border-radius:14px;background:#07081af7;border:1px solid #7ff6ff66;text-align:center}#bwover h3{margin:0 0 6px;font-size:22px}
 @media(max-width:700px){#bwsheet{font-size:10px;padding:3px}#bwsheet td{min-width:21px}#bwsheet td.nm{max-width:56px;padding:0 4px}#bwsheet th{font-size:9px}#bwsheet td.tot{font-size:12px;min-width:26px}#bwbtns button{font-size:11px;padding:2px 6px}#bwprompt{left:auto;right:8px;transform:none;bottom:62px;font-size:14px;padding:6px 10px;max-width:62%}#bwframe{bottom:auto;top:10px}}
@@ -1743,7 +1754,8 @@ button.lncard:disabled{cursor:default;opacity:1}
     <div id="bwtags"></div>
     <div id="bwsheet" hidden></div>
     <div id="bwpins" hidden aria-label="Pins still standing"></div>
-    <div id="bwzones" hidden><div class="bwzone top"><i>▲ ▲ ▲</i><b>2 · push up into here</b></div><div class="bwzone bot"><b>1 · pull down into here</b><i>▼ ▼ ▼</i></div></div>
+    <div id="bwzones" hidden><div class="bwzone top"></div><div class="bwzone bot"></div></div>
+    <div id="bwcur" hidden aria-hidden="true"><svg viewBox="0 0 40 36" width="40" height="36" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6l12 11L32 6M8 19l12 11 12-11"/></svg></div>
     <div id="bwbtns"><button type="button" data-cam="0">Lane 1</button><button type="button" data-cam="1">Lane 2</button><button type="button" data-cam="2">Lane 3</button><button type="button" data-cam="3">Lane 4</button><button type="button" data-cam="hall">Whole hall</button><button id="bwlist" type="button">Lanes list</button><button id="bwquit" type="button" hidden>Leave game</button></div>
     <div id="bwmsg" role="status"></div>
     <div id="bwframe" hidden></div>
@@ -3028,6 +3040,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
 #lbbody td.rank{font-weight:700;color:var(--accent)}
 #lbbody tr.me td{background:#ffffff0d}
 #lbbody td .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000;margin-right:8px;vertical-align:-1px}
+#lbbody td .face{margin-right:11px}
 #lbbody th.key{color:var(--accent)}
 .rankicon{margin-left:6px;display:inline-block;vertical-align:-2px}
 .rankicon svg{width:19px;height:19px}
@@ -4581,7 +4594,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='315f29ced0'; // replaced when the page is built
+const BUILD='ff6f119cba'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -13991,9 +14004,10 @@ class BowlView{
       this.part([.13,.14,.2],3,m=>{m.box(c-.15,c+.15,0,.17,1.2,3.4);m.box(c-.16,c-.13,.17,.27,1.2,3.4);m.box(c+.13,c+.16,.17,.27,1.2,3.4)});
       this.part([.95,.8,.35],3,m=>m.box(c-.16,c+.16,.17,.2,1.16,1.2))}
     let m=mesh();m.ball(R,22,30);this.ballG=this.buf(m);
-    m=mesh();m.lathe([[.001,0],[.026,0],[.032,.008],[.047,.045],[.0605,.105],[.0605,.125],[.05,.165],[.034,.205],[.0245,.235]],28);this.pinLow=this.buf(m);
-    m=mesh();m.lathe([[.0245,.235],[.023,.249]],28);m.lathe([[.0232,.261],[.025,.275]],28);this.pinRed=this.buf(m);
-    m=mesh();m.lathe([[.023,.249],[.0232,.261]],28);m.lathe([[.025,.275],[.029,.3],[.033,.33],[.032,.355],[.026,.372],[.014,.38],[.001,.381]],28);this.pinTop=this.buf(m);
+    // the outline of a regulation pin, the same one the server's physics uses (bowlsim.go, bwShape)
+    m=mesh();m.lathe([[.001,0],[.0258,0],[.0359,.019],[.0496,.057],[.0573,.086],[.0605,.114],[.058,.149],[.047,.184],[.0314,.219],[.0266,.232]],28);this.pinLow=this.buf(m);
+    m=mesh();m.lathe([[.0266,.232],[.025,.238],[.0239,.244]],28);m.lathe([[.0229,.257],[.0232,.266],[.0237,.276]],28);this.pinRed=this.buf(m);
+    m=mesh();m.lathe([[.0239,.244],[.0228,.254],[.0229,.257]],28);m.lathe([[.0237,.276],[.0266,.298],[.0306,.321],[.0324,.343],[.029,.358],[.0208,.371],[.0102,.378],[.001,.381]],28);this.pinTop=this.buf(m);
     m=mesh();m.disc(1,24);this.discG=this.buf(m);
   }
   size(){const c=this.canvas,r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[r.width,r.height,w,h]}
@@ -14114,7 +14128,7 @@ function path(x,angle,power,spin){
   return out;
 }
 /* nobody stands there, so the ball swings by itself: up, back, and down to the foul line, where it is let go */
-const SWING=2.6,GUIDE=18.29/2;
+const SWING=2.6,GUIDE=14; // metres of the path that are drawn: past the oil, where the curve takes hold
 function swing(u,x,power){
   const BACK=1.9,D=SWING-BACK,far=1.9,high=1,v=4.2+5.3*power;
   if(u<BACK){const s=clamp(u/1.7,0,1),k=s*s*(3-2*s);return{x,y:-.28-(far-.28)*k,z:R+(high-R)*Math.pow(k,1.6)}}
@@ -14191,56 +14205,66 @@ const spinning=()=>{const a=state&&state.me>=0&&anims[state.me];return a&&a.mine
 const touch=()=>matchMedia('(pointer:coarse)').matches;
 function syncControls(){
   const l=mineLane(),key=myTurn()?[state.me,l.n,l.turn,l.frame,l.ball].join():'';
-  if(key!==turnSeen){turnSeen=key;ctl=null;if(key){focus=state.me;hallCam=false;ctl={ph:0,x:lastX,flick:{}}}}
+  if(key!==turnSeen){turnSeen=key;ctl=null;if(key){focus=state.me;hallCam=false;ctl={ph:0,x:lastX,flick:{},line:[0,0]}}}
   prompt();
 }
 function prompt(){
-  const box=$('bwprompt'),a=spinning();
-  const key=a?'spin:'+a.spin.toFixed(1):ctl&&ctl.ph<2?'ph'+ctl.ph:'';
-  $('bwzones').hidden=!(ctl&&ctl.ph===1);
-  if(box.dataset.k===key)return;box.dataset.k=key;box.hidden=!key;box.replaceChildren();if(!key)return;
-  const icon=c=>el('span','bwmouse '+c),small=t=>box.append(el('small',null,t)),phone=touch();
-  if(a){
-    const pct=Math.round(Math.abs(a.spin)*100);
-    box.append(el('span',null,'APPLY SPIN'),icon('l'),icon('r'));
-    if(pct)box.append(el('em',null,(a.spin<0?'  ◀ ':'  ▶ ')+pct+'%'));
-    small(phone?'Before the ball is let go: tap the left or right half. Tap again for more.':'Before the ball is let go: left click curves left, right click right. Click again for more.');
-  }else if(ctl.ph===0){
-    box.append(el('span',null,'SET BOWL POSITION'),icon('l'));
-    small(phone?'Drag left or right, lift your finger to set.':'Move the mouse left and right, click to set.');
-  }else{
-    box.append(el('span',null,'FLICK TO BOWL'));
-    small(phone?'Swipe down into the bottom box, then flick up into the top one.':'Pull down into the bottom box, flick up into the top one. Right click: move again.');
+  const box=$('bwprompt'),a=spinning(),up=!!(ctl&&ctl.ph===1&&ctl.flick.armed);
+  const key=a?'spin':ctl&&ctl.ph<2?'ph'+ctl.ph+(up?'u':''):'';
+  const zones=$('bwzones');zones.hidden=!(ctl&&ctl.ph===1);zones.classList.toggle('up',up);
+  if(box.dataset.k!==key){
+    box.dataset.k=key;box.hidden=!key;box.replaceChildren();box.className=ctl&&ctl.ph===1&&!a?'gold':'';
+    const icon=c=>el('span','bwmouse '+c),small=t=>box.append(el('small',null,t)),phone=touch();
+    if(a){
+      const row=el('div','bwspinrow'),track=el('div','bwspin');track.append(el('i'));row.append(icon('l'),track,icon('r'));
+      box.append(row,el('span',null,'APPLY SPIN'),el('em'));
+      small(phone?'Before the ball is let go: hold the left or right half.':'Before the ball is let go: hold the left or right mouse button.');
+    }else if(key==='ph0'){
+      box.append(el('span',null,'SET BOWL POSITION'),icon('l'));
+      small(phone?'Drag left or right, lift your finger to set.':'Move the mouse left and right, click to set.');
+    }else if(key){
+      box.append(el('span',null,up?(phone?'NOW SWIPE UPWARDS':'NOW MOVE MOUSE UPWARDS'):(phone?'SWIPE DOWNWARDS':'MOVE MOUSE DOWNWARDS')));
+      small(up?'The faster, the harder the throw.':phone?'Into the bottom box.':'Into the bottom box. Right click: move again.');
+    }
+  }
+  if(a){ // the bar follows the spin smoothly, with arrows running the way the ball will curve
+    const s=a.spin,fill=box.querySelector('.bwspin i'),pct=Math.round(Math.abs(s)*100);
+    if(fill){fill.className=s<0?'l':'r';fill.style.left=(s<0?50+50*s:50)+'%';fill.style.width=50*Math.abs(s)+'%'}
+    const em=box.querySelector('em');if(em)em.textContent=pct?(s<0?'  ◀ ':'  ▶ ')+pct+'%':'';
   }
 }
-function lockSpot(){if(ctl&&ctl.ph===0){ctl.ph=1;ctl.flick={};prompt()}}
+function lockSpot(){if(ctl&&ctl.ph===0){ctl.ph=1;ctl.flick={};ctl.line=[0,0];prompt()}}
 /* the flick: how fast the cursor goes from the bottom box to the top one is the power, its slant is the line */
 const LOW=.70,HIGH=.32;
 function flick(px,py,t,h){
   const f=ctl.flick,x=px/h,y=py/h,last=f.last;f.last={x,y,t};
   const cross=line=>{const k=(last.y-line)/(last.y-y||1);return{x:last.x+(x-last.x)*k,t:last.t+(t-last.t)*k}};
-  if(y>=LOW){f.armed=true;f.from=null;$('bwzones').lastChild.classList.add('hit');return}
+  if(y>=LOW){f.armed=true;f.from=null;ctl.line=[0,0];return}
   if(!f.armed||!last)return;
   if(last.y>=LOW)f.from=cross(LOW);
+  if(f.from&&LOW-y>.07)ctl.line=shape((x-f.from.x)/(LOW-y));
   if(f.from&&y<=HIGH&&last.y>HIGH){
     const to=cross(HIGH),ms=Math.max(16,to.t-f.from.t);
-    if(ms>3000){ctl.flick={};return}
+    if(ms>3000){ctl.flick={};ctl.line=[0,0];return}
     const speed=(LOW-HIGH)/(ms/1000),slant=(to.x-f.from.x)/(LOW-HIGH);
-    release(clamp((speed-.3)/3.1,0,1),Math.abs(slant)<.025?0:clamp(slant*.11,-.06,.06));
+    release(clamp((speed-.3)/3.1,0,1),...shape(slant));
   }
 }
-function release(power,angle){
-  const c=ctl,i=state.me;lastX=c.x;c.ph=2;$('bwzones').lastChild.classList.remove('hit');prompt();
+// how far the upward move drifted sideways: the ball starts off that way and keeps curving a little further
+const shape=slant=>Math.abs(slant)<.025?[0,0]:[clamp(slant*.11,-.06,.06),clamp(slant*1.2,-.5,.5)];
+function release(power,angle,curve){
+  const c=ctl,i=state.me;lastX=c.x;c.ph=2;prompt();
   flash('Power '+Math.round(power*100)+'%'+(angle?(angle<0?' · angled left':' · angled right'):' · straight'),1500);
-  send({do:'throw',x:c.x,p:power,a:angle}).then(ok=>{if(!ok&&ctl===c){turnSeen='';hud()}});
+  send({do:'throw',x:c.x,p:power,a:angle,s:curve}).then(ok=>{if(!ok&&ctl===c){turnSeen='';hud()}});
 }
-let spinWait=0;
-function addSpin(d){
+let spinWait=0,spinHold=0; // which way the spin is being held: -1 left, 1 right
+function setSpin(v){
   const a=spinning();if(!a)return;
-  const s=clamp(Math.round((a.spin+d*.2)*5)/5,-1,1);if(s===a.spin)return;
-  aimed(a,a.x,a.a,a.p,s);prompt();
+  const spin=clamp(v,-1,1);if(spin===a.spin)return;
+  aimed(a,a.x,a.a,a.p,spin);prompt();
   if(!spinWait)spinWait=setTimeout(()=>{spinWait=0;const b=spinning();if(b)window.bowl.send({do:'spin',n:b.n,s:b.spin}).catch(()=>{})},120);
 }
+function holdSpin(d){if(d===spinHold)return;spinHold=d;const a=spinning();if(a&&d)setSpin(a.spin+d*.05)}
 function finishRoll(a){ // the ball has left the hand: ask what happens
   a.sent=true;prompt();
   const data={do:'roll',n:a.n,s:a.spin};
@@ -14348,6 +14372,13 @@ function run(i,now,dt){ // move one lane's throw along; returns where its ball a
   }
   return{ball,pins,T,line,x:a.x,colour:a.colour,by:a.by};
 }
+let guideKey='',guidePts=[];
+let mouse=null; // where the mouse is over the hall, for our own pointer
+function pointer(){
+  const c=$('bwcur'),on=!!(mouse&&ctl&&ctl.ph===1);
+  c.hidden=!on;if(!on)return;
+  c.classList.toggle('up',!!ctl.flick.armed);c.style.transform=`translate(${mouse.x}px,${mouse.y}px)`;
+}
 function frame(now){
   raf=requestAnimationFrame(frame);
   if(!view||!state||!inHall)return;
@@ -14385,6 +14416,16 @@ function frame(now){
     }
   }
   for(const[id,t]of tags)if(!seen.has(id)){t.remove();tags.delete(id)}
+  // before the throw: the line from where the ball is, bending as the upward move drifts
+  if(ctl&&ctl.ph<2&&state.me===focus&&!anims[focus]){
+    const k=[ctl.x,...ctl.line].join();
+    if(k!==guideKey){guideKey=k;const cx=window.bowlLaneX(focus);guidePts=[];const p=path(ctl.x,ctl.line[0],.6,ctl.line[1]);for(let i=0;i<p.length;i+=12){if(p[i][1]>GUIDE)break;guidePts.push([cx+p[i][0],-p[i][1]])}}
+    scene.lines.push({pts:guidePts,alpha:.85});
+  }
+  const spin=spinning();if(!spin)spinHold=0;else if(spinHold)setSpin(spin.spin+spinHold*dt*1.3);
+  const swinging=anims[state.me]&&anims[state.me].mine&&sinceRelease(anims[state.me],now)<0;
+  $('bwhall').classList.toggle('nocur',!!(ctl&&(ctl.ph<2||swinging)));
+  pointer();
   // the camera
   const cx=window.bowlLaneX(focus);let eye,at,speed=4;
   if(hallCam){eye=[0,5.2,8.6];at=[0,-.6,-8]}
@@ -14413,11 +14454,12 @@ function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(null);ctl=
 {
   const hall=$('bwhall');let held=null;
   const onButton=e=>e.target.closest&&e.target.closest('button,#bwover');
+  const buttons=e=>(e.buttons&2?1:0)-(e.buttons&1?1:0);
   const spot=(e,r)=>{ctl.x=clamp(((e.clientX-r.left)/r.width-.5)*1.3,-.42,.42)};
   hall.addEventListener('contextmenu',e=>e.preventDefault());
   hall.addEventListener('pointerdown',e=>{
     if(!inHall||onButton(e))return;const r=hall.getBoundingClientRect();
-    if(spinning()){e.preventDefault();if(e.pointerType==='mouse'){if(e.button===0)addSpin(-1);else if(e.button===2)addSpin(1)}else addSpin(e.clientX-r.left<r.width/2?-1:1);return}
+    if(spinning()){e.preventDefault();hall.setPointerCapture(e.pointerId);if(e.pointerType==='mouse')holdSpin(buttons(e));else holdSpin(e.clientX-r.left<r.width/2?-1:1);return}
     if(!ctl)return;e.preventDefault();
     if(e.pointerType!=='mouse'){held=e.pointerId;hall.setPointerCapture(e.pointerId)}
     if(ctl.ph===0){spot(e,r);if(e.pointerType==='mouse'&&e.button===0)lockSpot()}
@@ -14425,19 +14467,23 @@ function stopView(){if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(null);ctl=
   });
   hall.addEventListener('pointermove',e=>{
     // the second button of a mouse that is already held arrives as a move
-    if(e.pointerType==='mouse'&&(e.button===0||e.button===2)&&e.buttons&(e.button?2:1)&&spinning()){addSpin(e.button?1:-1);return}
+    if(e.pointerType==='mouse'){const r=hall.getBoundingClientRect();mouse=onButton(e)?null:{x:e.clientX-r.left,y:e.clientY-r.top};if(spinning()){holdSpin(buttons(e));return}}
     if(!inHall||!ctl)return;const r=hall.getBoundingClientRect();
     if(e.pointerType!=='mouse'&&e.pointerId!==held)return;
     if(ctl.ph===0)spot(e,r);
-    else if(ctl.ph===1){const all=e.getCoalescedEvents&&e.getCoalescedEvents();for(const m of all&&all.length?all:[e]){if(!ctl||ctl.ph!==1)break;flick(m.clientX-r.left,m.clientY-r.top,m.timeStamp,r.height)}}
+    else if(ctl.ph===1){const all=e.getCoalescedEvents&&e.getCoalescedEvents();for(const m of all&&all.length?all:[e]){if(!ctl||ctl.ph!==1)break;flick(m.clientX-r.left,m.clientY-r.top,m.timeStamp,r.height)}prompt()}
   });
-  const up=e=>{if(e.pointerId!==held)return;held=null;if(ctl&&ctl.ph===0&&e.type==='pointerup')lockSpot();else if(ctl)ctl.flick={}};
+  const up=e=>{
+    if(spinHold)holdSpin(e.pointerType==='mouse'&&e.type==='pointerup'?buttons(e):0);
+    if(e.pointerId!==held)return;held=null;if(ctl&&ctl.ph===0&&e.type==='pointerup')lockSpot();else if(ctl){ctl.flick={};ctl.line=[0,0];prompt()}};
+  hall.addEventListener('pointerleave',()=>{mouse=null});
+  addEventListener('keyup',e=>{if(/^(Arrow(Left|Right)|Key[AD])$/.test(e.code))holdSpin(0)},true);addEventListener('blur',()=>holdSpin(0));
   hall.addEventListener('pointerup',up);hall.addEventListener('pointercancel',up);
   addEventListener('keydown',e=>{
     const a=spinning(),aim=ctl&&ctl.ph<2;
     if(!shown||!inHall||!a&&!aim)return;const tg=e.target;if(tg&&(/TEXTAREA|SELECT|INPUT/.test(tg.tagName)||tg.isContentEditable))return;
     const d=e.code==='ArrowLeft'||e.code==='KeyA'?-1:e.code==='ArrowRight'||e.code==='KeyD'?1:0;
-    if(a){if(d){e.preventDefault();e.stopPropagation();if(!e.repeat)addSpin(d)}return}
+    if(a){if(d){e.preventDefault();e.stopPropagation();holdSpin(d)}return}
     if(d&&ctl.ph===0){e.preventDefault();e.stopPropagation();ctl.x=clamp(ctl.x+d*(e.shiftKey?.005:.025),-.42,.42)}
     else if((e.code==='Enter'||e.code==='Space')&&ctl.ph===0){e.preventDefault();e.stopPropagation();if(!e.repeat)lockSpot()}
     else if(e.code==='Backspace'&&ctl.ph===1){e.preventDefault();e.stopPropagation();ctl.ph=0;prompt()}
@@ -15574,7 +15620,16 @@ async function removeChan(ch){
 }
 let drag=null;
 let sideMenuOn=false;
+// A redraw between pressing the button and letting go would take away what is being clicked: wait that moment.
+let sideHeld=false,sideDue=false;
+{
+  const free=()=>{if(!sideHeld)return;sideHeld=false;if(sideDue){sideDue=false;setTimeout(renderSide,0)}};
+  document.addEventListener('pointerdown',e=>{if(e.button===0&&e.target.closest&&e.target.closest('#hxside,#hxrail'))sideHeld=true},true);
+  for(const n of['pointerup','pointercancel','dragstart','dragend'])document.addEventListener(n,free,true);
+  addEventListener('blur',free);
+}
 function renderSide(){
+  if(sideHeld){sideDue=true;return}
   if(!sideMenuOn){const s=$('hxside');if(s){sideMenuOn=true;s.addEventListener('contextmenu',ev=>{if(ev.target.closest('.hbch,.hbcat,.hbvp,#hxme,#hxsrv,#hxvc,button,input,label'))return;emptyMenu(ev)})}}
   const side=$('hxchans');if(!side)return;side.replaceChildren();manager=boss()||hasPerm('manage_channels');
   renderRail();renderSrvHead();renderMe();{const a=$('hxadm');if(a){const ac=window.account||{},cn=ac.can||[];a.hidden=!(ac.host||cn.includes('manage')||cn.includes('moderate'))}} // the admin window is for the host, helpers and moderators
@@ -15617,19 +15672,39 @@ function renderSide(){
 const srvList=()=>srvs().length?srvs():[{id:'',kind:'srv',t:hostMe()?'Inkroom':'No server yet',virtual:true}];
 const extOf=s=>{try{const o=s&&s.extv;return o||{}}catch(e){return{}}};
 function picInto(node,a,done){if(!a||!a.id)return;fileURL({id:a.id,ch:a.ch||1,ty:a.ty||'image/webp'}).then(u=>{node.style.backgroundImage=`url(${u})`;if(done)done()}).catch(()=>{})}
+// The buttons are kept from one redraw to the next. A button that is swapped for a new one under the pointer
+// blinks, starts its picture again and swallows a click that was half way through.
+const railKept=new Map();
+function railBtn(key,cls,make){
+  let b=railKept.get(key);
+  if(!b){b=el('button','hbsi'+(cls?' '+cls:''));b.type='button';if(make)make(b);railKept.set(key,b)}
+  return b;
+}
+function railDot(b,n){
+  let d=b.querySelector('.dot');if(!n){if(d)d.remove();return}
+  const t=String(Math.min(99,n));if(!d){d=el('span','dot',t);b.append(d)}else if(d.textContent!==t)d.textContent=t;
+}
 function renderRail(){
-  const rail=$('hxrail');if(!rail)return;rail.replaceChildren();
-  {const h=el('button','hbsi hbhome'+(dmMode?' on':''));h.type='button';h.title='Direct Messages';h.innerHTML=HOME_ICON;
-    const n=chans.filter(c=>c.dm&&unread(c)).length;if(n&&!dmMode)h.append(el('span','dot',String(Math.min(99,n))));h.onclick=()=>openDmHome();rail.append(h,el('hr'))}
+  const rail=$('hxrail');if(!rail)return;const want=[],line=k=>{if(!railKept.has(k))railKept.set(k,el('hr'));return railKept.get(k)};
+  {const h=railBtn('home','hbhome',b=>{b.title='Direct Messages';b.innerHTML=HOME_ICON;b.onclick=()=>openDmHome()});h.classList.toggle('on',!!dmMode);
+    railDot(h,dmMode?0:chans.filter(c=>c.dm&&unread(c)).length);want.push(h,line('l1'))}
   for(const sv of srvList()){
     if(sv.virtual&&!hostMe())continue;
-    const b=el('button','hbsi'+(sv.id===curSrv&&!dmMode?' on':''));b.type='button';b.title=sv.t||'Server';
-    const ex=extOf(sv);if(ex.i){picInto(b,ex.i)}else b.textContent=(Array.from(String(sv.t||'?').trim())[0]||'?').toUpperCase();
-    const n=chans.filter(c=>isCh(c)&&srvOf(c)===sv.id&&unread(c)).length;
-    if(n&&(sv.id!==curSrv||dmMode))b.append(el('span','dot',String(Math.min(99,n))));
-    b.onclick=()=>switchSrv(sv.id);if(!sv.virtual)b.oncontextmenu=ev=>srvIconMenu(ev,sv);rail.append(b);
+    const b=railBtn('srv:'+sv.id);b.classList.toggle('on',sv.id===curSrv&&!dmMode);
+    const title=sv.t||'Server';if(b.title!==title)b.title=title;
+    const ex=extOf(sv),pic=ex.i?String(ex.i.id):'',letter=ex.i?'':(Array.from(String(sv.t||'?').trim())[0]||'?').toUpperCase();
+    if((b.dataset.pic||'')!==pic){b.dataset.pic=pic;b.style.backgroundImage=''}
+    let text=[...b.childNodes].find(x=>x.nodeType===3);if(!text){text=document.createTextNode('');b.prepend(text)}
+    if(text.data!==letter)text.data=letter;
+    if(ex.i&&!b.style.backgroundImage)picInto(b,ex.i);
+    railDot(b,sv.id!==curSrv||dmMode?chans.filter(c=>isCh(c)&&srvOf(c)===sv.id&&unread(c)).length:0);
+    b.onclick=()=>switchSrv(sv.id);b.oncontextmenu=sv.virtual?null:ev=>srvIconMenu(ev,sv);want.push(b);
   }
-  {rail.append(el('hr'));const a=el('button','hbsi add');a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';a.style.display='flex';a.style.alignItems='center';a.style.justifyContent='center';a.style.padding='0';a.type='button';a.title=boss()?'Join or create a server':'Join a server';a.onclick=()=>joinDialog();rail.append(a)}
+  {const a=railBtn('add','add',b=>{b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';b.style.display='flex';b.style.alignItems='center';b.style.justifyContent='center';b.style.padding='0'});
+    a.title=boss()?'Join or create a server':'Join a server';a.onclick=()=>joinDialog();want.push(line('l2'),a)}
+  want.forEach((n,i)=>{if(rail.children[i]!==n)rail.insertBefore(n,rail.children[i]||null)});
+  while(rail.children.length>want.length)rail.lastChild.remove();
+  for(const[k,n]of railKept)if(!n.isConnected)railKept.delete(k);
 }
 function switchSrv(id){
   mbClose();
