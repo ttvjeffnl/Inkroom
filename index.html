@@ -4607,7 +4607,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='77c97f13ef'; // replaced when the page is built
+const BUILD='1505a1b800'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -13466,7 +13466,7 @@ function lobbyPanel(l){
   box.append(el('h3','plh','Options'+(host?'':' (set by '+boss+')')));
   const opt=(label,list,cur,set)=>{const r=el('div','plrule'),g=el('span','plseg');r.append(el('span',null,label));for(const[v,tx]of list){const b=el('button',v===cur?'on':'',tx);b.type='button';b.disabled=!host;b.onclick=()=>set(v);g.append(b)}r.append(g);box.append(r)};
   opt('Time per shot',[[0,'No limit'],[30,'30 s'],[60,'1 min'],[120,'2 min']],l.limit,v=>send({do:'set',limit:v}));
-  opt('Aiming line',[[true,'Show'],[false,'Hide']],l.guide,v=>send({do:'set',guide:v}));
+  opt('Aiming line',[[true,'Show (half XP)'],[false,'Hide (full XP)']],l.guide,v=>send({do:'set',guide:v}));
   if(teams)opt('Called shots',[[false,'Off'],[true,'Call ball and pocket']],!!l.calls,v=>send({do:'set',calls:v}));
   if(l.mode==='doubles')opt('Partners swap',[[false,'When one misses'],[true,'After every shot']],l.each,v=>send({do:'set',each:v}));
   const rules=el('ul','plrules');for(const x of RULES[l.mode])rules.append(el('li',null,x));box.append(el('h3','plh','Rules'),rules);
@@ -19973,7 +19973,7 @@ function actOpen(o){
   const top=el('div','hxacttop'),lbb=el('button','hxactlb');lbb.type='button';lbb.innerHTML=LB_IC+'<span>Leaderboards</span>';lbb.hidden=!window.lobbyLb;
   const title=el('h3',null,'Start An Activity'),sub=el('p',null,'Pick a game. Everybody who has joined this server can play.');
   const prb=el('button','hxactlb','My progression');prb.type='button';
-  top.append(back,prb,lbb);const xpr=el('div');if(window.xpSettingRow)xpr.append(window.xpSettingRow());head.append(top,title,sub,xpr);const grid=el('div','hxactgrid'),detail=el('div','hxactdetail');detail.hidden=true;
+  top.append(back,prb,lbb);head.append(top,title,sub);const grid=el('div','hxactgrid'),detail=el('div','hxactdetail');detail.hidden=true;
   const scr=el('div','hxactscroll');scr.append(head,grid,detail);body.append(scr,x);ov.append(body);ov.addEventListener('mousedown',e=>{if(e.target===ov)actClose()});document.body.append(ov);
   const esc=e=>{if(e.key==='Escape'&&!document.querySelector('.hbmodal')){e.stopPropagation();if(!detail.hidden||game===LBK||game===PRG)show('');else actClose()}};
   document.addEventListener('keydown',esc,true);x.onclick=actClose;
@@ -19990,7 +19990,7 @@ function actOpen(o){
   function show(g){
     game=g;try{window.lobbyGames.unmount()}catch(e){}try{window.lobbyLb.unmount()}catch(e){}
     const lb=g===LBK;body.classList.toggle('lbm',lb);
-    grid.hidden=!!g;detail.hidden=!g;back.hidden=!g;lbb.hidden=!!g||!window.lobbyLb;prb.hidden=!!g;xpr.hidden=!!g;detail.classList.toggle('hxprg',g===PRG);if(!g&&window.xpSettingRow)xpr.replaceChildren(window.xpSettingRow());sub.hidden=!!g;detail.replaceChildren();
+    grid.hidden=!!g;detail.hidden=!g;back.hidden=!g;lbb.hidden=!!g||!window.lobbyLb;prb.hidden=!!g;detail.classList.toggle('hxprg',g===PRG);sub.hidden=!!g;detail.replaceChildren();
     back.textContent=lb||g===PRG?'← Activities':'← All activities';
     if(!g){title.textContent='Start An Activity';fill();return}
     if(g===PRG){title.textContent='My progression';detail.classList.remove('hxlb');window.progressPanel(detail);return}
