@@ -3059,9 +3059,10 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
         </section>
         <section data-pane="server">
           <h3>Invite codes</h3>
-          <p>Give each new person their own code. It works once and then it is used up. The code also carries the room key, so only people you give one to can read what is shared. The server never sees a code, and a code is shown only once, when you make it.</p>
+          <p>A new account sees no server until it joins one. Pick a server here to put them straight into it. Give each new person their own code. It works once and then it is used up. The code also carries the room key, so only people you give one to can read what is shared. The server never sees a code, and a code is shown only once, when you make it.</p>
           <form id="invform">
             <label>For (a name, only you see it)<input id="invnote" maxlength="40" autocomplete="off"></label>
+            <label>Lets them into <select id="invsrv"><option value="">No server (an account only)</option></select></label>
             <label>Valid for <select id="invhours"><option value="1">1 hour</option><option value="24" selected>1 day</option><option value="168">7 days</option><option value="720">30 days</option></select></label>
             <button>Create invite code</button>
           </form>
@@ -4494,7 +4495,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='9363eda726'; // replaced when the page is built
+const BUILD='7a175fc986'; // replaced when the page is built
 
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
@@ -4515,6 +4516,8 @@ async function derive(password,salt,wrapped){
   token=made.proof;fileKey=raw;
   key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 }
+// keys that came with a server's invite code, until this person's own locked copies are stored
+let inviteRing=null;
 // ---- invite codes and the vault: the room key travels locked, the server never sees a code or the key ----
 const B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 function codeFrom(b){let bits='',out='';for(const x of b)bits+=x.toString(2).padStart(8,'0');for(let i=0;i<bits.length;i+=5)out+=B32[parseInt(bits.slice(i,i+5).padEnd(5,'0'),2)];return out.match(/.{1,5}/g).join('-')}
@@ -4989,7 +4992,7 @@ $('login').onsubmit=async e=>{
       const ik=await inviteKeys(code);let got;
       try{got=await (await api('POST','/invite/redeem',JSON.stringify({h:ik.h}))).json()}catch(x){throw new Error(x&&x.status===429?x.message:'That invite code is not valid, or it has run out. Ask the host for a new one.')}
       let o;try{o=await openObj(ik.lock,got.wrapped,'invite')}catch(x){throw new Error('That invite code is not valid.')}
-      token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);inviteH=ik.h;
+      token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);inviteH=ik.h;inviteRing=o.k||null;
     }else if(info.ready&&!password){
       {
         say('Looking for your saved sign-in…');let got;
@@ -5125,9 +5128,18 @@ async function comeIn(colour){
         try{const nv=await vaultKeys(username,next),old=vault;await putVault(nv);vault=nv;if(old&&old.id!==nv.id)await api('POST','/account',JSON.stringify({do:'unvault',vid:old.id}))}catch(e){}
       },
       invite:{
-        async create(note,hours){const tok=crypto.getRandomValues(new Uint8Array(16)),ik=await inviteKeys(tok);await api('POST','/invite',JSON.stringify({do:'create',h:ik.h,wrapped:await lockObj(ik.lock,{p:token,f:b64(fileKey)},'invite'),note:String(note||'').slice(0,60),hours}));return 'INK-'+codeFrom(tok)},
+        async create(note,hours,srv){const tok=crypto.getRandomValues(new Uint8Array(16)),ik=await inviteKeys(tok),box={p:token,f:b64(fileKey)};if(srv&&window.ring)box.k=await window.ring.pack(srv);await api('POST','/invite',JSON.stringify({do:'create',h:ik.h,wrapped:await lockObj(ik.lock,box,'invite'),note:String(note||'').slice(0,60),hours,srv:srv||''}));return 'INK-'+codeFrom(tok)},
         list:async()=>(await api('POST','/invite',JSON.stringify({do:'list'}))).json(),
         revoke:ref=>api('POST','/invite',JSON.stringify({do:'revoke',ref}))
+      },
+      // somebody who already has an account goes into a server with its code (only its fingerprint is sent)
+      async join(typed){
+        const t=String(typed||'').trim().replace(/^INK-/i,''),bytes=t?codeBytes(t):null;
+        if(!bytes)throw new Error('That invite code is not complete. It looks like INK-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X.');
+        const ik=await inviteKeys(bytes);
+        let keys=null;try{const got=await (await api('POST','/invite/redeem',JSON.stringify({h:ik.h}))).json();keys=(await openObj(ik.lock,got.wrapped,'invite')).k||null}catch(x){if(x&&x.status===429)throw x}
+        const srv=(await (await api('POST','/account',JSON.stringify({do:'join',invite:ik.h}))).json()).srv;
+        inviteRing=keys;if(window.ring)await window.ring.refresh();return srv;
       },
       cleanup:async keep=>(await api('POST','/cleanup',JSON.stringify({keep}))).json(),
       purge:()=>api('POST','/purge'),
@@ -5331,11 +5343,25 @@ async function comeIn(colour){
             catch(e){if(e&&e.name==='OperationError')bad=true} // locked for keys I no longer have
           }
           if(bad&&!ring.dropped.has(s)){ring.dropped.add(s);ring.post({do:'drop',scope:s})}
+          // the keys that came with an invite code: use them at once, and store our own locked copies
+          const came=inviteRing&&inviteRing[s];
+          if(came){
+            for(let i=0;i<came.length&&i<k.n;i++)if(came[i]&&!st.keys.has(i+1)){const raw=unb64(came[i]);st.raws.set(i+1,raw);st.keys.set(i+1,await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']));got=true}
+            if((k.mine||[]).some((x,i)=>!x&&came[i]))try{const me=window.account.id,list=[];for(let i=0;i<k.n;i++)list.push(!k.mine[i]&&came[i]?me+'|'+b64(await sealWith(await dmw.callKey(me),unb64(came[i]),`ring:${s}:${i+1}`)):'');await ring.post({do:'own',scope:s,list})}catch(e){} // our own key pair is not published yet: next time
+          }
           st.gone=k.gone||0;const whole=!ring.lacks(st);
           if(k.rot&&(!k.n||st.keys.has(k.n)))ring.make(s);
           else if(k.miss&&k.miss.length&&k.n&&whole)ring.give(s,k.miss);
         }
         if(got)setTimeout(()=>dispatchEvent(new Event('ink:keys')),0);
+      },
+      // a server's key (and the old shared one), to go along inside an invite code for that server
+      async pack(srv){
+        await ring.refresh();let st=ring.scopes.get(srv);
+        if(st&&!st.n&&st.view&&st.view.rot){await ring.make(srv);await ring.refresh()}
+        const out={};
+        for(const s of[srv,'all']){st=ring.scopes.get(s);if(!st||!st.n)continue;const l=[];for(let i=1;i<=st.n;i++)l.push(i>st.n-40&&st.raws.has(i)?b64(st.raws.get(i)):'');out[s]=l}
+        return out;
       },
       lacks(st){for(let g=(st.gone||0)+1;g<=st.n;g++)if(!st.keys.has(g))return true;return false}, // older ones were thrown away on purpose
       post:o=>api('POST','/keys',JSON.stringify(o)).catch(()=>{}),
@@ -5365,6 +5391,10 @@ async function comeIn(colour){
         if(!ring.of.has(board))await ring.refresh();
         const s=ring.of.get(board)||'all';let st=ring.scopes.get(s);
         if(st&&!st.n&&st.view.rot){await ring.make(s);st=ring.scopes.get(s)}
+        if(s!=='all'&&(!st||!st.n)){ // somebody else may have just made it: look again, and never fall back to the room key
+          await ring.refresh();st=ring.scopes.get(s);
+          if(!st||!st.n)throw{status:423,message:'Waiting for the key to this channel. It arrives when somebody who has it is online.'};
+        }
         if(!st||!st.n)return seal(bytes,label);
         const k=st.keys.get(st.n);
         if(!k){ring.refresh();throw{status:423,message:'Waiting for the key to this channel. It arrives when somebody who has it is online.'}}
@@ -5390,7 +5420,7 @@ async function comeIn(colour){
       let lacking=false;
       for(const[s,st]of ring.scopes){
         const miss=st.view&&st.view.miss;
-        if(st.n&&ring.lacks(st))lacking=true;
+        if(st.n&&(ring.lacks(st)||inviteRing&&inviteRing[s]&&(st.view.mine||[]).some(x=>!x)))lacking=true;
         else if(st.n&&miss&&miss.length)ring.give(s,miss);
       }
       if(lacking)ring.refresh();
@@ -13417,6 +13447,14 @@ let myStat='online',theirs={},lastActive=Date.now(),sentStat='';
 let curSrv='',isOpen=false,chans=[],sig='',names=new Map(),cur=null,reads={},started=false,manager=false,used=null,seeded=false,showAll=false;
 const isCh=c=>c.kind==='text'||c.kind==='forum';
 const srvs=()=>chans.filter(c=>c.kind==='srv');
+// who is in which server (the server only tells about the servers you are in yourself); the host is in all of them
+let srvIn=null;
+// servers you are not in whose tag somebody shows: just enough for the tag and the card behind it
+let farSrvs=[];
+const tagSrv=id=>chans.find(c=>c.kind==='srv'&&c.id===id)||farSrvs.find(c=>c.id===id);
+const inServer=(m,sid)=>!srvIn||!!m.host||(srvIn[sid==null?curSrv:sid]||[]).includes(m.id);
+const hostMe=()=>!!(window.account&&window.account.host);
+const noServer=()=>!hostMe()&&!srvs().length;
 const srvOf=c=>c.srv||(srvs()[0]?srvs()[0].id:'');
 const inSrv=c=>srvOf(c)===curSrv;
 const may=p=>window.may&&window.may(p);
@@ -13551,7 +13589,7 @@ const stampHas=(m,p)=>{
   return p==='embed'||p==='attach'||p==='react'||p==='polls'||((p==='manage_msgs'||p==='manage_threads')&&c.includes('moderate'))||(p==='pin'&&c.includes('pin'))||(p==='mention_all'&&c.includes('everyone'));
 };
 const canEv=m=>stampHas(m,'mention_all');
-const memberList=()=>[...(window.folk?.values()||[])].filter(m=>m.n&&(m.status==='in'||m.host)).map(m=>({id:m.id,n:String(m.n)})).sort((a,b)=>b.n.length-a.n.length);
+const memberList=()=>[...(window.folk?.values()||[])].filter(m=>m.n&&(m.status==='in'||m.host)&&(dmMode||inServer(m))).map(m=>({id:m.id,n:String(m.n)})).sort((a,b)=>b.n.length-a.n.length);
 // people and roles that can be mentioned, longest names first
 const mentionList=()=>[...memberList(),...rolesOf(curSrv).map(r=>({id:r.id,n:r.t,role:1,mention:r.mention}))].filter(x=>x.n).sort((a,b)=>b.n.length-a.n.length);
 // every mention in a piece of text: [{i,len,id|null,all,role}]
@@ -14185,6 +14223,10 @@ function render(c,first){
   if(c===undefined)c=cur;
   const head=$('hxhl'),sc=$('hxscroll'),comp=$('hxcomp');
   if(!c&&dmMode){renderDmHome();return}
+  if(!c&&noServer()){
+    head.replaceChildren(el('span',null,'Hub'));$('hxhp').replaceChildren();comp.replaceChildren();
+    const box=el('div','hbempty'),go=el('button','primary','Join a server');go.type='button';go.id='hxjoin';go.onclick=()=>joinDialog();
+    box.append(el('p',null,'You are not in any server yet. Ask for a server’s invite code, then join it here.'),go);sc.replaceChildren(box);return}
   if(!c){const ch=chans.find(x=>isCh(x)&&inSrv(x));head.replaceChildren(el('span',null,'Hub'));$('hxhp').replaceChildren();sc.replaceChildren(el('div','hbempty',ch?'Pick a channel on the left.':boss()?'Setting up…':'The host has not made any channels yet.'));comp.replaceChildren();return}
   const info=chans.find(x=>x.id===c.id);if(!info)return;
   heading(c,info);c.flags=''+info.ro+info.private+info.nsfw+info.arch+canSend()+(info.keep||0);
@@ -14298,7 +14340,7 @@ function createChannel(cat){
   const pr=el('div','hbpriv'),pt=el('div');{const pb=el('b');pb.style.cssText='display:flex;align-items:center;gap:6px';const lk=el('span');lk.style.cssText='display:flex;color:var(--ink)';lk.innerHTML=HIC.lock14;pb.append(lk,'Private Channel');pt.append(pb)}pt.append(el('small',null,'Only selected members and roles will be able to view this channel.'));
   const sw=el('button','hbsw');sw.type='button';sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');sw.append(el('i'));pr.append(pt,sw);card.append(pr);
   const ppl=el('div','ppl');ppl.hidden=true;const list=[];
-  for(const p of[...(window.folk?.values()||[])].filter(p=>p.status==='in'&&!p.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)))){const l=el('label','opt'),cb=el('input');cb.type='checkbox';cb.dataset.id=p.id;l.append(cb,p.n);ppl.append(l);list.push(cb)}
+  for(const p of[...(window.folk?.values()||[])].filter(p=>p.status==='in'&&!p.host&&inServer(p)).sort((a,b)=>String(a.n).localeCompare(String(b.n)))){const l=el('label','opt'),cb=el('input');cb.type='checkbox';cb.dataset.id=p.id;l.append(cb,p.n);ppl.append(l);list.push(cb)}
   let priv=false;sw.onclick=()=>{priv=!priv;sw.classList.toggle('on',priv);sw.setAttribute('aria-checked',priv?'true':'false');ppl.hidden=!priv};card.append(ppl);
   const acts=el('div','acts'),cancel=el('button',null,'Cancel'),go=el('button','primary','Create Channel');cancel.type=go.type='button';cancel.onclick=()=>m.remove();go.disabled=true;
   name.oninput=()=>{go.disabled=!name.value.trim()};
@@ -14344,7 +14386,7 @@ function srvIconMenu(ev,sv){
     const row=(t,fn,box)=>{const b=el('button','hbmi');b.type='button';b.append(el('span','tx',t));if(box!==undefined)b.append(ctxBox(box));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b);return b};
     const here=fn=>()=>{if(sv.id!==curSrv||dmMode)switchSrv(sv.id);fn()};
     row('Mark As Read',()=>markSrvRead(sv.id));
-    if(boss()){m.append(el('hr'));row('Invite to Server',()=>invDialog())}
+    if(boss()){m.append(el('hr'));row('Invite to Server',here(()=>invDialog()))}
     m.append(el('hr'));
     if(srvMuted(sv.id))row('Unmute Server',()=>{setSrvMute(sv.id,null);renderSide();badge()});
     else ctxSub(m,'Mute Server',[['For 15 Minutes',9e5],['For 1 Hour',36e5],['For 3 Hours',108e5],['For 8 Hours',288e5],['For 24 Hours',864e5],['Until I turn it back on',0]].map(([l,ms])=>[l,()=>{setSrvMute(sv.id,ms);renderSide();badge()}]));
@@ -14358,6 +14400,7 @@ function srvIconMenu(ev,sv){
     if(canCh||canEv)m.append(el('hr'));
     if(canCh){row('Create Channel',here(()=>createChannel('')));row('Create Category',here(()=>chanDialog(null,'cat')))}
     if(canEv)row('Create Event',()=>evWizard(sv));
+    if(!hostMe()){m.append(el('hr'));row('Leave Server',()=>leaveServer(sv)).style.color='#ff8a8a'}
   });
 }
 function chanMenu(ev,ch){
@@ -14408,7 +14451,7 @@ function chanDialog(info,kind,cat){
       const o2=el('label','opt');pv=el('input');pv.type='checkbox';pv.checked=!!(info&&info.private);o2.append(pv,isCat?'Private category: only chosen people can see it and everything inside':'Private: only chosen people can see it');
       const o3=el('label','opt');nf=el('input');nf.type='checkbox';nf.checked=!!(info&&info.nsfw);o3.append(nf,'NSFW channel: only people allowed to see NSFW can see it');
       const ppl=el('div','ppl');ppl.hidden=!pv.checked;
-      const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+      const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host&&inServer(m)).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
       for(const m of all){const l=el('label','opt'),cb=el('input');cb.type='checkbox';cb.checked=!!(info&&(info.members||[]).includes(m.id));cb.dataset.id=m.id;l.append(cb,m.n);ppl.append(l);list.push(cb)}
       pv.onchange=()=>{ppl.hidden=!pv.checked};card.append(...(isCat?[o2,ppl]:(info?info.kind:kind)==='voice'?[o3,o2,ppl]:[o1,o3,o2,ppl]));
     }
@@ -14469,7 +14512,7 @@ function renderSide(){
 }
 
 /* ---- servers: the small round pictures on the far left ---- */
-const srvList=()=>srvs().length?srvs():[{id:'',kind:'srv',t:'Inkroom',virtual:true}];
+const srvList=()=>srvs().length?srvs():[{id:'',kind:'srv',t:hostMe()?'Inkroom':'No server yet',virtual:true}];
 const extOf=s=>{try{const o=s&&s.extv;return o||{}}catch(e){return{}}};
 function picInto(node,a,done){if(!a||!a.id)return;fileURL({id:a.id,ch:a.ch||1,ty:a.ty||'image/webp'}).then(u=>{node.style.backgroundImage=`url(${u})`;if(done)done()}).catch(()=>{})}
 function renderRail(){
@@ -14477,20 +14520,21 @@ function renderRail(){
   {const h=el('button','hbsi hbhome'+(dmMode?' on':''));h.type='button';h.title='Direct Messages';h.innerHTML=HOME_ICON;
     const n=chans.filter(c=>c.dm&&unread(c)).length;if(n&&!dmMode)h.append(el('span','dot',String(Math.min(99,n))));h.onclick=()=>openDmHome();rail.append(h,el('hr'))}
   for(const sv of srvList()){
+    if(sv.virtual&&!hostMe())continue;
     const b=el('button','hbsi'+(sv.id===curSrv&&!dmMode?' on':''));b.type='button';b.title=sv.t||'Server';
     const ex=extOf(sv);if(ex.i){picInto(b,ex.i)}else b.textContent=(Array.from(String(sv.t||'?').trim())[0]||'?').toUpperCase();
     const n=chans.filter(c=>isCh(c)&&srvOf(c)===sv.id&&unread(c)).length;
     if(n&&(sv.id!==curSrv||dmMode))b.append(el('span','dot',String(Math.min(99,n))));
     b.onclick=()=>switchSrv(sv.id);if(!sv.virtual)b.oncontextmenu=ev=>srvIconMenu(ev,sv);rail.append(b);
   }
-  if(boss()){rail.append(el('hr'));const a=el('button','hbsi add');a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';a.style.display='flex';a.style.alignItems='center';a.style.justifyContent='center';a.style.padding='0';a.type='button';a.title='Add a server';a.onclick=()=>srvDialog(null);rail.append(a)}
+  {rail.append(el('hr'));const a=el('button','hbsi add');a.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';a.style.display='flex';a.style.alignItems='center';a.style.justifyContent='center';a.style.padding='0';a.type='button';a.title=boss()?'Join or create a server':'Join a server';a.onclick=()=>joinDialog();rail.append(a)}
 }
 function switchSrv(id){
   mbClose();
   if(id===curSrv&&!dmMode)return;vview=null;vchatOff();dmMode=false;$('hxcols').classList.remove('dmmode');curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
   if(cur&&cur.ac)cur.ac.abort();cur=null;
   const pick=chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));
-  renderSide();if(pick)openChan(pick.id);else render(null);
+  renderSide();renderWho();if(pick)openChan(pick.id);else render(null);
 }
 function renderSrvHead(){
   const h=$('hxsrv');if(!h)return;h.replaceChildren();h.className='';h.style.backgroundImage='';
@@ -14506,6 +14550,20 @@ function renderSrvHead(){
   }
   h.append(row);
   if(!sv.virtual){const hc=$('hxchans');if(hc){const tmp=el('div');srvRows(tmp,sv);const box=tmp.firstChild;if(box){box.classList.add('hxsrows');hc.prepend(box)}}}
+}
+
+/* ---- joining a server with a code made for it ---- */
+function joinDialog(){
+  dialog('Join a server',card=>{
+    card.append(el('p','hbmodp','Type the invite code you were given for the server.'));
+    card.append(el('label',null,'Invite code'));const code=el('input');code.type='text';code.placeholder='INK-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX-X';code.autocomplete='off';code.spellcheck=false;card.append(code);setTimeout(()=>code.focus(),0);
+    if(boss()){const mk=el('button',null,'Create your own server instead');mk.type='button';mk.style.marginTop='10px';mk.onclick=()=>{card.closest('.hbmodal')?.remove();srvDialog(null)};card.append(mk)}
+    return async()=>{const id=await window.net.join(code.value);await refetch();switchSrv(id)};
+  },'Join');
+}
+async function leaveServer(sv){
+  if(!await confirmBox(`Leave the server "${sv.t}"? You need a new invite code to come back.`,'Leave'))return;
+  try{await window.hub.op({do:'leave',srv:sv.id});await refetch()}catch(e){alert((e&&e.message)||'That did not work.')}
 }
 
 /* ---- pictures for banners and icons ---- */
@@ -14596,7 +14654,8 @@ function renderWho(){
   {const gi=dmMode&&cur&&chans.find(x=>x.id===cur.id);if(gi&&gi.group){renderGroupWho(box,gi);return}}
   const online=new Set(window.hubOnline?window.hubOnline():[]);online.add(window.uid());
   const info=cur&&chans.find(x=>x.id===cur.id);
-  let all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host);
+  if(noServer()&&!dmMode){box.replaceChildren();return}
+  let all=[...(window.folk?.values()||[])].filter(m=>(m.status==='in'||m.host)&&(dmMode||inServer(m)));
   if(info&&info.private&&info.members)all=all.filter(m=>m.host||(m.can||[]).includes('manage')||info.members.includes(m.id));
   all.sort((a,b)=>String(who(a.id).n).localeCompare(String(who(b.id).n)));
   const mine=window.uid();
@@ -14641,7 +14700,14 @@ async function refetch(){try{const v=await window.hub.list('x');await take(v)}ca
 async function take(v){
   v.chans=v.chans||[];if(window.ring)await window.ring.take(v);if(window.dm&&window.dm.groupSeen)window.dm.groupSeen(v.chans.filter(c=>c.group));for(const ch of v.chans){if(ch.kind==='thread'){ch.thread=true;ch.kind='text'}const s=ch.name;if(!names.has(s))names.set(s,await window.hub.openName(s));ch.t=ch.group?groupTitle(ch):ch.dm?who(ch.with).n:names.get(s);
     if(ch.kind==='srv'){ch.extv={};if(ch.ext){try{if(!names.has(ch.ext))names.set(ch.ext,await window.hub.openName(ch.ext));const o=JSON.parse(names.get(ch.ext));if(o&&typeof o==='object')ch.extv=o}catch(e){}}}}
-  await takeRoles(v);
+  {const far=[];for(const t of v.tags||[]){
+    const o={id:t.id,made:t.made,n:t.n,on:t.on,foreign:true,extv:{},tagv:null,name:t.name,ext:t.ext,tag:t.tag};
+    if(!names.has(o.name))names.set(o.name,await window.hub.openName(o.name));o.t=names.get(o.name);
+    if(o.ext)try{if(!names.has(o.ext))names.set(o.ext,await window.hub.openName(o.ext));const j=JSON.parse(names.get(o.ext));if(j&&typeof j==='object')o.extv=j}catch(e){}
+    far.push(o)}
+  for(const o of far)if(o.tag)try{if(!names.has(o.tag))names.set(o.tag,await window.hub.openName(o.tag));const j=JSON.parse(names.get(o.tag));if(j&&j.t)o.tagv=j}catch(e){}
+  farSrvs=far}
+  await takeRoles(v);srvIn=v.in||null;
   const keep=new Map(chans.map(c=>[c.id,c.collapsed]));
   chans=v.chans;sig=v.sig;for(const c of chans)if(keep.get(c.id))c.collapsed=true;
   for(const t of [...dmTemp.values()]){if(chans.some(c=>c.id===t.id))dmTemp.delete(t.id);else{t.t=who(t.with).n;chans.push(t)}}
@@ -14661,7 +14727,7 @@ async function take(v){
     else{const info=chans.find(c=>c.id===cur.id);if(info&&info.kind!==cur.kind)openChan(cur.id);else if(info){heading(cur,info);if(cur.flags!==''+info.ro+info.private+info.nsfw+info.arch+canSend()+(info.keep||0)&&cur.live){cur.comp=null;cur.compKey='';render(cur,true)}}}
   }
   // the very first time, the host's page sets up the first server and a place to start
-  if(!seeded&&boss()&&(!srvs().length||!v.chans.some(isCh))){
+  if(!seeded&&hostMe()&&(!srvs().length||!v.chans.some(isCh))){
     seeded=true;
     try{
       let sid=srvs()[0]?srvs()[0].id:'';
@@ -16171,7 +16237,7 @@ const roleIconEl=(ic,size)=>{const i=el('span','hbri');i.style.cssText=`width:${
 // (open: the chip is a button that shows the server it belongs to)
 function tagChipFor(id,open){
   const sid=wearMap[id];if(!sid)return null;
-  const sv=chans.find(c=>c.kind==='srv'&&c.id===sid);if(!sv||!sv.tagv)return null;
+  const sv=tagSrv(sid);if(!sv||!sv.tagv)return null;
   const c=tagChip(sv.tagv);
   if(open){
     c.classList.add('go');c.title='About '+(sv.t||'this server');c.tabIndex=0;c.setAttribute('role','button');
@@ -16187,16 +16253,18 @@ function tagChip(t){const c=el('span','hbtagc');c.title='Server tag';c.innerHTML
 let closeServerCard=()=>{};
 function serverCard(sid,anchor){
   const again=$('hxsrvcard')?.dataset.id===sid;closeServerCard();if(again)return;
-  const sv=chans.find(c=>c.kind==='srv'&&c.id===sid);if(!sv)return;
+  const sv=tagSrv(sid);if(!sv)return;
   const ex=extOf(sv),box=el('div','hssprev'),pb=el('div','pb'),pi=el('div','pi'),pn=el('b','pn',sv.t||'Server'),pc=el('div','pc');
   box.id='hxsrvcard';box.dataset.id=sid;box.setAttribute('role','dialog');box.onclick=e=>e.stopPropagation();
   if(ex.b)picInto(pb,ex.b);
   if(ex.i)picInto(pi,ex.i);else pi.textContent=(Array.from(String(sv.t||'?').trim())[0]||'?').toUpperCase();
   if(sv.tagv)pn.append(tagChip(sv.tagv));
   const gone=new Set(outList.filter(o=>o.srv===sid&&o.k!=='to').map(o=>o.id)),mine=window.uid(),online=new Set(window.hubOnline?window.hubOnline():[]);online.add(mine);
-  const all=[...(window.folk?.values()||[])].filter(m=>(m.status==='in'||m.host)&&!gone.has(m.id));
+  const all=[...(window.folk?.values()||[])].filter(m=>(m.status==='in'||m.host)&&!gone.has(m.id)&&inServer(m,sid));
   const on=all.filter(m=>online.has(m.id)&&(m.id===mine?myStat!=='invisible':theirs[m.id]!=='off'));
-  pc.append(el('span','on','● '+on.length+' Online'),el('span','tot','● '+all.length+(all.length===1?' Member':' Members')));
+  // of a server you are not in, you are told how many, not who
+  const nOn=sv.foreign?sv.on:on.length,nAll=sv.foreign?sv.n:all.length;
+  pc.append(el('span','on','● '+nOn+' Online'),el('span','tot','● '+nAll+(nAll===1?' Member':' Members')));
   box.append(pb,pi,pn,pc);
   if(sv.made)box.append(el('div','pm','Created '+new Date(sv.made).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));
   if(ex.d)box.append(el('div','pd',ex.d));
@@ -16310,7 +16378,7 @@ function srvProfileTab(box,api){ // (the person's own profile below is called pr
   const prev=el('div','hssprev'),pb=el('div','pb'),pi=el('div','pi'),pn=el('b','pn'),pc=el('div','pc'),pd=el('div','pd');
   prev.append(pb,pi,pn,pc,pd);right.append(prev);
   const online=new Set(window.hubOnline?window.hubOnline():[]);online.add(window.uid());
-  const members=[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host);
+  const members=[...(window.folk?.values()||[])].filter(m=>(m.status==='in'||m.host)&&inServer(m,sv.id));
   const paint=()=>{
     pn.textContent=name.value.trim()||'Server';pd.textContent=desc.value.trim()||'';pd.hidden=!desc.value.trim();
     pc.replaceChildren();const a=el('span','on','● '+members.filter(m=>online.has(m.id)).length+' Online'),b=el('span','tot','● '+members.length+' Members');pc.append(a,b);
@@ -16554,15 +16622,15 @@ async function purgeHistory(uid,ms){
 function invDialog(){
   const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
   const x=el('button','hbx');x.type='button';x.innerHTML=HIC.x.replace(/width="16" height="16"/,'width="20" height="20"');x.onclick=()=>m.remove();
-  card.append(x,el('h3',null,'Invite to Server'),el('p','hbmodp','Give a new person an invite code to type in the invite field when they sign in at '+location.origin+location.pathname+' — or let somebody back in who was removed from this server.'));
+  card.append(x,el('h3',null,'Invite to Server'),el('p','hbmodp','This code leads into this server only. A new person types it in the invite field when they sign in at '+location.origin+location.pathname+' — or, if they already have an account, after pressing + on the left and choosing Join a server.'));
   card.append(el('div','hbsec','New invite code'));
   const row=el('div','hbinv'),note=el('input');note.type='text';note.placeholder='Who is it for? (optional)';note.maxLength=60;
   const hrs=el('select','hbsel');for(const[l,h]of[['Expires in 1 hour',1],['Expires in 1 day',24],['Expires in 7 days',168],['Expires in 30 days',720]]){const o=el('option',null,l);o.value=h;hrs.append(o)}hrs.value=24;
   const mk=el('button','primary','Create code');mk.type='button';row.append(note,hrs,mk);card.append(row);
   const out=el('div','hbinvc');out.hidden=true;card.append(out);
-  mk.onclick=async()=>{mk.disabled=true;try{const code=await window.net.invite.create(note.value.trim(),+hrs.value);note.value='';out.hidden=false;out.replaceChildren();const c=el('b',null,code);const cp=el('button',null,'Copy');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent='Copied'}catch(e){}};out.append(c,cp);paintOpen()}catch(e){alert((e&&e.message)||'That did not work.')}mk.disabled=false};
+  mk.onclick=async()=>{mk.disabled=true;try{const code=await window.net.invite.create(note.value.trim(),+hrs.value,curSrv);note.value='';out.hidden=false;out.replaceChildren();const c=el('b',null,code);const cp=el('button',null,'Copy');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent='Copied'}catch(e){}};out.append(c,cp);paintOpen()}catch(e){alert((e&&e.message)||'That did not work.')}mk.disabled=false};
   card.append(el('div','hbsec','Open invite codes'));const open=el('div','hbinvl');card.append(open);
-  const paintOpen=async()=>{open.replaceChildren();try{const l=await window.net.invite.list();if(!l.length)open.append(el('small','hxnote','No open invite codes.'));for(const i of l){const r=el('div','hbinvr'),b=el('button',null,'Revoke');b.type='button';b.onclick=async()=>{try{await window.net.invite.revoke(i.ref)}catch(e){}paintOpen()};r.append(el('span',null,(i.note||'Invite')+' · expires '+new Date(i.exp*1000).toLocaleString()),b);open.append(r)}}catch(e){open.append(el('small','hxnote','Could not load.'))}};paintOpen();
+  const paintOpen=async()=>{open.replaceChildren();try{const l=(await window.net.invite.list()).filter(i=>i.srv===curSrv);if(!l.length)open.append(el('small','hxnote','No open invite codes.'));for(const i of l){const r=el('div','hbinvr'),b=el('button',null,'Revoke');b.type='button';b.onclick=async()=>{try{await window.net.invite.revoke(i.ref)}catch(e){}paintOpen()};r.append(el('span',null,(i.note||'Invite')+' · expires '+new Date(i.exp*1000).toLocaleString()),b);open.append(r)}}catch(e){open.append(el('small','hxnote','Could not load.'))}};paintOpen();
   card.append(el('div','hbsec','Removed members'));const gone=el('div','hbinvl');card.append(gone);
   const paintGone=()=>{gone.replaceChildren();const l=outList.filter(o=>o.srv===curSrv&&o.k!=='to').map(o=>({id:o.id,banned:o.k==='ban'}));if(!l.length)gone.append(el('small','hxnote','Nobody has been removed.'));
     for(const p of l){const r=el('div','hbinvr'),b=el('button',null,'Let back in');b.type='button';b.onclick=async()=>{b.disabled=true;try{await srvMod(p.id,'restore')}catch(e){alert((e&&e.message)||'That did not work.')}paintGone()};r.append(el('span',null,who(p.id).n+(p.banned?' · banned':'')),b);gone.append(r)}};paintGone();
@@ -16625,7 +16693,7 @@ function myTopIdx(srv){
   rolesOf(srv).forEach((r,i)=>{if(mine.includes(r.id)&&i<best)best=i});return best;
 }
 const canEditRole=(srv,r)=>boss()||(hasPerm('manage_roles',srv)&&(r.every||rolePos(srv,r)>myTopIdx(srv)));
-const membersIn=srv=>[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host);
+const membersIn=srv=>[...(window.folk?.values()||[])].filter(m=>(m.status==='in'||m.host)&&inServer(m,srv));
 const countWith=(srv,r)=>r.every?membersIn(srv).length:membersIn(srv).filter(m=>(memRoles.get(srv+'|'+m.id)||[]).includes(r.id)).length;
 const roleLabel=r=>{const s=el('span','hssrn',r.t);if(r.x&&/^#[0-9a-f]{6}$/i.test(r.x.c||''))s.style.color=r.x.c;return s};
 function roleDot(r){const d=el('i','hssdot');d.style.background=r.x&&/^#[0-9a-f]{6}$/i.test(r.x.c||'')?r.x.c:'#99aab5';return d}
@@ -16822,6 +16890,7 @@ function srvMenu(ev,sv){
   const item=(t,fn,ic,cls)=>{const b=el('button','hbmi'+(cls?' '+cls:''));b.type='button';b.append(icoSpan(ic||'','ic'),el('span','tx',t));b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b);return b};
   const canSet=boss()||hasPerm('manage_server',sv.id)||hasPerm('manage_roles',sv.id),canCh=boss()||hasPerm('manage_channels',sv.id),canEv=boss()||hasPerm('manage_events',sv.id);
   const hr=()=>{if(m.children.length&&m.lastChild.tagName!=='HR')m.append(el('hr'))};
+  if(boss())item('Invite to Server',()=>invDialog(),HIC.plusc);
   if(canSet)item('Server Settings',()=>openSrvSettings(sv),HIC.gear);
   hr();
   if(canCh){item('Create Channel',()=>createChannel(''),HIC.plusc);item('Create Category',()=>chanDialog(null,'cat'),HIC.folderp)}
@@ -16833,6 +16902,7 @@ function srvMenu(ev,sv){
   if(boss()||hasPerm('nick',sv.id))item('Change Nickname',()=>nickDialog(window.uid(),sv.id),HIC.pencil);
   if(sv.tagv){const on=wearMap[window.uid()]===sv.id;item(on?'Hide Server Tag':'Show Server Tag',async()=>{try{await window.hub.op({do:'wear',id:on?'':sv.id});await refetch()}catch(e){sayErr(e)}},HIC.tag)}
   {const b=item('Hide Muted Channels',()=>{try{localStorage.setItem(HM_KEY(),hideMuted()?'0':'1')}catch(e){}renderSide()},HIC.eyeoff);b.append(ctxBox(hideMuted()))}
+  if(!hostMe()){hr();item('Leave Server',()=>leaveServer(sv),'','red')}
   if(m.lastChild&&m.lastChild.tagName==='HR')m.lastChild.remove();
   if(!m.children.length)return;
   document.body.append(m);const r=ev.currentTarget.getBoundingClientRect();m.style.left=Math.max(6,Math.min(innerWidth-m.offsetWidth-6,r.left))+'px';m.style.top=(r.bottom+4)+'px';
@@ -16889,7 +16959,7 @@ function threadTools(info){
 function threadPeople(info){
   dialog('People in this thread',card=>{
     const ppl=el('div','hssadd');card.append(ppl);const sel=new Set(info.members||[]);
-    for(const p of[...(window.folk?.values()||[])].filter(p=>p.status==='in'||p.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)))){const l=el('label','hssmem'),cb=el('input');cb.type='checkbox';cb.checked=sel.has(p.id);cb.disabled=p.id===info.by;cb.onchange=()=>{cb.checked?sel.add(p.id):sel.delete(p.id)};const av=avatar(p.id,'s');av.style.cssText+=';width:28px;height:28px';l.append(cb,av,el('b',null,who(p.id).n));ppl.append(l)}
+    for(const p of[...(window.folk?.values()||[])].filter(p=>(p.status==='in'||p.host)&&inServer(p,srvOf(info))).sort((a,b)=>String(a.n).localeCompare(String(b.n)))){const l=el('label','hssmem'),cb=el('input');cb.type='checkbox';cb.checked=sel.has(p.id);cb.disabled=p.id===info.by;cb.onchange=()=>{cb.checked?sel.add(p.id):sel.delete(p.id)};const av=avatar(p.id,'s');av.style.cssText+=';width:28px;height:28px';l.append(cb,av,el('b',null,who(p.id).n));ppl.append(l)}
     return async()=>{await window.hub.op({do:'edit',id:info.id,members:[...sel]});await refetch()};
   },'Save');
 }
@@ -17367,7 +17437,7 @@ function mbOpen(sv){
     if(mbPage!==page)return;
     tbl.replaceChildren();foot.replaceChildren();
     const online=new Set(window.hubOnline?window.hubOnline():[]);online.add(window.uid());
-    let list=[...window.folk.values()].filter(m=>m.id&&(m.status==='in'||m.host)&&!m.peer);
+    let list=[...window.folk.values()].filter(m=>m.id&&(m.status==='in'||m.host)&&!m.peer&&inServer(m));
     const nm=m=>who(m.id).n;
     if(S.q)list=list.filter(m=>nm(m).toLowerCase().includes(S.q));
     list.sort(S.sort==='name'?(a,b)=>nm(a).localeCompare(nm(b)):S.sort==='new'?(a,b)=>(b.joined||0)-(a.joined||0):S.sort==='old'?(a,b)=>(a.joined||1e15)-(b.joined||1e15):(a,b)=>(online.has(b.id)-online.has(a.id))||nm(a).localeCompare(nm(b)));
@@ -17579,7 +17649,7 @@ function chanSettings(info){
         for(const r of rr){const l=el('label','cschip'+(d.proles.includes(r.id)?' on':'')),c=el('input');c.type='checkbox';c.checked=d.proles.includes(r.id);c.onchange=()=>{d.proles=c.checked?[...d.proles,r.id]:d.proles.filter(z=>z!==r.id);draw();touch()};l.append(c,r.t);rl.append(l)}
         bx.append(rl,el('h6',null,'People that may enter'));
         const q=el('input','csinp');q.placeholder='Search people';const pl=el('div','csppl');
-        const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+        const all=[...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host&&inServer(m,srv)).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
         const fill=()=>{pl.replaceChildren();for(const m of all.filter(m=>!q.value||String(m.n).toLowerCase().includes(q.value.toLowerCase()))){const l=el('label','cschip'+(d.members.includes(m.id)?' on':'')),c=el('input');c.type='checkbox';c.checked=d.members.includes(m.id);c.onchange=()=>{d.members=c.checked?[...d.members,m.id]:d.members.filter(z=>z!==m.id);l.classList.toggle('on',c.checked);touch()};l.append(c,m.n);pl.append(l)}};
         q.oninput=fill;fill();bx.append(q,pl)}
       out.push(bx)}
@@ -17636,7 +17706,7 @@ function chanSettings(info){
     const fill=()=>{lst.replaceChildren();const s=q.value.toLowerCase();
       const add=(t,id,label,node)=>{const b=el('div','cspi');if(node)b.append(node);b.append(label);b.onclick=()=>{d.sync=false;d.over.push({t,id,a:[],d:[]});selOver=t+':'+id;pop.remove();draw();touch()};lst.append(b)};
       for(const r of rolesOf(srv)){if(have.has('r'+r.id)||(s&&!r.t.toLowerCase().includes(s)))continue;const dot=el('i');dot.style.background=r.x&&r.x.c?r.x.c:'#99aab5';add('r',r.id,r.t,dot)}
-      for(const m of [...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host)){if(have.has('m'+m.id)||(s&&!String(m.n).toLowerCase().includes(s)))continue;const av=avatar(m.id,'s');av.style.cssText+=';width:20px;height:20px;flex:none';add('m',m.id,String(m.n),av)}
+      for(const m of [...(window.folk?.values()||[])].filter(m=>m.status==='in'&&!m.host&&inServer(m,srv))){if(have.has('m'+m.id)||(s&&!String(m.n).toLowerCase().includes(s)))continue;const av=avatar(m.id,'s');av.style.cssText+=';width:20px;height:20px;flex:none';add('m',m.id,String(m.n),av)}
       if(!lst.children.length)lst.append(el('small',null,'Nothing to add.'))};
     q.oninput=fill;fill();ov.append(pop);
     const r=anchor.getBoundingClientRect();pop.style.left=Math.min(innerWidth-300,r.left)+'px';pop.style.top=(r.bottom+6)+'px';
@@ -17939,7 +18009,7 @@ function toolsInit(){
   const lastTok=()=>{const v=inp.value,m=/(\S*)$/.exec(v);return m?m[1]:''};
   const setTok=t=>{inp.value=inp.value.replace(/(\S*)$/,t);inp.oninput();inp.focus()};
   const space=v=>/\s/.test(v)?'"'+v+'"':v;
-  const users=()=>[...(window.folk?.values()||[])].filter(m=>m.status==='in'||m.host).map(m=>m.n||'Someone');
+  const users=()=>[...(window.folk?.values()||[])].filter(m=>(m.status==='in'||m.host)&&(dmMode||inServer(m))).map(m=>m.n||'Someone');
   const chanNames=()=>chans.filter(c=>isCh(c)&&inSrv(c)).map(c=>c.t||'');
   let more=false;
   function suggest(){
@@ -18073,7 +18143,7 @@ function enter(){
   if(!window.hub){return}
   toolsInit();isOpen=true;floating();document.body.classList.add('hubopen');$('gate').hidden=true;$('home').hidden=true;$('hub_game').hidden=false;history.replaceState?.(null,'');
   loadReads();renderSide();renderWho();
-  if(chans.length)take({chans,sig,used:used?.u,quota:used?.q,vc:JSON.parse(JSON.stringify(voiceBy)),stat:theirs}).catch(()=>{});else render(null);
+  if(chans.length)take({chans,sig,in:srvIn,tags:farSrvs,used:used?.u,quota:used?.q,vc:JSON.parse(JSON.stringify(voiceBy)),stat:theirs}).catch(()=>{});else render(null);
   refetch(); // and ask the server right away, so nothing is stale
 }
 function close(){closeCard();document.body.classList.remove('hubopen');isOpen=false;floating();$('hub_game').hidden=true;$('home').hidden=false;if(cur&&cur.ac)cur.ac.abort();cur=null;badge()}
@@ -23304,7 +23374,7 @@ const adminLive=()=>!$('admin').hidden||!!(mountBox&&mountBox.isConnected);
 function adminMount(t,box,id){
   if(!mod())return null;
   tab=TABS().includes(t)?t:'people';if(id)picked=id;
-  mountBox=box;box.append($('adminpanes'));adminDraw(true);
+  mountBox=box;box.append($('adminpanes'));adminDraw(true);if(tab==='server')invList(true);
   return adminUnmount; // the window calls this when it shows another tab or closes: the panes go home, so everything keeps finding them
 }
 function adminUnmount(){if(mountBox){mountBox=null;$('adminbody').append($('adminpanes'))}}
@@ -23505,21 +23575,28 @@ $('seclog').onclick=async()=>{const b=$('seclist');try{const r=await window.net.
 $('revokeall').onclick=async()=>{if(!confirm('Remove everyone except you? Their accounts are deleted and all open invite codes are cancelled. This cannot be undone.'))return;try{const r=await window.net.revokeAll();$('revokemsg').textContent=r.removed+' people removed. Make an invite code for each person you want back.';invList(true)}catch(e){$('revokemsg').textContent=(e&&e.message)||'That did not work.'}};
 $('approve').onchange=()=>window.net.settings(!$('approve').checked).catch(failed);
 let invAt=0;
+// the servers an invite code can lead into
+function fillInvSrv(){
+  const servers=window.hubApi?window.hubApi.srvs().filter(s=>!s.virtual):[],sel=$('invsrv'),had=sel.value;
+  sel.replaceChildren(new Option('No server (an account only)',''),...servers.map(s=>new Option(s.t||'Server',s.id)));sel.value=servers.some(s=>s.id===had)?had:'';
+  return servers;
+}
 async function invList(force){
   if(!force&&Date.now()-invAt<15000)return;invAt=Date.now();
   try{
     const list=await window.net.invite.list(),ul=$('invlist');ul.replaceChildren();
+    const servers=fillInvSrv(),nameOf=id=>(servers.find(s=>s.id===id)||{}).t;
     if(!list.length){const li=document.createElement('li');li.textContent='No open invite codes.';ul.append(li)}
     for(const i of list){
       const li=document.createElement('li'),left=Math.max(0,i.exp*1000-Date.now()),days=Math.floor(left/864e5),hrs=Math.floor(left%864e5/36e5),b=document.createElement('button');
-      li.append((i.note||'(no name)')+' · runs out in '+(days?days+' d ':'')+hrs+' h ');b.type='button';b.textContent='Revoke';
+      li.append((i.note||'(no name)')+' · '+(i.srv?'for '+(nameOf(i.srv)||'a server'):'account only')+' · runs out in '+(days?days+' d ':'')+hrs+' h ');b.type='button';b.textContent='Revoke';
       b.onclick=async()=>{b.disabled=true;try{await window.net.invite.revoke(i.ref);invList(true)}catch(e){b.disabled=false}};li.append(b);ul.append(li);
     }
   }catch(e){}
 }
 $('invform').onsubmit=async e=>{
   e.preventDefault();const msg=$('invmsg');msg.textContent='';
-  try{const code=await window.net.invite.create($('invnote').value.trim(),+$('invhours').value);$('invcode').textContent=code;$('invnew').hidden=false;$('invnote').value='';invList(true)}
+  try{const code=await window.net.invite.create($('invnote').value.trim(),+$('invhours').value,$('invsrv').value);$('invcode').textContent=code;$('invnew').hidden=false;$('invnote').value='';invList(true)}
   catch(x){msg.textContent=(x&&x.message)||'That did not work.'}
 };
 $('invcopy').onclick=()=>{try{navigator.clipboard.writeText($('invcode').textContent);$('invcopy').textContent='Copied'}catch(e){}};
