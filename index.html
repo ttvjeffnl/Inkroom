@@ -2459,6 +2459,7 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .hxlb #lbbody table{table-layout:fixed;width:100%}
 .hxlb #lbbody th:first-child,.hxlb #lbbody td:first-child{width:64px}.hxlb #lbbody th:nth-child(2),.hxlb #lbbody td:nth-child(2){width:300px;overflow:hidden;text-overflow:ellipsis}
 .hxlb #lbbody th{white-space:normal;vertical-align:bottom}
+.hxlb #lbbody[data-board=bowl] th:nth-child(2),.hxlb #lbbody[data-board=bowl] td:nth-child(2){width:190px}.hxlb #lbbody[data-board=bowl] th:first-child,.hxlb #lbbody[data-board=bowl] td:first-child{width:40px}.hxlb #lbbody[data-board=bowl] th:last-child{width:138px}.hxlb #lbbody[data-board=bowl] th,.hxlb #lbbody[data-board=bowl] td{padding-left:5px;padding-right:5px}
 .hxlb #lbbody tr.gap td{text-align:center;color:#9db0a9;padding:2px 10px;letter-spacing:.3em;border-bottom:0}
 .lbparts{display:inline-flex;gap:4px;padding:3px;margin:0 0 14px;background:#1b2724;border:1px solid #2f423d;border-radius:10px}
 .lbparts button{border:0;background:none;color:#c3d1cc;border-radius:7px;padding:6px 16px;font:inherit;font-size:13.500px;font-weight:600;cursor:pointer}
@@ -4594,7 +4595,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='05f7203876'; // replaced when the page is built
+const BUILD='07d8b8a762'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -24666,6 +24667,8 @@ const fmt={
   '+$':v=>'+$'+Math.abs(v||0).toLocaleString(),
   '-$':v=>'-$'+Math.abs(v||0).toLocaleString(),
   h:v=>HANDS[v]||'–',
+  // a split is kept as its difficulty times ten thousand, plus a bit for each pin
+  sp:v=>v?[...Array(10).keys()].filter(i=>(v%10000)>>i&1).map(i=>i+1).join('–'):'–',
   '$$':v=>(v>0?'+':v<0?'-':'')+'$'+Math.abs(v||0).toLocaleString(),
   bb:v=>v==null?'–':(v>0?'+':v<0?'-':'')+Math.abs(v).toFixed(1),
 };
@@ -24685,6 +24688,10 @@ const BOARDS={
     cols:[['wins','Games won','n'],['points','Total points','n'],['best','Best score','n'],['rows','Rows completed','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
   weave:{name:'Word Weave',area:'weave',sort:['wins','words'],about:'Ranked by games won; words made breaks ties. Words made counts every new word you put on the table.',
     cols:[['wins','Games won','n'],['words','Words made','n'],['longest','Longest word','n'],['best','Best score','n'],['games','Games played','n'],['secs',TIMEHEAD,'t']]},
+  pool:{name:'8-ball pool',area:'pool',sort:['balls','breakrun','streak'],about:'Ranked by balls pocketed, over all four ways to play.',
+    cols:[['balls','Balls pocketed','n'],['breakrun','Break-and-runs','n'],['tricks','Bank & combo shots','n'],['streak','Longest win streak','n'],['fouls','Scratches & fouls','n'],['secs',TIMEHEAD,'t']]},
+  bowl:{name:'Bowling',area:'bowl',sort:['perfect','pins'],about:'Ranked by perfect games, then total pins. Turkeys are three strikes in a row in one game; the strike streak carries over between games.',
+    cols:[['perfect','Perfect games (300)','n'],['turkeys','Turkeys','n'],['fourbags','Four-baggers+','n'],['streak','Strike streak','n'],['splits','Splits picked up','n'],['hardsplit','Hardest split','sp'],['pins','Total pins','n'],['games','Games played','n'],['gutters','Gutter balls','n'],['secs',TIMEHEAD,'t']]},
 };
 let lbTab='jigsaw',lbData={},lbTimer=0;const lbPart={};
 function lbTabs(){
