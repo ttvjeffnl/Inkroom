@@ -61,7 +61,7 @@ h1{margin:0 0 4px;font-size:30px}
   <div id="waiting" hidden><p><b>Waiting for the host to let you in…</b></p><p>Keep this page open. Tell the host if it takes long.</p><button id="giveup" type="button">Cancel</button></div>
   <form id="login">
     <label>Username<input id="gname" maxlength="20" autocomplete="username"></label>
-    <label>Password<input id="apass" type="password" autocomplete="current-password" maxlength="100"></label>
+    <label>Password<input id="apass" type="password" autocomplete="current-password" maxlength="100" placeholder="New account: 12 characters or more"></label>
     <label id="totp2" hidden>Code from your authenticator app<input id="totp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="20"></label>
     <label id="again2" hidden>Password again<input id="apass2" type="password" autocomplete="new-password" maxlength="100"></label>
     <label style="display:none">Your colour<input id="gcolor" type="color" style="width:64px;height:38px;padding:2px;cursor:pointer"></label>
@@ -3251,7 +3251,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <summary id="mename">Your account</summary>
           <form id="mypw">
             <label><input id="oldown" type="password" placeholder="Your current password" autocomplete="current-password" maxlength="100"></label>
-            <label><input id="newown" type="password" placeholder="New password (6 characters or more)" autocomplete="new-password" maxlength="100"></label>
+            <label><input id="newown" type="password" placeholder="New password (12 characters or more)" autocomplete="new-password" maxlength="100"></label>
             <label><input id="newown2" type="password" placeholder="The new one again" autocomplete="new-password" maxlength="100"></label>
             <button>Change my password</button>
             <p id="mymsg" role="status"></p>
@@ -3312,6 +3312,25 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <p>Takes away access from everybody except you: their accounts are deleted, they are signed out and every open invite code is cancelled. People you want to keep get a new invite code. They keep what they already saved on their own device, so this is not a new room key.</p>
           <button type="button" id="revokeall" style="color:#ff8a8a">Remove everyone</button>
           <p id="revokemsg" role="status"></p>
+          <h3>People online at once</h3>
+          <div id="capbox">
+            <p id="capnow" role="status">…</p>
+            <label class="dkone"><input type="radio" name="capmode" id="capauto"> Automatic: the lower of what this computer and your upload line can handle</label>
+            <label class="dkone"><input type="radio" name="capmode" id="capman"> Manual: I choose the number</label>
+            <div class="dkset" id="capmanrow"><label>Most people online <input id="capmax" type="number" min="2" max="10000" step="1" style="width:90px"> <button type="button" id="capsave">Save</button></label></div>
+            <div id="capautorow">
+              <h4>1. This computer</h4>
+              <p id="capcpu" role="status"></p>
+              <div class="dkset"><button type="button" id="capcpugo">Test my PC</button></div>
+              <h4>2. Your upload speed</h4>
+              <p id="capup" role="status"></p>
+              <p class="dkhint2">Press the button, then open Inkroom on another device that is not on your home network, such as your phone on mobile data with Wi-Fi off, or a friend’s computer. It is asked to download test data through the same route everybody uses. It uses up to 100 MB. Several devices at once give a better figure.</p>
+              <div class="dkset"><button type="button" id="capspeedgo">Start upload test (3 minutes)</button></div>
+              <div class="dkset"><label>Or type it <input id="capmbit" type="number" min="0.1" max="100000" step="0.1" style="width:90px"> Mbit/s <button type="button" id="capmbitgo">Save</button></label></div>
+            </div>
+            <p id="capmsg" role="status"></p>
+            <p class="dkhint2">These are estimates from a load test with simulated people, not promises. You can always get in yourself, even when the server is full.</p>
+          </div>
           <h3>Disk space</h3>
           <div id="dk">
             <div class="dkhead"><div><span id="dkused" class="dkbig">…</span><span id="dkof"></span></div><span id="dkpct"></span></div>
@@ -3319,6 +3338,9 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
             <p id="dkhint" role="status"></p>
             <div class="dkset"><label>Most the Hub may use for files <input id="quotagb" type="number" min="0.1" max="100000" step="0.1" style="width:90px"> GB <button type="button" id="quotago">Save</button></label></div>
             <p id="quotamsg" role="status"></p>
+            <div class="dkset"><label>Most each person may upload <input id="pergb" type="number" min="0" max="100000" step="0.1" style="width:90px"> GB <button type="button" id="pergo">Save</button></label></div>
+            <p class="dkhint2">Counts the files and pictures one person has put on your computer, so that one account cannot fill the disk. 0 means no limit. You yourself have no limit.</p>
+            <p id="permsg" role="status"></p>
             <h4>Biggest upload</h4>
             <p class="dkhint2">The most one file may weigh when somebody puts it in the Hub. Leave a box empty for no limit. A small limit for pictures makes people save them as JPG or AVIF first.</p>
             <label class="dkone"><input type="checkbox" id="limone"> One limit for everything</label>
@@ -4746,7 +4768,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e82cd3c1fc'; // replaced when the page is built
+const BUILD='0c1c603936'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5147,18 +5169,23 @@ const assets={
 
 /* who is here */
 const me=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36)).join('').slice(0,16);
-let mine={},others=new Map(),onp=()=>{},dirty=true,sending=false,lastSent=0;
+let mine={},others=new Map(),onp=()=>{},dirty=true,sending=false,lastSent=0,said={text:'',blob:''};
+const STILL_HERE=4000; // the server forgets a page after 12 s of silence
 const room={
   peers:()=>[{peer:me,sameTab:true,presence:mine},...others.values()],
   onPeers:f=>{onp=f},
   presence:async patch=>{mine={...mine,...patch};dirty=true}
 };
 async function beat(){
-  if(!key||!loaded||sending||(!dirty&&Date.now()-lastSent<2000))return;
+  if(!key||!loaded||sending||(!dirty&&Date.now()-lastSent<STILL_HERE))return;
   // over the open connection nothing has to be waited for, so it can go far more often
   if(!link.up&&Date.now()-lastSent<100)return;
   sending=true;dirty=false;lastSent=Date.now();
-  try{const body={peer:me,blob:await sealJSON(mine,'peer:'+me)};
+  try{
+    // sealed again only when something really changed: the same bytes tell the server "still here" and nobody else is told
+    const text=JSON.stringify(mine);
+    if(text!==said.text||said.key!==key)said={text,key,blob:await sealJSON(mine,'peer:'+me)};
+    const body={peer:me,blob:said.blob};
     if(!link.say({presence:body}))await api('POST','/presence',JSON.stringify(body));
   }catch(e){}
   sending=false;
@@ -5176,6 +5203,7 @@ const link={up:false,ws:null,tries:0,n:0,asked:new Map(),boards:new Map(),news:[
     ws.onopen=()=>ws.send(JSON.stringify({token,device}));
     ws.onmessage=e=>{
       const m=JSON.parse(e.data);
+      if(m.full){window.hubToast&&window.hubToast(m.full,true);return}
       if(m.ok){link.up=true;link.tries=0;link.say({changes:{e:seen.e,d:seen.d,p:seen.p,c:seen.c,m:seen.m,srv:window.world.id}});return}
       if(m.changes){link.news.push(m.changes);link.wake?.()}
       else if(m.log){const f=link.boards.get(m.log.n);if(f&&f.g===m.log.g){f.got.push(m.log);f.wake?.()}}
@@ -5290,9 +5318,11 @@ async function takeIn(m){
       const keep=new Set(m.keys);for(const k of Object.keys(stored))if(!keep.has(k))delete stored[k];
       await apply(stored);
     }
-    if(m.peers){
-      const next=new Map();
-      for(const [id,s] of Object.entries(m.peers))if(id!==me)try{
+    if(m.peers||m.peersNew){
+      // the whole list, or only who changed and who left
+      const next=m.peers?new Map():new Map(others);
+      for(const id of m.peersGone||[])next.delete(id);
+      for(const [id,s] of Object.entries(m.peers||m.peersNew))if(id!==me)try{
         let presence=await openJSON(s.b,'peer:'+id);
         // somebody looking at another server is only "in the Hub" from here: no seat, game or pointer comes across
         if((s.w||'')!==window.world.key)presence={pid:presence.pid,n:presence.n,col:presence.col,hub:true};
@@ -5422,7 +5452,7 @@ $('login').onsubmit=async e=>{
   if(address.startsWith('http://')&&!/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(address))return say('The address must start with https://');
   const name=$('gname').value.trim(),own=$('apass').value,colour=$('gcolor').value;
   if(!name)return say('Type your username first.');
-  if(own.length<6)return say('Your own password needs at least 6 characters.');
+  if(own.length<6)return say('That password is too short.'); // older accounts may have 6; new ones need 12 (below)
   base=address;button.disabled=true;say('Connecting…');
   try{
     let info;
@@ -5431,6 +5461,7 @@ $('login').onsubmit=async e=>{
     owner=info.owner;
     if(info.v!==BUILD)throw new Error(owner?'This page is older than the server. Reload it.':website?'This website and the host’s server are different versions. Reload the page. If this stays, the host needs to update one of them.':'Your Inkroom.html file does not match the host’s server. Ask the host for the newest one.');
     if(!info.ready){
+      if(owner&&own.length<12)throw new Error(NEW_PW);
       if(!owner)throw new Error('The host has not set up this server yet.');
       // the very first time: the room key is made here at random. Nobody has to type or remember it; it is kept
       // locked with the host's own username and password, like everybody else's
@@ -5445,6 +5476,7 @@ $('login').onsubmit=async e=>{
       const ik=await inviteKeys(code);let got;
       try{got=await (await api('POST','/invite/redeem',JSON.stringify({h:ik.h}))).json()}catch(x){throw new Error(x&&x.status===429?x.message:'That invite code is not valid, or it has run out. Ask the host for a new one.')}
       let o;try{o=await openObj(ik.lock,got.wrapped,'invite')}catch(x){throw new Error('That invite code is not valid.')}
+      if(got.reset&&own.length<12)throw new Error(NEW_PW);
       token=o.p;fileKey=unb64(o.f);key=await crypto.subtle.importKey('raw',fileKey,'AES-GCM',false,['encrypt','decrypt']);inviteH=ik.h;inviteRing=o.k||null;
     }else if(info.ready&&!password){
       {
@@ -5482,6 +5514,7 @@ $('login').onsubmit=async e=>{
       if(x.status===403&&!inviteH)throw new Error('New accounts need an invite code. Ask the host for one and type it in the invite field.');
       if(x.status===403&&inviteH)throw new Error('That invite code has been used up or has run out. Ask the host for a new one.');
       if(x.status!==404)throw x.status===429?new Error(x.message):x;
+      if(own.length<12)throw new Error('There is no account called “'+name+'” yet. '+NEW_PW);
       if($('apass2').value!==own){$('again2').hidden=false;throw new Error('There is no account called “'+name+'” yet. To make it, type your own password again.')}
       answer=await (await enter(true)).json();made=true;
       }
@@ -5498,9 +5531,12 @@ $('login').onsubmit=async e=>{
     if(await takeSettings(false))return;
     await comeIn(fresh?colour:'');
   }catch(x){
+    // the account is made and the code is used up: trying again is done without it
+    if(x&&x.status===503&&/is full/.test(x.message||''))$('pass').value='';
     say(x&&x.status===403&&/invite/i.test(x.message||'')?x.message:x&&x.code==='invalid_argument'?'That did not work. Check the username and password, or ask the host for a new invite code.':(x&&x.message)||'Could not connect.')}
   button.disabled=false;
 };
+const NEW_PW='A new password needs at least 12 characters.';
 async function comeIn(colour){
     let kept='',keptColour='';try{kept=localStorage.getItem('jig:nick')||'';keptColour=localStorage.getItem('jig:color')||''}catch(x){}
     $('nick').value=(!colour&&kept)||username;$('ncolor').value=colour||keptColour||ncolor;saveWho();
@@ -5543,7 +5579,7 @@ async function comeIn(colour){
       stats:body=>api('POST','/stats',JSON.stringify(body)),
       roles:(role,can,apply)=>api('POST','/roles',JSON.stringify({role,can,apply})),
       restartInfo:()=>api('POST','/restart?info=1'),restart:()=>api('POST','/restart'),base:()=>base,
-      settings:(open,fresh,quota,invite,need2,lim)=>api('POST','/settings',JSON.stringify({open,fresh,quota,invite,need2,lim})),
+      settings:(open,fresh,quota,invite,need2,lim,per)=>api('POST','/settings',JSON.stringify({open,fresh,quota,invite,need2,lim,per})),
       devices:async()=>{const d=await (await api('POST','/account',JSON.stringify({do:'devices'}))).json();let k=null;try{k=await vaultLock(vault)}catch(e){}
         for(const x of d){x.agent='Another device';if(k&&x.label)try{x.agent=(await openObj(k,x.label,'device')).a||x.agent}catch(e){}delete x.label}
         return d},
@@ -5575,6 +5611,19 @@ async function comeIn(colour){
       block:(id,on)=>api('POST','/account',JSON.stringify({do:'block',id,on})),
       noDM:on=>api('POST','/account',JSON.stringify({do:'nodm',on})),
       revokeAll:async()=>(await api('POST','/revokeall')).json(),
+      capacity:async body=>(await api(body?'POST':'GET','/capacity',body?JSON.stringify(body):undefined)).json(),
+      // download test data for the host's upload test and report how fast it came in
+      async speedTest(progress){
+        const res=await api('GET','/speed'),reader=res.body.getReader(),start=performance.now();
+        let all=0,late=0,lateFrom=0,end=start;
+        for(;;){const{done,value}=await reader.read();if(done)break;
+          end=performance.now();all+=value.length;
+          if(!lateFrom){if(end-start>1000)lateFrom=end}else late+=value.length;
+          if(progress)progress(Math.min(1,(end-start)/8000),all)}
+        // the first second is the connection getting up to speed, so it is left out when there is enough after it
+        const mbit=lateFrom&&end-lateFrom>500?late*8/(end-lateFrom)/1000:all*8/Math.max(1,end-start)/1000;
+        await api('POST','/speed',JSON.stringify({mbit}));return{mbit,bytes:all};
+      },
       hubParts:async()=>(await api('GET','/hubfile?parts=1')).json(),
       hubSizes:async()=>(await api('GET','/hubfile?sizes=1')).json(),
       hubUsed:async()=>{const r=await api('GET','/hubfile?used=1');return r.json()},
@@ -6016,12 +6065,14 @@ async function comeIn(colour){
       async put(id,blob,onProgress,kind){
         blob=await stripMeta(blob); // same size, so the number of pieces the caller worked out still holds
         const hist=fileBind.get(id); // the history it is sent in, so that a time limit there reaches the file
-        const total=Math.max(1,Math.ceil(blob.size/HUBCH));let next=0,done=0;
-        const worker=async()=>{for(;;){const n=next++;if(n>=total)return;
+        const total=Math.max(1,Math.ceil(blob.size/HUBCH));let next=0,done=0,failed=null;
+        const worker=async()=>{for(;;){const n=next++;if(n>=total||failed)return;
           const part=new Uint8Array(await blob.slice(n*HUBCH,(n+1)*HUBCH).arrayBuffer()),sealed=await sealFile(id,part,`hf:${id}:${n}:${total}`);
           for(let t=0;;t++){try{await api('PUT',`/hubfile?id=${id}&n=${n}&k=${kind||'f'}${hist?'&b='+hist:''}`,sealed);break}catch(e){if(t>=3||(e.status&&e.status<500&&e.status!==408))throw e;await nap(800*(t+1))}}
           done++;if(onProgress)onProgress(done/total)}};
-        await Promise.all([worker(),worker(),worker()]);
+        await Promise.all([worker(),worker(),worker()].map(w=>w.catch(e=>{failed=failed||e})));
+        // a file that did not go up whole is taken away again, so its pieces do not sit on the disk and count against you
+        if(failed){await api('DELETE','/hubfile?id='+id).catch(()=>{});throw failed}
       },
       async get(id,total,type,onProgress,signal){
         const parts=new Array(total);let next=0,done=0;
@@ -15633,6 +15684,18 @@ async function prepare(file,chip){
 /* ---- the box where you write: messages, threads and replies ---- */
 // where the writing box would be, for somebody who may not write: no attaching, emoji, activities or send button
 function noSendBar(){const d=el('div','hbnosend','You do not have permission to send messages in this channel.');d.setAttribute('aria-disabled','true');return d}
+// the host is measuring the upload speed: a signed-in device somewhere else can help, if its owner says yes
+let speedAsked=0;
+async function speedAsk(until){
+  if(speedAsked===until||window.account.host||until*1000<Date.now()||!window.net.speedTest)return;
+  speedAsked=until;
+  if(!await confirmBox('The host is measuring their upload speed. Help by downloading some test data for about 8 seconds?\n\nThis uses up to 100 MB, so think twice on mobile data.','Run the test'))return;
+  try{
+    window.hubToast&&window.hubToast('Testing… keep this page open for a few seconds.');
+    const r=await window.net.speedTest();
+    alert('Done. This device received '+(r.mbit<10?r.mbit.toFixed(1):Math.round(r.mbit))+' Mbit/s. Thank you.');
+  }catch(e){alert((e&&e.message&&e.message.length<200?e.message:'')||'The test did not work.')}
+}
 function composer(opts){
   const root=el('div','hbc'),pending=[],chips=el('div','hbchips');chips.hidden=true;
   let title=null;
@@ -15672,12 +15735,16 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
     if(busy)return;const text=ta.value.trim(),t=title?title.value.trim():'';
     if(!text&&!pending.length)return;if(title&&!t){title.focus();return}
     busy=true;send.disabled=true;
+    const a=[];let uploading=true;
     try{
-      const a=[];for(const p of pending){const meta=await prepare(p.f,p.chip);meta.n=String(meta.n||'').replace(/^SPOILER_/i,'');if(p.sp)meta.sp=1;if(p.sens)meta.sens=p.sens;a.push(meta)}
+      for(const p of pending){const meta=await prepare(p.f,p.chip);meta.n=String(meta.n||'').replace(/^SPOILER_/i,'');if(p.sp)meta.sp=1;if(p.sens)meta.sens=p.sens;a.push(meta)}
+      uploading=false;
       await opts.send({x:text,a,t});
       ta.value='';grow();pending.length=0;paint();if(title)title.value='';rep.hidden=true;
       if(opts.done)opts.done();
-    }catch(e){alert((e&&e.message&&e.message.length<200?e.message:'')||'That did not go through. Try again.')}
+    }catch(e){
+      if(uploading)for(const f of a){window.hub.del(f.id);if(f.p)window.hub.del(f.p.id)} // nothing was sent, so what did go up is not kept
+      alert((e&&e.message&&e.message.length<200?e.message:'')||'That did not go through. Try again.')}
     busy=false;send.disabled=false;ta.focus();
   };
   send.onclick=go;
@@ -16537,7 +16604,7 @@ async function take(v){
   const keep=new Map(chans.map(c=>[c.id,c.collapsed]));
   chans=v.chans;sig=v.sig;for(const c of chans)if(keep.get(c.id))c.collapsed=true;
   for(const t of [...dmTemp.values()]){if(chans.some(c=>c.id===t.id))dmTemp.delete(t.id);else{t.t=who(t.with).n;chans.push(t)}}
-  window.hubLimits=v.lim||[0,0,0];used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};voiceBy=vmerge(v.vc||{});ringCheck();
+  window.hubLimits=v.lim||[0,0,0];if(v.speed)speedAsk(v.speed);used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};voiceBy=vmerge(v.vc||{});ringCheck();
   if(!sentStat){try{myStat=localStorage.getItem(sk())||'online'}catch(e){}paintStat();pushStat()}
   {const list=srvs();if(!list.some(x=>x.id===curSrv)){let want='';try{want=localStorage.getItem('hub:srv:'+window.uid())||''}catch(e){}curSrv=list.some(x=>x.id===want)?want:(list[0]?list[0].id:'')}}
   homeId=v.home||'';syncWorld();
@@ -20272,11 +20339,11 @@ function accountTab(box){
   box.append(el('h3',null,'Password & Security'));
   const f=el('div','hxform');
   const inp=(ph)=>{const i=document.createElement('input');i.type='password';i.placeholder=ph;i.autocomplete='off';return i};
-  const a=inp('Current password'),b=inp('New password'),c=inp('Repeat the new password'),msg=el('small','hxnote'),go=el('button','primary','Change my password');go.type='button';
+  const a=inp('Current password'),b=inp('New password (12 characters or more)'),c=inp('Repeat the new password'),msg=el('small','hxnote'),go=el('button','primary','Change my password');go.type='button';
   go.onclick=async()=>{
     msg.style.color='';
     if(!a.value||!b.value){msg.textContent='Fill in all the boxes.';return}
-    if(b.value.length<6){msg.textContent='The new password needs at least 6 characters.';return}
+    if(b.value.length<12){msg.textContent='The new password needs at least 12 characters.';return}
     if(b.value!==c.value){msg.textContent='The two new passwords are not the same.';return}
     go.disabled=true;
     try{await window.net.ownPassword(a.value,b.value);msg.textContent='Your password was changed.';msg.style.color='#3ec36a';a.value=b.value=c.value=''}
@@ -25704,7 +25771,8 @@ function hostSettings(){
   if(document.activeElement!==$('need2fa'))$('need2fa').checked=!!window.settings.need2fa;
   if(window.settings.fresh&&window.settings.fresh!=='friend'&&!freshFixed){freshFixed=true;window.net.settings(undefined,'friend').catch(()=>{})} // the 'new people start as' choice is gone: new people get normal access
   if(document.activeElement!==$('quotagb')&&window.settings.quota)$('quotagb').value=Math.round(window.settings.quota/1073741824*10)/10;
-  limFill();updFill();quotaUsed();invList();
+  if(document.activeElement!==$('pergb')&&window.settings.per!==undefined)$('pergb').value=Math.round(window.settings.per/1073741824*100)/100;
+  limFill();updFill();capFill();quotaUsed();invList();
 }
 $('needinvite').onchange=()=>window.net.settings(undefined,undefined,undefined,$('needinvite').checked).catch(failed);
 $('need2fa').onchange=()=>window.net.settings(undefined,undefined,undefined,undefined,$('need2fa').checked).catch(failed);
@@ -25799,9 +25867,34 @@ $('limgo').onclick=async()=>{
   limBusy=true;try{await window.net.settings(undefined,undefined,undefined,undefined,undefined,v);$('limmsg').textContent='Saved.';setTimeout(()=>{$('limmsg').textContent=''},2500);if(window.settings)window.settings.lim=v}catch(e){$('limmsg').textContent='That did not save: '+(e&&e.message||'try again')}limBusy=false
 };
 $('quotago').onclick=async()=>{const v=parseFloat($('quotagb').value);if(!(v>=0.1)){$('quotamsg').textContent='Type a number of GB, 0.1 or more.';return}try{await window.net.settings(undefined,undefined,v);quotaAt=0;await quotaUsed()}catch(e){$('quotamsg').textContent='That did not save: '+(e&&e.message||'try again')}};
+/* people online at once */
+let capAt=0,capTimer=0;
+function capShow(c){
+  $('capnow').textContent='Limit now: '+c.now+' people online at once. Online right now: '+c.online+'. Accounts: '+c.accounts+' of '+c.accountsMax+'.';
+  $('capauto').checked=!!c.auto;$('capman').checked=!c.auto;$('capmanrow').hidden=!!c.auto;$('capautorow').hidden=!c.auto;
+  if(document.activeElement!==$('capmax'))$('capmax').value=c.max||100;
+  $('capcpu').textContent=c.cpu?'Tested: good for about '+c.cpuPeople+' people.':'Not tested yet.';
+  $('capup').textContent=c.up?(c.upTyped?'You typed ':'Measured at least ')+c.up+' Mbit/s: good for about '+c.upPeople+' people.':'Not known yet. Until it is, the limit stays at 100 or lower.';
+  const left=Math.max(0,c.testUntil-Math.floor(Date.now()/1000));
+  $('capspeedgo').disabled=left>0;
+  $('capspeedgo').textContent=left>0?'Waiting for devices… '+left+' s ('+c.testDevices+' done'+(c.testDevices?', '+c.testTotal+' Mbit/s':'')+')':'Start upload test (3 minutes)';
+  clearTimeout(capTimer);if(left>0&&$('capbox').offsetParent)capTimer=setTimeout(()=>capDo(),2000);
+}
+async function capDo(body,note){
+  try{const c=await window.net.capacity(body);capShow(c);if(note){$('capmsg').textContent=note;setTimeout(()=>{$('capmsg').textContent=''},2500)}}
+  catch(e){$('capmsg').textContent=(e&&e.message)||'That did not work.'}
+}
+function capFill(){if(window.account.host&&Date.now()-capAt>5000){capAt=Date.now();capDo()}}
+$('capauto').onchange=()=>capDo({do:'set',auto:true},'Saved.');
+$('capman').onchange=()=>capDo({do:'set',auto:false},'Saved.');
+$('capsave').onclick=()=>{const v=Math.round(Number($('capmax').value));if(!(v>=2&&v<=10000)){$('capmsg').textContent='Choose between 2 and 10000.';return}capDo({do:'set',max:v},'Saved.')};
+$('capcpugo').onclick=async()=>{$('capcpugo').disabled=true;$('capmsg').textContent='Testing for 3 seconds…';await capDo({do:'cpu'});$('capmsg').textContent='';$('capcpugo').disabled=false};
+$('capspeedgo').onclick=()=>capDo({do:'speed'});
+$('capmbitgo').onclick=()=>{const v=Number($('capmbit').value);if(!(v>=0.1)){$('capmsg').textContent='Type your upload speed in Mbit/s.';return}capDo({do:'up',mbit:v},'Saved.')};
+$('pergo').onclick=async()=>{const v=parseFloat($('pergb').value);if(!(v===0||v>=0.01)){$('permsg').textContent='Type a number of GB, or 0 for no limit.';return}try{await window.net.settings(undefined,undefined,undefined,undefined,undefined,undefined,v);if(window.settings)window.settings.per=Math.round(v*1073741824);$('permsg').textContent='Saved.';setTimeout(()=>{$('permsg').textContent=''},2500)}catch(e){$('permsg').textContent='That did not save: '+(e&&e.message||'try again')}};
 $('mypw').onsubmit=async e=>{
   e.preventDefault();const now=$('oldown').value,next=$('newown').value,say=t=>$('mymsg').textContent=t;
-  if(next.length<6)return say('Use at least 6 characters.');
+  if(next.length<12)return say('Use at least 12 characters.');
   if(next!==$('newown2').value)return say('The two new ones do not match.');
   say('Changing…');
   try{await window.net.ownPassword(now,next);$('oldown').value=$('newown').value=$('newown2').value='';say('Changed. Use the new password from now on.')}
