@@ -2184,6 +2184,39 @@ body.hubopen #adminfloat{display:none!important}
 .hbdmq input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);background:#0b1210;border:1px solid #2d3f3a;border-radius:8px;padding:7px 10px;outline:none}.hbdmq input:focus{border-color:var(--accent)}
 .hbdmp{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#101917;border:1px solid #2d3f3a;border-radius:10px;padding:6px;z-index:60;box-shadow:0 8px 24px #000a;max-height:300px;overflow:auto}
 .hbdmo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:6px 8px;border-radius:6px;cursor:pointer}.hbdmo:hover{background:#ffffff12}
+/* ---- friends ---- */
+.hbfrnav{gap:8px;padding:9px 6px;margin:1px 6px;font-weight:600;font-size:13px}.hbfrnav .ic{display:flex;flex:none}.hbfrnav .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hxmain:has(.hbfrp) #hxht,#hxmain:has(.hbfrp) #hxhp{display:none}
+.hbfrt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:30px}.hbfrt .ic{display:flex;color:var(--dim)}.hbfrt>b{line-height:1}.hbfrt .sep{width:4px;height:4px;border-radius:50%;background:#4b5f59;margin:0 4px}
+#hxhl:has(.hbfrt){overflow:visible;white-space:normal}
+.hbfrt button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--dim);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.hbfrt button:hover{background:#ffffff0d;color:var(--ink)}.hbfrt button.on{background:#ffffff1c;color:var(--ink)}
+.hbfrt button.add{background:var(--accent);color:#231a05}.hbfrt button.add.on{background:#f2b84b26;color:var(--accent)}
+.hbfrt .dot{min-width:16px;height:16px;border-radius:8px;background:#d84c4c;color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.hbfrp{display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
+.hbfrs{display:flex;align-items:center;gap:10px;margin:14px 24px 6px;padding:0 12px;height:40px;border:1px solid #2d3f3a;border-radius:8px;background:#0b1210;color:var(--dim)}.hbfrs:focus-within{border-color:var(--accent)}.hbfrs svg{flex:none}
+.hbfrs input{flex:1;min-width:0;background:none;border:0;outline:none;font:inherit;font-size:14px;color:var(--ink);padding:0}
+.hbfrl{padding:0 24px 16px}.hbfrh{font-size:13px;font-weight:600;padding:14px 8px 10px}
+.hbfre{color:var(--dim);text-align:center;padding:40px 8px}
+.hbfrr{display:flex;align-items:center;gap:12px;height:62px;box-sizing:border-box;padding:0 8px;border-top:1px solid #ffffff12;cursor:pointer}
+.hbfrr:hover{background:#ffffff0d;border-radius:8px;border-top-color:transparent}.hbfrr:hover+.hbfrr{border-top-color:transparent}
+.hbfrr .hbav{width:36px;height:36px;flex:none;position:relative}.hbfrr .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.hbfrr .n{display:flex;align-items:center;gap:6px;min-width:0}
+.hbfrr .n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbfrr .t small{color:var(--dim);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbfrb{position:relative;flex:none;width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:none;color:var(--dim);cursor:pointer}
+.hbfrr:hover .hbfrb{background:#0b121099}.hbfrr .hbfrb:hover{background:#080d0c;color:var(--ink)}.hbfrr .hbfrb.no:hover{color:#ff7b7b}.hbfrr .hbfrb.yes:hover{color:#4fd87a}
+.hbfrb::after,.hbfrb::before{position:absolute;left:50%;opacity:0;pointer-events:none;transition:opacity .1s}
+.hbfrb::after{content:attr(data-tip);bottom:calc(100% + 8px);transform:translateX(-50%);background:#080d0c;border:1px solid #2d3f3a;color:var(--ink);font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 18px #000a;z-index:5}
+.hbfrb::before{content:'';bottom:calc(100% + 3px);transform:translateX(-50%);border:5px solid transparent;border-top-color:#2d3f3a;border-bottom:0;z-index:6}
+.hbfrb:hover::after,.hbfrb:hover::before,.hbfrb:focus-visible::after,.hbfrb:focus-visible::before{opacity:1}
+.hbfradd{padding:20px 28px}.hbfradd h3{margin:0 0 6px;font-size:19px}.hbfradd p{margin:0 0 12px}
+.hbfrcard{border:1px solid #2d3f3a;border-radius:14px;background:#0b1210;padding:12px}.hbfrcard:focus-within{border-color:var(--accent)}
+.hbfrcard .top{display:flex;align-items:center;gap:12px}.hbfrcard input,.hbfrcard textarea{flex:1;min-width:0;width:100%;box-sizing:border-box;background:none;border:0;outline:none;font:inherit;color:var(--ink);padding:6px 0;resize:none}
+.hbfrcard .top button{flex:none}.hbfrcard .top button:disabled{opacity:.45;cursor:default}.hbfrcard hr{border:0;border-top:1px solid #ffffff14;margin:8px 0}
+.hbfrcard .left{display:block;text-align:right;font-size:12px;color:var(--dim)}
+.hbfradd>small{display:block;color:var(--dim);font-size:12.5px;margin-top:8px}.hbfradd>small.you{margin-top:14px}.hbfradd>small.you b{color:var(--ink)}
+.hbfrmsg{margin-top:8px;font-size:13.5px;color:#ff8a8a}.hbfrmsg.ok{color:#4fd87a}.hbfrmsg:empty{display:none}
+.hbfrreq{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:10px 12px;border:1px solid #2f423d;border-radius:10px;background:#22312d}.hbfrreq span{flex:1;min-width:0}
+.hbctx button:disabled{opacity:.5;cursor:default}.hxsel.hxwide{width:100%;margin-bottom:10px}.hxsublab{display:block;margin:10px 0 8px;font-size:14px}
 .hbdmh{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 4px;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.hbdmh button{background:none;border:0;color:var(--dim);font-size:16px;padding:0 4px;cursor:pointer}.hbdmh button:hover{color:#fff}
 .hbdmr{gap:10px}.hbdmr .nm{display:flex;flex-direction:column;min-width:0;flex:1}.hbdmr .nm small{color:var(--dim);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbdmr.unread .nm span{font-weight:700;color:#fff}
 .hbdmlock{margin-left:10px;background:#1f3b34;color:#7be0a0;border:0;border-radius:999px;font-size:11px;padding:3px 10px;cursor:pointer}.hbdmlock:hover{background:#2a4f45}
@@ -4712,7 +4745,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='b4e1a67afd'; // replaced when the page is built
+const BUILD='a8bde7a23a'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5483,6 +5516,13 @@ async function comeIn(colour){
     window.claude={use:async n=>n==='db'?db:n==='room'?room:n==='assets'?assets:null};
     Object.defineProperty(window,'canDelete',{configurable:true,get:()=>window.may('remove')});
     window.net={
+      friends:async b=>(await api('POST','/friends',JSON.stringify(b))).json(),
+      // the server knows people's sign-in names only as this fingerprint, made the same way at sign-in
+      async userHash(name){
+        const mac=await crypto.subtle.importKey('raw',fileKey,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+        return hex(new Uint8Array(await crypto.subtle.sign('HMAC',mac,enc.encode('inkroom-user:'+String(name).normalize().toLowerCase()))));
+      },
+      myName:()=>username,
       mark:(pic,file,on,table)=>api('POST','/nsfw',JSON.stringify({pic,file,on,table})),
       member:(id,act,can,hours,extra)=>api('POST','/member',JSON.stringify({id,do:act,can,hours,...(extra||{})})),
       progress:async id=>(await api('GET','/progress'+(id?'?id='+encodeURIComponent(id):''))).json(),
@@ -5930,6 +5970,9 @@ async function comeIn(colour){
     const plain=n=>n.replace(/^(pixels|wall)@.*$/,'$1'); // what their entries are sealed for
     window.boards={
       owner,
+      // the note that goes with a friend request: sealed like a message between the two of you, so it can become one
+      async sealNote(other,text){const k=await window.dm.pair(other);return sealLogFor(k.name,[{t:'m',x:String(text),a:[],r:0,ts:Date.now()}])},
+      async openNote(other,data){const k=await window.dm.pair(other),ops=await openLogFor(k.name,data);return ops&&ops[0]&&ops[0].x},
       async read(board,since,signal,now){
         const name=at(board);
         const pushed=!now&&link.up?await link.board(name,since,signal):null;
@@ -15820,7 +15863,7 @@ function msgNode(c,m,compact){
     if(m.fw)body.append(el('div','hbfwl2','↪ Forwarded'+(m.fw.n?' from '+m.fw.n:'')));
     if(m.poll)body.append(pollNode(c,m));
     else if(m.act)body.append(actCard(c,m));
-    else if(m.x){const t=rich(m.x,m);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);const eb=stampHas(m,'embed')?embeds(t.links,String(m.x).includes('||')):null;if(eb)body.append(eb)}
+    else if(m.x){const t=rich(m.x,m);if(m.edited)t.append(' ',el('span','hbedited','(edited)'));body.append(t);if(c.dm&&m.by!==window.uid()){const f=INVITE_LINE.exec(m.x);if(f)body.append(inviteCard(f))}const eb=stampHas(m,'embed')?embeds(t.links,String(m.x).includes('||')):null;if(eb)body.append(eb)}
     const a=atts(m.a,'chan');if(a)body.append(a);
     if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'');b.append(emoNode(e),' '+s.size);b.type='button';b.onclick=()=>reactWith(c,m,e);b.onmouseenter=()=>rxTip(b,m,e);b.onmouseleave=rxTipLater;rx.append(b)}if(rx.children.length)body.append(rx)}
     const tools=el('div','hbtools'),tb=(ic,tip,fn,cls)=>{const b=el('button',cls||null);b.type='button';b.title=tip;if(ic.startsWith('<')||IC[ic])b.append(icon(ic));else b.textContent=ic;b.onclick=fn;tools.append(b);return b};
@@ -15964,6 +16007,9 @@ function heading(c,info){
   {const si=document.querySelector('#hxht .hbsbar input');if(si)si.placeholder=info.dm?'Search '+dmLabel(info):'Search '+(srvs().find(x=>x.id===curSrv)?.t||'the server')}
 }
 function render(c,first){
+  renderPage(c,first);frBanner(c===undefined?cur:c);
+}
+function renderPage(c,first){
   if(c===undefined)c=cur;
   const head=$('hxhl'),sc=$('hxscroll'),comp=$('hxcomp');
   if(!c&&dmMode){renderDmHome();return}
@@ -16051,7 +16097,7 @@ setInterval(()=>{const t=mutedTimes(),now=Date.now();let any=false;for(const k i
 const hideMuted=()=>{try{return localStorage.getItem(HM_KEY())==='1'}catch(e){return false}};
 // how many entries of the channel are new to read: reactions and the like do not count
 function newCount(ch){const rd=reads[ch.id]??ch.seq,c=(cur&&cur.id===ch.id)?cur:scache.get(ch.id);let n=ch.seq-rd;if(n>0&&c&&c.quiet)for(const s of c.quiet)if(s>rd&&s<=ch.seq)n--;return Math.max(0,n)}
-const unread=ch=>isCh(ch)&&newCount(ch)>0&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id)&&ntLevel(ch.id)==='all';
+const unread=ch=>isCh(ch)&&!ch.req&&newCount(ch)>0&&!(isOpen&&cur&&cur.id===ch.id)&&!isMuted(ch.id)&&ntLevel(ch.id)==='all';
 function badge(){
   const n=chans.filter(unread).length,b=$('playhub');if(b)b.textContent=n?`Hub (${n})`:'Hub';
   window.hubUnreadText=n?`${n} unread`:'';const c=$('card-hub');if(c&&c.lastChild)c.lastChild.textContent=window.hubUnreadText;
@@ -16282,7 +16328,7 @@ function railDot(b,n){
 }
 function renderRail(){
   const rail=$('hxrail');if(!rail)return;const want=[],line=k=>{if(!railKept.has(k))railKept.set(k,el('hr'));return railKept.get(k)};
-  {const h=railBtn('home','hbhome',b=>{b.title='Direct Messages';b.innerHTML=HOME_ICON;b.onclick=()=>openDmHome()});h.classList.toggle('on',!!dmMode);
+  {const h=railBtn('home','hbhome',b=>{b.title='Direct Messages';b.innerHTML=HOME_ICON;b.onclick=()=>openDmHome()});h.classList.toggle('on',!!dmMode);railDot(h,frList('reqin').filter(r=>frMember(r.id)).length);
     railDot(h,dmMode?0:chans.filter(c=>c.dm&&unread(c)).length);want.push(h,line('l1'))}
   for(const sv of srvList()){
     if(sv.virtual&&!hostMe())continue;
@@ -16830,7 +16876,7 @@ function personMenu(ev,id){
   if(id!==window.uid()&&window.dm)item('Message',()=>openDm(id));
   if(id!==window.uid())item('Mention',()=>mentionUser(id));
   if(!dmMode&&srvs().length&&(id===window.uid()?hasPerm('nick'):hasPerm('manage_nicks')))item('Change Nickname',()=>nickDialog(id));
-  let roleDone=0;
+  if(id!==window.uid()&&window.net.friends&&frMember(id)){item(...friendItem(id));inviteRow(m,id)}
   const inVoice0=Object.entries(voiceBy).find(([,l])=>(l||[]).some(p=>p.id===id));
   if(id!==window.uid()&&inVoice0){
     m.append(el('hr'));
@@ -16852,7 +16898,6 @@ function personMenu(ev,id){
       cb.onchange=()=>{window.hub.op({do:'vmod',who:id,[fld]:cb.checked}).catch(e=>alert((e&&e.message)||'That did not work.'))};
       l.append(el('span',null,lab),cb);m.append(l);
     }
-    roleSub(m,id);roleDone=1;
     if(boss()||may('moderate')||hasPerm('move')){
     const dcb=el('button','red','Disconnect');dcb.type='button';
     dcb.onclick=e=>{e.stopPropagation();m.remove();window.hub.op({do:'vmod',who:id,dc:true}).catch(e=>alert((e&&e.message)||'That did not work.'))};m.append(dcb);}
@@ -16864,15 +16909,16 @@ function personMenu(ev,id){
       m.append(mv,sub);
     }
   }
-  if(!roleDone)roleSub(m,id);
-  if(id!==window.uid()){
+  if(id===window.uid())roleSub(m,id);
+  else{
     const mi=(t,fn,red)=>{const b=el('button',red?'red':null,t);b.type='button';b.onclick=e=>{e.stopPropagation();m.remove();fn()};m.append(b)};
     const nm=who(id).n,tm=window.folk&&window.folk.get(id);
     m.append(el('hr'));
     mi(ignHas(id)?'Unignore':'Ignore',()=>ignSet(id,!ignHas(id)));
     mi(blockedBy().has(id)?'Unblock':'Block',()=>dmBlock(id,!blockedBy().has(id)),true);
+    roleSub(m,id);
     if(modMay(id)){
-      m.append(el('hr'));
+      if(m.lastElementChild.tagName!=='HR')m.append(el('hr'));
       mi(outOf(id)&&outOf(id).k==='to'?'Remove Timeout from '+nm:'Timeout '+nm,()=>modTimeout(id),true);
       mi('Kick '+nm,()=>modKick(id),true);
       mi('Ban '+nm,()=>modBan(id),true);
@@ -17641,9 +17687,10 @@ async function dmVerify(id){
   const acts=el('div','acts'),ok=el('button','primary','Done');ok.type='button';ok.onclick=()=>m.remove();acts.append(ok);card.append(acts);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
 }
 function renderDmSide(side){
+  frNav(side);
   const h=el('div','hbdmh');h.append(el('b',null,'Direct Messages'));
   const plus=el('button',null,'＋');plus.type='button';plus.title='Create Group DM';plus.onclick=()=>groupDialog(null);h.append(plus);side.append(h);
-  const list=chans.filter(c=>c.dm&&!dmClosed(c)&&!blockedBy().has(c.with||'-')).sort((a,b)=>(b.mt||0)-(a.mt||0));
+  const list=chans.filter(c=>c.dm&&!c.req&&!dmClosed(c)&&!blockedBy().has(c.with||'-')).sort((a,b)=>(b.mt||0)-(a.mt||0));
   if(!list.length)side.append(el('div','hbempty','No private chats yet. Use the box above to start one.'));
   for(const ch of list){
     const r=el('div','hbch hbdmr'+(cur&&cur.id===ch.id?' on':'')+(unread(ch)?' unread':''));
@@ -17671,20 +17718,6 @@ function dmFinder(h){
   inp.oninput=fill;inp.onfocus=fill;inp.onblur=()=>setTimeout(()=>{pop.hidden=true},150);
   inp.onkeydown=e=>{if(e.key==='Enter'){const f=pop.querySelector('.hbdmo');if(f)f.click()}else if(e.key==='Escape'){inp.value='';pop.hidden=true;inp.blur()}};
 }
-function renderDmHome(){
-  $('hxhl').replaceChildren(el('span',null,'Direct Messages'),el('span','sp'));$('hxhp').replaceChildren();$('hxtitle').textContent='Direct Messages';$('hxcomp').replaceChildren();
-  const box=el('div','hbdmhome');
-  box.append(el('h2',null,'Private messages'),el('p',null,'Each chat is locked on your computer with a key that only you and your friend can make. The host and the server only ever see scrambled bytes. Pick someone to start.'));
-  const g=el('div','hbdmgrid');
-  for(const m of dmOthers()){
-    const t=el('button','hbdmt');t.type='button';const av=avatar(m.id);av.style.cssText+=';width:64px;height:64px;font-size:24px';const b=el('b',null,who(m.id).n);b.style.color=who(m.id).col;t.append(av,b);
-    const act=window.hubDoing&&window.hubDoing(m.id);t.append(el('small',null,act?'🎮 '+act:(new Set(window.hubOnline?window.hubOnline():[]).has(m.id)?'Online':'Offline')));
-    t.onclick=()=>openDm(m.id);g.append(t);
-  }
-  if(!g.children.length)g.append(el('div','hbempty','Nobody else is here yet.'));
-  box.append(g);$('hxscroll').replaceChildren(box);
-}
-
 /* ---- private chats: right-click menu, closing, ignoring, blocking, muting and calling ---- */
 const isDmCall=id=>typeof id==='string'&&id.startsWith('dmcall:');
 function vinfo(id){
@@ -17732,6 +17765,7 @@ function dmMenu(ev,ch){
     if(unread(ch)){item('Mark As Read',()=>{reads[ch.id]=ch.seq;saveReads();renderSide();badge()});m.append(el('hr'))}
     if(g){item('Edit Group',()=>editGroup(ch));m.append(el('hr'))}
     else{item('Profile',()=>profileModal(ch.with));item('Start a Call',()=>startCall(ch));item('Close DM',()=>dmClose(ch));m.append(el('hr'));
+      if(window.net.friends&&frMember(ch.with)){item(...friendItem(ch.with));inviteRow(m,ch.with)}
       item(ignHas(ch.with)?'Unignore':'Ignore',()=>ignSet(ch.with,!ignHas(ch.with)));
       item(blockedBy().has(ch.with)?'Unblock':'Block',()=>dmBlock(ch.with,!blockedBy().has(ch.with)),true);m.append(el('hr'))}
     const label=g?'Conversation':'@'+n,row=el('button',null,dmMuted(ch.id)?'Unmute '+label:'Mute '+label);row.type='button';row.style.cssText='display:flex;justify-content:space-between;gap:16px';
@@ -17906,6 +17940,214 @@ function leaveDialog(ch){
   };
   acts.append(cancel,go);card.append(acts);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
 }
+
+/* ---- friends: the list in private messages, asking and answering, and what the right-click menus offer ---- */
+const FR_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9.5" cy="7" r="4"/><path d="M2 21c0-5 3.2-8.5 7.5-8.5 2.2 0 4.1.9 5.4 2.400V21z"/><path d="M16.200 21v-6.5l1.900-1.900V6.4a1.5 1.5 0 0 1 3 0v7.400L19.400 16v5z"/></svg>';
+const FR_SVG={chat:'<path d="M12 3C6.5 3 2 6.800 2 11.500c0 2.4 1.200 4.600 3.100 6.100L4 21.500l4.700-2.100c1 .4 2.2.6 3.3.6 5.500 0 10-3.800 10-8.500S17.500 3 12 3z"/>',more:'<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',x:'<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/>',find:'<path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM15.400 15.400L20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+let frTab='online',frQ='',frHead='';
+const frDraft={u:'',n:'',msg:'',ok:false,busy:false};
+const frMe=()=>(window.folk&&window.folk.get(window.uid()))||{};
+const frList=k=>frMe()[k]||[];
+const isFriend=id=>frList('friends').includes(id);
+const frIn=id=>frList('reqin').find(r=>r.id===id);
+const frOut=id=>frList('reqout').includes(id);
+const frMember=id=>{const m=window.folk&&window.folk.get(id);return m&&(m.status==='in'||m.host)?m:null};
+const msgReqs=()=>chans.filter(c=>c.dm&&c.req&&!dmClosed(c)&&!blockedBy().has(c.with));
+const frSay=t=>window.hubToast&&window.hubToast(t,false);
+async function frDo(body){
+  try{const r=await window.net.friends(body);await refetch();return r}
+  catch(e){alert((e&&e.message)||'That did not work.');return null}
+}
+async function friendAdd(id){const n=who(id).n;if(await frDo({do:'request',id}))frSay(isFriend(id)?'You are now friends with '+n+'.':'Friend request sent to '+n+'.')}
+async function friendRemove(id){if(await window.hubConfirm('Remove '+who(id).n+' from your friends?','Remove Friend'))await frDo({do:'remove',id})}
+// what fits how things stand between you and this person
+function friendItem(id){
+  if(isFriend(id))return['Remove Friend',()=>friendRemove(id)];
+  if(frIn(id))return['Accept Friend Request',()=>frDo({do:'accept',id})];
+  if(frOut(id))return['Cancel Friend Request',()=>frDo({do:'cancel',id})];
+  return['Add Friend',()=>friendAdd(id)];
+}
+/* a row "Invite to Server ›" that opens your other servers beside the menu (for those who may make invite codes) */
+function inviteRow(m,id){
+  if(!(boss()||may('manage'))||!window.net.invite)return;
+  const list=srvs().filter(s=>dmMode||s.id!==curSrv);if(!list.length)return;
+  const row=el('button','hbsub');row.type='button';const ar=el('span','ar','›');row.append(el('span',null,'Invite to Server'),ar);m.append(row);
+  const them=frMember(id);
+  flyout(row,(sub,done)=>{for(const s of list){
+    const there=!!them&&inServer(them,s.id),b=el('button',null,(s.t||'Server')+(there?'  ✓':''));b.type='button';
+    if(there){b.disabled=true;b.title='Already in this server'}else b.onclick=e=>{e.stopPropagation();done();inviteSend(id,s)};
+    sub.append(b)}});
+  const ob=new MutationObserver(()=>{if(!m.isConnected){row._kill();ob.disconnect()}});ob.observe(document.body,{childList:true});
+}
+const INVITE_LINE=/^Join my server “(.{1,100})” with this invite code: (INK-[A-Z0-9-]{20,60})$/;
+async function inviteSend(id,sv){
+  try{
+    await openDm(id);if(!cur||cur.id!=='dm:'+id)return;const chat=cur;
+    const code=await window.net.invite.create(('For '+who(id).n).slice(0,60),24,sv.id);
+    await send(chat,{t:'m',x:'Join my server “'+String(sv.t||'Server').slice(0,100)+'” with this invite code: '+code,a:[],r:0});
+  }catch(e){alert((e&&e.message)||'The invite could not be sent.')}
+}
+// the card under an invite in a private chat
+function inviteCard(found){
+  const d=el('div','hbact'),t=el('div','hbactt'),go=el('button','primary','Join');go.type='button';
+  t.append(el('small',null,'Server invite'),el('b',null,found[1]));
+  go.onclick=async()=>{go.disabled=true;try{const s=await window.net.join(found[2]);await refetch();switchSrv(s)}catch(e){alert((e&&e.message)||'That code does not work any more.')}go.disabled=false};
+  d.append(t,go);return d;
+}
+
+/* ---- the Friends page ---- */
+function openFriends(tab){
+  mbClose();if(tab)frTab=tab;frHead='';
+  vview=null;vchatOff();if(cur&&cur.ac)cur.ac.abort();cur=null;dmMode=true;dmClass(true);$('hxcols').classList.remove('l','r');
+  $('hxscroll').replaceChildren();$('hxcomp').replaceChildren();renderSide();renderDmHome();
+}
+function frStatus(id){
+  const on=new Set(window.hubOnline?window.hubOnline():[]).has(id),st=on?(theirs[id]||'online'):'off';
+  const key=st==='invisible'||st==='off'?'off':st;
+  let line={off:'Offline',idle:'Idle',dnd:'Do Not Disturb'}[key]||'Online';
+  const act=key!=='off'&&window.hubDoing?window.hubDoing(id):'';
+  if(act&&!/^In the (Hub|lobby)$/.test(act))line='🎮 '+act;
+  const m=window.folk&&window.folk.get(id),words=m&&key!=='off'?statusText(m):'';
+  return{key,line:words?line+' • '+words:line};
+}
+function frBtn(kind,tip,fn,cls){
+  const b=el('button','hbfrb'+(cls?' '+cls:''));b.type='button';b.setAttribute('aria-label',tip);b.dataset.tip=tip;
+  b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+FR_SVG[kind]+'</svg>';
+  b.onclick=e=>{e.stopPropagation();fn(e)};return b;
+}
+function frRow(id,line,dotKey,buttons,open){
+  const r=el('div','hbfrr'),av=avatar(id,'s');if(dotKey)av.append(dot(dotKey));
+  const t=el('div','t'),top=el('div','n'),nm=el('b',null,who(id).n);top.append(nm);{const tc=tagChipFor(id,true);if(tc)top.append(tc)}
+  t.append(top,el('small',null,line));r.append(av,t,...buttons);
+  r.onclick=open||(()=>openDm(id));r.oncontextmenu=ev=>personMenu(ev,id);return r;
+}
+function frMore(ev,id){
+  showMenu(ev,(m,item)=>{item('Profile',()=>profileModal(id));item('Start a Call',async()=>{await openDm(id);const c=chans.find(x=>x.id==='dm:'+id);if(c)startCall(c)});m.append(el('hr'));
+    inviteRow(m,id);item('Remove Friend',()=>friendRemove(id),true);item('Block',()=>dmBlock(id,true),true)});
+}
+const notes=new Map(); // sealed note -> its words
+function noteText(id,sealed){
+  if(notes.has(sealed))return notes.get(sealed);
+  notes.set(sealed,'');
+  window.boards.openNote(id,sealed).then(x=>{notes.set(sealed,String(x||'').slice(0,200));frPaint()}).catch(()=>{});
+  return'';
+}
+const frByName=(a,b)=>String(who(a).n).localeCompare(String(who(b).n));
+// the rows of the page that is showing, painted again only when something in them changed
+function frPaint(){
+  const box=$('hxscroll').querySelector('.hbfrp');if(!box||box.dataset.tab==='add')return;
+  const list=box.querySelector('.hbfrl'),q=frQ.trim().toLowerCase(),hit=id=>String(who(id).n).toLowerCase().includes(q);
+  const out=[],head=(t,n)=>out.push(el('div','hbfrh',t+' — '+n));
+  const sig=[box.dataset.tab,q];
+  const person=(id,line,dotKey,buttons,open)=>{sig.push(id,who(id).n,line,dotKey,(window.folk.get(id)||{}).av||0);out.push(frRow(id,line,dotKey,buttons,open))};
+  const none=t=>out.push(el('div','hbfre',t));
+  if(box.dataset.tab==='pending'){
+    const inn=frList('reqin').map(r=>r.id).filter(id=>frMember(id)&&hit(id)),sent=frList('reqout').filter(id=>frMember(id)&&hit(id)).sort(frByName);
+    if(inn.length){head('Received',inn.length);for(const id of inn){const r=frIn(id),words=r.note?noteText(id,r.note):'';person(id,words?'“'+words+'”':'Incoming friend request','',[frBtn('ok','Accept',()=>frDo({do:'accept',id}),'yes'),frBtn('x','Ignore',()=>frDo({do:'decline',id}),'no')],()=>profileModal(id))}}
+    if(sent.length){head('Sent',sent.length);for(const id of sent)person(id,'Friend request sent','',[frBtn('x','Cancel',()=>frDo({do:'cancel',id}),'no')],()=>profileModal(id))}
+    if(!inn.length&&!sent.length)none(q?'Nobody matches.':'There are no friend requests waiting.');
+  }else if(box.dataset.tab==='requests'){
+    const reqs=msgReqs().filter(c=>hit(c.with));
+    if(reqs.length){head('Message requests',reqs.length);for(const c of reqs)person(c.with,'Wants to send you a message','',[frBtn('ok','Accept',()=>frDo({do:'acceptdm',id:c.with}),'yes'),frBtn('x','Ignore',()=>{dmClose(c);frPaint()},'no')],()=>openDm(c.with))}
+    else none('There are no message requests.');
+  }else{
+    const online=box.dataset.tab==='online';
+    const ids=frList('friends').filter(id=>frMember(id)&&hit(id)&&(!online||frStatus(id).key!=='off')).sort(frByName);
+    head(online?'Online':'All friends',ids.length);
+    for(const id of ids){const s=frStatus(id);person(id,s.line,s.key,[frBtn('chat','Message',()=>openDm(id)),frBtn('more','More',e=>frMore(e,id))])}
+    if(!ids.length)none(q?'Nobody matches.':online?'None of your friends are online right now.':'No friends yet. Press Add Friend to find one.');
+  }
+  const key=JSON.stringify([sig,out.map(n=>n.classList.contains('hbfrr')?'':n.textContent)]);
+  if(list.dataset.key!==key){list.dataset.key=key;list.replaceChildren(...out)}
+}
+function frAddPage(box){
+  const h=el('div','hbfradd');
+  h.append(el('h3',null,'Add Friend'),el('p',null,'You can add friends with their Inkroom username.'));
+  const card=el('div','hbfrcard'),top=el('div','top'),u=el('input'),go=el('button','primary','Send Friend Request'),n=el('textarea'),left=el('span','left');
+  u.type='text';u.placeholder='Enter the username';u.maxLength=40;u.autocomplete='off';u.spellcheck=false;u.value=frDraft.u;
+  n.placeholder='Personalize your request (optional)';n.maxLength=120;n.rows=2;n.value=frDraft.n;go.type='button';
+  const msg=el('div','hbfrmsg');
+  const show=()=>{go.disabled=!frDraft.u.trim()||frDraft.busy;left.textContent=String(120-n.value.length);msg.textContent=frDraft.msg;msg.classList.toggle('ok',frDraft.ok)};
+  u.oninput=()=>{frDraft.u=u.value;frDraft.msg='';show()};n.oninput=()=>{frDraft.n=n.value;show()};
+  go.onclick=async()=>{
+    if(go.disabled)return;frDraft.busy=true;frDraft.msg='';show();
+    await frAsk(frDraft.u.trim(),frDraft.n.trim());
+    frDraft.busy=false;
+    if($('hxscroll').contains(box)){u.value=frDraft.u;n.value=frDraft.n;show()}
+  };
+  u.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}};
+  top.append(u,go);card.append(top,el('hr'),n,left);
+  h.append(card,el('small',null,'What you write here will also show up in your DM if you become friends.'),msg);
+  const mine=window.net.myName();if(mine){const y=el('small','you','Your own username is ');y.append(el('b',null,mine));h.append(y)}
+  box.append(h);show();setTimeout(()=>u.focus(),0);
+}
+async function frAsk(name,note){
+  const fail=e=>{frDraft.msg=(e&&e.message)||'That did not work.';frDraft.ok=false};
+  let id;
+  try{
+    const user=await window.net.userHash(name);
+    id=(await window.net.friends({do:'find',user})).id;
+    await window.net.friends({do:'request',user});
+    await refetch();
+  }catch(e){fail(e);return}
+  let lost=false;
+  if(note&&!isFriend(id))try{
+    // their key arrives with the list of people, which now has them on it
+    for(let i=0;i<60&&!(window.folk.get(id)||{}).dm;i++)await sleep(100);
+    await window.net.friends({do:'note',id,note:await window.boards.sealNote(id,note)});
+  }catch(e){lost=true}
+  frDraft.ok=true;frDraft.u='';frDraft.n='';
+  frDraft.msg=isFriend(id)?'You are now friends with '+name+'.':'Success! Your friend request to '+name+' was sent.'+(lost?' Your message could not be attached to it.':'');
+}
+// the header and body of the page; called again whenever people or chats change
+function renderDmHome(){
+  const waiting=frList('reqin').filter(r=>frMember(r.id)).length;
+  const headKey=frTab+'|'+waiting;
+  if(frHead!==headKey||!$('hxhl').querySelector('.hbfrt')){
+    frHead=headKey;const t=el('div','hbfrt'),ic=el('span','ic');ic.innerHTML=FR_ICON;
+    t.append(ic,el('b',null,frTab==='requests'?'Message Requests':'Friends'),el('i','sep'));
+    for(const[k,l]of[['online','Online'],['all','All'],['pending','Pending'],['add','Add Friend']]){
+      const b=el('button',k===frTab?'on':'',l);b.type='button';if(k==='add')b.classList.add('add');
+      if(k==='pending'&&waiting)b.append(el('span','dot',String(waiting)));
+      b.onclick=()=>openFriends(k);t.append(b)}
+    $('hxhl').replaceChildren(t);
+  }
+  $('hxhp').replaceChildren();$('hxtitle').textContent='Friends';$('hxcomp').replaceChildren();
+  let box=$('hxscroll').querySelector('.hbfrp');
+  if(!box||box.dataset.tab!==frTab){
+    box=el('div','hbfrp');box.dataset.tab=frTab;$('hxscroll').replaceChildren(box);
+    if(frTab==='add'){frAddPage(box);return}
+    const s=el('label','hbfrs'),inp=el('input');inp.type='text';inp.placeholder='Search';inp.autocomplete='off';inp.value=frQ;inp.maxLength=40;
+    inp.oninput=()=>{frQ=inp.value;frPaint()};s.insertAdjacentHTML('afterbegin','<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">'+FR_SVG.find+'</svg>');s.append(inp);
+    box.append(s,el('div','hbfrl'));
+  }
+  frPaint();
+}
+// the rows above the list of private chats
+function frNav(side){
+  const on=!cur&&!vview,row=(label,icon,n,here,fn)=>{const r=el('div','hbch hbfrnav'+(here?' on':'')),ic=el('span','ic');ic.innerHTML=icon;r.append(ic,el('span','nm',label));if(n)r.append(el('span','dot',String(n)));r.onclick=fn;side.append(r)};
+  row('Friends',FR_ICON,frList('reqin').filter(r=>frMember(r.id)).length,on&&frTab!=='requests',()=>openFriends(frTab==='requests'?'online':frTab));
+  const n=msgReqs().length;if(n)row('Message Requests','<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+FR_SVG.chat+'</svg>',n,on&&frTab==='requests',()=>openFriends('requests'));
+}
+// above the writing box of a chat that is still a message request
+function frBanner(c){
+  const comp=$('hxcomp'),old=comp.querySelector('.hbfrreq'),info=c&&c.dm&&chans.find(x=>x.id===c.id);
+  if(!info||!info.req){if(old)old.remove();return}
+  if(old)return;
+  const d=el('div','hbfrreq'),yes=el('button','primary','Accept'),no=el('button',null,'Ignore');yes.type=no.type='button';
+  d.append(el('span',null,who(info.with).n+' is not one of your friends. Accept their message request?'),yes,no);
+  yes.onclick=async()=>{if(await frDo({do:'acceptdm',id:info.with}))d.remove()};
+  no.onclick=()=>{dmClose(info);openFriends('requests')};comp.prepend(d);
+}
+// a new request is announced, and the page and badges follow what changed
+let frSeen=null;
+addEventListener('jig:people',()=>{
+  const now=frList('reqin').map(r=>r.id);
+  if(frSeen)for(const id of now)if(!frSeen.has(id)&&frMember(id))frSay(who(id).n+' sent you a friend request.');
+  frSeen=new Set(now);
+  if(isOpen){renderSide();if(dmMode&&!cur&&!vview)renderDmHome()}
+});
+setInterval(()=>{if(isOpen&&dmMode&&!cur&&!vview&&!document.hidden)frPaint()},2000);
 
 /* ===== a server's own settings: profile, tag, emoji and roles (part of the Hub; joined into hub.js) ===== */
 const PERMS=[
@@ -18843,7 +19085,7 @@ function roleSub(m,id){
   };
   btn.onclick=open;btn.onmouseenter=()=>open();btn.onmouseleave=later;
   if(m.lastElementChild&&m.lastElementChild.tagName!=='HR')m.append(el('hr'));
-  m.append(btn,el('hr'));
+  m.append(btn);
 }
 
 /* ---- profile: card sections (bio, member since, note) and the editor tab ---- */
@@ -19020,8 +19262,9 @@ function ntDialog(sv){
 function pvDialog(sv){
   ntModal('hbntnarrow','Privacy Settings—'+(sv.t||'Server'),(body,close,card)=>{
     const me=window.folk&&window.folk.get(window.uid());
-    ntRow(body,'Direct Messages','Allow DMs from other members. Turn it off and nobody new can start a private chat with you. Chats you already have, and the host and moderators, are not affected.',!(me&&me.nodm),async on=>{
-      try{await window.net.noDM(!on)}catch(e){alert((e&&e.message)||'That did not work.')}
+    const d=(me&&me.priv&&me.priv.dm)||{},off=d.srv&&sv.id in d.srv?d.srv[sv.id]:d.off;
+    ntRow(body,'Direct Messages','Allow DMs from other members of this server. Turn it off and nobody new from here can start a private chat with you. Friends, chats you already have, and the host and moderators, are not affected.',!off,async on=>{
+      try{await window.net.friends({do:'prefs',key:'dm',on,srv:sv.virtual?'':sv.id});await refetch()}catch(e){alert((e&&e.message)||'That did not work.')}
     });
     const done=el('button','primary hbntdone','Done');done.type='button';done.onclick=close;card.append(done);
   });
@@ -19745,7 +19988,7 @@ async function scanPings(){
   if(scanBusy||!may('see_hub'))return;scanBusy=true;
   try{
     for(const info of chans){
-      if(info.kind!=='text'||!inSrv(info)&&false)continue;
+      if(info.kind!=='text'||info.req)continue;
       if(isOpen&&cur&&cur.id===info.id){pingSeen.set(info.id,Math.max(pingSeen.get(info.id)||0,info.seq));continue}
       const rd=reads[info.id]??info.seq;
       if(info.seq<=rd){if(!pingSeen.has(info.id))pingSeen.set(info.id,info.seq);continue} // nothing unread: nothing to look at
@@ -20126,8 +20369,33 @@ function recoverySection(box){
 let current=null;const ov=()=>current;
 
 /* ---- Messaging permissions ---- */
+// who may start a private chat with you or ask to be your friend; the server holds to these
+function reachSettings(box){
+  const me=window.folk&&window.folk.get(window.account.id);if(!me||!me.priv||!window.net.friends)return;
+  const p=JSON.parse(JSON.stringify(me.priv)); // changed here at once; the server's copy follows
+  const send=async(key,on,srv)=>{try{await window.net.friends({do:'prefs',key,on,srv:srv||''})}catch(e){alert((e&&e.message)||'That did not work.')}};
+  const onFor=(c,srv)=>!(srv&&c.srv&&srv in c.srv?c.srv[srv]:c.off);
+  const set=(c,srv,on)=>{if(!srv){c.off=!on;c.srv={}}else{c.srv=c.srv||{};c.srv[srv]=!on}};
+  box.append(el('h3',null,'Direct Message (DM) Permissions'));
+  const list=((window.hubApi&&window.hubApi.srvs())||[]).filter(s=>s.id&&!s.virtual),rows=el('div','hxlist');
+  const paint=srv=>{
+    const line=(title,sub,k,key)=>row(title,sub,toggle(onFor(p[k],srv),on=>{set(p[k],srv,on);send(key,on,srv)}));
+    rows.replaceChildren(line('Direct Messages','Allow DMs from other server members','dm','dm'),line('Message requests','Filter messages from server members you may not know. They wait under Message Requests until you accept them.','filter','filter'));
+  };
+  const pick=select([['','All servers'],...list.map(s=>[s.id,s.t||'Server'])],'',paint);pick.classList.add('hxwide');
+  box.append(pick,rows);paint('');
+  box.append(el('h3',null,'Friend Request Permissions'));
+  box.append(el('small','hxnote','Control who can send you friend requests and how they appear.'));
+  box.append(el('b','hxsublab','Allow Friend Requests from...'));
+  const fr=el('div','hxlist');
+  const line=(title,sub,key)=>row(title,sub,toggle(!!p[key],on=>{p[key]=on;send(key,on)}));
+  fr.append(line('Everyone','','all'),line('Friend of friends','','fof'),line('Server members','Server members can only send you friend requests from servers where you also allow Direct Messages.','srv'),
+    line('Show personalized messages','Show personalized messages on incoming friend requests. If you accept, the message will still appear in your DMs.','note'));
+  box.append(fr);
+}
 function messagingTab(box){
   box.append(el('h2',null,'Messaging Permissions'));
+  reachSettings(box);
   box.append(el('h3',null,'Sensitive content filters'));
   box.append(el('small','hxnote','Choose how you want to see media that other people marked as sensitive when they posted it.'));
   const wrap=el('div','hxsplit'),sub=el('div','hxsub'),rows=el('div','hxlist');
