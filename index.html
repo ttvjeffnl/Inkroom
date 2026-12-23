@@ -2128,7 +2128,7 @@ body.hubopen #adminfloat{display:none!important}
 .hxtr{display:grid;grid-template-columns:minmax(150px,2fr) repeat(7,minmax(64px,1fr));align-items:center;padding:9px 14px;border-top:1px solid #ffffff10;gap:6px}
 .hxth{border-top:0;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.hxtr .hxwho{display:flex;gap:10px;align-items:center;min-width:0}.hxtr .hxwho b{font-weight:600}.hxtr .hxwho small{color:var(--dim);margin-left:4px}
 .hxtr>span:not(.hxwho){display:flex;justify-content:center}
-@media(max-width:700px){.hxs{flex-direction:column}.hxs>nav{width:auto;flex-direction:row;padding:12px 56px 6px 12px;min-width:0;overflow-x:auto}.hxs>nav h4{display:none}.hxs>nav button{white-space:nowrap}.hxsbody{padding:12px 14px 60px}.hxgrid2{grid-template-columns:1fr}.hxsplit{flex-direction:column}.hxsub{flex-direction:row;width:auto;border:0}.hxtr{grid-template-columns:minmax(100px,2fr) repeat(5,minmax(44px,1fr));font-size:12px}}
+@media(max-width:700px){.hxs{flex-direction:column}.hxs>nav{width:auto;flex-direction:row;padding:12px 4px 6px 12px;border-right:60px solid #141f1c;min-width:0;overflow-x:auto}.hxs>nav h4{display:none}.hxs>nav button{white-space:nowrap}.hxsbody{padding:12px 14px 60px}.hxgrid2{grid-template-columns:1fr}.hxsplit{flex-direction:column}.hxsub{flex-direction:row;width:auto;border:0}.hxtr{grid-template-columns:minmax(100px,2fr) repeat(5,minmax(44px,1fr));font-size:12px}}
 
 .hbmodal .card.hbrep{width:min(470px,100%);position:relative;padding:20px 20px 18px}.hbrep h3{padding-right:34px;font-size:20px}.hbrep .sub,.hbreps .sub{color:var(--dim);font-size:13px;margin:4px 0 12px}
 .hbrep>.hbrepx{position:absolute;right:12px;top:12px;background:none;border:0;color:var(--dim);font-size:18px;cursor:pointer}.hbrepback{background:none;border:0;color:var(--dim);padding:0;margin:0 0 8px;cursor:pointer;font:inherit;font-size:13px}
@@ -2557,6 +2557,10 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 .hsmadd{box-sizing:border-box;flex:none;width:24px;height:24px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px dashed #ffffff44;font-size:0;color:var(--dim);cursor:pointer;background:linear-gradient(currentColor,currentColor) center/10px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 10px no-repeat}.hsmadd:hover{color:var(--ink);border-color:#fff8}
 .hsmpick button.hbci{display:flex;gap:8px;align-items:center;width:100%;text-align:left}
 .hsaf{display:flex;gap:16px;margin:6px 0 18px;flex-wrap:wrap}.hsaw{display:flex!important;flex-direction:column!important;gap:5px;min-width:220px}.hsaw small{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.hsaw input{background:#0f1816;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 10px;font:inherit}
+.hbinvl .hbinvr span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;min-width:0;flex:1}
+.hbrankwrap{overflow-x:auto}.hbrank{width:100%;border-collapse:collapse;font-size:14px}.hbrank th,.hbrank td{border-bottom:1px solid #ffffff14;padding:10px 8px;text-align:center}.hbrank th:first-child,.hbrank td:first-child{text-align:left}.hbrank th{font-size:13px;white-space:nowrap}.hbrank td.yes{color:#6fd39a;font-weight:700}.hbrank td.no{color:var(--dim)}.hbrank .me{background:#ffffff0d}
+.hbml{margin-bottom:18px}.hbmlr{display:flex;gap:12px;align-items:center;background:#ffffff08;border:1px solid #ffffff10;border-radius:10px;padding:10px 12px;margin:0 0 8px}.hbmlr>div{flex:1;min-width:0;overflow-wrap:anywhere}.hbmlr small{display:block;color:var(--dim);margin-top:2px}.hbmlr>button{flex:none;width:auto}
 .hsaw select{background:#0f1816;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 10px;font:inherit}
 .hsar{background:#ffffff08;border:1px solid #ffffff10;border-radius:10px;margin:0 0 8px;overflow:hidden}.hsar.open{background:#ffffff0d}
 .hsah{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:var(--ink);padding:11px 14px;font:inherit;text-align:left;cursor:pointer}
@@ -3332,7 +3336,7 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <h3>Who can join</h3>
           <label><input id="approve" type="checkbox"> Ask me before someone new gets in</label>
           <label><input id="needinvite" type="checkbox"> New accounts need an invite code</label>
-          <label><input id="need2fa" type="checkbox"> Helpers and moderators need two-step sign-in to use their powers</label>
+          <label><input id="need2fa" type="checkbox"> Co-admins and moderators need two-step sign-in to use their powers</label>
           <p><button id="seclog" type="button">Show recent failed sign-ins</button></p><pre id="seclist" style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto"></pre>
           <p>A newcomer with an invite code still waits at the door until you let them in. What they may do in the Hub comes from the server's roles and Default Permissions.</p>
         </section>
@@ -3348,7 +3352,8 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <form id="invform">
             <label>For (a name, only you see it)<input id="invnote" maxlength="40" autocomplete="off"></label>
             <label>Lets them into <select id="invsrv"><option value="">No server (an account only)</option></select></label>
-            <label>Valid for <select id="invhours"><option value="1">1 hour</option><option value="24" selected>1 day</option><option value="168">7 days</option><option value="720">30 days</option></select></label>
+            <label>Expires after <select id="invmins"><option value="30">30 minutes</option><option value="60">1 hour</option><option value="360">6 hours</option><option value="720">12 hours</option><option value="1440" selected>1 day</option><option value="10080">7 days</option><option value="43200">30 days</option><option value="-1">Never</option></select></label>
+            <label>Max number of uses <select id="invuses"><option value="1">1 use</option><option value="5">5 uses</option><option value="10">10 uses</option><option value="25">25 uses</option><option value="50">50 uses</option><option value="100">100 uses</option><option value="-1">No limit</option></select></label>
             <button>Create invite code</button>
           </form>
           <div id="invnew" hidden><p>Send this code to your friend now. It is not shown again.</p><code id="invcode" style="display:block;font-size:17px;font-weight:700;padding:10px;background:#0b1210;border-radius:8px;user-select:all;word-break:break-all"></code> <button type="button" id="invcopy">Copy</button></div>
@@ -4814,7 +4819,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='338298e99a'; // replaced when the page is built
+const BUILD='e09426b58a'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5681,7 +5686,7 @@ async function comeIn(colour){
       password:changePassword,
       // a forgotten password: a one-time code, shown to the host only, that carries the keys like an invite does
       async reset(id,name,srv){
-        const code=await window.net.invite.create('Password reset: '+name,24,srv),ik=await inviteKeys(codeBytes(code.slice(4)));
+        const code=await window.net.invite.create('Password reset: '+name,1440,srv),ik=await inviteKeys(codeBytes(code.slice(4)));
         try{await api('POST','/account',JSON.stringify({do:'reset',id,invite:ik.h}))}
         catch(e){try{const d=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(ik.h)));await window.net.invite.revoke(hex(d).slice(0,8))}catch(x){}throw e}
         return code;
@@ -5696,7 +5701,7 @@ async function comeIn(colour){
         try{const nv=await vaultKeys(username,next),old=vault;await putVault(nv);vault=nv;if(old&&old.id!==nv.id)await api('POST','/account',JSON.stringify({do:'unvault',vid:old.id}))}catch(e){}
       },
       invite:{
-        async create(note,hours,srv){const tok=crypto.getRandomValues(new Uint8Array(16)),ik=await inviteKeys(tok),box={p:token,f:b64(fileKey)};if(srv&&window.ring)box.k=await window.ring.pack(srv);await api('POST','/invite',JSON.stringify({do:'create',h:ik.h,wrapped:await lockObj(ik.lock,box,'invite'),note:String(note||'').slice(0,60),hours,srv:srv||''}));return 'INK-'+codeFrom(tok)},
+        async create(note,mins,srv,uses){const tok=crypto.getRandomValues(new Uint8Array(16)),ik=await inviteKeys(tok),box={p:token,f:b64(fileKey)};if(srv&&window.ring)box.k=await window.ring.pack(srv);await api('POST','/invite',JSON.stringify({do:'create',h:ik.h,wrapped:await lockObj(ik.lock,box,'invite'),note:String(note||'').slice(0,60),mins,uses:uses||1,srv:srv||''}));return 'INK-'+codeFrom(tok)},
         list:async()=>(await api('POST','/invite',JSON.stringify({do:'list'}))).json(),
         revoke:ref=>api('POST','/invite',JSON.stringify({do:'revoke',ref}))
       },
@@ -6164,12 +6169,12 @@ async function comeIn(colour){
         }
         return list;
       },
-      async warn(u,why,note){
+      async warn(u,why,note,label){
         const id=hex(crypto.getRandomValues(new Uint8Array(16))),raw=crypto.getRandomValues(new Uint8Array(32)),keys={},me=window.account.id;
         await dmw.ready();
         try{keys[u]=me+'|'+b64(await sealWith(await dmw.callKey(u),raw,`official:${id}:${u}`))}catch(e){throw new Error('It could not be locked for them: they need to sign in once, or their security code changed.')}
         keys[me]=me+'|'+b64(await sealWith(await dmw.callKey(me),raw,`official:${id}:${me}`));
-        await api('POST','/official',JSON.stringify({do:'warn',id,u,why,body:await repSeal(await repImport(raw),{kind:'warn',to:u,why,x:note},'official:'+id),keys}));
+        await api('POST','/official',JSON.stringify({do:'warn',id,u,seal:await window.reasons.seal('*',u,label||why),body:await repSeal(await repImport(raw),{kind:'warn',to:u,why,x:note},'official:'+id),keys}));
       },
       remove:id=>api('POST','/official',JSON.stringify({do:'del',id}))
     };
@@ -6200,6 +6205,34 @@ async function comeIn(colour){
         await api('POST','/note',JSON.stringify({do:'add',id,u,body:await repSeal(await repImport(raw),{u,x},'note:'+id),keys}));
       },
       remove:id=>api('POST','/note',JSON.stringify({do:'del',id}))
+    };
+    // why somebody was warned, removed or banned: locked here for each person who may read the log
+    const reasonLock=async(u,raw,ri)=>window.account.id+'|'+b64(await sealWith(await dmw.callKey(u),raw,`reason:${ri}:${u}`));
+    window.reasons={
+      async seal(srv,u,text){
+        if(!text)return undefined;
+        await dmw.ready();
+        const {to}=await window.hub.op({do:'reasonto',srv,who:u}),ri=hex(crypto.getRandomValues(new Uint8Array(16))),raw=crypto.getRandomValues(new Uint8Array(32)),rk={};
+        for(const s of to)try{rk[s]=await reasonLock(s,raw,ri)}catch(e){}
+        if(!rk[window.account.id])throw new Error('Your own keys are not ready yet, so the reason could not be locked. Sign in again.');
+        return{ri,rb:await repSeal(await repImport(raw),{u,x:String(text).slice(0,200)},'reason:'+ri),rk};
+      },
+      // opens the reasons in a list of log entries, and opens them for staff who came later
+      async fill(items){
+        if(items.some(e=>e.d&&e.d.rb))await dmw.ready();
+        for(const e of items){
+          const d=e.d;if(!d||!d.rb)continue;
+          try{
+            const [by,w]=d.k.split('|'),raw=await openWith(await dmw.callKey(by),unb64(w),`reason:${d.ri}:${window.account.id}`);
+            const o=await repOpen(await repImport(raw),d.rb,'reason:'+d.ri);
+            if(o.u!==e.tg)continue;
+            d.r=String(o.x);
+            for(const s of d.miss||[])try{await window.hub.op({do:'reasongive',id:e.id,who:s,wrap:await reasonLock(s,raw,d.ri)})}catch(x){}
+          }catch(x){}
+          if(!d.r)d.r='locked for you until someone who can read it opens the log';
+        }
+        return items;
+      }
     };
     window.staffChat={
       async list(){
@@ -15514,7 +15547,7 @@ function avatar(id,cls){
   if(f){f.style.width=f.style.height='100%';f.style.display='flex';f.style.alignItems='center';f.style.justifyContent='center';d.append(f)}
   return d;
 }
-const roleOf=m=>!m?'':m.host?'Host':(m.can||[]).includes('manage')?'Helper':(m.can||[]).includes('moderate')?'Moderator':'';
+const roleOf=m=>!m?'':m.host?'Host':(m.can||[]).includes('manage')?'Co-admin':(m.can||[]).includes('moderate')?'Moderator':'';
 function stamp(ts){if(!ts)return'';const d=new Date(ts),n=new Date(),t=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   return d.toDateString()===n.toDateString()?'Today at '+t:d.toLocaleDateString([],{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})+' '+t}
 const bytes=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?Math.round(n/1e3)+' KB':n+' B';
@@ -18329,7 +18362,7 @@ function modWarn(id){
     for(const[k,l]of Object.entries(WARN_WHY)){const r=el('label','hbrepck'),i=el('input');i.type='radio';i.name='hbwarnwhy';i.onchange=()=>why=k;r.append(i,el('span',null,l));card.append(r)}
     const r=reasonBox('Note to them (optional)','Say what happened, in a sentence or two. They can read this.');r.t.maxLength=300;card.append(r.w);
     const g=()=>({why,note:r.t.value.trim()});g.ok=()=>{if(!why){alert('Pick a reason.');return false}return true};return g;
-  },'Send warning','hbred',async v=>{await window.official.warn(id,v.why,v.note);if(window.hubToast)window.hubToast('Warning sent to '+n+'.')});
+  },'Send warning','hbred',async v=>{await window.official.warn(id,v.why,v.note,WARN_WHY[v.why]);if(window.hubToast)window.hubToast('Warning sent to '+n+'.')});
 }
 function notesDialog(id){
   const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=170;
@@ -18388,7 +18421,84 @@ function pickFolder(start,done){
   use.onclick=()=>{m.remove();done(at)};
   open(start).then(ok=>{if(!ok&&start)open('')});
 }
-window.hubStaff={mountBackup,warn:modWarn,notes:notesDialog,warnMay,me:staffMe,purge:(id,ms)=>purgeHistory(id,ms,true),banDel:()=>BAN_DEL};
+// reasons written before they were locked: the host's browser locks them and the readable ones are thrown away
+let oldSealing=null;
+function sealOldReasons(){
+  if(!window.account||!window.account.host||!window.reasons)return Promise.resolve();
+  return oldSealing||(oldSealing=(async()=>{
+    for(let round=0;round<50;round++){
+      const old=await window.hub.op({do:'reasonold'});let done=0;
+      for(const e of old){const d=e.d||{},text=d.r||(d.w?WARN_WHY[d.w]||d.w:'');try{await window.hub.op({do:'reasonseal',id:e.id,seal:await window.reasons.seal(e.srv,e.tg,text)});done++}catch(x){}}
+      if(!done)break;
+    }
+  })().catch(()=>{}).finally(()=>{oldSealing=null}));
+}
+{let tries=0;const t=setInterval(()=>{if(++tries>40)return clearInterval(t);if(window.account&&window.account.host&&window.hub&&window.reasons){clearInterval(t);sealOldReasons()}},3000)}
+
+/* who is banned or removed right now, and what was done lately (Admin panel) */
+const ML_KIND={member_warn:'Warnings',member_kick:'Removals',member_ban:'Bans',member_timeout:'Timeouts',member_unban:'Let back in'};
+function mountModLog(box){
+  box.append(el('h2',null,'Bans & log'));
+  const now=el('div','hbml'),filt=el('div','hsaf'),list=el('div','hbml');
+  const field=(label,node)=>{const w=el('label','hsaw');w.append(el('small',null,label),node);filt.append(w);return node};
+  const kind=field('Show',el('select')),find=field('Find a person',el('input'));
+  for(const[v,t]of[['','Everything'],...Object.entries(ML_KIND)]){const o=el('option',null,t);o.value=v;kind.append(o)}
+  find.type='search';find.placeholder='Name';find.maxLength=40;
+  box.append(el('h3',null,'Banned, removed or timed out now'),now,el('h3',null,'History'),filt,list,el('p','hxnote','Warnings, removals, bans and timeouts are kept for a year.'));
+  let data={now:[],items:[]};
+  const where=s=>s==='*'?'all of Inkroom':(srvList().find(x=>x.id===s)||{}).t||'another server';
+  const when=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const length=e=>{const d=e.d||{};if(e.a==='member_ban')return d.h?'for '+(d.h<48?d.h+(d.h===1?' hour':' hours'):Math.round(d.h/24)+' days'):'for good';if(e.a==='member_timeout')return d.s?'for '+(d.s<3600?Math.round(d.s/60)+' min':d.s<86400?Math.round(d.s/3600)+' h':Math.round(d.s/86400)+' days'):'ended';return''};
+  const verb=e=>e.a==='member_timeout'&&!(e.d||{}).s?'ended the timeout of':{member_warn:'warned',member_kick:'removed',member_ban:'banned',member_timeout:'timed out',member_unban:'let back in'}[e.a];
+  const reason=e=>{const d=e.d||{};return d.r||(e.a==='member_warn'?WARN_WHY[d.w]||d.w||'':'')};
+  const row=(head,lines,button)=>{const r=el('div','hbmlr'),t=el('div');t.append(el('b',null,head));for(const l of lines)if(l)t.append(el('small',null,l));r.append(t);if(button)r.append(button);return r};
+  const lift=p=>{
+    if(p.id===window.uid()||staffRank(window.folk.get(p.id))>=staffRank(window.account))return null;
+    const b=el('button',null,p.k==='ban'?'Lift the ban':p.k==='to'?'End the timeout':'Let back in');b.type='button';
+    b.onclick=async()=>{b.disabled=true;try{
+      if(p.srv!=='*')await window.hub.op({do:'srvmod',srv:p.srv,who:p.id,act:p.k==='to'?'timeout':'restore',...(p.k==='to'?{secs:0}:{})});
+      else if(p.k==='to')await window.net.member(p.id,'timeout',undefined,undefined,{secs:0});
+      else await window.net.member(p.id,'restore');
+      await refetch();await load()}catch(e){b.disabled=false;alert((e&&e.message)||'That did not work.')}};
+    return b;
+  };
+  const paint=()=>{
+    now.replaceChildren();list.replaceChildren();
+    if(!data.now.length)now.append(el('p','hxnote','Nobody.'));
+    for(const p of data.now){
+      const last=data.items.find(e=>e.tg===p.id&&e.srv===p.srv&&e.a===(p.k==='to'?'member_timeout':'member_'+p.k));
+      const what=p.k==='ban'?(p.until?'Banned until '+when(p.until):'Banned for good'):p.k==='to'?'Timed out until '+when(p.until):'Removed';
+      now.append(row(who(p.id).n,[what+' · '+where(p.srv),last?'By '+who(last.by).n+' on '+when(last.t):'',last&&reason(last)?'Reason: '+reason(last):''],lift(p)));
+    }
+    const q=find.value.trim().toLowerCase(),shown=data.items.filter(e=>(!kind.value||e.a===kind.value)&&(!q||who(e.tg).n.toLowerCase().includes(q)));
+    if(!shown.length)list.append(el('p','hxnote','Nothing to show.'));
+    for(const e of shown.slice(0,200))list.append(row(who(e.by).n+' '+verb(e)+' '+who(e.tg).n,[when(e.t)+' · '+where(e.srv)+(length(e)&&length(e)!=='ended'?' · '+length(e):''),reason(e)?'Reason: '+reason(e):'',(e.d||{}).inv?'The invite code they came in with was switched off.':'']));
+    if(shown.length>200)list.append(el('p','hxnote','Showing the newest 200. Search by name to see older ones.'));
+  };
+  const load=async()=>{try{await sealOldReasons();data=await window.hub.op({do:'modlog'});await window.reasons.fill(data.items);paint()}catch(e){now.replaceChildren(el('p','hxnote',(e&&e.message)||'Could not load.'))}};
+  kind.onchange=paint;find.oninput=paint;load();
+}
+/* what each rank can do (Admin panel). README.txt has the same list. */
+const RANK_ROWS=[ // what, moderator, co-admin, host
+  ['Let newcomers in',1,1,1],
+  ['Warn, time out, remove and ban people ranked below them',1,1,1],
+  ['Delete and pin messages, mute and move people in voice',1,1,1],
+  ['Staff chat, Reports, Bans & log',1,1,1],
+  ['Manage servers, channels, roles and permissions',0,1,1],
+  ['Create invite codes',0,1,1],
+  ['Act against a Moderator',0,1,1],
+  ['Make someone Moderator or Co-admin, or give NSFW access',0,0,1],
+  ['Joining and security, disk and limits, Theme',0,0,1],
+  ['Backup and Official messages',0,0,1],
+  ['Delete a removed person for good',0,0,1]];
+function mountRanks(box){
+  box.append(el('h2',null,'Ranks'),el('p','hxnote','Moderators look after people. Co-admins also help run the place. Only the host can hand out a rank, in People.'));
+  const wrap=el('div','hbrankwrap'),t=el('table','hbrank'),head=el('tr'),rank=staffRank(window.account);
+  head.append(el('th',null,'What they can do'),...['Moderator','Co-admin','Host'].map((n,i)=>el('th',i+1===rank?'me':null,n)));t.append(head);
+  for(const [what,...may] of RANK_ROWS){const r=el('tr');r.append(el('td',null,what),...may.map((v,i)=>{const c=el('td',(v?'yes':'no')+(i+1===rank?' me':''),v?'✓':'✗');c.setAttribute('aria-label',v?'Yes':'No');return c}));t.append(r)}
+  wrap.append(t);box.append(wrap,el('p','hxnote','Nobody can act on the host, on themselves, or on someone of the same or a higher rank. Moderators and co-admins can remove or ban at most 5 people from Inkroom, and send 10 warnings, per 10 minutes.'));
+}
+window.hubStaff={ranks:mountRanks,modlog:mountModLog,mountBackup,warn:modWarn,notes:notesDialog,warnMay,me:staffMe,purge:(id,ms)=>purgeHistory(id,ms,true),banDel:()=>BAN_DEL};
 
 /* ---- the staff chat: only in the admin panel ---- */
 let stList=[],stMark='',stOpen=null,stDraft='',stPending=[];
@@ -18435,7 +18545,7 @@ function mountStaffChat(box){
   const ta=el('textarea'),add=el('button','hbstadd','+'),go=el('button','primary','Send'),pick=el('input');
   ta.rows=2;ta.maxLength=4000;ta.placeholder='Message the staff';ta.value=stDraft;add.type=go.type='button';add.title='Attach pictures or files';pick.type='file';pick.multiple=true;pick.hidden=true;
   row.append(add,ta,go,pick);
-  root.append(el('p','sub','Only the host, helpers and moderators. New staff see messages from the moment they join.'),list,chips,row);
+  root.append(el('p','sub','Only the host, co-admins and moderators. New staff see messages from the moment they join.'),list,chips,row);
   const nodes=new Map();
   const paintChips=()=>{chips.replaceChildren(...stPending.map((f,i)=>{const c=el('button',null,f.name+' ✕');c.type='button';c.title='Remove';c.onclick=()=>{stPending.splice(i,1);paintChips()};return c}))};
   const attach=files=>{for(const f of files){if(stPending.length>=ST_PER){alert('At most '+ST_PER+' files in one message.');break}if(f.size>ST_MAX){alert(f.name+' is larger than 50 MB.');continue}if(!f.size)continue;stPending.push(f)}paintChips()};
@@ -18493,7 +18603,7 @@ function mountStaffChat(box){
       staff.append(el('div','hbsec',title+' — '+group.length));
       for(const x of group){
         const r=el('div','hbstp'+(x.st==='off'?' off':'')),av=avatar(x.id,'s'),t=el('div');av.append(dot(x.st));
-        const b=el('b',null,x.name);b.style.color=who(x.id).col;t.append(b,el('span',null,['','Moderator','Helper','Host'][x.rank]+({idle:' · idle',dnd:' · do not disturb'}[x.st]||'')));
+        const b=el('b',null,x.name);b.style.color=who(x.id).col;t.append(b,el('span',null,['','Moderator','Co-admin','Host'][x.rank]+({idle:' · idle',dnd:' · do not disturb'}[x.st]||'')));
         r.append(av,t);staff.append(r);
       }
     }
@@ -18764,7 +18874,7 @@ const INVITE_LINE=/^Join my server “(.{1,100})” with this invite code: (INK-
 async function inviteSend(id,sv){
   try{
     await openDm(id);if(!cur||cur.id!=='dm:'+id)return;const chat=cur;
-    const code=await window.net.invite.create(('For '+who(id).n).slice(0,60),24,sv.id);
+    const code=await window.net.invite.create(('For '+who(id).n).slice(0,60),1440,sv.id);
     await send(chat,{t:'m',x:'Join my server “'+String(sv.t||'Server').slice(0,100)+'” with this invite code: '+code,a:[],r:0});
   }catch(e){alert((e&&e.message)||'The invite could not be sent.')}
 }
@@ -19321,7 +19431,7 @@ async function audLine(e,srv){
     case'role_create':case'role_update':case'role_delete':case'role_move':{const n=await nm(e.n,'a role');
       parts=[by,tx({role_create:' created the role ',role_update:' updated the role ',role_delete:' deleted the role ',role_move:' moved the role '}[e.a]),b(n)];break}
     case'member_roles':{for(const i of d.add||[])det.push('Added role: '+await roleNm(i));for(const i of d.rem||[])det.push('Removed role: '+await roleNm(i));parts=[by,tx(' updated roles for '),person(e.tg)];break}
-    case'member_warn':{det.push('Reason: '+(WARN_WHY[d.w]||d.w));parts=[by,tx(' warned '),person(e.tg)];break}
+    case'member_warn':{if(d.r||d.w)det.push('Reason: '+(d.r||WARN_WHY[d.w]||d.w));parts=[by,tx(' warned '),person(e.tg)];break}
     case'member_kick':{if(d.r)det.push('Reason: '+d.r);parts=[by,tx(' removed '),person(e.tg),tx(' from the server')];break}
     case'member_ban':{if(d.h)det.push('For '+d.h+(d.h===1?' hour':' hours'));if(d.r)det.push('Reason: '+d.r);parts=[by,tx(' banned '),person(e.tg)];break}
     case'member_timeout':{if(d.r)det.push('Reason: '+d.r);const sc=d.s|0,txt=!sc?'':sc<3600?Math.round(sc/60)+(sc===60?' minute':' minutes'):sc<86400?Math.round(sc/3600)+(sc===3600?' hour':' hours'):Math.round(sc/86400)+(sc===86400?' day':' days');parts=sc?[by,tx(' timed out '),person(e.tg),tx(' for '+txt)]:[by,tx(' removed the timeout of '),person(e.tg)];break}
@@ -19343,12 +19453,13 @@ function auditTab(box,api){
   const us=mkSel('Filter by User',[['','All Users'],...membersIn(srv).map(m=>[m.id,who(m.id).n]).sort((a,b)=>a[1].localeCompare(b[1]))]);
   const as=mkSel('Filter by Action',[['','All Actions'],...AUD_ACT]);
   box.append(filt);
-  const list=el('div','hsal'),more=el('button','hsamore','Load more');more.type='button';more.hidden=true;box.append(list,more,el('p','hssp','Entries are kept for 45 days.'));
+  const list=el('div','hsal'),more=el('button','hsamore','Load more');more.type='button';more.hidden=true;box.append(list,more,el('p','hssp','Entries are kept for 45 days. Warnings, removals, bans and timeouts for a year.'));
   let next=0,busy=0;
   const load=async reset=>{
     if(busy)return;busy=1;if(reset){list.replaceChildren();next=0}
     try{
       const r=await window.hub.op({do:'audit',srv,u:us.value,act:as.value,cur:next});
+      await window.reasons.fill(r.items);
       for(const e of r.items){
         const row=el('div','hsar'),hd=el('button','hsah');hd.type='button';
         const ic=el('span','hsai'+(audRed(e.a)?' red':''));ic.innerHTML=audIcon(e.a);
@@ -19371,7 +19482,8 @@ function auditTab(box,api){
 /* ---- moderation from the person menu: timeout, kick, ban ---- */
 const modRank=m=>!m?0:m.host?3:(m.can||[]).includes('manage')?2:(m.can||[]).includes('moderate')?1:0;
 const modMay=id=>{const me=window.account,t=window.folk&&window.folk.get(id);if(!me||!t||id===window.uid()||dmMode||t.host)return false;const mr=Math.max(modRank(me),hasPerm('manage_server')?1:0);return mr>=1&&mr>modRank(t)};
-const srvMod=(id,act,v)=>window.hub.op({do:'srvmod',srv:curSrv,who:id,act,...(v||{})}).then(()=>refetch());
+const srvMod=async(id,act,v)=>{const srv=curSrv,{reason,del,...rest}=v||{}; // the reason leaves this computer only locked
+  await window.hub.op({do:'srvmod',srv,who:id,act,...rest,seal:await window.reasons.seal(srv,id,reason)});await refetch()};
 const outOf=id=>outList.find(o=>o.srv===curSrv&&o.id===id&&(o.k!=='to'||o.u>Date.now()));
 function modDialog(title,build,okLabel,okClass,onOk){
   const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
@@ -19429,12 +19541,14 @@ function invDialog(){
   card.append(x,el('h3',null,'Invite to Server'),el('p','hbmodp','This code leads into this server only. A new person types it in the invite field when they sign in at '+location.origin+location.pathname+' — or, if they already have an account, after pressing + on the left and choosing Join a server.'));
   card.append(el('div','hbsec','New invite code'));
   const row=el('div','hbinv'),note=el('input');note.type='text';note.placeholder='Who is it for? (optional)';note.maxLength=60;
-  const hrs=el('select','hbsel');for(const[l,h]of[['Expires in 1 hour',1],['Expires in 1 day',24],['Expires in 7 days',168],['Expires in 30 days',720]]){const o=el('option',null,l);o.value=h;hrs.append(o)}hrs.value=24;
-  const mk=el('button','primary','Create code');mk.type='button';row.append(note,hrs,mk);card.append(row);
+  const pick=(list,was)=>{const s=el('select','hbsel');for(const[v,l]of list){const o=el('option',null,l);o.value=v;s.append(o)}s.value=was;return s};
+  const mins=pick([[30,'Expires in 30 minutes'],[60,'Expires in 1 hour'],[360,'Expires in 6 hours'],[720,'Expires in 12 hours'],[1440,'Expires in 1 day'],[10080,'Expires in 7 days'],[43200,'Expires in 30 days'],[-1,'Never expires']],1440);mins.setAttribute('aria-label','Expires after');
+  const uses=pick([[1,'1 use'],[5,'5 uses'],[10,'10 uses'],[25,'25 uses'],[50,'50 uses'],[100,'100 uses'],[-1,'No limit on uses']],1);uses.setAttribute('aria-label','Max number of uses');
+  const mk=el('button','primary','Create code');mk.type='button';row.append(note,mins,uses,mk);card.append(row);
   const out=el('div','hbinvc');out.hidden=true;card.append(out);
-  mk.onclick=async()=>{mk.disabled=true;try{const code=await window.net.invite.create(note.value.trim(),+hrs.value,curSrv);note.value='';out.hidden=false;out.replaceChildren();const c=el('b',null,code);const cp=el('button',null,'Copy');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent='Copied'}catch(e){}};out.append(c,cp);paintOpen()}catch(e){alert((e&&e.message)||'That did not work.')}mk.disabled=false};
+  mk.onclick=async()=>{mk.disabled=true;try{const code=await window.net.invite.create(note.value.trim(),+mins.value,curSrv,+uses.value);note.value='';out.hidden=false;out.replaceChildren();const c=el('b',null,code);const cp=el('button',null,'Copy');cp.type='button';cp.onclick=()=>{try{navigator.clipboard.writeText(code);cp.textContent='Copied'}catch(e){}};out.append(c,cp);paintOpen()}catch(e){alert((e&&e.message)||'That did not work.')}mk.disabled=false};
   card.append(el('div','hbsec','Open invite codes'));const open=el('div','hbinvl');card.append(open);
-  const paintOpen=async()=>{open.replaceChildren();try{const l=(await window.net.invite.list()).filter(i=>i.srv===curSrv);if(!l.length)open.append(el('small','hxnote','No open invite codes.'));for(const i of l){const r=el('div','hbinvr'),b=el('button',null,'Revoke');b.type='button';b.onclick=async()=>{try{await window.net.invite.revoke(i.ref)}catch(e){}paintOpen()};r.append(el('span',null,(i.note||'Invite')+' · expires '+new Date(i.exp*1000).toLocaleString()),b);open.append(r)}}catch(e){open.append(el('small','hxnote','Could not load.'))}};paintOpen();
+  const paintOpen=async()=>{open.replaceChildren();try{const l=(await window.net.invite.list()).filter(i=>i.srv===curSrv);if(!l.length)open.append(el('small','hxnote','No open invite codes.'));for(const i of l){const r=el('div','hbinvr'),b=el('button',null,'Revoke');b.type='button';b.onclick=async()=>{try{await window.net.invite.revoke(i.ref)}catch(e){}paintOpen()};r.append(el('span',null,(i.note||'Invite')+' · '+(i.never?'never expires':'expires '+new Date(i.exp*1000).toLocaleString())+' · '+(i.max<0?'no limit on uses, used '+i.used+(i.used===1?' time':' times'):i.left+' of '+i.max+(i.max>1?' uses left':' use left'))),b);open.append(r)}}catch(e){open.append(el('small','hxnote','Could not load.'))}};paintOpen();
   card.append(el('div','hbsec','Removed members'));const gone=el('div','hbinvl');card.append(gone);
   const paintGone=()=>{gone.replaceChildren();const l=outList.filter(o=>o.srv===curSrv&&o.k!=='to').map(o=>({id:o.id,banned:o.k==='ban'}));if(!l.length)gone.append(el('small','hxnote','Nobody has been removed.'));
     for(const p of l){const r=el('div','hbinvr'),b=el('button',null,'Let back in');b.type='button';b.onclick=async()=>{b.disabled=true;try{await srvMod(p.id,'restore')}catch(e){alert((e&&e.message)||'That did not work.')}paintGone()};r.append(el('span',null,who(p.id).n+(p.banned?' · banned':'')),b);gone.append(r)}};paintGone();
@@ -21026,7 +21140,7 @@ function bslider(min,max,val,fn,unit){
   const on=()=>b.classList.add('on'),off=()=>b.classList.remove('on');s.onpointerdown=on;s.onpointerup=off;s.onfocus=on;s.onblur=off;s.onmouseenter=on;s.onmouseleave=()=>{if(document.activeElement!==s)off()};
   w.append(b,s);return w}
 const dateOf=t=>t?new Date(t).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'}):'-';
-const roleName=m=>m.host?'Host':(m.can||[]).includes('manage')?'Helper':(m.can||[]).includes('moderate')?'Moderator':'Member';
+const roleName=m=>m.host?'Host':(m.can||[]).includes('manage')?'Co-admin':(m.can||[]).includes('moderate')?'Moderator':'Member';
 
 /* ---- Account ---- */
 function accountTab(box){
@@ -21408,6 +21522,8 @@ function openAdmin(tab,id){
   if(LA&&!desk)T.ppl=['People',b=>LA.mount('people',b,id)];
   if(host&&LA){T.acc=['Joining & security',b=>LA.mount('access',b)]}
   if(window.hubStaff&&window.staffChat){const n=window.hubStaff.unread();T.chat=['Staff chat'+(n?' ('+n+')':''),window.hubStaff.chat]}
+  if(modr&&window.hubStaff)T.log=['Bans & log',window.hubStaff.modlog];
+  if(modr&&window.hubStaff)T.ranks=['Ranks',window.hubStaff.ranks];
   if(window.hubReports){const n=window.hubReports.count();T.rep=['Reports'+(n?' ('+n+')':''),b=>window.hubReports.mount(b)]}
   if(host&&window.hubOfficial)T.off=['Official messages',b=>window.hubOfficial.mount(b)];
   if(host&&window.backupApi&&window.hubStaff)T.bak=['Backup',window.hubStaff.mountBackup];
@@ -26188,14 +26304,14 @@ const SEE=[['jigsaw','Jigsaw puzzle'],['wall','Whiteboard'],['pixels','Pixel wal
 const SEEP=SEE.map(([a,l])=>['see_'+a,l]),ALLP=PERMS.concat(SEEP);
 const rolesNow=()=>window.roles&&Object.keys(window.roles).length?window.roles:ROLES;
 const core=l=>l.filter(p=>p!=='nsfw'&&p!=='manage'&&p!=='moderate');
-const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Helper';if(m.can.includes('moderate'))return'Moderator';return''}; // what people may do is set by the Hub's roles; only the admin ranks show here
+const roleOf=m=>{if(!m)return'';if(m.host)return'Host';if(m.can.includes('manage'))return'Co-admin';if(m.can.includes('moderate'))return'Moderator';return''}; // what people may do is set by the Hub's roles; only the admin ranks show here
 
 /* a small picture behind the name of the host and of those who help run the room */
 const SWORD='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 12.8 12.6 3.4" stroke="#dfe6ea" stroke-width="2.2" stroke-linecap="round"/><path d="M12.6 3.4l1.6-1.6" stroke="#dfe6ea" stroke-width="1.4" stroke-linecap="round"/><path d="M3.4 9.2l3.4 3.4" stroke="#e8b43c" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 13.4l1.4-1.4" stroke="#a9742a" stroke-width="2" stroke-linecap="round"/><circle cx="2.3" cy="13.7" r="1.2" fill="#e8b43c"/></svg>';
 function badge(m){
   if(!m)return null;
   const kind=m.host?'host':m.can?.includes('manage')?'helper':m.can?.includes('moderate')?'moderator':'';if(!kind)return null;
-  const b=el('span',null,'rankicon');b.title={host:'Host',helper:'Helper',moderator:'Moderator'}[kind];b.dataset.rank=kind;
+  const b=el('span',null,'rankicon');b.title={host:'Host',helper:'Co-admin',moderator:'Moderator'}[kind];b.dataset.rank=kind;
   if(kind==='moderator')b.innerHTML=SWORD;else b.textContent=kind==='host'?'👑':'⚔️';
   return b;
 }
@@ -26346,12 +26462,12 @@ function detail(m){
   {const rb=el('div',null,'card');
     if(host&&can){
       const sel=el('select'),pick=el('label','Admin rank ');
-      for(const [v,t] of [['','Member (no admin powers)'],['moderate','Moderator'],['manage','Helper']])sel.add(new Option(t,v));
+      for(const [v,t] of [['','Member (no admin powers)'],['moderate','Moderator'],['manage','Co-admin']])sel.add(new Option(t,v));
       sel.value=m.can.includes('manage')?'manage':m.can.includes('moderate')?'moderate':'';
       const nsfw=el('label'),nc=el('input');nc.type='checkbox';nc.checked=m.can.includes('nsfw');nsfw.append(nc,document.createTextNode('May see NSFW pictures'));
       const save=()=>act(m.id,'can',[...m.can.filter(x=>x!=='manage'&&x!=='moderate'&&x!=='nsfw'),...(sel.value?[sel.value]:[]),...(nc.checked?['nsfw']:[])]);
       sel.onchange=()=>{sel.blur();save()};nc.onchange=save;pick.append(sel);
-      rb.append(pick,el('p','Moderator: lets people in, removes and bans people ranked below them. Helper: all of that, and runs the Hub and the room settings.'),nsfw);
+      rb.append(pick,el('p','Moderator looks after people. Co-admin does the same and also helps run the servers. The Ranks tab lists what each can do.'),nsfw);
     }
     rb.append(el('p','What this person may do in the Hub (writing, files, voice and so on) comes from their roles. Set them in the Hub: open a server\'s settings, then Members and Roles.'));
     // people who were set to a limited lobby role earlier keep those limits: this puts them back to normal member access
@@ -26525,14 +26641,14 @@ async function invList(force){
     if(!list.length){const li=document.createElement('li');li.textContent='No open invite codes.';ul.append(li)}
     for(const i of list){
       const li=document.createElement('li'),left=Math.max(0,i.exp*1000-Date.now()),days=Math.floor(left/864e5),hrs=Math.floor(left%864e5/36e5),b=document.createElement('button');
-      li.append((i.note||'(no name)')+' · '+(i.srv?'for '+(nameOf(i.srv)||'a server'):'account only')+' · runs out in '+(days?days+' d ':'')+hrs+' h ');b.type='button';b.textContent='Revoke';
+      li.append((i.note||'(no name)')+' · '+(i.srv?'for '+(nameOf(i.srv)||'a server'):'account only')+' · '+(i.never?'never runs out':'runs out in '+(days?days+' d ':'')+(left<36e5?Math.ceil(left/6e4)+' min':hrs+' h'))+' · '+(i.max<0?'no limit on uses, used '+i.used+(i.used===1?' time ':' times '):i.left+' of '+i.max+(i.max>1?' uses left ':' use left ')));b.type='button';b.textContent='Revoke';
       b.onclick=async()=>{b.disabled=true;try{await window.net.invite.revoke(i.ref);invList(true)}catch(e){b.disabled=false}};li.append(b);ul.append(li);
     }
   }catch(e){}
 }
 $('invform').onsubmit=async e=>{
   e.preventDefault();const msg=$('invmsg');msg.textContent='';
-  try{const code=await window.net.invite.create($('invnote').value.trim(),+$('invhours').value,$('invsrv').value);$('invcode').textContent=code;$('invnew').hidden=false;$('invnote').value='';invList(true)}
+  try{const code=await window.net.invite.create($('invnote').value.trim(),+$('invmins').value,$('invsrv').value,+$('invuses').value);$('invcode').textContent=code;$('invnew').hidden=false;$('invnote').value='';invList(true)}
   catch(x){msg.textContent=(x&&x.message)||'That did not work.'}
 };
 $('invcopy').onclick=()=>{try{navigator.clipboard.writeText($('invcode').textContent);$('invcopy').textContent='Copied'}catch(e){}};
