@@ -2224,6 +2224,7 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 #hxsp{position:fixed;z-index:140;width:min(440px,94vw);max-height:70vh;overflow:auto;background:#101917;border:1px solid #2d3f3a;border-radius:10px;padding:8px;box-shadow:0 8px 24px #000a}
 .hbsug{width:min(340px,94vw)!important}
 .hbcrop{width:min(480px,100%)}.hbcw{display:flex;justify-content:center;margin:6px 0 10px}.hbcv{display:block;cursor:grab;touch-action:none;background:#0b1210;box-shadow:0 0 0 2px #3b4d48}
+.hbzpct{text-align:center;font-size:12px;color:var(--dim);margin-top:2px}
 .hbzr{display:flex;align-items:center;gap:10px;color:var(--dim)}.hbzr input{flex:1;accent-color:var(--accent)}.hbhint{display:block;color:var(--dim);margin-top:6px}
 .hbhome{background:#2c4a43;color:#3ec36a}.hbhome:hover,.hbhome.on{background-color:#3ec36a;color:#0e1715}
 #hxcols.dmmode #hxwho,body.hxdm .hbmemb{display:none}
@@ -2617,6 +2618,15 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .hbstpick select{margin-bottom:6px}
 .hbstcfg{margin:4px 0 18px}.hbstcfg summary{cursor:pointer;font-weight:700;padding:6px 0}.hbstcfg>div{background:#ffffff08;border:1px solid #ffffff10;border-radius:10px;padding:4px 14px 12px}
 .hbstcfg>div>input[type=number]{background:#0f1816;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 10px;font:inherit;width:120px}.hbstcfg .hsaf{margin:0 0 4px;gap:10px}.hbstcfg .hsaf .hsaw{min-width:130px}.hbstcfg>div>.hsaw{max-width:220px;margin:6px 0}
+.hbcmdpop .hbmo b{flex:none}.hbcmdpop .hbmo small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbcmd{border:1px solid #3b4d48;border-radius:10px;background:#1b2926;overflow:hidden}.hbcmd.busy{opacity:.6;pointer-events:none}
+.hbcmdh{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid #ffffff14;font-size:13px}.hbcmdh span{color:var(--dim);flex:1;min-width:0}.hbcmdh .x{background:none;border:0;padding:0 4px;color:var(--dim)}
+.hbcmdr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px}.hbcmdr>.sl{font-style:normal;font-weight:700;background:var(--dim);color:#14201d;border-radius:5px;width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.hbcmdf{display:flex;align-items:stretch;border:1px solid #3b4d48;border-radius:6px;overflow:hidden;max-width:100%}.hbcmdf:focus-within{border-color:var(--accent)}.hbcmdf.bad{border-color:#ed4245}
+.hbcmdf span{padding:5px 9px;background:#0f1816;font-size:13px;align-self:center}.hbcmdf input,.hbcmdr input.more{border:0;background:#22332f;color:var(--ink);font:inherit;font-size:14px;padding:5px 9px;min-width:0;max-width:100%;outline:0;border-radius:0}
+.hbcmdr input.more{background:none;color:var(--dim);cursor:pointer}.hbcmdgo{margin-left:auto;padding:4px 12px}
+.hbschedbar{display:block;width:100%;text-align:left;font-size:12px;padding:5px 12px;margin-bottom:4px;background:#ffffff08;border:1px solid #ffffff14;border-radius:8px;color:var(--dim);cursor:pointer}
+.hbschedit{border:1px solid #ffffff14;border-radius:8px;padding:8px 10px;margin:8px 0}.hbschedit small{color:var(--dim)}.hbschedit p{margin:4px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}.hbschedit .acts{display:flex;gap:8px}
 .hbsel{width:100%;box-sizing:border-box;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:11px 12px;font:inherit}
 .hbinv{display:flex;gap:8px;flex-wrap:wrap}.hbinv input{flex:1;min-width:140px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 12px;font:inherit}.hbinv .hbsel{width:auto}
 .hbinvc{display:flex;align-items:center;gap:10px;margin-top:10px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:10px 12px}.hbinvc b{flex:1;font:700 15px ui-monospace,Consolas,monospace;user-select:all;word-break:break-all}
@@ -4842,7 +4852,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='971411a6aa'; // replaced when the page is built
+const BUILD='291ff8a02c'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -6103,6 +6113,9 @@ async function comeIn(colour){
       // the note that goes with a friend request: sealed like a message between the two of you, so it can become one
       async sealNote(other,text){const k=await window.dm.pair(other);return sealLogFor(k.name,[{t:'m',x:String(text),a:[],r:0,ts:Date.now()}])},
       async openNote(other,data){const k=await window.dm.pair(other),ops=await openLogFor(k.name,data);return ops&&ops[0]&&ops[0].x},
+      // one entry sealed for a board, and opened again (messages that wait to be sent later)
+      sealOne:(board,ops)=>sealLogFor(plain(at(board)),ops),
+      openOne:(board,data)=>openLogFor(plain(at(board)),data),
       async read(board,since,signal,now){
         const name=at(board);
         const pushed=!now&&link.up?await link.board(name,since,signal):null;
@@ -6232,6 +6245,16 @@ async function comeIn(colour){
     };
     // why somebody was warned, removed or banned: locked here for each person who may read the log
     const reasonLock=async(u,raw,ri)=>window.account.id+'|'+b64(await sealWith(await dmw.callKey(u),raw,`reason:${ri}:${u}`));
+    /* messages for later: sealed here exactly like one sent now; the server only holds them until their time */
+    window.schedule={
+      async add(board,op,at){const name=board;await api('POST','/scheduled',JSON.stringify({do:'add',board:name,d:await window.boards.sealOne(board,[op]),at}))},
+      async list(){
+        const {list}=await (await api('GET','/scheduled')).json(),out=[];
+        for(const it of list){let op=null;try{op=(await window.boards.openOne(it.board,it.d))[0]}catch(e){}out.push({...it,op})}
+        return out.sort((a,b)=>a.at-b.at);
+      },
+      del:id=>api('POST','/scheduled',JSON.stringify({do:'del',id}))
+    };
     window.standing={get:async()=>(await api('GET','/standing')).json()};
     window.reasons={
       async seal(srv,u,text){
@@ -16024,8 +16047,11 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
       r.onmousedown=e=>{e.preventDefault();sel=i;pick(o)};pop.append(r);
     });
   };
+  const cmd=opts.commands?cmdAttach(root,ta,line,opts.commands,opts):null;
+  if(cmd){ta.addEventListener('input',()=>cmd.input());ta.addEventListener('blur',()=>cmd.blur())}
   ta.addEventListener('input',()=>{sel=0;showPop()});ta.addEventListener('click',showPop);ta.addEventListener('blur',()=>setTimeout(closePop,120));
   ta.onkeydown=e=>{
+    if(cmd&&cmd.key(e))return;
     if(pop){
       if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:opts2.length-1))%opts2.length;showPop();return}
       if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();pick(opts2[sel]);return}
@@ -16351,7 +16377,7 @@ function renderPage(c,first){
     comp.replaceChildren();
     if(info.thread&&info.arch&&!canManageThread(info)){c.comp=null;comp.append(el('div','hbempty','This thread is closed.'));return}
     if(!canSend()||(info.ro&&!iAmMod())){c.comp=null;comp.append(noSendBar());return}
-    c.comp=composer({poll:()=>pollDialog(c),placeholder:info.dm?'Message @'+(info.t||''):'Message #'+(info.t||''),activity:()=>window.hubActivities&&window.hubActivities.open({chan:info.id}),send:async d=>{await send(c,{t:'m',x:d.x,a:d.a,r:c.reply?c.reply.s:0});c.reply=null;c.comp.replying(null)},reply:m=>{c.reply=m}});
+    c.comp=composer({commands:c,poll:()=>pollDialog(c),placeholder:info.dm?'Message @'+(info.t||''):'Message #'+(info.t||''),activity:()=>window.hubActivities&&window.hubActivities.open({chan:info.id}),send:async d=>{await send(c,{t:'m',x:d.x,a:d.a,r:c.reply?c.reply.s:0});c.reply=null;c.comp.replying(null)},reply:m=>{c.reply=m}});
     comp.append(c.comp);
   }
 }
@@ -16730,16 +16756,25 @@ function cropDialog(file,w,h,round){
     const m=el('div','hbmodal'),card=el('div','card hbcrop');m.style.zIndex=136;
     const VW=Math.max(160,Math.min(420,innerWidth-80)),VH=Math.round(VW*h/w),k=VW/w;
     const cv=document.createElement('canvas');cv.width=VW;cv.height=VH;cv.className='hbcv';cv.style.cssText=`width:${VW}px;height:${VH}px;border-radius:${round?'50%':'10px'}`;
-    const zoom=document.createElement('input');zoom.type='range';zoom.min='0';zoom.max='100';zoom.value='0';
+    const zoom=document.createElement('input');zoom.type='range';zoom.min='-100';zoom.max='100';zoom.value='0';
     const zr=el('div','hbzr');zr.append(el('span',null,'−'),zoom,el('span',null,'+'));
+    const pct=el('div','hbzpct','0%');pct.title='Double-click the slider to go back to 0%';
     const acts=el('div','acts'),cancel=el('button',null,'Cancel'),go=el('button','primary','Use this picture');cancel.type=go.type='button';acts.append(cancel,go);
     const wrap=el('div','hbcw');wrap.append(cv);
-    card.append(el('h3',null,round?'Adjust the picture':'Adjust the banner'),wrap,zr,el('small','hbhint','Drag the picture to move it. Use the slider or the mouse wheel to zoom.'),acts);m.append(card);document.body.append(m);
+    card.append(el('h3',null,round?'Adjust the picture':'Adjust the banner'),wrap,zr,pct,el('small','hbhint','Drag the picture to move it. Use the slider or the mouse wheel to zoom in or out.'),acts);m.append(card);document.body.append(m);
     const base=Math.max(w/bm.width,h/bm.height);let s=base,ox=(w-bm.width*s)/2,oy=(h-bm.height*s)/2;
-    const clamp=()=>{ox=Math.min(0,Math.max(w-bm.width*s,ox));oy=Math.min(0,Math.max(h-bm.height*s,oy))};
-    const draw=(c,kk)=>{const g=c.getContext('2d');g.fillStyle='#0b1210';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(bm,ox*kk,oy*kk,bm.width*s*kk,bm.height*s*kk)};
-    const setZoom=(ns,fx,fy)=>{ns=Math.min(base*6,Math.max(base,ns));const cx=(fx-ox)/s,cy=(fy-oy)/s;s=ns;ox=fx-cx*s;oy=fy-cy*s;clamp();zoom.value=String(Math.round((s/base-1)/5*100));draw(cv,k)};
-    zoom.oninput=()=>setZoom(base*(1+zoom.value/100*5),w/2,h/2);
+    // all the way left: a quarter of the size that fills the frame, or small enough to show the whole picture
+    const low=Math.min(base*.25,Math.min(w/bm.width,h/bm.height));
+    // a picture bigger than the frame has to cover it; a smaller one has to stay inside it
+    const inside=(o,d)=>Math.min(Math.max(0,d),Math.max(Math.min(0,d),o));
+    const clamp=()=>{ox=inside(ox,w-bm.width*s);oy=inside(oy,h-bm.height*s)};
+    // zoomed out, the space around the picture stays see-through
+    const draw=(c,kk)=>{const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(s>=base*.999){g.fillStyle='#0b1210';g.fillRect(0,0,c.width,c.height)}g.imageSmoothingQuality='high';g.drawImage(bm,ox*kk,oy*kk,bm.width*s*kk,bm.height*s*kk)};
+    const size=v=>v>=0?base*(1+v/100*5):base*Math.pow(low/base,-v/100);
+    const place=ns=>ns>=base?(ns/base-1)/5*100:-100*Math.log(ns/base)/Math.log(low/base);
+    const setZoom=(ns,fx,fy)=>{ns=Math.min(base*6,Math.max(low,ns));const cx=(fx-ox)/s,cy=(fy-oy)/s;s=ns;ox=fx-cx*s;oy=fy-cy*s;clamp();const v=Math.round(place(s))||0;zoom.value=String(v);pct.textContent=(v>0?'+':'')+v+'%';draw(cv,k)};
+    zoom.oninput=()=>{const v=Math.abs(+zoom.value)<4?0:+zoom.value;setZoom(size(v),w/2,h/2)};
+    zoom.ondblclick=()=>setZoom(base,w/2,h/2);
     cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();setZoom(s*Math.exp(-e.deltaY*.0015),(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*h)},{passive:false});
     let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
     cv.onpointermove=e=>{if(!drag)return;const q=w/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*q;oy=drag.oy+(e.clientY-drag.y)*q;clamp();draw(cv,k)};
@@ -19370,11 +19405,20 @@ function srvProfileTab(box,api){ // (the person's own profile below is called pr
   };
   name.oninput=desc.oninput=()=>{paint();check()};paint();
   // the preview shows the saved pictures; a new one shows as soon as it is chosen
+  // (this runs on a timer: a picture set again each time would blink)
+  const shown=new Map();
+  const picShow=(node,pick,saved)=>{
+    const want=pick.blob||(saved&&!pick.gone?saved.id:'');
+    const had=shown.get(node);if(had&&had.want===want)return;
+    if(had&&had.url)URL.revokeObjectURL(had.url);
+    const url=pick.blob?URL.createObjectURL(pick.blob):'';shown.set(node,{want,url});
+    node.style.backgroundImage=url?`url(${url})`:'';
+    if(!url&&want)picInto(node,saved);
+  };
   const pics=()=>{
-    pb.style.backgroundImage=pi.style.backgroundImage='';
-    const bnu=bn.blob?URL.createObjectURL(bn.blob):null,icu=ic.blob?URL.createObjectURL(ic.blob):null;
-    if(bnu)pb.style.backgroundImage=`url(${bnu})`;else if(ex.b&&!bn.gone)picInto(pb,ex.b);
-    if(icu)pi.style.backgroundImage=`url(${icu})`;else if(ex.i&&!ic.gone){picInto(pi,ex.i)}else pi.textContent=(Array.from(String(name.value||'?').trim())[0]||'?').toUpperCase();
+    picShow(pb,bn,ex.b);picShow(pi,ic,ex.i);
+    const letter=ic.blob||(ex.i&&!ic.gone)?'':(Array.from(String(name.value||'?').trim())[0]||'?').toUpperCase();
+    if(pi.textContent!==letter)pi.textContent=letter;
   };
   pics();
   const fileObs=setInterval(()=>{if(!document.body.contains(box)){clearInterval(fileObs);return}pics();check()},800);
@@ -20140,11 +20184,14 @@ function profileTab(box){
     left.append(el('small','hxnote','Only one server tag can be shown at a time.'));
   }
   const save=el('button','primary','Save Changes'),msg=el('small','hxnote');save.type='button';save.style.marginTop='16px';left.append(save,msg);
-  save.onclick=async()=>{save.disabled=true;try{const b=await bn.result();await window.net.setCard({t:ta.value.trim().slice(0,300),b:b||null});msg.textContent='Saved.';msg.style.color='#3ec36a'}catch(e){msg.textContent=(e&&e.message)||'That did not work.';msg.style.color=''}save.disabled=false;paintPv()};
+  save.onclick=async()=>{save.disabled=true;try{const b=await bn.result();await window.net.setCard({t:ta.value.trim().slice(0,300),b:b||null});msg.textContent='Saved.';msg.style.color='#3ec36a'}catch(e){msg.textContent=(e&&e.message)||'That did not work.';msg.style.color=''}save.disabled=false;pvKey='';paintPv()};
   right.append(el('div','hxprevl','Preview'));const pvh=el('div');right.append(pvh);
+  let pvKey='',pvBlob=null,pvURL='';
   function paintPv(){
     const over={bio:ta.value.trim()};
-    if(bn.blob)over.bannerURL=URL.createObjectURL(bn.blob);else if(bn.gone)over.noBanner=true;
+    if(bn.blob){if(bn.blob!==pvBlob){if(pvURL)URL.revokeObjectURL(pvURL);pvBlob=bn.blob;pvURL=URL.createObjectURL(pvBlob);pvKey=''}over.bannerURL=pvURL}else if(bn.gone)over.noBanner=true;
+    // rebuilt only when something in it changed, so its pictures do not blink
+    const key=JSON.stringify([over,window.folk?.get(id),wearMap[id]]);if(key===pvKey)return;pvKey=key;
     pvh.replaceChildren(profilePreview(id,over));
   }
   paintPv();
@@ -20873,6 +20920,206 @@ function forwardDialog(c,m){
   };
   card.append(head,hint,q,list,foot);mo.append(card);mo.onmousedown=e=>{if(e.target===mo)close()};
   document.body.append(mo);document.addEventListener('keydown',key,true);draw();upd();q.focus();
+}
+
+/* ---- slash commands: "/" in the message box lists them; choosing one turns the box into labelled fields ---- */
+const CMD_WHEN=[['In 10 minutes',6e5],['In 1 hour',36e5],['In 3 hours',108e5],['Tomorrow at 09:00','tom'],['Pick a date and time…','pick']];
+const CMD_SECS=[['60 secs',60],['5 mins',300],['10 mins',600],['1 hour',3600],['1 day',86400],['1 week',604800]];
+const cmdUser=what=>({k:'user',type:'user',tip:what,mod:1});
+const cmdReason=what=>({k:'reason',type:'text',tip:what,opt:1,max:200});
+const CMDS=[
+  {n:'ban',d:'Ban user',f:[cmdUser('The user to ban'),{k:'delete_messages',type:'choice',tip:'How much of their message history to delete',list:()=>BAN_DEL},cmdReason('The reason for banning, if any')]},
+  {n:'kick',d:'Kick user',f:[cmdUser('The user to kick'),cmdReason('The reason for kicking, if any')]},
+  {n:'msg',d:'Message user',f:[{k:'user',type:'user',tip:'Who to message'},{k:'message',type:'text',tip:'What to say'}]},
+  {n:'schedule',d:'Schedule a message to send later',f:[{k:'message',type:'text',tip:'The message to send later'},{k:'when',type:'when',tip:'When to send it',list:()=>CMD_WHEN}]},
+  {n:'spoiler',d:'Marks your message as a spoiler',f:[{k:'message',type:'text',tip:'The text to hide'}]},
+  {n:'thread',d:'Start new thread',f:[{k:'name',type:'text',tip:'The name of the thread',max:60},{k:'message',type:'text',tip:'The first message in it'}]},
+  {n:'timeout',d:'Timeout user',f:[cmdUser('The user to time out'),{k:'duration',type:'choice',tip:'How long they are in timeout',list:()=>CMD_SECS},cmdReason('The reason for the timeout, if any')]}];
+function cmdAllowed(n,c){
+  if(n==='ban'||n==='kick'||n==='timeout')return !c.dm&&memberList().some(m=>modMay(m.id));
+  if(n==='msg')return !!window.dm;
+  if(n==='thread')return canThread(c);
+  return canSend();
+}
+const cmdPeople=f=>[...(window.folk?.values()||[])].filter(m=>m.n&&m.id!==window.uid()&&(m.status==='in'||m.host)&&(!f.mod||(memberList().some(x=>x.id===m.id)&&modMay(m.id)))).sort((a,b)=>String(a.n).localeCompare(String(b.n)));
+
+// what each command does once its fields are filled in; false = it did not happen, keep the fields
+async function cmdRun(n,v,c,opts){
+  const note=t=>{if(window.hubToast)window.hubToast(t)};
+  if(n==='kick'){await srvMod(v.user,'kick',{reason:v.reason});note('Kicked '+who(v.user).n+'.')}
+  else if(n==='ban'){const name=who(v.user).n;await srvMod(v.user,'ban',{reason:v.reason});const k=v.delete_messages>0?await purgeHistory(v.user,v.delete_messages):0;note('Banned '+name+'.'+(k?' '+k+' messages deleted.':''))}
+  else if(n==='timeout'){await srvMod(v.user,'timeout',{secs:v.duration,reason:v.reason});note(who(v.user).n+' is in timeout.')}
+  else if(n==='spoiler')await opts.send({x:'||'+v.message.replace(/\|\|/g,'')+'||',a:[],t:''});
+  else if(n==='msg'){
+    await openDm(v.user);if(!cur||cur.id!=='dm:'+v.user)return false;
+    await send(cur,{t:'m',x:v.message,a:[],r:0});
+  }
+  else if(n==='schedule'){
+    if(v.when<Date.now()+30e3){alert('Pick a time in the future.');return false}
+    await window.schedule.add(c.board,{t:'m',x:v.message,a:[],r:0,ts:v.when},v.when);
+    note('Scheduled for '+stamp(v.when)+'.');dispatchEvent(new Event('hub:sched'));
+  }
+  else if(n==='thread'){
+    const sv=curSrv,r=await window.hub.op({do:'add',kind:'thread',name:await window.hub.sealName(v.name),par:c.id,private:!hasPerm('threads_pub',sv)});
+    await refetch();
+    await window.boards.send('hub-'+r.id,[{t:'m',x:v.message,a:[],r:0,ts:Date.now()}]);
+    try{await window.boards.send(c.board,[{t:'m',x:'🧵 started a thread: **'+v.name.replace(/[*_`~|]/g,'')+'**',a:[],r:0,ts:Date.now()}])}catch(e){}
+    openChan(r.id);
+  }
+}
+
+function cmdAttach(root,ta,line,c,opts){
+  let pop=null,list=[],sel=0,st=null; // st: the command being filled in
+  const closePop=()=>{pop&&pop.remove();pop=null;list=[]};
+  const showPop=(head,items,pick)=>{
+    closePop();if(!items.length)return;
+    list=items.map(o=>({...o,pick:()=>pick(o)}));sel=Math.min(sel,list.length-1);
+    pop=el('div','hbmpop hbcmdpop');pop.append(el('div','hbmh',head));
+    list.forEach((o,i)=>{
+      const r=el('div','hbmo'+(i===sel?' on':''));
+      if(o.av){const av=avatar(o.av,'s');av.style.cssText+=';width:24px;height:24px;flex:none';r.append(av)}
+      r.append(el('b',null,o.t));if(o.s)r.append(el('small',null,o.s));
+      r.onmousedown=e=>{e.preventDefault();o.pick()};r.onmousemove=()=>{if(sel!==i){sel=i;mark()}};pop.append(r);
+    });
+    root.append(pop);
+  };
+  const mark=()=>{if(!pop)return;[...pop.querySelectorAll('.hbmo')].forEach((r,i)=>{r.classList.toggle('on',i===sel);if(i===sel)r.scrollIntoView({block:'nearest'})})};
+  const arrows=e=>{
+    if(!pop)return false;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:list.length-1))%list.length;mark();return true}
+    return false;
+  };
+
+  /* the list of commands */
+  const matches=()=>{const m=/^\/([a-z]{0,16})$/i.exec(ta.value);return m?CMDS.filter(x=>x.n.startsWith(m[1].toLowerCase())&&cmdAllowed(x.n,c)):[]};
+  const commands=()=>{showPop('Commands',matches().map(x=>({t:'/'+x.n,s:x.d,cmd:x})),o=>start(o.cmd))};
+
+  /* one command, field by field */
+  function exit(text){
+    if(!st)return;st.box.remove();st=null;closePop();line.hidden=false;
+    ta.value=text||'';ta.dispatchEvent(new Event('input'));ta.focus();
+  }
+  function start(cmd){
+    closePop();sel=0;ta.value='';ta.dispatchEvent(new Event('input'));
+    const box=el('div','hbcmd'),head=el('div','hbcmdh'),row=el('div','hbcmdr'),x=el('button','x','✕'),hint=el('span');
+    x.type='button';x.title='Cancel command';x.onclick=()=>exit('');head.append(el('b',null,'/'+cmd.n),hint,x);
+    const go=el('button','hbcmdgo','➤');go.type='button';go.title='Run command';go.onclick=()=>run();
+    const more=el('input','more');more.readOnly=true;more.setAttribute('aria-label','More options');
+    row.append(el('i','sl','/'),el('b',null,'/'+cmd.n),more,go);box.append(head,row);line.hidden=true;root.append(box);
+    st={cmd,box,row,hint,more,fields:[],busy:false};
+    more.onfocus=()=>{hint.textContent=cmd.d;sel=0;options()};more.onclick=more.onfocus;more.onblur=()=>setTimeout(()=>{if(st&&document.activeElement===more)return;if(pop&&pop.dataset.of==='more')closePop()},150);
+    more.onkeydown=e=>{
+      if(arrows(e))return;
+      if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run()}
+      else if(e.key==='Tab'&&pop){e.preventDefault();list[sel].pick()}
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();exit('')}
+      else if(e.key==='Backspace'){e.preventDefault();const last=st.fields[st.fields.length-1];if(last)last.i.focus()}
+    };
+    for(const f of cmd.f)if(!f.opt)addField(f);
+    paintMore();st.fields[0].i.focus();
+  }
+  const rest=()=>st.cmd.f.filter(f=>!st.fields.some(x=>x.f===f));
+  function paintMore(){const n=rest().length;st.more.placeholder=n?'+'+n+' more':'';st.more.style.width=n?'74px':'8px'}
+  function options(){
+    showPop('Options',rest().map(f=>({t:f.k,s:f.tip,f})),o=>{const F=addField(o.f);paintMore();F.i.focus()});
+    if(pop)pop.dataset.of='more';
+  }
+  function addField(f){
+    const w=el('label','hbcmdf'),name=el('span',null,f.k),i=el('input');
+    i.type='text';i.autocomplete='off';i.maxLength=f.max||(f.type==='text'?MSG_MAX:60);i.setAttribute('aria-label',f.k+': '+f.tip);
+    w.append(name,i);st.row.insertBefore(w,st.more);
+    const F={f,w,i,v:undefined};st.fields.push(F);
+    const size=()=>{i.style.width=Math.min(46,Math.max(f.type==='text'?12:9,i.value.length+2))+'ch'};
+    const choose=(v,label)=>{F.v=v;i.value=label;size();w.classList.remove('bad');closePop();next(F)};
+    const suggest=()=>{
+      if(!st)return;const q=F.v===undefined?i.value.replace(/^@/,'').toLowerCase():'';
+      if(f.type==='user')showPop('Members',cmdPeople(f).filter(m=>String(m.n).toLowerCase().includes(q)).slice(0,8).map(m=>({t:String(m.n),av:m.id,id:m.id})),o=>choose(o.id,'@'+o.t));
+      else if((f.type==='choice'||f.type==='when')&&i.type==='text')showPop(f.k,f.list().filter(([l])=>l.toLowerCase().includes(q)).map(([l,v])=>({t:l,v})),o=>{
+        if(o.v==='pick'){ // a real date and time field takes the place of the list
+          closePop();i.type='datetime-local';const d=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);i.min=d(Date.now());i.max=d(Date.now()+30*864e5);i.value=d(Date.now()+36e5);i.style.width='';F.v=new Date(i.value).getTime();i.focus();return}
+        let v=o.v;if(v==='tom'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);v=d.getTime()}else if(f.type==='when')v=Date.now()+v;
+        choose(v,o.t);
+      });
+      else closePop();
+    };
+    i.onfocus=()=>{if(!st)return;st.hint.textContent=f.tip+(f.opt?' (optional)':'');sel=0;suggest()};
+    i.onclick=()=>{if(!pop)suggest()};
+    i.oninput=()=>{
+      if(i.type==='datetime-local'){F.v=i.value?new Date(i.value).getTime():undefined;w.classList.remove('bad');return}
+      F.v=f.type==='text'?(i.value.trim()||undefined):undefined;sel=0;size();w.classList.remove('bad');suggest();
+    };
+    i.onblur=()=>setTimeout(()=>{if(st&&document.activeElement!==i&&document.activeElement!==st.more&&!st.fields.some(x=>x.i===document.activeElement))closePop()},150);
+    i.onkeydown=e=>{
+      if(arrows(e))return;
+      if((e.key==='Enter'||e.key==='Tab'&&!e.shiftKey)&&!e.isComposing){
+        if(pop&&list.length&&F.v===undefined){e.preventDefault();list[sel].pick();return}
+        e.preventDefault();
+        if(e.key==='Enter'&&st.fields.every(x=>x.f.opt||x.v!==undefined)){run();return}
+        next(F);
+      }
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();exit('')}
+      else if(e.key==='Backspace'&&!i.value){
+        e.preventDefault();const n=st.fields.indexOf(F);
+        if(f.opt){st.fields.splice(n,1);w.remove();paintMore();(st.fields[n-1]||st.fields[0]).i.focus()}
+        else if(n)st.fields[n-1].i.focus();
+        else exit('/'+st.cmd.n);
+      }
+    };
+    size();return F;
+  }
+  function next(F){const n=st.fields.indexOf(F),to=st.fields.slice(n+1).find(x=>x.v===undefined)||st.fields.find(x=>!x.f.opt&&x.v===undefined);if(to)to.i.focus();else st.more.focus()}
+  async function run(){
+    if(!st||st.busy)return;
+    const miss=st.fields.find(x=>!x.f.opt&&x.v===undefined);
+    if(miss){miss.w.classList.add('bad');miss.i.focus();st.hint.textContent=miss.f.k+' is needed.';return}
+    const mine=st,v={};for(const F of mine.fields)if(F.v!==undefined)v[F.f.k]=F.v;
+    mine.busy=true;mine.box.classList.add('busy');closePop();
+    let ok=false;
+    try{ok=await cmdRun(mine.cmd.n,v,c,opts)!==false}catch(e){alert((e&&e.message&&e.message.length<200?e.message:'')||'That did not work. Try again.')}
+    mine.busy=false;mine.box.classList.remove('busy');
+    if(ok&&st===mine)exit('');
+  }
+
+  /* what is waiting to be sent here */
+  const bar=el('button','hbschedbar');bar.type='button';bar.hidden=true;root.prepend(bar);
+  let mine=[],seen=false;
+  const load=async()=>{
+    if(!window.schedule)return;
+    try{mine=(await window.schedule.list()).filter(x=>x.board===c.board)}catch(e){return}
+    const bad=mine.filter(x=>x.fail).length;
+    bar.hidden=!mine.length;bar.textContent='⏱ '+mine.length+' scheduled message'+(mine.length===1?'':'s')+' here'+(bad?' · '+bad+' could not be sent':'')+' · View';
+  };
+  bar.onclick=()=>{
+    const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=160;
+    const x=el('button','hbx','✕');x.type='button';x.onclick=()=>m.remove();const rows=el('div');
+    card.append(x,el('h3',null,'Scheduled messages'),rows);m.append(card);m.onmousedown=e=>{if(e.target===m)m.remove()};document.body.append(m);
+    const paint=()=>{
+      rows.replaceChildren();if(!mine.length){rows.append(el('p','hbmodp','Nothing is waiting here.'));return}
+      for(const it of mine){
+        const d=el('div','hbschedit'),acts=el('div','acts');
+        d.append(el('small',null,it.fail?'Not sent: '+it.fail:'Sends '+stamp(it.at)),el('p',null,it.op?it.op.x:'(cannot be read on this device)'));
+        const act=(t,fn)=>{const b=el('button',null,t);b.type='button';b.onclick=async()=>{for(const k of acts.children)k.disabled=true;try{await fn()}catch(e){alert((e&&e.message)||'That did not work.')}await load();paint()};acts.append(b)};
+        if(it.op)act('Send now',async()=>{await send(c,{...it.op,ts:Date.now()});await window.schedule.del(it.id)});
+        act('Delete',()=>window.schedule.del(it.id));
+        d.append(acts);rows.append(d);
+      }
+    };
+    paint();load().then(paint);
+  };
+  const tick=()=>{if(!root.isConnected&&seen){clearInterval(t);removeEventListener('hub:sched',tick);return}seen=seen||root.isConnected;load()};
+  addEventListener('hub:sched',tick);const t=setInterval(tick,20000);load();
+
+  return{
+    input(){if(st)return;if(/^\/[a-z]{0,16}$/i.test(ta.value)){sel=0;commands()}else{const m=/^\/([a-z]+) $/i.exec(ta.value),x=m&&CMDS.find(y=>y.n===m[1].toLowerCase()&&cmdAllowed(y.n,c));if(x)start(x);else if(pop)closePop()}},
+    key(e){
+      if(!pop||st)return false;
+      if(arrows(e))return true;
+      if((e.key==='Enter'&&!e.shiftKey)||e.key==='Tab'){e.preventDefault();list[sel].pick();return true}
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePop();return true}
+      return false;
+    },
+    blur(){setTimeout(()=>{if(!st&&document.activeElement!==ta)closePop()},120)}
+  };
 }
 
 
@@ -27497,22 +27744,26 @@ function avatarEditor(file,host,done){
   const old=host.querySelector('#avedit');if(old)old.remove();
   const box=el('div');box.id='avedit';
   const cv=document.createElement('canvas');cv.width=cv.height=240;
-  const zoom=document.createElement('input');zoom.type='range';zoom.min='0';zoom.max='100';zoom.value='0';
+  const zoom=document.createElement('input');zoom.type='range';zoom.min='-100';zoom.max='100';zoom.value='0';
+  const pct=el('div','0%');pct.style.cssText='text-align:center;font-size:12px;opacity:.8';
   const zr=el('div',null,'zoom');zr.append(el('span','Small'),zoom,el('span','Large'));
   const ok=el('button','Use this picture');ok.type='button';ok.className='primary';ok.disabled=true;
-  box.append(cv,zr,el('small','Drag to move the picture, use the slider to scale it.'),ok);host.append(box);
+  box.append(cv,zr,pct,el('small','Drag to move the picture, use the slider or mouse wheel to zoom in or out.'),ok);host.append(box);
   const img=new Image(),url=URL.createObjectURL(file);let ox=0,oy=0,base=1;
-  const scale=()=>base*(1+zoom.value/100*4);
-  const clamp=()=>{const s=scale(),w=img.width*s,h=img.height*s;ox=Math.min(0,Math.max(240-w,ox));oy=Math.min(0,Math.max(240-h,oy))};
+  let low=.25;
+  const scale=()=>zoom.value>=0?base*(1+zoom.value/100*4):base*Math.pow(low/base,-zoom.value/100);
+  const inside=(o,d)=>Math.min(Math.max(0,d),Math.max(Math.min(0,d),o));
+  const clamp=()=>{const s=scale();ox=inside(ox,240-img.width*s);oy=inside(oy,240-img.height*s)};
   const draw=(c,size)=>{const k=size/240,g=c.getContext('2d');g.fillStyle='#1d2a27';g.fillRect(0,0,size,size);const s=scale();g.drawImage(img,ox*k,oy*k,img.width*s*k,img.height*s*k)};
-  img.onload=()=>{base=Math.max(240/img.width,240/img.height);ox=(240-img.width*base)/2;oy=(240-img.height*base)/2;draw(cv,240);ok.disabled=false};
+  img.onload=()=>{base=Math.max(240/img.width,240/img.height);low=Math.min(base*.25,240/img.width,240/img.height);ox=(240-img.width*base)/2;oy=(240-img.height*base)/2;draw(cv,240);ok.disabled=false};
   img.onerror=()=>{box.prepend(el('p','This picture could not be opened.'))};img.src=url;
   let ps=1;img.addEventListener('load',()=>{ps=scale()});
-  zoom.oninput=()=>{const cx=(120-ox)/ps,cy=(120-oy)/ps;ps=scale();ox=120-cx*ps;oy=120-cy*ps;clamp();draw(cv,240)}; // zooming keeps the middle fixed
-  cv.addEventListener('wheel',e=>{e.preventDefault();zoom.value=String(Math.min(100,Math.max(0,+zoom.value-e.deltaY*.08)));zoom.oninput()},{passive:false});
+  zoom.oninput=()=>{if(Math.abs(+zoom.value)<4)zoom.value='0';pct.textContent=(zoom.value>0?'+':'')+zoom.value+'%';const cx=(120-ox)/ps,cy=(120-oy)/ps;ps=scale();ox=120-cx*ps;oy=120-cy*ps;clamp();draw(cv,240)}; // zooming keeps the middle fixed
+  cv.addEventListener('wheel',e=>{e.preventDefault();const v=+zoom.value,n=Math.round(Math.min(100,Math.max(-100,v-e.deltaY*.08)));zoom.value=String(Math.abs(n)<4&&n!==0?(v===0?Math.sign(n)*4:0):n);zoom.oninput()},{passive:false});
   let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
   cv.onpointermove=e=>{if(!drag)return;const k=240/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;clamp();draw(cv,240)};
   cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};
+  zoom.ondblclick=()=>{zoom.value='0';zoom.oninput()};
   ok.onclick=async()=>{
     ok.disabled=true;ok.textContent='Saving…';
     const out=document.createElement('canvas');out.width=out.height=512;draw(out,512);
