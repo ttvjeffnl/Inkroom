@@ -2357,7 +2357,7 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 .hssesc{top:60px!important}
 .hssrw{display:flex;gap:28px;align-items:flex-start}.hssrlist{width:230px;flex:none;border-right:1px solid #2a3a36;padding-right:14px;position:sticky;top:0;max-height:calc(100vh - 160px);overflow:auto}.hsse{flex:1;min-width:0;max-width:760px}
 .hssrlh{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid #2a3a36}.hssrlh .hssback{margin:0;padding:0;font-weight:700;font-size:15px;color:var(--ink)}
-.hssplus{width:32px;height:32px;border-radius:8px;border:0;background:none;color:#fff;font-size:26px;line-height:1;cursor:pointer}.hssplus:hover{background:#ffffff18}.hssplus:disabled{opacity:.3}
+.hssplus{display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;min-height:0;margin:0;padding:0;border-radius:8px;border:0;background:none;color:#fff;cursor:pointer}.hssplus svg{display:block}.hssplus:hover{background:#ffffff18}.hssplus:disabled{opacity:.3}
 .hssrli{display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hssrli:hover{background:#ffffff0f}.hssrli.on{background:#ffffff1c}.hssrli.lock{opacity:.7}.hssrli .hssdot{flex:none}
 .hssdef{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;margin:6px 0 22px;border:1px solid #2c3d39;border-radius:10px;background:#1b2623;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.hssdef:hover{background:#22302c}.hssdef:disabled{opacity:.6;cursor:default}
 .hssdef .ic{width:34px;height:34px;border-radius:50%;background:#0003;display:flex;align-items:center;justify-content:center}.hssdef .tx{flex:1;display:flex;flex-direction:column;gap:3px}.hssdef small{color:var(--dim);font-size:12.5px}.hssdef .ar{font-size:26px;color:var(--dim)}
@@ -4877,7 +4877,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='be3e98870b'; // replaced when the page is built
+const BUILD='b3d24885cf'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -15784,11 +15784,16 @@ function preview(into,text){
 // what the sender of a message was allowed to do, as the server marked it when it arrived
 const stampHas=(m,p)=>{
   if(!m)return false;if(m.h)return true;const c=m.can||[];if(c.includes('manage')||c.includes('h:'+p))return true;
+  if((p==='attach_img'||p==='attach_vid')&&c.includes('h:1')&&!c.includes('h:2'))return c.includes('h:attach'); // sent before the three were apart
   if(c.includes('h:1'))return false;
   // sent before roles existed
-  return p==='embed'||p==='attach'||p==='react'||p==='polls'||((p==='manage_msgs'||p==='manage_threads')&&c.includes('moderate'))||(p==='pin'&&c.includes('pin'))||(p==='mention_all'&&c.includes('everyone'));
+  return p==='embed'||p.startsWith('attach')||p==='react'||p==='polls'||((p==='manage_msgs'||p==='manage_threads')&&c.includes('moderate'))||(p==='pin'&&c.includes('pin'))||(p==='mention_all'&&c.includes('everyone'));
 };
 const canEv=m=>stampHas(m,'mention_all');
+// which switch a file falls under: by how it will be shown, or (before sending) by what it is
+const ATT_PERMS=['attach_img','attach_vid','attach'],ATT_NAMES={attach_img:'pictures',attach_vid:'videos',attach:'documents or other files'};
+const attPerm=a=>a&&a.k==='img'?'attach_img':a&&a.k==='vid'?'attach_vid':'attach';
+const filePerm=f=>/^image\/(png|jpeg|webp|gif|avif|bmp)$/.test(f.type)?'attach_img':/^video\//.test(f.type)||/\.(mp4|m4v|mov|webm)$/i.test(f.name||'')?'attach_vid':'attach';
 const memberList=()=>[...(window.folk?.values()||[])].filter(m=>m.n&&(m.status==='in'||m.host)&&(dmMode||inServer(m))).map(m=>({id:m.id,n:String(m.n)})).sort((a,b)=>b.n.length-a.n.length);
 // people and roles that can be mentioned, longest names first
 const mentionList=()=>[...memberList(),...rolesOf(curSrv).map(r=>({id:r.id,n:r.t,role:1,mention:r.mention}))].filter(x=>x.n).sort((a,b)=>b.n.length-a.n.length);
@@ -16075,6 +16080,7 @@ function composer(opts){
   const grow=()=>{ta.style.height='auto';ta.style.height=Math.min(200,ta.scrollHeight)+'px';back.style.height=ta.style.height;preview(back,ta.value);back.scrollTop=ta.scrollTop};ta.oninput=grow;ta.addEventListener('scroll',()=>{back.scrollTop=ta.scrollTop});
   const paint=()=>{chips.hidden=!pending.length;chips.replaceChildren(...pending.map(p=>p.chip))};
   const add=files=>{if(!attachOK()){alert('Your roles do not allow you to attach files here.');return}for(const f of files){
+    if(!mayAttach(filePerm(f))){alert(noAttach(filePerm(f)));continue}
     if(f.size>MAXF){alert(`"${f.name}" is bigger than ${bytes(MAXF)}.`);continue}
     const chip=el('div','hbchip'),x=el('button',null,'✕'),bar=el('i');x.type='button';
     const p={f,chip,sp:/^SPOILER_/i.test(f.name||''),sens:''};
@@ -16082,7 +16088,8 @@ function composer(opts){
     const ms=el('select');ms.title='Mark this for people who filter sensitive media';for(const[v,l]of[['','Not sensitive'],['m','Mature sexual media'],['g','Graphic media']]){const o=el('option',null,l);o.value=v;ms.append(o)}ms.onchange=()=>{p.sens=ms.value};
     chip.append(el('span',null,`${(f.name||'pasted').replace(/^SPOILER_/i,'')} (${bytes(f.size)})`),sp,ms,x,bar);
 x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);paint()}};
-  const attachOK=()=>(cur&&cur.dm)||chHas('attach');
+  const mayAttach=p=>(cur&&cur.dm)||chHas(p),attachOK=()=>ATT_PERMS.some(mayAttach);
+  const noAttach=p=>'Your roles do not allow you to attach '+ATT_NAMES[p]+' here.';
   att.onclick=ev=>{
     ev.stopPropagation();closeCtx();
     const items=[];if(attachOK())items.push([`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm7 1.5V9h5.5L13 3.5zM12 12l-3.5 3.5h2.5V19h2v-3.5h2.5L12 12z" opacity=".95"/></svg>`,'Upload a File',()=>file.click()]);if(opts.poll&&!(cur&&cur.dm)&&chHas('polls'))items.push([`<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v3H3V5zm0 5.5h12v3H3v-3zM3 16h15v3H3v-3z"/></svg>`,'Create Poll',()=>opts.poll()]);
@@ -16100,7 +16107,8 @@ x.onclick=()=>{pending.splice(pending.indexOf(p),1);paint()};pending.push(p);pai
     busy=true;send.disabled=true;
     const a=[];let uploading=true;
     try{
-      for(const p of pending){const meta=await prepare(p.f,p.chip);meta.n=String(meta.n||'').replace(/^SPOILER_/i,'');if(p.sp)meta.sp=1;if(p.sens)meta.sens=p.sens;a.push(meta)}
+      for(const p of pending){const meta=await prepare(p.f,p.chip);meta.n=String(meta.n||'').replace(/^SPOILER_/i,'');
+        if(!mayAttach(attPerm(meta))){window.hub.del(meta.id);if(meta.p)window.hub.del(meta.p.id);throw new Error(noAttach(attPerm(meta)))}/* (a picture that would not open goes as a plain file) */if(p.sp)meta.sp=1;if(p.sens)meta.sens=p.sens;a.push(meta)}
       uploading=false;
       await opts.send({x:text,a,t});
       ta.value='';grow();pending.length=0;paint();if(title)title.value='';rep.hidden=true;
@@ -16195,7 +16203,7 @@ function apply(c,e){
   for(const op of(Array.isArray(e.ops)?e.ops:[e.ops])){
     if(!op||typeof op!=='object')continue;
     if(c.keep&&e.t&&e.t<Date.now()-c.keep*864e5)continue; // past its time (by the server's clock): it is about to be deleted
-    const base={s:e.s,at:e.t||0,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,MSG_MAX),a:Array.isArray(op.a)&&(c.dm||stampHas(e,'attach'))?op.a.slice(0,10):[],q:!c.dm&&/^[a-f0-9]{32}$/.test(String(op.q||''))?String(op.q):'',ts:+op.ts||0,act:ACT_OK.has(op.act)?op.act:'',fw:op.fw&&typeof op.fw==='object'?{n:String(op.fw.n||'').slice(0,40)}:null,ver:0,del:0,edited:0,rx:new Map()};
+    const base={s:e.s,at:e.t||0,refs:[e.s],by:e.by,h:e.h,can:e.can,x:String(op.x||'').slice(0,MSG_MAX),a:Array.isArray(op.a)?op.a.filter(f=>c.dm||stampHas(e,attPerm(f))).slice(0,10):[],q:!c.dm&&/^[a-f0-9]{32}$/.test(String(op.q||''))?String(op.q):'',ts:+op.ts||0,act:ACT_OK.has(op.act)?op.act:'',fw:op.fw&&typeof op.fw==='object'?{n:String(op.fw.n||'').slice(0,40)}:null,ver:0,del:0,edited:0,rx:new Map()};
     if(c.dm){base.dm=1;for(const f of base.a)if(f&&typeof f==='object'){if(f.id)window.hub.bind(f.id,c.board);if(f.p&&f.p.id)window.hub.bind(f.p.id,c.board)}}
     if(c.kind==='text'||c.kind==='voice'){
       if(op.t==='m'){c.msgs.set(e.s,{...base,r:+op.r||0});c.order.push(e.s)}
@@ -19294,7 +19302,9 @@ const PERMS=[
     ['threads_pub','Create Public Threads','Allows members to create threads that everyone who can see the channel may join.'],
     ['threads_priv','Create Private Threads','Allows members to create threads that only invited people can see.'],
     ['embed','Embed Links','Allows links that members share to show a preview in text channels.'],
-    ['attach','Attach Files','Allows members to upload files, pictures and videos in text channels.'],
+    ['attach_img','Attach Images','Allows members to upload pictures (PNG, JPG, GIF, WebP and so on) in text channels.'],
+    ['attach_vid','Attach Videos','Allows members to upload videos (MP4, MOV, WebM and so on) in text channels.'],
+    ['attach','Attach Documents and Other Files','Allows members to upload any other kind of file, such as documents, audio and archives.'],
     ['react','Add Reactions','Allows members to add new emoji reactions to a message.'],
     ['mention_all','Mention @everyone, @here, and All Roles','Allows members to use @everyone and to mention every role, even those that are not mentionable.'],
     ['manage_msgs','Manage Messages','Allows members to delete messages by other members.'],
@@ -19312,7 +19322,7 @@ const PERMS=[
     ['move','Move Members','Allows members to move other members between voice channels, or to disconnect them.'],
     ['vstatus','Set Voice Channel Status','Allows members to set a short status line under a voice channel\'s name.']]]
 ];
-const PERM_DEFAULT=['view','nick','send','threads_pub','threads_priv','embed','attach','react','history','polls','connect','speak','video','vad','vstatus'];
+const PERM_DEFAULT=['view','nick','send','threads_pub','threads_priv','embed','attach_img','attach_vid','attach','react','history','polls','connect','speak','video','vad','vstatus'];
 const ROLE_COLORS=['#1abc9c','#2ecc71','#3498db','#9b59b6','#e91e63','#f1c40f','#e67e22','#e74c3c','#95a5a6','#607d8b','#11806a','#1f8b4c','#206694','#71368a','#ad1457','#c27c0e','#a84300','#992d22','#979c9f','#546e7a'];
 const BADGES=[
   ['leaf','M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z'],
@@ -19919,13 +19929,13 @@ function rolesTab(box,api,openId){
   if(openId){const r=roleList.find(x=>x.id===openId);if(r)roleEditor(box,api,r)}
 }
 
-function roleEditor(box0,api,role){
+function roleEditor(box0,api,role,tab){
   const outer=box0._o||box0;outer.replaceChildren();outer.style.maxWidth='1240px';
   const wrap=el('div','hssrw'),lp=el('div','hssrlist'),box=el('div','hsse');box._o=outer;wrap.append(lp,box);outer.append(wrap);
   const sv=api.sv(),srv=sv.id,isEvery=role.every;
   const st={name:role.t,c:role.x.c||'',c2:role.x.c2||'',style:role.x.st||'solid',ic:role.x.ic||null,perms:new Set(role.perms),hoist:!!role.hoist,mention:!!role.mention,icBlob:null,icGone:false};
   const orig=JSON.stringify([st.name,st.c,st.c2,st.style,st.ic&&st.ic.id,[...st.perms].sort(),st.hoist,st.mention]);
-  const back=el('button','hssback','← Back'),plus=el('button','hssplus','+');back.type=plus.type='button';plus.title='Create Role';plus.disabled=!(boss()||hasPerm('manage_roles',srv));
+  const back=el('button','hssback','← Back'),plus=el('button','hssplus');back.type=plus.type='button';plus.setAttribute('aria-label','Create Role');plus.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';plus.title='Create Role';plus.disabled=!(boss()||hasPerm('manage_roles',srv));
   const leave=async()=>!(changed()&&!await confirmBox('You have unsaved changes. Leave without saving them?','Leave'));
   back.onclick=async()=>{if(!await leave())return;api.setDirty(null);outer.style.maxWidth='';api.refresh()};
   plus.onclick=async()=>{if(!await leave())return;try{const r=await window.hub.op({do:'role_add',srv,name:await window.hub.sealName('new role'),ext:await sealJson({c:ROLE_COLORS[8],st:'solid'}),perms:[]});await refetch();api.setDirty(null);const fresh=roleList.find(x=>x.id===r.id);if(fresh)roleEditor(box,api,fresh)}catch(e){sayErr(e)}};
@@ -19935,7 +19945,7 @@ function roleEditor(box0,api,role){
     b.onclick=async()=>{if(r.id===role.id)return;if(!canEditRole(srv,r)){alert('This role is above your own, so you cannot change it.');return}if(!await leave())return;api.setDirty(null);roleEditor(box,api,r)};lp.append(b)}
   box.append(el('h2',null,isEvery?'Edit default permissions — @everyone':'Edit Role — '+role.t));
   const tabs=el('div','hsstabs'),pane=el('div','hssi2');box.append(tabs,pane);
-  let cur=isEvery?'perm':'display';
+  let cur=isEvery?'perm':tab||'display';
   const hist=[];
   const cur2=()=>JSON.stringify([st.name.trim(),st.c,st.c2,st.style,st.icBlob?'new':st.icGone?'':(st.ic&&st.ic.id),[...st.perms].sort(),st.hoist,st.mention]);
   const changed=()=>!!st.icBlob||st.icGone||cur2()!==orig;
@@ -19945,7 +19955,7 @@ function roleEditor(box0,api,role){
   const bar=el('div','hssbar'),sbtn=el('button','primary','Save Changes'),rbtn=el('button','hssrs','Reset');sbtn.type=rbtn.type='button';
   bar.append(el('span',null,'Careful — you have unsaved changes!'),rbtn,sbtn);bar.hidden=true;box.append(bar);
   check=()=>{bar.hidden=!changed()};api.setDirty(changed);
-  rbtn.onclick=()=>{api.setDirty(null);roleEditor(box,api,role)};
+  rbtn.onclick=()=>{api.setDirty(null);roleEditor(box,api,role,cur)};
   sbtn.onclick=async()=>{
     sbtn.disabled=true;
     try{
@@ -19957,7 +19967,10 @@ function roleEditor(box0,api,role){
         op.name=await window.hub.sealName(nm);op.ext=await sealJson(x);op.hoist=st.hoist;op.mention=st.mention;
       }
       await window.hub.op(op);await refetch();api.setDirty(null);
-      const fresh=roleList.find(x=>x.id===role.id);if(fresh)roleEditor(box,api,fresh);else api.refresh();
+      const fresh=roleList.find(x=>x.id===role.id);
+      if(!fresh){api.refresh();return}
+      let sc=outer;while(sc&&!(sc.scrollTop>0))sc=sc.parentElement;const at=sc?sc.scrollTop:0; // stay where you were
+      roleEditor(box,api,fresh,cur);if(sc)sc.scrollTop=at;
     }catch(e){sayErr(e);sbtn.disabled=false}
   };
   const paintPane=()=>{
@@ -20697,7 +20710,9 @@ const PVOICE=[['connect','Connect','Allows members to join this voice channel an
   ['vstatus','Set Voice Channel Status','Allows members to create and edit the voice channel status.']];
 const PCHAT=[['send','Send Messages','Allows members to send messages in this channel.'],
   ['embed','Embed Links','Allows links that members share to show embedded content in this channel.'],
-  ['attach','Attach Files','Allows members to upload files or media in this channel.'],
+  ['attach_img','Attach Images','Allows members to upload pictures in this channel.'],
+  ['attach_vid','Attach Videos','Allows members to upload videos in this channel.'],
+  ['attach','Attach Documents and Other Files','Allows members to upload any other kind of file in this channel.'],
   ['react','Add Reactions','Allows members to add new emoji reactions to a message in this channel.'],
   ['mention_all','Mention @everyone and All Roles','Allows members to use @everyone in this channel, and to mention every role.'],
   ['manage_msgs','Manage Messages','Allows members to delete or remove embeds from messages by other members in this channel.'],
@@ -21039,6 +21054,8 @@ function forwardDialog(c,m){
         let dest;
         if(d.kind==='u'){await window.dm.pair(d.id);const r=await window.dm.open(d.id);dest={board:r.board,dm:d.id}}
         else dest={board:d.ch.board||'hub-'+d.ch.id,dm:d.kind==='g'?d.ch.id:''};
+        const no=d.kind==='u'||d.kind==='g'?null:(m.a||[]).find(f=>!chHas(attPerm(f),d.ch.id));
+        if(no)throw new Error('you may not attach '+ATT_NAMES[attPerm(no)]+' there');
         const text=note.value.trim();
         if(text)await send(dest,{t:'m',x:text,a:[],r:0});
         const atts=[];for(const f of (m.a||[]))atts.push(await fwdCopyFile(f,dest.board));
