@@ -2171,6 +2171,9 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 .hxsin:has(.hbstwrap){max-width:980px}.hbstwrap{display:flex;gap:16px;align-items:flex-start}.hbstwrap>.hbst{flex:1;min-width:0}.hbststaff{flex:none;width:190px}.hbststaff .hbsec{margin:6px 0}
 .hbstp{display:flex;gap:10px;align-items:center;padding:5px 0}.hbstp .hbav{position:relative;width:32px;height:32px;flex:none}.hbstp>div:last-child{min-width:0;display:flex;flex-direction:column}.hbstp b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbstp span:not(.hbdot){font-size:12px;color:var(--dim)}.hbstp.off{opacity:.5}
 @media(max-width:860px){.hbstwrap{flex-direction:column;align-items:stretch}.hbststaff{order:-1;width:auto;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.hbststaff .hbsec{width:100%;margin:0}.hbstp{padding:2px 0}.hbstp>div:last-child span{display:none}.hbstlist{height:44vh}}
+.hbbkrow{display:flex;gap:8px;margin-bottom:8px;align-items:stretch}.hbbkrow .hbbkdir{flex:1;min-width:0;margin:0}.hbbkrow button{flex:none}
+.hbfpath{font-size:13px;color:var(--dim);overflow-wrap:anywhere;margin-bottom:8px}.hbflist{height:min(320px,45vh);overflow:auto;border:1px solid #2d3f3a;border-radius:8px;padding:4px;margin-bottom:10px}
+.card.hbmod .hbflist>button.hbfrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;color:var(--ink);font:inherit;cursor:pointer;overflow-wrap:anywhere}.card.hbmod .hbflist>button.hbfrow:hover{background:#ffffff12}
 .hbrepurg{background:#e0463c;color:#fff;border-radius:4px;padding:0 6px;margin-right:8px;font-size:11px}
 .hbrepn{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e0463c;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}.hbrepn[hidden]{display:none}.hbrepflash{background:#f0b23233!important;transition:background .4s}
 .hbctx{position:fixed;z-index:140;min-width:200px;background:#101917;border:1px solid #2d3f3a;border-radius:8px;padding:6px;box-shadow:0 8px 24px #000a}
@@ -4811,7 +4814,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='706207f493'; // replaced when the page is built
+const BUILD='4e402ebcb9'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -18353,7 +18356,10 @@ function mountBackup(box){
   const keep=el('select','hbsel');for(const n of[1,3,7,14,30]){const o=el('option',null,'Keep the newest '+n);o.value=n;keep.append(o)}
   const save=el('button','primary','Save'),now=el('button',null,'Back up now'),state=el('p','sub');save.type=now.type='button';
   const acts=el('div','hbbkacts');acts.append(save,now);
-  root.append(el('div','hbsec','Folder'),dirIn,al,keep,acts,state,el('div','hbsec','To restore'),el('p','sub','Close the server. Rename the data folder to data-old. Make a new, empty folder called data and unzip a backup into it. Start the server.'));
+  const browse=el('button',null,'Browse…');browse.type='button';
+  const where=el('div','hbbkrow');where.append(dirIn,browse);
+  browse.onclick=()=>pickFolder(dirIn.value.trim(),p=>{dirIn.value=p;if(window.hubToast)window.hubToast('Folder chosen. Press Save or Back up now.')});
+  root.append(el('div','hbsec','Folder'),where,al,keep,acts,state,el('div','hbsec','To restore'),el('p','sub','Close the server. Rename the data folder to data-old. Make a new, empty folder called data and unzip a backup into it. Start the server.'));
   const show=b=>{dirIn.value=b.dir;auto.checked=b.auto;keep.value=b.keep;state.textContent=(b.err?'The last try failed: '+b.err+' ':'')+(b.running?'A backup is being made now.':b.last?'Last backup: '+stamp(b.last)+' ('+(b.size>1e9?(b.size/1e9).toFixed(1)+' GB':b.size>1e6?(b.size/1e6).toFixed(1)+' MB':Math.ceil(b.size/1e3)+' KB')+')':'No backup has been made yet.')};
   const fail=e=>alert(e&&e.status===403?'Backups can only be set up on the server PC (localhost:8787).':(e&&e.message)||'That did not work.');
   const post=async o=>{save.disabled=now.disabled=true;try{show(await window.backupApi.post(o));return true}catch(e){fail(e);return false}finally{save.disabled=now.disabled=false}};
@@ -18361,6 +18367,26 @@ function mountBackup(box){
   save.onclick=async()=>{if(await set()&&window.hubToast)window.hubToast('Saved.')};
   now.onclick=async()=>{if(await set()){state.textContent='Making a backup…';await post({do:'now'})}};
   window.backupApi.get().then(show,()=>{state.textContent='Backups can only be set up on the server PC (localhost:8787).'});
+}
+// a window to look through the folders of the server PC and pick one
+function pickFolder(start,done){
+  const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=170;
+  const x=el('button','hbx','✕');x.type='button';x.onclick=()=>m.remove();
+  const path=el('div','hbfpath'),list=el('div','hbflist'),mk=el('button',null,'New folder'),use=el('button','primary','Use this folder'),acts=el('div','acts');mk.type=use.type='button';acts.append(mk,use);
+  card.append(x,el('h3',null,'Choose a folder'),path,list,acts);m.append(card);document.body.append(m);
+  let at='';
+  const row=(label,go,cls)=>{const b=el('button','hbfrow'+(cls?' '+cls:''));b.type='button';b.append(el('span',null,cls==='up'?'↑':'📁'),el('span',null,label));b.onclick=go;return b};
+  const show=r=>{
+    at=r.path;path.textContent=at||'Pick a place to start';mk.disabled=use.disabled=!at;
+    list.replaceChildren();if(at)list.append(row('Up one level',()=>open(r.up),'up'));
+    for(const f of r.folders)list.append(row(f.n,()=>open(f.p)));
+    if(at&&!r.folders.length)list.append(el('p','hbmodp','No folders in here.'));
+    list.scrollTop=0;
+  };
+  const open=async p=>{try{show(await window.backupApi.post({do:'list',dir:p}));return true}catch(e){if(p!==''&&p!==start)alert(e&&e.status===403?'Folders can only be chosen on the server PC (localhost:8787).':(e&&e.message)||'That did not work.');return false}};
+  mk.onclick=async()=>{const name=prompt('Name of the new folder','InkroomBackups');if(!name)return;try{show(await window.backupApi.post({do:'mkdir',dir:at,name}))}catch(e){alert((e&&e.message)||'That did not work.')}};
+  use.onclick=()=>{m.remove();done(at)};
+  open(start).then(ok=>{if(!ok&&start)open('')});
 }
 window.hubStaff={mountBackup,warn:modWarn,notes:notesDialog,warnMay,me:staffMe,purge:(id,ms)=>purgeHistory(id,ms,true),banDel:()=>BAN_DEL};
 
