@@ -4712,7 +4712,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='26a7fc345f'; // replaced when the page is built
+const BUILD='b4e1a67afd'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5013,9 +5013,31 @@ function thrownOut(why){
   try{sessionStorage.setItem('jig:why',why);if(!local)sessionStorage.setItem('jig:back',base)}catch(e){}
   location.reload();
 }
+/* ---- which server is being looked at: levels, scores, games, boards and the puzzle belong to it ---- */
+let stopPoll=null;
+window.world={id:'',home:'',all:[],
+  // '' for the first server, as the server itself names it
+  get key(){return this.id&&this.id!==this.home?this.id:''},
+  head(){return this.id?{'X-Srv':this.id}:{}},
+  set(id,home,all){
+    if(!home)return; // an older server has only the one place
+    const was=this.key;this.id=id||'';this.home=home;this.all=all||[];
+    if(this.key!==was)moved();
+  }
+};
+function moved(){
+  Object.assign(seen,{e:'',d:0,p:0,c:0,m:0});
+  link.say({changes:{...seen,srv:window.world.id}});
+  if(stopPoll){stopPoll.moved=true;stopPoll.abort()}
+  for(const k of Object.keys(stored))if(k!=='theme/current')delete stored[k];
+  apply(stored);
+  others=new Map();onp();dirty=true;
+  window.boardsReset?.();window.xpReset?.();
+  dispatchEvent(new Event('jig:world'));
+}
 async function api(method,path,body,signal,more){
   let res;const used=token;
-  try{res=await fetch(base+path,{method,body,signal,headers:{Authorization:'Bearer '+token,'X-Device':device,'X-Build':BUILD,...more},cache:'no-store'})}
+  try{res=await fetch(base+path,{method,body,signal,headers:{Authorization:'Bearer '+token,'X-Device':device,'X-Build':BUILD,...window.world.head(),...more},cache:'no-store'})}
   catch(e){throw{code:'unavailable',message:'the server cannot be reached'}}
   if(!res.ok){
     const message=(await res.text()).trim();
@@ -5120,7 +5142,7 @@ const link={up:false,ws:null,tries:0,n:0,asked:new Map(),boards:new Map(),news:[
     ws.onopen=()=>ws.send(JSON.stringify({token,device}));
     ws.onmessage=e=>{
       const m=JSON.parse(e.data);
-      if(m.ok){link.up=true;link.tries=0;link.say({changes:{e:seen.e,d:seen.d,p:seen.p,c:seen.c,m:seen.m}});return}
+      if(m.ok){link.up=true;link.tries=0;link.say({changes:{e:seen.e,d:seen.d,p:seen.p,c:seen.c,m:seen.m,srv:window.world.id}});return}
       if(m.changes){link.news.push(m.changes);link.wake?.()}
       else if(m.log){const f=link.boards.get(m.log.n);if(f&&f.g===m.log.g){f.got.push(m.log);f.wake?.()}}
       else if(m.i){const a=link.asked.get(m.i);link.asked.delete(m.i);a?.(m)}
@@ -5212,14 +5234,16 @@ async function poll(){
     while(link.news.length)await takeIn(link.news.shift());
     return;
   }
-  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),35000);
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),35000);stopPoll=stop;
   try{
     const m=await (await api('GET',`/changes?e=${seen.e}&d=${seen.d}&p=${seen.p}&c=${seen.c}&m=${seen.m}`,undefined,stop.signal)).json();
     await takeIn(m);
-  }finally{clearTimeout(timer)}
+  }catch(e){if(!stop.moved)throw e} // cut short on purpose when the server being looked at changes
+  finally{clearTimeout(timer)}
 }
 async function takeIn(m){
     if(m.v&&m.v!==BUILD)$('newer').hidden=false;
+    if(m.w!==undefined&&m.w!==window.world.key)return; // still about the server that was just left
     if(m.members){
       const next=new Map();
       for(const x of m.members){const card=await cardOf(x);next.set(x.id,{...x,...await profile(x.profile),bio:card.t,card})}
@@ -5234,7 +5258,12 @@ async function takeIn(m){
     }
     if(m.peers){
       const next=new Map();
-      for(const [id,s] of Object.entries(m.peers))if(id!==me)try{next.set(id,{peer:id,sameTab:false,member:s.m,presence:await openJSON(s.b,'peer:'+id)})}catch(e){}
+      for(const [id,s] of Object.entries(m.peers))if(id!==me)try{
+        let presence=await openJSON(s.b,'peer:'+id);
+        // somebody looking at another server is only "in the Hub" from here: no seat, game or pointer comes across
+        if((s.w||'')!==window.world.key)presence={pid:presence.pid,n:presence.n,col:presence.col,hub:true};
+        next.set(id,{peer:id,sameTab:false,member:s.m,presence});
+      }catch(e){}
       others=next;onp();
     }
     const chat=m.c!==seen.c;
@@ -5543,7 +5572,16 @@ async function comeIn(colour){
       purge:()=>api('POST','/purge'),
       wipe:async(what,game,id)=>(await api('POST','/wipe',JSON.stringify({what,game:game||'',id:id||''}))).json(),
       // pictures used by the puzzle's picture list; null if the list cannot be fully read
-      docPictures:()=>unreadable?null:[...docs].filter(([k])=>k.startsWith('pictures/')).map(([,v])=>v.asset).filter(Boolean)
+      // every server's list is read, so that tidying up never touches another server's pictures
+      async docPictures(){
+        if(unreadable)return null;
+        const found=new Set([...docs].filter(([k])=>k.startsWith('pictures/')).map(([,v])=>v.asset).filter(Boolean));
+        for(const id of window.world.all)try{
+          const m=await (await api('GET','/changes?e=&d=0&p=0&c=-1&m=0',undefined,undefined,{'X-Srv':id})).json();
+          for(const [path,sealed] of Object.entries(m.docs||{}))if(path.startsWith('pictures/'))found.add((await openJSON(sealed,'doc:'+path)).asset);
+        }catch(e){return null}
+        return[...found].filter(Boolean);
+      }
     };
     // saved boards: every change is encrypted here, the server only orders them
     /* ---- private messages: each pair of people gets a key only the two of them can make ---- */
@@ -5887,18 +5925,22 @@ async function comeIn(colour){
     },5000);
     // make this person's key pair now, so others can write to them at once. Locked (the password was reset): say so now
     dmw.ready().catch(e=>{if(e&&e.locked)setTimeout(()=>dispatchEvent(new Event('ink:dmlocked')),2500)});
+    // a server other than the first has its own pixel wall and whiteboard
+    const at=n=>n==='pixels'||n==='wall'?(window.world.key?n+'@'+window.world.key:n):/^(pixels|wall)@$/.test(n)?n.slice(0,-1):n;
+    const plain=n=>n.replace(/^(pixels|wall)@.*$/,'$1'); // what their entries are sealed for
     window.boards={
       owner,
-      async read(name,since,signal,now){
+      async read(board,since,signal,now){
+        const name=at(board);
         const pushed=!now&&link.up?await link.board(name,since,signal):null;
         const m=pushed||await (await api('GET',`/log/${name}?since=${since}${now?'&now=1':''}`,undefined,signal)).json();
         const list=[];
-        for(const e of m.entries){const who={s:e.s,by:e.by,can:e.can||[],h:!!e.h,t:e.t||0};try{list.push({...who,ops:await openLogFor(name,e.d)})}catch(x){list.push({...who,ops:[],bad:true})}}
+        for(const e of m.entries){const who={s:e.s,by:e.by,can:e.can||[],h:!!e.h,t:e.t||0};try{list.push({...who,ops:await openLogFor(plain(name),e.d)})}catch(x){list.push({...who,ops:[],bad:true})}}
         return{list,seq:m.seq,count:m.count,size:m.size};
       },
       // changes go out one behind the other without waiting; "taken" is told how each one ended
-      async send(name,ops,o){
-        const sealed=await sealLogFor(name,ops),k=me+':'+(++link.n);
+      async send(board,ops,o){
+        const name=at(board),sealed=await sealLogFor(plain(name),ops),k=me+':'+(++link.n);
         if(!link.up)return api('POST','/log/'+name+(o?'?o='+o:''),sealed);
         return{later:link.send(name,sealed,k,o).then(a=>{
           if(!a)return api('POST','/log/'+name+(o?'?o='+o:''),sealed); // the line dropped: send it the ordinary way
@@ -5906,10 +5948,10 @@ async function comeIn(colour){
         })};
       },
       get open(){return link.up},
-      drop:(name,list)=>api('POST',`/log/${name}/drop`,JSON.stringify(list)),
-      async clear(name,before){await api('POST',`/log/${name}/clear?before=${before}`,'')},
-      async tidy(name,upto,groups){
-        const sealed=[];for(const ops of groups)sealed.push(await sealLog(ops,'log:'+name));
+      drop:(name,list)=>api('POST',`/log/${at(name)}/drop`,JSON.stringify(list)),
+      async clear(name,before){await api('POST',`/log/${at(name)}/clear?before=${before}`,'')},
+      async tidy(board,upto,groups){
+        const name=at(board),sealed=[];for(const ops of groups)sealed.push(await sealLog(ops,'log:'+plain(name)));
         await api('POST',`/log/${name}/compact?upto=${upto}`,JSON.stringify(sealed));
         return sealed.reduce((n,d)=>n+d.length,0);
       },
@@ -15149,7 +15191,8 @@ let curSrv='',isOpen=false,chans=[],sig='',names=new Map(),cur=null,reads={},sta
 const isCh=c=>c.kind==='text'||c.kind==='forum';
 const srvs=()=>chans.filter(c=>c.kind==='srv');
 // who is in which server (the server only tells about the servers you are in yourself); the host is in all of them
-let srvIn=null;
+let srvIn=null,homeId='';
+const syncWorld=()=>window.world&&window.world.set(curSrv,homeId,srvs().map(s=>s.id));
 // servers you are not in whose tag somebody shows: just enough for the tag and the card behind it
 let farSrvs=[];
 const tagSrv=id=>chans.find(c=>c.kind==='srv'&&c.id===id)||farSrvs.find(c=>c.id===id);
@@ -16261,7 +16304,11 @@ function renderRail(){
 }
 function switchSrv(id){
   mbClose();
-  if(id===curSrv&&!dmMode)return;vview=null;vchatOff();dmMode=false;$('hxcols').classList.remove('dmmode');curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
+  if(id===curSrv&&!dmMode)return;
+  // a game, board or puzzle belongs to the server it was opened in
+  if(id!==curSrv&&window.hubGameOn&&window.hubGameOn()){window.hubToast('Quit your game first (← Quit to setup), then switch server.');return}
+  vview=null;vchatOff();dmMode=false;$('hxcols').classList.remove('dmmode');curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
+  syncWorld();window.hubActivities&&window.hubActivities.close();
   if(cur&&cur.ac)cur.ac.abort();cur=null;
   const pick=chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));
   renderSide();renderWho();if(pick)openChan(pick.id);else render(null);
@@ -16444,6 +16491,7 @@ async function take(v){
   window.hubLimits=v.lim||[0,0,0];used=boss()?{u:v.used,q:v.quota}:null;theirs=v.stat||{};voiceBy=vmerge(v.vc||{});ringCheck();
   if(!sentStat){try{myStat=localStorage.getItem(sk())||'online'}catch(e){}paintStat();pushStat()}
   {const list=srvs();if(!list.some(x=>x.id===curSrv)){let want='';try{want=localStorage.getItem('hub:srv:'+window.uid())||''}catch(e){}curSrv=list.some(x=>x.id===want)?want:(list[0]?list[0].id:'')}}
+  homeId=v.home||'';syncWorld();
   loadReads();let changed=false;for(const c of chans)if(isCh(c)&&reads[c.id]==null){reads[c.id]=c.seq;changed=true}if(changed)saveReads();
   if(cur&&!chans.some(c=>c.id===cur.id)){cur.ac?.abort();cur=null}
   if(V.ch&&!isDmCall(V.ch)&&!chans.some(c=>c.id===V.ch))leaveVoice();
@@ -20497,7 +20545,13 @@ function hgSync(){
   if(window.ResizeObserver&&$('hxmain'))new ResizeObserver(hgRect).observe($('hxmain'));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&hgFull&&!document.querySelector('.hxs,.hbmodal')){hgFull=false;hgApply()}},true);
 }
-window.hubActivities={open:actOpen,close:actClose};
+window.hubActivities={open:o=>{
+  // started from a channel or call of another server: go there first, so the game belongs to it
+  const c=o&&o.chan&&window.hubApi&&window.hubApi.chans().find(x=>x.id===o.chan);
+  if(c&&!c.dm&&!c.group&&window.hubApi.srvOf(c)!==window.hubApi.curSrv()){window.hubApi.switchSrv(window.hubApi.srvOf(c));if(window.hubApi.srvOf(c)!==window.hubApi.curSrv())return}
+  actOpen(o);
+},close:actClose};
+window.hubGameOn=()=>GAMES.some(i=>$(i)&&!$(i).hidden);
 window.hubSettings={open:openSettings};
 window.hubAdmin={open:openAdmin};
 })();
@@ -23369,10 +23423,22 @@ addEventListener('jig:people',()=>{
 });
 
 /* picture files still in use on the whiteboard; null if any of it cannot be read */
+// forget what was loaded: another server has its own boards
+window.boardsReset=()=>{for(const b of [S.pixels,S.wall]){clear(b);b.since=0;b.loaded=false;b.bad=false;b.pending=queue();b.flying.clear();b.sent=[];b.undo=[];b.redo=[]}};
 window.liveBlobs=async()=>{
+  const all=new Set();
+  // every server has its own whiteboard, and tidying up must know about the pictures on all of them
+  for(const id of window.world.all.length?window.world.all:['']){
+    const found=await blobsOn(!id?'wall':id===window.world.home?'wall@':'wall@'+id);
+    if(!found)return null;
+    found.forEach(x=>all.add(x));
+  }
+  return[...all];
+};
+const blobsOn=async board=>{
   const b={objects:new Map(),owners:new Map(),layers:baseLayers()},stop=new AbortController();let since=0;
   for(;;){
-    const m=await window.boards.read('wall',since,stop.signal,true);
+    const m=await window.boards.read(board,since,stop.signal,true);
     for(const e of m.list){
       if(!e.ops.length||e.bad)return null;
       for(const raw of e.ops){const op=vet(b,e,raw);if(!op)continue;const [k,a,d]=op;
@@ -25819,10 +25885,13 @@ window.xpSettingRow=()=>{
   for(const[v,t]of MODES){const b=el('button',t,mode()===v?'on':'');b.type='button';b.onclick=()=>{setMode(v);for(const x of row.querySelectorAll('button'))x.classList.toggle('on',x===b)};row.append(b)}
   return row;
 };
+// each server has its own level: start over quietly when another one is looked at, without a level-up show
+window.xpReset=()=>{window.levels={};me=null;first=true;queue.length=0;const bar=$('xpbar');if(bar)bar.hidden=true;setTimeout(poll,100)};
 async function poll(){
   if(!window.account||!window.account.id||!window.net||!window.net.progress)return;
-  let p;try{p=await window.net.progress()}catch(e){return}
-  if(!p)return;
+  const asked=window.world.key;
+  let p;try{p=await window.net.progress()}catch(e){if(window.world.key===asked&&e&&e.status===403){me=null;first=true}return}
+  if(!p||window.world.key!==asked)return;
   window.levels=p.levels||{};
   const old=me;me=p;
   if(first){first=false;paintBar(p);applyMode();return}
