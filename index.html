@@ -2168,6 +2168,9 @@ body.hubopen #adminfloat{display:none!important}
 .hbstbig{flex-direction:column;gap:12px}.hbstbig img{max-width:92vw;max-height:80vh;border-radius:8px}#hxadm .hbrepn{margin-left:6px}
 /* every box that can be dragged bigger stops at a sensible height, and only grows downwards */
 textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240px,40vh)!important}
+.hxsin:has(.hbstwrap){max-width:980px}.hbstwrap{display:flex;gap:16px;align-items:flex-start}.hbstwrap>.hbst{flex:1;min-width:0}.hbststaff{flex:none;width:190px}.hbststaff .hbsec{margin:6px 0}
+.hbstp{display:flex;gap:10px;align-items:center;padding:5px 0}.hbstp .hbav{position:relative;width:32px;height:32px;flex:none}.hbstp>div:last-child{min-width:0;display:flex;flex-direction:column}.hbstp b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbstp span:not(.hbdot){font-size:12px;color:var(--dim)}.hbstp.off{opacity:.5}
+@media(max-width:860px){.hbstwrap{flex-direction:column;align-items:stretch}.hbststaff{order:-1;width:auto;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.hbststaff .hbsec{width:100%;margin:0}.hbstp{padding:2px 0}.hbstp>div:last-child span{display:none}.hbstlist{height:44vh}}
 .hbrepurg{background:#e0463c;color:#fff;border-radius:4px;padding:0 6px;margin-right:8px;font-size:11px}
 .hbrepn{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e0463c;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}.hbrepn[hidden]{display:none}.hbrepflash{background:#f0b23233!important;transition:background .4s}
 .hbctx{position:fixed;z-index:140;min-width:200px;background:#101917;border:1px solid #2d3f3a;border-radius:8px;padding:6px;box-shadow:0 8px 24px #000a}
@@ -4808,7 +4811,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e95bb53ae5'; // replaced when the page is built
+const BUILD='706207f493'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -18400,8 +18403,8 @@ function stFileEl(f){
   const b=el('button','hbstfile');b.type='button';b.append(el('b',null,f.n),el('span',null,stSize(f.s)+' · Download'));b.onclick=()=>stSave(f);return b;
 }
 function mountStaffChat(box){
-  const root=el('div','hboffadm hbst'),list=el('div','hbstlist'),chips=el('div','hbstchips'),row=el('div','hbstrow');
-  box.append(el('h2',null,'Staff chat'),root);
+  const wrap=el('div','hbstwrap'),staff=el('aside','hbststaff'),root=el('div','hboffadm hbst'),list=el('div','hbstlist'),chips=el('div','hbstchips'),row=el('div','hbstrow');
+  wrap.append(root,staff);box.append(el('h2',null,'Staff chat'),wrap);
   const ta=el('textarea'),add=el('button','hbstadd','+'),go=el('button','primary','Send'),pick=el('input');
   ta.rows=2;ta.maxLength=4000;ta.placeholder='Message the staff';ta.value=stDraft;add.type=go.type='button';add.title='Attach pictures or files';pick.type='file';pick.multiple=true;pick.hidden=true;
   row.append(add,ta,go,pick);
@@ -18450,8 +18453,27 @@ function mountStaffChat(box){
   ta.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
   ta.onpaste=e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();attach(f)}};
   root.ondragover=e=>{e.preventDefault()};root.ondrop=e=>{e.preventDefault();attach(e.dataTransfer?.files||[])};
-  stOpen=paint;paintChips();paint();list.scrollTop=list.scrollHeight;stBadge();
-  return()=>{stOpen=null};
+  // who of the staff is around, redrawn only when something changes
+  let shown='';
+  const paintStaff=()=>{
+    const online=new Set(window.hubOnline?window.hubOnline():[]),mine=window.uid();
+    const state=id=>{if(id===mine)return myStat==='invisible'?'off':myStat==='online'&&Date.now()-lastActive>6e5?'idle':myStat;const s=online.has(id)?theirs[id]||'online':'off';return s==='invisible'?'off':s};
+    const all=[...window.folk.values()].filter(m=>staffRank(m)&&(m.status==='in'||m.host)).map(m=>({id:m.id,st:state(m.id),rank:staffRank(m),name:who(m.id).n})).sort((a,b)=>b.rank-a.rank||a.name.localeCompare(b.name));
+    const sig=JSON.stringify(all);if(sig===shown)return;shown=sig;
+    staff.replaceChildren();
+    for(const[title,group]of[['Online',all.filter(x=>x.st!=='off')],['Offline',all.filter(x=>x.st==='off')]]){
+      if(!group.length)continue;
+      staff.append(el('div','hbsec',title+' — '+group.length));
+      for(const x of group){
+        const r=el('div','hbstp'+(x.st==='off'?' off':'')),av=avatar(x.id,'s'),t=el('div');av.append(dot(x.st));
+        const b=el('b',null,x.name);b.style.color=who(x.id).col;t.append(b,el('span',null,['','Moderator','Helper','Host'][x.rank]+({idle:' · idle',dnd:' · do not disturb'}[x.st]||'')));
+        r.append(av,t);staff.append(r);
+      }
+    }
+  };
+  const tick=setInterval(paintStaff,3000);
+  stOpen=()=>{paint();paintStaff()};paintChips();stOpen();list.scrollTop=list.scrollHeight;stBadge();
+  return()=>{stOpen=null;clearInterval(tick)};
 }
 window.hubStaff.chat=mountStaffChat;window.hubStaff.unread=stUnread;
 
