@@ -56,7 +56,7 @@ h1{margin:0 0 4px;font-size:30px}
 <div id="lost" role="status" hidden>Connection lost. Trying again…</div>
 <div id="newer" role="status" hidden>The host has updated the game. Ask for the new Inkroom.html file (the host only needs to reload).</div>
 <main id="gate">
-  <h1 style="display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:50%;background:var(--accent);color:#14201d"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-3.8 4.8-6.2 7.9-6.2 11a6.2 6.2 0 0 0 12.4 0c0-3.1-2.4-6.2-6.2-11zM8.9 13.6h1.8a1.3 1.3 0 0 0 1.3 1.3v1.8a3.1 3.1 0 0 1-3.1-3.1z"/></svg></span>Inkroom</h1>
+  <h1 style="display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;flex:none;width:48px;height:48px;border-radius:50%;background:#f2b84b;color:#14201d"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-3.8 4.8-6.2 7.9-6.2 11a6.2 6.2 0 0 0 12.4 0c0-3.1-2.4-6.2-6.2-11zM8.9 13.6h1.8a1.3 1.3 0 0 0 1.3 1.3v1.8a3.1 3.1 0 0 1-3.1-3.1z"/></svg></span>Inkroom</h1>
   <p>Connect to the host’s computer. Pictures and moves are encrypted with the room key before they leave this device.</p>
   <div id="waiting" hidden><p><b>Waiting for the host to let you in…</b></p><p>Keep this page open. Tell the host if it takes long.</p><button id="giveup" type="button">Cancel</button></div>
   <form id="login">
@@ -2154,7 +2154,7 @@ body.hubopen #adminfloat{display:none!important}
 .hbmodal .card.hbrep>.hbrepx{width:30px;height:30px;left:auto;right:12px;top:14px;margin:0;padding:0;display:flex;align-items:center;justify-content:center}
 .hbrepcovered{display:flex;gap:12px;align-items:center;border:1px dashed #3b4d48;border-radius:8px;padding:14px;margin:6px 0;max-width:420px;color:var(--dim);font-size:13px}.hbrepacts .hbrepsrv{width:auto;margin:0}
 .hboffb{display:inline-flex!important;align-items:center;gap:3px;flex:none;background:var(--accent);color:#14201d!important;border-radius:4px;padding:1px 6px!important;font-size:10px!important;font-weight:800;letter-spacing:.3px;vertical-align:middle;line-height:15px}
-.hboffav{display:inline-flex!important;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--accent);color:#14201d!important;padding:0!important}.hboffav svg{width:60%;height:60%}
+.hboffav{display:inline-flex!important;align-items:center;justify-content:center;flex:none;border-radius:50%;background:#f2b84b;color:#14201d!important;padding:0!important}.hboffav svg{width:60%;height:60%}
 .hboffh{display:flex;gap:10px;align-items:center}.hbdmr .nm.hboffnm{flex-direction:row;align-items:center;justify-content:flex-start;gap:6px}body:has(.hboff) #hxht{visibility:hidden}
 .hboff{padding:10px 16px}.hboffintro{margin:20px 0 26px;border-bottom:1px solid #ffffff14;padding-bottom:16px}.hboffintro h2{margin:10px 0 6px}.hboffintro p{color:var(--dim);max-width:560px}
 .hboffm{display:flex;gap:12px;margin:0 0 18px}.hboffm>div{min-width:0;flex:1}.hboffm .who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.hboffm time,.hboffsent .h span{color:var(--dim);font-size:12px}.hboffm .x,.hboffpop .x,.hboffsent .x{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
@@ -2232,7 +2232,8 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 .hbpick .tile i{display:block;border-radius:8px;background:#0b1210 center/cover no-repeat;max-height:70%}
 .hbzpct{text-align:center;font-size:12px;color:var(--dim);margin-top:2px}
 .hbzr{display:flex;align-items:center;gap:10px;color:var(--dim)}.hbzr input{flex:1;accent-color:var(--accent)}.hbhint{display:block;color:var(--dim);margin-top:6px}
-.hbhome{background:#2c4a43;color:#3ec36a}.hbhome:hover,.hbhome.on{background-color:#3ec36a;color:#0e1715}
+/* the ink drop is the logo: the same gold everywhere, whatever theme is on */
+.hbhome{background:#f2b84b;color:#14201d}.hbhome:hover,.hbhome.on{background-color:#f2b84b;color:#14201d}
 #hxcols.dmmode #hxwho,body.hxdm .hbmemb{display:none}
 #hxsrv.dmf{padding:10px 10px 8px;position:relative;background:none;height:auto}.hbdmq{position:relative}
 .hbdmq input{width:100%;box-sizing:border-box;font:inherit;font-size:13px;color:var(--ink);background:#0b1210;border:1px solid #2d3f3a;border-radius:8px;padding:7px 10px;outline:none}.hbdmq input:focus{border-color:var(--accent)}
@@ -4877,7 +4878,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5850d93226'; // replaced when the page is built
+const BUILD='dbfd41caa9'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
