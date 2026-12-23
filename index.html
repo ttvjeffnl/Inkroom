@@ -1935,7 +1935,7 @@ body.hubopen #adminfloat{display:none!important}
 .hbch:hover{background:#ffffff0d;color:var(--ink)}.hbch.on{background:#ffffff1c;color:var(--ink)}
 .hbch .ic{width:18px;text-align:center;opacity:.8;flex:none}.hbch .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbch.unread{color:var(--ink);font-weight:700}
-.hbch.vconn{background:#ffffff12;color:#fff}.hbch.vconn .ic{color:#3ec36a}.vtimer{color:#3ec36a;font:600 12px ui-monospace,Consolas,monospace;margin-left:6px}.hbch .vgear{background:none;border:0;color:var(--dim);padding:2px;cursor:pointer;display:inline-flex}.hbch .vgear:hover{color:#fff}.vmi{display:inline-flex;gap:4px;flex:none}.vmi .vmx svg{width:16px;height:16px;display:block}.vmi .vmx svg+svg{position:absolute;left:0;top:0}.vmi .vmx{position:relative;width:16px;height:16px;display:inline-block;color:var(--dim)}.vmi svg{width:16px!important;height:16px!important}.hbch .gear{display:none!important}.hbch:hover .gear{display:inline-flex!important}.hbch:hover .hbrt,.hbch:hover .vtimer{display:none}
+.hbch.vconn{background:#ffffff12;color:#fff}.hbch.vconn .ic{color:#3ec36a}.vtimer{color:#3ec36a;font:600 12px ui-monospace,Consolas,monospace;margin-left:6px}.hbch .vgear{background:none;border:0;color:var(--dim);padding:2px;cursor:pointer;display:inline-flex}.hbch .vgear:hover{color:#fff}.vmi{display:inline-flex;gap:4px;flex:none}.vmi .vmx svg{width:16px;height:16px;display:block}.vmi .vmx svg+svg{position:absolute;left:0;top:0}.vmi .vmx{position:relative;width:16px;height:16px;display:inline-block;color:var(--dim)}.vmi svg{width:16px!important;height:16px!important}.hbch .gear{display:none!important}.hbch:hover .gear{display:inline-flex!important}.hbch:hover .vtimer{display:none}
 .hbcat button{font-size:13px}
 .hbch .dot{min-width:18px;height:18px;border-radius:9px;background:#d84c4c;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .hbdrop{outline:2px dashed var(--accent);outline-offset:-2px}
@@ -2603,6 +2603,20 @@ body.hbsendon .hbbox .hbsend{display:flex;align-items:center;justify-content:cen
 .hbpills{display:flex;border:1px solid #3b4d48;border-radius:8px;overflow:hidden}.hbpills button{flex:1;border:0;border-radius:0;background:none;color:var(--ink);padding:9px 4px;font:600 13px system-ui;cursor:pointer}.hbpills button+button{border-left:1px solid #3b4d48}.hbpills button.on{background:#6f7cff;color:#fff}
 .hbmod .acts{display:flex;gap:12px;margin-top:18px}.hbmod .acts button{flex:1;padding:12px;border-radius:8px;font-weight:600;font-size:15px}.hbmod .acts .hbred{background:#d83c3e;border:0;color:#fff}.hbmod .acts .hbred:hover{background:#c23335}.hbmod .acts .hbred:disabled{opacity:.5}
 .hbrr{display:flex;align-items:center;gap:12px;padding:8px 4px;cursor:pointer}.hbrr input{position:absolute;opacity:0;pointer-events:none}.hbrr .rr{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #8a9d97;box-sizing:border-box;position:relative}.hbrr.on .rr{border-color:#6f7cff}.hbrr.on .rr::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#6f7cff}
+.hxstand{background:#ffffff08;border:1px solid #ffffff10;border-radius:12px;padding:18px 16px 14px}
+.hxsttop{display:flex;gap:16px;align-items:center}.hxsttop>div:last-child{min-width:0}.hxsth{display:block;font-size:19px;margin-bottom:4px}.hxsttop small{color:var(--dim);display:block;line-height:1.4}
+.hxstbar{display:flex;margin-top:22px}.hxstep{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;text-align:center}
+.hxstep::before{content:'';position:absolute;top:12px;height:4px;right:50%;width:100%;background:var(--c)}.hxstep:first-child::before{display:none}
+.hxstep i{position:relative;z-index:1;width:14px;height:14px;margin:7px 0;border-radius:50%;background:var(--c)}
+.hxstep.now i{width:28px;height:28px;margin:0;display:flex;align-items:center;justify-content:center;color:#0b1210;box-shadow:0 0 0 4px #ffffff14}.hxstep.now svg{width:18px;height:18px}
+.hxstep span{font-size:12px;color:var(--dim);line-height:1.2;padding:0 2px}.hxstep.now span{color:var(--ink);font-weight:700}
+.hxstlim{margin-top:10px;border:1px solid #f0b23266;background:#f0b23214;border-radius:10px;padding:10px 12px}.hxstlim b,.hxstlim small{display:block}.hxstlim small{color:var(--dim);margin-top:3px}
+.hxstcard{margin-top:8px;background:#ffffff08;border:1px solid #ffffff10;border-radius:10px}.hxstcard summary{display:flex;gap:12px;align-items:center;padding:10px 12px;cursor:pointer;list-style:none}.hxstcard summary::-webkit-details-marker{display:none}
+.hxstcard summary>div{flex:1;min-width:0}.hxstcard summary b,.hxstcard summary small{display:block}.hxstcard summary small{color:var(--dim);margin-top:2px}.hxstmore{color:var(--dim);transition:transform .15s}.hxstcard[open] .hxstmore{transform:rotate(180deg)}
+.hxstbody{padding:0 12px 10px;color:var(--dim);font-size:14px}.hxstbody p{margin:6px 0}.hxstbody ul{margin:4px 0 8px;padding-left:20px}
+.hbstpick select{margin-bottom:6px}
+.hbstcfg{margin:4px 0 18px}.hbstcfg summary{cursor:pointer;font-weight:700;padding:6px 0}.hbstcfg>div{background:#ffffff08;border:1px solid #ffffff10;border-radius:10px;padding:4px 14px 12px}
+.hbstcfg>div>input[type=number]{background:#0f1816;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 10px;font:inherit;width:120px}.hbstcfg .hsaf{margin:0 0 4px;gap:10px}.hbstcfg .hsaf .hsaw{min-width:130px}.hbstcfg>div>.hsaw{max-width:220px;margin:6px 0}
 .hbsel{width:100%;box-sizing:border-box;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:11px 12px;font:inherit}
 .hbinv{display:flex;gap:8px;flex-wrap:wrap}.hbinv input{flex:1;min-width:140px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;color:var(--ink);padding:9px 12px;font:inherit}.hbinv .hbsel{width:auto}
 .hbinvc{display:flex;align-items:center;gap:10px;margin-top:10px;background:#0b1210;border:1px solid #3b4d48;border-radius:8px;padding:10px 12px}.hbinvc b{flex:1;font:700 15px ui-monospace,Consolas,monospace;user-select:all;word-break:break-all}
@@ -4819,7 +4833,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='e09426b58a'; // replaced when the page is built
+const BUILD='637e903f01'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -6169,12 +6183,12 @@ async function comeIn(colour){
         }
         return list;
       },
-      async warn(u,why,note,label){
+      async warn(u,why,note,label,mark){
         const id=hex(crypto.getRandomValues(new Uint8Array(16))),raw=crypto.getRandomValues(new Uint8Array(32)),keys={},me=window.account.id;
         await dmw.ready();
         try{keys[u]=me+'|'+b64(await sealWith(await dmw.callKey(u),raw,`official:${id}:${u}`))}catch(e){throw new Error('It could not be locked for them: they need to sign in once, or their security code changed.')}
         keys[me]=me+'|'+b64(await sealWith(await dmw.callKey(me),raw,`official:${id}:${me}`));
-        await api('POST','/official',JSON.stringify({do:'warn',id,u,seal:await window.reasons.seal('*',u,label||why),body:await repSeal(await repImport(raw),{kind:'warn',to:u,why,x:note},'official:'+id),keys}));
+        await api('POST','/official',JSON.stringify({do:'warn',id,u,mark,seal:await window.reasons.seal('*',u,label||why),body:await repSeal(await repImport(raw),{kind:'warn',to:u,why,x:note},'official:'+id),keys}));
       },
       remove:id=>api('POST','/official',JSON.stringify({do:'del',id}))
     };
@@ -6208,6 +6222,7 @@ async function comeIn(colour){
     };
     // why somebody was warned, removed or banned: locked here for each person who may read the log
     const reasonLock=async(u,raw,ri)=>window.account.id+'|'+b64(await sealWith(await dmw.callKey(u),raw,`reason:${ri}:${u}`));
+    window.standing={get:async()=>(await api('GET','/standing')).json()};
     window.reasons={
       async seal(srv,u,text){
         if(!text)return undefined;
@@ -15909,7 +15924,9 @@ async function prepare(file,chip){
 
 /* ---- the box where you write: messages, threads and replies ---- */
 // where the writing box would be, for somebody who may not write: no attaching, emoji, activities or send button
-function noSendBar(){const d=el('div','hbnosend','You do not have permission to send messages in this channel.');d.setAttribute('aria-disabled','true');return d}
+function noSendBar(){const d=el('div','hbnosend','You do not have permission to send messages in this channel.');d.setAttribute('aria-disabled','true');
+  if(window.standing)window.standing.get().then(r=>{if(((r.limits||{}).post||0)>Date.now())d.textContent='Your account is limited: you cannot write here until '+new Date(r.limits.post).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. See User Settings, My Account.'},()=>{});
+  return d}
 // the host is measuring the upload speed: a signed-in device somewhere else can help, if its owner says yes
 let speedAsked=0;
 async function speedAsk(until){
@@ -18360,9 +18377,9 @@ function modWarn(id){
     card.append(el('p','hbmodp','They get this in their Inkroom chat, marked as a warning from a moderator. It is written in the Audit Log.'));
     card.append(el('div','hbsec','Reason'));
     for(const[k,l]of Object.entries(WARN_WHY)){const r=el('label','hbrepck'),i=el('input');i.type='radio';i.name='hbwarnwhy';i.onchange=()=>why=k;r.append(i,el('span',null,l));card.append(r)}
-    const r=reasonBox('Note to them (optional)','Say what happened, in a sentence or two. They can read this.');r.t.maxLength=300;card.append(r.w);
-    const g=()=>({why,note:r.t.value.trim()});g.ok=()=>{if(!why){alert('Pick a reason.');return false}return true};return g;
-  },'Send warning','hbred',async v=>{await window.official.warn(id,v.why,v.note,WARN_WHY[v.why]);if(window.hubToast)window.hubToast('Warning sent to '+n+'.')});
+    const r=reasonBox('Note to them (optional)','Say what happened, in a sentence or two. They can read this.');r.t.maxLength=300;card.append(r.w);const sp=standPick(card,'warn');
+    const g=()=>({why,note:r.t.value.trim(),mark:sp()});g.ok=()=>{if(!why){alert('Pick a reason.');return false}return true};return g;
+  },'Send warning','hbred',async v=>{await window.official.warn(id,v.why,v.note,WARN_WHY[v.why],v.mark);if(window.hubToast)window.hubToast('Warning sent to '+n+'.')});
 }
 function notesDialog(id){
   const m=el('div','hbmodal'),card=el('div','card hbmod');m.style.zIndex=170;
@@ -18435,6 +18452,31 @@ function sealOldReasons(){
 }
 {let tries=0;const t=setInterval(()=>{if(++tries>40)return clearInterval(t);if(window.account&&window.account.host&&window.hub&&window.reasons){clearInterval(t);sealOldReasons()}},3000)}
 
+// the host's numbers for Account Standing
+function standSettings(box,cfg,done){
+  box.replaceChildren();
+  const pick=(opts,val)=>{const s=el('select','hbsel');if(!opts.some(([v])=>v===val))opts=[...opts,[val,String(val)+' hours']];for(const[v,t]of opts){const o=el('option',null,t);o.value=v;s.append(o)}s.value=val;return s};
+  const STEPS=[[0,'Nothing'],[1,'1 step'],[2,'2 steps'],[3,'3 steps']],LONG=[[1,'1 hour'],[12,'12 hours'],[24,'1 day'],[72,'3 days'],[168,'7 days'],[336,'14 days'],[720,'30 days']];
+  box.append(el('div','hbsec','What each action usually counts'));
+  const grid=el('div','hsaf'),usual={};
+  for(const[k,l]of[['warn','Warning'],['timeout','Timeout'],['kick','Removal'],['ban','Ban']]){const w=el('label','hsaw');usual[k]=pick(STEPS,cfg[k]);w.append(el('small',null,l),usual[k]);grid.append(w)}
+  const days=el('input');days.type='number';days.min=1;days.max=365;days.value=cfg.days;
+  box.append(grid,el('div','hbsec','Days until an item stops counting (1 to 365)'),days);
+  const auto=cfg.auto.map((a,i)=>{
+    box.append(el('div','hbsec','Automatic limits, step '+(i+1)+' ('+['Limited','Very limited','At risk'][i]+')'));
+    const ticks={};for(const[k,l]of Object.entries(STAND_WHAT)){const w=el('label','hbrepck'),c=el('input');c.type='checkbox';c.checked=a.what.includes(k);w.append(c,el('span',null,l));ticks[k]=c;box.append(w)}
+    const hours=pick(LONG,a.hours),w=el('label','hsaw');w.append(el('small',null,'For how long'),hours);box.append(w);
+    return()=>({hours:+hours.value,what:Object.keys(ticks).filter(k=>ticks[k].checked)});
+  });
+  const save=el('button','primary','Save'),back=el('button',null,'Back to the usual values'),acts=el('div','hbbkacts');save.type=back.type='button';acts.append(save,back);box.append(acts);
+  box.append(el('p','hxnote','New step values and limits count from now on; items already there keep theirs. The number of days applies to every item.'));
+  const send=async v=>{save.disabled=back.disabled=true;try{await window.hub.op({do:'standcfg',...(v?{cfg:v}:{})});standSettings(box,(await window.standing.get()).cfg,done);await done();if(window.hubToast)window.hubToast('Saved.')}catch(e){save.disabled=back.disabled=false;alert((e&&e.message)||'That did not work.')}};
+  save.onclick=()=>{
+    const n=Number(days.value);if(!Number.isInteger(n)||n<1||n>365){alert('Days must be a whole number from 1 to 365.');return}
+    send({warn:+usual.warn.value,timeout:+usual.timeout.value,kick:+usual.kick.value,ban:+usual.ban.value,days:n,auto:auto.map(f=>f())});
+  };
+  back.onclick=()=>send(null);
+}
 /* who is banned or removed right now, and what was done lately (Admin panel) */
 const ML_KIND={member_warn:'Warnings',member_kick:'Removals',member_ban:'Bans',member_timeout:'Timeouts',member_unban:'Let back in'};
 function mountModLog(box){
@@ -18444,6 +18486,15 @@ function mountModLog(box){
   const kind=field('Show',el('select')),find=field('Find a person',el('input'));
   for(const[v,t]of[['','Everything'],...Object.entries(ML_KIND)]){const o=el('option',null,t);o.value=v;kind.append(o)}
   find.type='search';find.placeholder='Name';find.maxLength=40;
+  if(window.account.host){
+    const mode=el('select','hbsel'),note=el('p','hxnote');
+    for(const[v,t]of[['','Only show it'],['auto','Automatic limits'],['staff','Staff choose each time']]){const o=el('option',null,t);o.value=v;mode.append(o)}
+    const tell={'':'People see where they stand. Nothing is turned off by itself.',auto:'Each step turns things off for a while. Set what, and for how long, under Points and limits.',staff:'Whoever warns, times out, removes or bans also picks what to turn off and for how long.'};
+    mode.onchange=async()=>{mode.disabled=true;try{await window.hub.op({do:'standmode',act:mode.value});note.textContent=tell[mode.value]}catch(e){alert((e&&e.message)||'That did not work.')}mode.disabled=false};
+    const more=el('details','hbstcfg'),inner=el('div');more.append(el('summary',null,'Points and limits'),inner);
+    box.append(el('h3',null,'What Account Standing does'),mode,note,more);
+    window.standing.get().then(r=>{mode.value=r.mode||'';note.textContent=tell[mode.value];standSettings(inner,r.cfg,async()=>{await load()})},()=>{});
+  }
   box.append(el('h3',null,'Banned, removed or timed out now'),now,el('h3',null,'History'),filt,list,el('p','hxnote','Warnings, removals, bans and timeouts are kept for a year.'));
   let data={now:[],items:[]};
   const where=s=>s==='*'?'all of Inkroom':(srvList().find(x=>x.id===s)||{}).t||'another server';
@@ -18462,6 +18513,16 @@ function mountModLog(box){
       await refetch();await load()}catch(e){b.disabled=false;alert((e&&e.message)||'That did not work.')}};
     return b;
   };
+  const steps=e=>{const d=e.d||{};if(d.void||e.a==='member_unban'||e.a==='member_timeout'&&!d.s)return 0;return d.p!==undefined?d.p:{member_warn:1,member_timeout:2,member_kick:2,member_ban:3}[e.a]||0};
+  let days=90;
+  const counting=e=>Date.now()-e.t<days*864e5;
+  const standLine=e=>{const d=e.d||{};if(d.void)return'Taken off their Account Standing.';const n=steps(e);return n&&counting(e)?'Counts '+n+(n===1?' step':' steps')+' on their Account Standing.':''};
+  const unstand=e=>{
+    if(!steps(e)&&!(e.d||{}).lim||!counting(e)||(e.d||{}).void||e.tg===window.uid()||staffRank(window.folk.get(e.tg))>=staffRank(window.account))return null;
+    const b=el('button',null,'Remove from standing');b.type='button';
+    b.onclick=async()=>{if(!await confirmBox('Stop counting this against '+who(e.tg).n+'? Anything it turned off comes back. It stays in this list.','Remove'))return;b.disabled=true;try{await window.hub.op({do:'standvoid',id:e.id});await load()}catch(x){b.disabled=false;alert((x&&x.message)||'That did not work.')}};
+    return b;
+  };
   const paint=()=>{
     now.replaceChildren();list.replaceChildren();
     if(!data.now.length)now.append(el('p','hxnote','Nobody.'));
@@ -18472,10 +18533,10 @@ function mountModLog(box){
     }
     const q=find.value.trim().toLowerCase(),shown=data.items.filter(e=>(!kind.value||e.a===kind.value)&&(!q||who(e.tg).n.toLowerCase().includes(q)));
     if(!shown.length)list.append(el('p','hxnote','Nothing to show.'));
-    for(const e of shown.slice(0,200))list.append(row(who(e.by).n+' '+verb(e)+' '+who(e.tg).n,[when(e.t)+' · '+where(e.srv)+(length(e)&&length(e)!=='ended'?' · '+length(e):''),reason(e)?'Reason: '+reason(e):'',(e.d||{}).inv?'The invite code they came in with was switched off.':'']));
+    for(const e of shown.slice(0,200))list.append(row(who(e.by).n+' '+verb(e)+' '+who(e.tg).n,[when(e.t)+' · '+where(e.srv)+(length(e)&&length(e)!=='ended'?' · '+length(e):''),reason(e)?'Reason: '+reason(e):'',(e.d||{}).inv?'The invite code they came in with was switched off.':'',standLine(e)],unstand(e)));
     if(shown.length>200)list.append(el('p','hxnote','Showing the newest 200. Search by name to see older ones.'));
   };
-  const load=async()=>{try{await sealOldReasons();data=await window.hub.op({do:'modlog'});await window.reasons.fill(data.items);paint()}catch(e){now.replaceChildren(el('p','hxnote',(e&&e.message)||'Could not load.'))}};
+  const load=async()=>{try{await sealOldReasons();data=await window.hub.op({do:'modlog'});await window.reasons.fill(data.items);try{days=(await window.standing.get()).cfg.days}catch(x){}paint()}catch(e){now.replaceChildren(el('p','hxnote',(e&&e.message)||'Could not load.'))}};
   kind.onchange=paint;find.oninput=paint;load();
 }
 /* what each rank can do (Admin panel). README.txt has the same list. */
@@ -19495,6 +19556,30 @@ function modDialog(title,build,okLabel,okClass,onOk){
   const first=card.querySelector('textarea');if(first)first.focus();return{go};
 }
 const reasonBox=(label,ph,req)=>{const w=el('div'),l=el('div','hbsec',label);if(req){const s=el('span',null,' *');s.style.color='#f0595c';l.append(s)}const t=el('textarea');t.maxLength=200;t.rows=3;if(ph)t.placeholder=ph;w.append(l,t);return{w,t}};
+// what an action counts for on their Account Standing, and (when the host has staff choose) what it turns off
+const STAND_WHAT={upload:'Sending files and pictures',dm:'Starting new private chats and friend requests',join:'Joining servers',post:'Writing and reacting in servers',voice:'Voice channels'};
+function standPick(card,act){
+  const box=el('div','hbstpick');card.append(box);
+  if(!staffMe())return()=>undefined;
+  const steps=el('select','hbsel'),hours=el('select','hbsel'),ticks={};
+  for(const[v,t]of[['','Usual for this'],['0','Nothing'],['1','1 step (minor)'],['2','2 steps (serious)'],['3','3 steps (severe)']]){const o=el('option',null,t);o.value=v;steps.append(o)}
+  box.append(el('div','hbsec','Counts on their Account Standing'),steps);
+  window.standing.get().then(r=>{
+    const usual=(r.cfg||{})[act];if(usual!==undefined)steps.options[0].textContent='Usual for this ('+(usual===0?'nothing':usual+(usual===1?' step':' steps'))+')';
+    if(r.mode==='auto')box.append(el('p','hbmodp','Features are turned off automatically, depending on how far along they then are.'));
+    if(r.mode!=='staff')return;
+    box.append(el('div','hbsec','Also turn off for a while'));
+    for(const[k,l]of Object.entries(STAND_WHAT)){const w=el('label','hbrepck'),i=el('input');i.type='checkbox';w.append(i,el('span',null,l));ticks[k]=i;box.append(w)}
+    for(const[h,t]of[[1,'for 1 hour'],[12,'for 12 hours'],[24,'for 1 day'],[72,'for 3 days'],[168,'for 7 days'],[720,'for 30 days']]){const o=el('option',null,t);o.value=h;hours.append(o)}
+    hours.value=24;box.append(hours);
+  }).catch(()=>{});
+  return()=>{
+    const lim=Object.keys(ticks).filter(k=>ticks[k].checked),m={};
+    if(steps.value!=='')m.p=+steps.value;
+    if(lim.length){m.lim=lim;m.hours=+hours.value}
+    return m;
+  };
+}
 function modTimeout(id){
   const n=who(id).n,on=outOf(id)&&outOf(id).k==='to';
   if(on){srvMod(id,'timeout',{secs:0}).catch(e=>alert((e&&e.message)||'That did not work.'));return}
@@ -19502,15 +19587,15 @@ function modTimeout(id){
     card.append(el('p','hbmodp','Members who are in timeout are temporarily not allowed to chat or react in the text channels of this server. They are also not allowed to connect to its voice channels.'));
     card.append(el('div','hbsec','Duration'));let secs=60;
     const pills=el('div','hbpills');for(const[l,s]of[['60 secs',60],['5 mins',300],['10 mins',600],['1 hour',3600],['1 day',86400],['1 week',604800]]){const b=el('button',s===60?'on':'',l);b.type='button';b.onclick=()=>{secs=s;for(const k of pills.children)k.classList.toggle('on',k===b)};pills.append(b)}
-    card.append(pills);const r=reasonBox('Reason','Enter a reason. This will only be visible in the Audit Log and will not be shown to the member.');card.append(r.w);
-    return()=>({secs,reason:r.t.value.trim()});
+    card.append(pills);const r=reasonBox('Reason','Enter a reason. This will only be visible in the Audit Log and will not be shown to the member.');card.append(r.w);const sp=standPick(card,'timeout');
+    return()=>({secs,reason:r.t.value.trim(),mark:sp()});
   },'Timeout','primary',v=>srvMod(id,'timeout',v));
 }
 function modKick(id){
   const n=who(id).n;
   modDialog('Kick '+n+' from Server',card=>{
     card.append(el('p','hbmodp','Are you sure you want to kick @'+n+' from this server? They stay in the lobby and the other servers, and can come back here when somebody lets them back in.'));
-    const r=reasonBox('Reason for Kick');card.append(r.w);return()=>({reason:r.t.value.trim()});
+    const r=reasonBox('Reason for Kick');card.append(r.w);const sp=standPick(card,'kick');return()=>({reason:r.t.value.trim(),mark:sp()});
   },'Kick','hbred',v=>srvMod(id,'kick',v));
 }
 const BAN_WHY=['Suspicious or spam account','Compromised or hacked account','Breaking server rules','Other'];
@@ -19520,9 +19605,9 @@ function modBan(id){
   modDialog('Ban @'+n+'?',card=>{
     const l=el('div','hbsec','Reason for Ban');const st=el('span',null,' *');st.style.color='#f0595c';l.append(st);card.append(l);
     const rows=[];for(const w of BAN_WHY){const r=el('label','hbrr'),rd=el('input');rd.type='radio';rd.name='hbbanwhy';rd.onchange=()=>{why=w;for(const[x,i]of rows)x.classList.toggle('on',i.checked)};r.append(rd,el('i','rr'),el('span',null,w));rows.push([r,rd]);card.append(r)}
-    card.append(el('div','hbsec','Delete Message History'));const sel=el('select','hbsel');for(const[l2,ms]of BAN_DEL){const o=el('option',null,l2);o.value=ms;sel.append(o)}sel.value=36e5;card.append(sel);
-    const g=()=>({reason:why,del:+sel.value});g.ok=()=>{if(!why){alert('Pick a reason for the ban.');return false}return true};return g;
-  },'Ban','hbred',async v=>{await srvMod(id,'ban',{reason:v.reason});if(v.del>0){const k=await purgeHistory(id,v.del);if(window.hubToast)window.hubToast(k+' messages deleted.')}});
+    card.append(el('div','hbsec','Delete Message History'));const sel=el('select','hbsel');for(const[l2,ms]of BAN_DEL){const o=el('option',null,l2);o.value=ms;sel.append(o)}sel.value=36e5;card.append(sel);const sp=standPick(card,'ban');
+    const g=()=>({reason:why,del:+sel.value,mark:sp()});g.ok=()=>{if(!why){alert('Pick a reason for the ban.');return false}return true};return g;
+  },'Ban','hbred',async v=>{await srvMod(id,'ban',{reason:v.reason,mark:v.mark});if(v.del>0){const k=await purgeHistory(id,v.del);if(window.hubToast)window.hubToast(k+' messages deleted.')}});
 }
 // delete what somebody said in the last while, in every text channel of this server
 async function purgeHistory(uid,ms,all){
@@ -21178,8 +21263,56 @@ function accountTab(box){
     go.disabled=false;
   };
   f.append(a,b,c,go,msg);box.append(f);
+  standingSection(box);
   securitySection(box);
   recoverySection(box);
+}
+/* ---- Account Standing: where somebody stands after warnings, timeouts, removals and bans of the last 90 days ---- */
+const STAND=[ // label, colour, icon, the words in the heading
+  ['All good','#3ec36a','<path d="M5 12.5l4.5 4.5L19 7.5"/>','all good'],
+  ['Limited','#f0b232','<path d="M12 6v8M12 18v.01"/>','limited'],
+  ['Very limited','#e8853a','<path d="M12 6v8M12 18v.01"/>','very limited'],
+  ['At risk','#ed4245','<path d="M12 6v8M12 18v.01"/>','at risk'],
+  ['Suspended','#a52a2a','<circle cx="12" cy="12" r="7"/><path d="M7 7l10 10"/>','suspended']];
+const STAND_OFF={upload:'Sending files and pictures',dm:'Starting new private chats and friend requests',join:'Joining servers',post:'Writing and reacting in servers',voice:'Voice channels'};
+const standWhen=t=>new Date(t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function standBar(level){
+  const bar=el('div','hxstbar');bar.setAttribute('role','img');bar.setAttribute('aria-label','Account standing: '+STAND[level][0]+', step '+(level+1)+' of '+STAND.length);
+  STAND.forEach(([label,col,icon],i)=>{
+    const n=el('div','hxstep'+(i<=level?' on':'')+(i===level?' now':''));n.style.setProperty('--c',i<=level?col:'#4a5a55');
+    const dot=el('i');if(i===level)dot.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg>';
+    n.append(dot,el('span',null,label));bar.append(n);
+  });
+  return bar;
+}
+function standCard(it){
+  const d=el('details','hxstcard'),head=el('summary');
+  const server=it.srv==='*'?'':((window.hubApi.srvs().find(s=>s.id===it.srv)||{}).t||'a server');
+  const span=s=>s<3600?Math.round(s/60)+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' days';
+  const what=it.a==='member_warn'?'A warning from staff':it.a==='member_timeout'?'Timed out for '+span(it.s||0)+(server?' in '+server:''):it.a==='member_kick'?'Removed from '+(server||'Inkroom'):'Banned from '+(server||'Inkroom')+(it.h?' for '+span(it.h*3600):'');
+  const off=it.lim||[],t=el('div');t.append(el('b',null,what),el('small',null,standWhen(it.t)+(off.length?' · something is turned off':'')));head.append(t,el('span','hxstmore','▾'));d.append(head);
+  const body=el('div','hxstbody');
+  if(off.length){body.append(el('p',null,'Turned off until '+standWhen(it.lu)+':'));const ul=el('ul');for(const k of off)ul.append(el('li',null,STAND_OFF[k]||k));body.append(ul)}
+  else body.append(el('p',null,'Nothing is turned off for this.'));
+  if(it.steps)body.append(el('p',null,'It counts towards your standing until '+new Date(it.ends).toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'})+'.'));
+  if(it.a==='member_warn')body.append(el('p',null,'The warning itself is in your Inkroom chat.'));
+  d.append(body);return d;
+}
+function standingSection(box){
+  const root=el('div');box.append(el('h3',null,'Account Standing'),root);
+  root.append(el('small','hxnote','Loading…'));
+  window.standing.get().then(r=>standingPaint(root,r),()=>root.replaceChildren(el('small','hxnote','Could not load your standing.')));
+}
+function standingPaint(root,r){
+  root.replaceChildren();
+  const level=Math.max(0,Math.min(STAND.length-1,r.level|0)),m=me();
+  const card=el('div','hxstand'),top=el('div','hxsttop'),face=window.faceOf?window.faceOf({...m,id:m.id},64):el('div');face.style.flex='none';
+  const t=el('div'),h=el('b','hxsth','Your account is '),word=el('span',null,STAND[level][3]);word.style.color=STAND[level][1];h.append(word);
+  t.append(h,el('small',null,level?'Each item below stops counting '+((r.cfg||{}).days||90)+' days after it happened.':'Thank you for keeping Inkroom a good place. If you ever break a rule, it will show up here.'));
+  top.append(face,t);card.append(top,standBar(level));root.append(card);
+  const limits=Object.entries(r.limits||{}).filter(([,u])=>u>Date.now());
+  if(limits.length){const w=el('div','hxstlim');w.append(el('b',null,'Turned off for you right now'));for(const[k,u]of limits)w.append(el('small',null,(STAND_OFF[k]||k)+' · until '+standWhen(u)));root.append(w)}
+  for(const it of r.items||[])root.append(standCard(it));
 }
 // the recovery key for private chats: a second way back in that does not depend on the password
 function securitySection(box){
@@ -27370,9 +27503,10 @@ const DB={"Smileys & Emotion":[["😀","grinning","grinning grinning face"],["�
 
 const CATS=[['Smileys & Emotion','😀','Smileys & Emotion'],['People & Body','👋','People & Body'],['Animals & Nature','🌿','Animals & Nature'],['Food & Drink','🍔','Food & Drink'],['Activities','🎮','Activities'],['Travel & Places','🚗','Travel & Places'],['Objects','💡','Objects'],['Symbols','❤️','Symbols']];
 const $=id=>document.getElementById(id);
-const form=$('chatform'),input=$('chattext');if(!form||!input)return;
+// the lobby's chat box is gone; the picker serves whoever asks for it (emojiOpen, emojiPick)
+const input=$('chattext');
 const btn=document.createElement('button');btn.type='button';btn.id='emojibtn';btn.textContent='😊';btn.title='Emoji';btn.setAttribute('aria-label','Choose an emoji');btn.setAttribute('aria-expanded','false');
-input.after(btn);
+if(input)input.after(btn);
 const E=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 const pop=E('div');pop.id='emojipop';pop.hidden=true;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Emoji');
 const head=E('div','ehead'),sbox=E('div','esearch'),search=E('input');search.type='search';search.placeholder='Find the perfect emoji';search.setAttribute('aria-label','Search emoji');search.autocomplete='off';
@@ -27469,10 +27603,9 @@ window.emojiOpen=(button,box)=>{if(!pop.hidden&&anchor===button){toggle(false);r
 // pick one emoji for something else (a reaction): fn gets it, as a character or :name:
 window.emojiPick=(button,fn)=>{if(!pop.hidden&&anchor===button){toggle(false);return}target=null;anchor=button;toggle(true);cb=fn};
 document.addEventListener('click',e=>{if(!pop.hidden&&!pop.contains(e.target)&&e.target!==anchor&&!anchor.contains(e.target))toggle(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){toggle(false);try{target.focus()}catch(x){}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){toggle(false);try{if(target)target.focus()}catch(x){}}});
 window.addEventListener('resize',()=>{if(!pop.hidden)place()});
-new MutationObserver(()=>{btn.disabled=input.disabled;if(input.disabled)toggle(false)}).observe(input,{attributes:true,attributeFilter:['disabled']});
-btn.disabled=input.disabled;
+if(input){new MutationObserver(()=>{btn.disabled=input.disabled;if(input.disabled)toggle(false)}).observe(input,{attributes:true,attributeFilter:['disabled']});btn.disabled=input.disabled}
 })();
 </script>
 </body>
