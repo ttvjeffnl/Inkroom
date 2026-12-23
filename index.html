@@ -4842,7 +4842,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='176f9a0058'; // replaced when the page is built
+const BUILD='971411a6aa'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -26842,7 +26842,10 @@ $('dkscan').onclick=async()=>{
   $('dkscan').disabled=false;
 };
 // the biggest upload: three numbers, or one for everything
-function limSplit(b,id){const u=b>0&&b%1048576===0?1048576:1024;$('lim-'+id).value=b>0?b/u:'';$('limu-'+id).value=String(u)}
+function limSplit(b,id){const u=b>0&&b%1048576===0?1048576:1024;$('lim-'+id).value=b>0?b/u:'';$('limu-'+id).value=String(u);limStep(id)}
+// megabytes go up one at a time, kilobytes ten at a time
+function limStep(id){const n=$('limu-'+id).value==='1048576'?1:10,i=$('lim-'+id);i.min=n;i.step=n}
+for(const k of['img','vid','file','all']){$('limu-'+k).onchange=()=>limStep(k);limStep(k)}
 let limBusy=false;
 function limFill(){
   const L=window.settings&&window.settings.lim;if(!L||limBusy||document.activeElement&&/^lim/.test(document.activeElement.id||''))return;
