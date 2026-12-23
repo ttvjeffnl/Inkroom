@@ -3400,9 +3400,11 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
         <section data-pane="xp">
           <h3>Earning XP</h3>
           <p>These count for every game and every server, from the moment you change them. XP already earned stays.</p>
-          <label><input type="checkbox" id="xpdouble"> Double XP</label>
-          <label><input type="checkbox" id="xphalfon"> Half XP for lower levels</label>
-          <label>Levels that earn half <select id="xphalf"><option value="10">1 to 10</option><option value="25">1 to 25</option><option value="50">1 to 50</option><option value="75" selected>1 to 75</option></select></label>
+          <label class="xprate">XP for everything you do <b id="xprateout">100%</b><input type="range" id="xprate" min="0" max="4" step="1" value="3" list="xpticks" aria-valuetext="100%"></label>
+          <style>#adminpanes label.xprate{display:block}.xprate b{color:var(--accent);margin-left:6px}.xprate input{display:block;flex:none;box-sizing:border-box;width:min(360px,100%);padding:0;margin:8px 0 0;accent-color:var(--accent)}.xpstops{position:relative;width:min(360px,100%);height:16px;font-size:12px;opacity:.7}.xpstops span{position:absolute;transform:translateX(-50%);left:calc(8px + (100% - 16px) * var(--i) / 4)}.xpstops span:first-child{transform:none;left:0}.xpstops span:last-child{transform:translateX(-100%);left:100%}</style>
+          <datalist id="xpticks"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option></datalist>
+          <div class="xpstops" aria-hidden="true"><span style="--i:0">25%</span><span style="--i:1">50%</span><span style="--i:2">75%</span><span style="--i:3">100%</span><span style="--i:4">200%</span></div>
+          <label>For which levels <select id="xpupto"><option value="0" selected>All levels</option><option value="10">1 to 10</option><option value="25">1 to 25</option><option value="50">1 to 50</option><option value="75">1 to 75</option></select></label>
           <p id="xpsays" role="status"></p>
           <h3>Wipe statistics</h3>
           <p>This cannot be undone. Levels and XP are not touched.</p>
@@ -4878,7 +4880,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='dbfd41caa9'; // replaced when the page is built
+const BUILD='94accf183c'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5823,7 +5825,7 @@ async function comeIn(colour){
       },
       cleanup:async keep=>(await api('POST','/cleanup',JSON.stringify({keep}))).json(),
       purge:()=>api('POST','/purge'),
-      xpRules:async(double,half)=>(await api('POST','/xprules',JSON.stringify({double,half}))).json(),
+      xpRules:async(rate,upto)=>(await api('POST','/xprules',JSON.stringify({rate,upto}))).json(),
       wipe:async(what,game,id)=>(await api('POST','/wipe',JSON.stringify({what,game:game||'',id:id||''}))).json(),
       // pictures used by the puzzle's picture list; null if the list cannot be fully read
       // every server's list is read, so that tidying up never touches another server's pictures
@@ -27523,20 +27525,25 @@ async function cleanDisk(){
   say(r.waiting?`${r.waiting} unused picture file${r.waiting>1?'s':''} (${size(r.waitingBytes)}) set aside. They are deleted after 14 days.`:'No unused pictures to remove.');
   $('emptybin').hidden=!r.waiting;
 }
-/* earning XP (host only): double, and half up to a level */
+/* earning XP (host only): one slider from 25% to 200%, for every level or up to one */
 {
+  const RATES=[25,50,75,100,200];
+  const look=()=>{const r=RATES[+$('xprate').value];$('xprateout').textContent=r+'%';$('xprate').setAttribute('aria-valuetext',r+'%');$('xpupto').disabled=r===100;return r};
   const show=r=>{
-    $('xpdouble').checked=!!r.double;$('xphalfon').checked=r.half>0;if(r.half>0)$('xphalf').value=String(r.half);$('xphalf').disabled=!r.half;
-    $('xpsays').textContent=r.double&&r.half?`Now: levels 1 to ${r.half} earn the normal amount (halved and doubled), higher levels earn double.`:r.double?'Now: everybody earns double.':r.half?`Now: levels 1 to ${r.half} earn half, higher levels the normal amount.`:'Now: everybody earns the normal amount.';
+    const rate=r.rate||100,upto=r.upto||0,i=RATES.indexOf(rate);
+    $('xprate').value=String(i<0?3:i);$('xpupto').value=String(upto);look();
+    const much=rate===200?'double':rate===50?'half':rate+'% of the normal amount';
+    $('xpsays').textContent=rate===100?'Now: everybody earns the normal amount.':upto?`Now: levels 1 to ${upto} earn ${much}, higher levels the normal amount.`:`Now: everybody earns ${much}.`;
   };
   const save=async()=>{
-    for(const i of ['xpdouble','xphalfon','xphalf'])$(i).disabled=true;
-    let r=null;try{r=await window.net.xpRules($('xpdouble').checked,$('xphalfon').checked?+$('xphalf').value:0);if(window.xpSetRules)window.xpSetRules(r)}catch(e){}
-    $('xpdouble').disabled=$('xphalfon').disabled=false;
+    const rate=look(),upto=+$('xpupto').value;
+    $('xprate').disabled=$('xpupto').disabled=true;
+    let r=null;try{r=await window.net.xpRules(rate,upto);if(window.xpSetRules)window.xpSetRules(r)}catch(e){}
+    $('xprate').disabled=false;
     if(r)show(r);else{await load();$('xpsays').textContent='That did not work. Try again.'}
   };
   const load=async()=>{try{const p=await window.net.progress();show(p.rules||{})}catch(e){}};
-  for(const i of ['xpdouble','xphalfon','xphalf'])$(i).onchange=save;
+  $('xprate').oninput=look;$('xprate').onchange=$('xpupto').onchange=save;
   window.lobbyXpLoad=load;
 }
 /* wiping statistics (host only): the second press does it */
@@ -27810,7 +27817,7 @@ window.levels={};
 /* the host may double what is earned, or halve it up to a level: the games announce the amount that was really paid */
 let xpRules={};
 window.xpSetRules=r=>{xpRules=r||{}};
-window.xpShow=n=>{let v=n*(xpRules.double?2:1);if(xpRules.half&&me&&me.level<=xpRules.half)v=Math.floor(v/2);return v};
+window.xpShow=n=>{const r=xpRules.rate||100;return r!==100&&(!xpRules.upto||(me&&me.level<=xpRules.upto))?Math.floor(n*r/100):n};
 /* ---- looks: every ten levels gets its own design ---- */
 const tierOf=l=>Math.floor(l/10);
 function paint(node,level){
