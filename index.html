@@ -4814,7 +4814,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='4e402ebcb9'; // replaced when the page is built
+const BUILD='338298e99a'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -16540,7 +16540,7 @@ function renderSide(){
   if(sideHeld){sideDue=true;return}
   if(!sideMenuOn){const s=$('hxside');if(s){sideMenuOn=true;s.addEventListener('contextmenu',ev=>{if(ev.target.closest('.hbch,.hbcat,.hbvp,#hxme,#hxsrv,#hxvc,button,input,label'))return;emptyMenu(ev)})}}
   const side=$('hxchans');if(!side)return;side.replaceChildren();manager=boss()||hasPerm('manage_channels');
-  renderRail();renderSrvHead();renderMe();{const a=$('hxadm');if(a){const ac=window.account||{},cn=ac.can||[];a.hidden=!(ac.host||cn.includes('manage')||cn.includes('moderate'))}} // the admin window is for the host, helpers and moderators
+  renderRail();renderSrvHead();renderMe();{const a=$('hxadm');if(a){const ac=window.account||{},cn=ac.can||[];a.hidden=!(ac.host||ac.desk||cn.includes('manage')||cn.includes('moderate'))}} // the admin window is for the host, helpers and moderators
   if(dmMode){renderDmSide(side);return}
   const drop=(node,id)=>{
     if(!manager)return;node.draggable=true;
@@ -18395,7 +18395,8 @@ let stList=[],stMark='',stOpen=null,stDraft='',stPending=[];
 const stUrls=new Map();
 const ST_PICS=/^image\/(png|jpeg|gif|webp|avif)$/,ST_MAX=50*1024*1024-64,ST_PER=8;
 const stRead=()=>+dmJ('hub:staffread:'+window.uid(),0)||0;
-const stUnread=()=>staffMe()?stList.filter(m=>m.by!==window.uid()&&m.t>stRead()).length:0;
+const stSee=()=>staffMe()||!!(window.account&&window.account.desk);
+const stUnread=()=>stSee()?stList.filter(m=>m.by!==window.uid()&&m.t>stRead()).length:0;
 function stSeen(){const t=Math.max(stRead(),0,...stList.map(m=>m.t));if(t>stRead())dmW('hub:staffread:'+window.uid(),t);stBadge()}
 function stBadge(){
   const b=$('hxadm');if(b){let d=b.querySelector('.hbrepn');const n=stUnread();if(!n){if(d)d.remove()}else{if(!d){d=el('span','hbrepn');b.append(d)}d.textContent=String(Math.min(99,n));d.title=n+' new in the staff chat'}}
@@ -18403,7 +18404,7 @@ function stBadge(){
 }
 async function staffCheck(mark){
   if(!window.staffChat||mark==null)return;
-  if(!staffMe()){stList=[];stMark='';stDraft='';stPending=[];stForget(new Set());stBadge();return}
+  if(!stSee()){stList=[];stMark='';stDraft='';stPending=[];stForget(new Set());stBadge();return}
   if(mark===stMark){stBadge();return}
   stMark=mark;
   let l;try{l=await window.staffChat.list()}catch(e){stMark='';return}
@@ -18684,7 +18685,8 @@ function mountReports(box){
       if(minor&&!await confirmBox('Open this message to check the report? Its files stay covered until you press Show. Do not save or forward them.','Open'))return;
       await jump(d);
     },'primary'));
-    if(d.at.kind==='channel'&&minor)acts.append(act('Remove message',async()=>{
+    if(window.account.desk&&!staffMe())root.append(el('p','sub','On this device you can read reports, add notes and change their status. Removing messages, warnings, timeouts and bans work only on the server PC.'));
+    if(d.at.kind==='channel'&&minor&&!window.account.desk)acts.append(act('Remove message',async()=>{
       const info=chans.find(x=>x.id===d.at.ch);if(!info)throw new Error('You cannot see that channel any more.');
       if(!await confirmBox('Remove this message for everybody? Its files are not deleted.','Remove'))return;
       // only the message goes: deleteMsg would take the files with it
@@ -21398,10 +21400,12 @@ function structure(box){
 }
 function openAdmin(tab,id){
   const a=window.account||{},host=!!a.host,can=a.can||[],manage=host||can.includes('manage'),modr=manage||can.includes('moderate'),LA=window.lobbyAdmin;
-  if(!modr)return;
+  // the host on another device with two-step sign-in: the staff chat and the reports, nothing that runs the server
+  const desk=!modr&&!!a.desk;
+  if(!modr&&!desk)return;
   const T={};
   if(manage)T.over=['Overview',overview];
-  if(LA)T.ppl=['People',b=>LA.mount('people',b,id)];
+  if(LA&&!desk)T.ppl=['People',b=>LA.mount('people',b,id)];
   if(host&&LA){T.acc=['Joining & security',b=>LA.mount('access',b)]}
   if(window.hubStaff&&window.staffChat){const n=window.hubStaff.unread();T.chat=['Staff chat'+(n?' ('+n+')':''),window.hubStaff.chat]}
   if(window.hubReports){const n=window.hubReports.count();T.rep=['Reports'+(n?' ('+n+')':''),b=>window.hubReports.mount(b)]}
