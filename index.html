@@ -4768,7 +4768,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='0c1c603936'; // replaced when the page is built
+const BUILD='362c9134b3'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -15687,7 +15687,7 @@ function noSendBar(){const d=el('div','hbnosend','You do not have permission to 
 // the host is measuring the upload speed: a signed-in device somewhere else can help, if its owner says yes
 let speedAsked=0;
 async function speedAsk(until){
-  if(speedAsked===until||window.account.host||until*1000<Date.now()||!window.net.speedTest)return;
+  if(speedAsked===until||window.account.host||!window.net.speedTest)return; // the server names a time only while the test is on, so this computer's clock has no say
   speedAsked=until;
   if(!await confirmBox('The host is measuring their upload speed. Help by downloading some test data for about 8 seconds?\n\nThis uses up to 100 MB, so think twice on mobile data.','Run the test'))return;
   try{
