@@ -2224,6 +2224,11 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 #hxsp{position:fixed;z-index:140;width:min(440px,94vw);max-height:70vh;overflow:auto;background:#101917;border:1px solid #2d3f3a;border-radius:10px;padding:8px;box-shadow:0 8px 24px #000a}
 .hbsug{width:min(340px,94vw)!important}
 .hbcrop{width:min(480px,100%)}.hbcw{display:flex;justify-content:center;margin:6px 0 10px}.hbcv{display:block;cursor:grab;touch-action:none;background:#0b1210;box-shadow:0 0 0 2px #3b4d48}
+.card.hbpick{box-sizing:border-box}
+.hbpick .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.hbpick .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:1;min-width:0;padding:10px;border-radius:10px;border:1px solid #ffffff14;background:#ffffff0d;color:var(--ink);cursor:pointer}
+.hbpick .tile:hover:not(:disabled){background:#ffffff1a;border-color:var(--accent)}.hbpick .tile:disabled{opacity:.55;cursor:default}
+.hbpick .tile i{display:block;border-radius:8px;background:#0b1210 center/cover no-repeat;max-height:70%}
 .hbzpct{text-align:center;font-size:12px;color:var(--dim);margin-top:2px}
 .hbzr{display:flex;align-items:center;gap:10px;color:var(--dim)}.hbzr input{flex:1;accent-color:var(--accent)}.hbhint{display:block;color:var(--dim);margin-top:6px}
 .hbhome{background:#2c4a43;color:#3ec36a}.hbhome:hover,.hbhome.on{background-color:#3ec36a;color:#0e1715}
@@ -4852,7 +4857,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='291ff8a02c'; // replaced when the page is built
+const BUILD='280f38573a'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5027,6 +5032,40 @@ async function stripMeta(blob){
   return blob;
 }
 window.stripMeta=stripMeta;
+/* The full picture behind a cut-out one, so it can be framed again later without uploading it again. It stays
+   in this browser only, locked with your own key, and is found by what the cut-out picture looks like. */
+const originals=(()=>{
+  const MAX=12,BIG=20<<20,mem=new Map();
+  const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('ink-originals',1);r.onupgradeneeded=()=>r.result.createObjectStore('o',{keyPath:'k'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  const run=async(mode,fn)=>{const db=await idb();try{return await new Promise((ok,no)=>{const t=db.transaction('o',mode),q=fn(t.objectStore('o'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})}finally{db.close()}};
+  const keyOf=async out=>String(window.account.id)+':'+hex(new Uint8Array(await crypto.subtle.digest('SHA-256',await (await stripMeta(out)).arrayBuffer())));
+  return{
+    async put(out,orig,state){
+      try{
+        if(orig.size>BIG)return;
+        const k=await keyOf(out);mem.set(k,{orig,state});
+        if(!vault)return;
+        const head=new TextEncoder().encode(JSON.stringify({state,type:orig.type})),body=new Uint8Array(await orig.arrayBuffer()),all=new Uint8Array(4+head.length+body.length);
+        new DataView(all.buffer).setUint32(0,head.length);all.set(head,4);all.set(body,4+head.length);
+        const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode('original:'+k)},await vaultLock(vault),all);
+        await run('readwrite',s=>{s.put({k,iv,data,t:Date.now()})});
+        const list=await run('readonly',s=>s.getAll());
+        list.sort((a,b)=>b.t-a.t);
+        if(list.length>MAX)await run('readwrite',s=>{for(const x of list.slice(MAX))s.delete(x.k)});
+      }catch(e){}
+    },
+    async get(out){
+      try{
+        const k=await keyOf(out);if(mem.has(k))return mem.get(k);
+        const row=await run('readonly',s=>s.get(k));if(!row||!vault)return null;
+        const all=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:row.iv,additionalData:new TextEncoder().encode('original:'+k)},await vaultLock(vault),row.data));
+        const n=new DataView(all.buffer).getUint32(0),head=JSON.parse(new TextDecoder().decode(all.subarray(4,4+n)));
+        return{orig:new Blob([all.subarray(4+n)],{type:head.type}),state:head.state};
+      }catch(e){return null}
+    }
+  };
+})();
+window.picKeep=originals;
 // The password gives two things: proof for the server, and the key that opens the files. After a
 // change of password the file key stays the same and travels locked inside the new one.
 let fileKey=null,changing=false;
@@ -5334,11 +5373,12 @@ window.uid=()=>window.account.id||me;
 window.may=p=>window.account.host||window.account.can.includes(p);
 const avatars=new Map();
 window.avatarNow=(id,v)=>{const c=avatars.get(id);return c&&c.v===v?c.url:''};
+window.avatarBlob=async(id,v)=>{await window.avatarURL(id,v);const c=avatars.get(id);return c&&c.v===v?c.blob:null};
 window.avatarURL=async(id,v)=>{
   if(!v)return'';const c=avatars.get(id);if(c&&c.v===v)return c.url;
   try{
-    const bytes=new Uint8Array(await (await api('GET','/avatar/'+id)).arrayBuffer()),plain=await open(bytes,'avatar:'+id),url=URL.createObjectURL(new Blob([plain]));
-    if(c)URL.revokeObjectURL(c.url);avatars.set(id,{v,url});return url;
+    const bytes=new Uint8Array(await (await api('GET','/avatar/'+id)).arrayBuffer()),plain=await open(bytes,'avatar:'+id),blob=new Blob([plain]),url=URL.createObjectURL(blob);
+    if(c)URL.revokeObjectURL(c.url);avatars.set(id,{v,url,blob});return url;
   }catch(e){return''}
 };
 const profiles=new Map(),HEXCOL=/^#[0-9a-f]{6}$/i;
@@ -16750,10 +16790,11 @@ async function cropped(file,w,h){
 }
 async function storePic(blob){const id=window.hub.newId();await window.hub.put(id,blob,null,'p');return{id,ch:window.hub.chunks(blob.size),ty:blob.type||'image/webp'}}
 /* the crop window: drag to move the picture, slider or mouse wheel to zoom, then it is cut to the exact size */
-function cropDialog(file,w,h,round){
+// o: fill (no see-through parts), type, state (where it was left), keepIfSame (false when nothing was moved; null = cancelled)
+function cropDialog(file,w,h,round,o={}){
   return new Promise(async res=>{
     let bm;try{bm=await createImageBitmap(file)}catch(e){alert('That picture could not be opened.');return res(null)}
-    const m=el('div','hbmodal'),card=el('div','card hbcrop');m.style.zIndex=136;
+    const m=el('div','hbmodal'),card=el('div','card hbcrop');m.style.zIndex=o.z||136;
     const VW=Math.max(160,Math.min(420,innerWidth-80)),VH=Math.round(VW*h/w),k=VW/w;
     const cv=document.createElement('canvas');cv.width=VW;cv.height=VH;cv.className='hbcv';cv.style.cssText=`width:${VW}px;height:${VH}px;border-radius:${round?'50%':'10px'}`;
     const zoom=document.createElement('input');zoom.type='range';zoom.min='-100';zoom.max='100';zoom.value='0';
@@ -16779,27 +16820,67 @@ function cropDialog(file,w,h,round){
     let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
     cv.onpointermove=e=>{if(!drag)return;const q=w/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*q;oy=drag.oy+(e.clientY-drag.y)*q;clamp();draw(cv,k)};
     cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};
+    let touched=false;
+    if(o.state){s=Math.min(base*6,Math.max(low,base*o.state.z));ox=o.state.x;oy=o.state.y;clamp();setZoom(s,w/2,h/2)}
     draw(cv,k);
+    for(const n of[cv,zoom])for(const ev of['pointerdown','wheel','input','dblclick'])n.addEventListener(ev,()=>{touched=true},{passive:true});
     const done=b=>{m.remove();document.removeEventListener('keydown',key,true);res(b)};
     const key=e=>{if(e.key==='Escape'){e.stopPropagation();done(null)}};document.addEventListener('keydown',key,true);
     cancel.onclick=()=>done(null);m.onmousedown=e=>{if(e.target===m)done(null)};
-    go.onclick=()=>{go.disabled=true;const out=document.createElement('canvas');out.width=w;out.height=h;draw(out,1);out.toBlob(b=>{if(b)done(b);else{go.disabled=false;alert('That picture could not be used.')}},'image/webp',.86)};
+    go.onclick=()=>{
+      if(o.keepIfSame&&!touched){done(false);return}
+      go.disabled=true;const out=document.createElement('canvas');out.width=w;out.height=h;draw(out,1);
+      if(o.fill){const g=out.getContext('2d');g.globalCompositeOperation='destination-over';g.fillStyle=o.fill;g.fillRect(0,0,w,h)}
+      out.toBlob(b=>{if(!b){go.disabled=false;alert('That picture could not be used.');return}if(o.onState)o.onState({z:s/base,x:ox,y:oy});done(b)},o.type||'image/webp',o.type==='image/jpeg'?.9:.86)};
   });
 }
+/* "Select an Image": upload a new one, or frame the one that is there again. Gives the new cut, or null. */
+function picPick({w,h,round,current,fill,type,z=100001}){
+  return new Promise(res=>{
+    const m=el('div','hbmodal'),card=el('div','card hbmod hbpick');m.style.zIndex=z;
+    const x=el('button','hbx','✕'),tiles=el('div','tiles'),up=el('button','tile'),have=el('button','tile cur'),file=el('input');
+    x.type=up.type=have.type='button';x.title='Close';file.type='file';file.accept='image/png,image/jpeg,image/webp,image/avif,image/gif';file.hidden=true;
+    up.innerHTML='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M5 18l5-5 3 3 2-2 4 4M18 3v6M15 6h6"/></svg>';up.append(el('b',null,'Upload Image'));
+    const thumb=el('i'),cap=el('b',null,'Loading…');thumb.style.aspectRatio=w+'/'+h;thumb.style.width=w>h?'86%':'64%';if(round)thumb.style.borderRadius='50%';
+    have.append(thumb,cap);have.disabled=true;tiles.append(up,have);
+    card.append(x,el('h3',null,'Select an Image'),tiles,file);m.append(card);document.body.append(m);
+    let now=null,url='',busy=false;
+    const done=b=>{m.remove();document.removeEventListener('keydown',key,true);if(url)URL.revokeObjectURL(url);res(b)};
+    const key=e=>{if(e.key==='Escape'&&!busy){e.stopPropagation();done(null)}};document.addEventListener('keydown',key,true);
+    x.onclick=()=>done(null);m.onmousedown=e=>{if(e.target===m)done(null)};
+    Promise.resolve(current&&current()).then(b=>{
+      now=b||null;have.disabled=!now;cap.textContent=now?(w>h*1.2?'Current Banner':'Current Image'):'No picture yet';
+      if(now&&m.isConnected){url=URL.createObjectURL(now);thumb.style.backgroundImage=`url(${url})`}
+    }).catch(()=>{cap.textContent='Could not load it'});
+    // cut it; the full picture and where it was left are remembered for next time. Closing that window comes back here.
+    const frame=async(src,opt)=>{
+      busy=true;let st=null;
+      const out=await cropDialog(src,w,h,round,{fill,type,z,onState:v=>{st=v},...opt});
+      busy=false;
+      if(out===false){done(null);return} // nothing moved: the picture stays as it is
+      if(!out)return;
+      if(window.picKeep)await window.picKeep.put(out,src,st);
+      done(out);
+    };
+    up.onclick=()=>file.click();file.onchange=()=>{const f=file.files[0];file.value='';if(f)frame(f)};
+    have.onclick=async()=>{const kept=window.picKeep?await window.picKeep.get(now):null;await frame(kept?kept.orig:now,{state:kept?kept.state:null,keepIfSame:true})};
+  });
+}
+window.picPick=picPick;
 /* a picture chooser for a dialog: shows what is there, lets you pick a new one or remove it */
 const MSG_MAX=5000; // longest message (Discord: 2000, or 4000 with Nitro)
 function picField(card,label,have,w,h,round){
   card.append(el('label',null,label));
   const row=el('div');row.style.cssText='display:flex;gap:10px;align-items:center';
   const pv=el('div');pv.style.cssText=`width:${round?64:150}px;height:${round?64:Math.round(150*h/w)}px;border-radius:${round?'50%':'8px'};background:#0b1210 center/cover no-repeat;border:1px solid #3b4d48;flex:none`;
-  const pick=el('button',null,'Choose picture'),rm=el('button',null,'Remove'),file=el('input');pick.type=rm.type='button';file.type='file';file.accept='image/png,image/jpeg,image/webp,image/avif,image/gif';file.hidden=true;
+  const pick=el('button',null,'Choose picture'),rm=el('button',null,'Remove');pick.type=rm.type='button';
   const st={blob:null,gone:false,old:have};
   if(have)picInto(pv,have);
   rm.hidden=!have;
-  pick.onclick=()=>file.click();
-  file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;try{const cb=await cropDialog(f,w,h,round);if(!cb)return;st.blob=cb;st.gone=false;pv.style.backgroundImage=`url(${URL.createObjectURL(st.blob)})`;rm.hidden=false}catch(e){alert('That picture could not be opened.')}};
+  const current=async()=>st.blob||(st.old&&!st.gone?window.hub.get(st.old.id,st.old.ch||1,st.old.ty||'image/webp'):null);
+  pick.onclick=async()=>{try{const cb=await picPick({w,h,round,current});if(!cb)return;st.blob=cb;st.gone=false;pv.style.backgroundImage=`url(${URL.createObjectURL(st.blob)})`;rm.hidden=false}catch(e){alert('That picture could not be opened.')}};
   rm.onclick=()=>{st.blob=null;st.gone=true;pv.style.backgroundImage='';rm.hidden=true};
-  row.append(pv,pick,rm,file);card.append(row);
+  row.append(pv,pick,rm);card.append(row);
   // gives back what to store: a new picture, nothing, or the old one unchanged
   st.result=async()=>{if(st.blob){const n=await storePic(st.blob);if(st.old)window.hub.del(st.old.id);return n}if(st.gone){if(st.old)window.hub.del(st.old.id);return null}return st.old||null};
   return st;
@@ -20162,7 +20243,7 @@ function profileTab(box){
   const cols=el('div','hxpcols'),left=el('div','hxpl'),right=el('div','hxpr');cols.append(left,right);box.append(cols);
   // avatar
   left.append(el('h4',null,'Avatar'));
-  const ar=el('div','hxprow'),ab=el('button','primary','Change Avatar');ab.type='button';ab.onclick=()=>{window.openProfile&&window.openProfile()};ar.append(avatar(id),ab);left.append(ar);
+  const ar=el('div','hxprow'),ab=el('button','primary','Change Avatar');ab.type='button';ab.onclick=async()=>{if(window.myPicture&&await window.myPicture()&&ar.isConnected){ar.firstChild.replaceWith(avatar(id));pvKey='';paintPv()}};ar.append(avatar(id),ab);left.append(ar);
   left.append(el('hr'));
   // banner
   const bn=picField(left,'Banner',c.b,600,240,false);
@@ -21492,7 +21573,7 @@ function accountTab(box){
   const row1=el('div','hxaccrow'),face=window.faceOf?window.faceOf({...m,id:m.id},84):el('div');face.style.flex='none';
   const nm=el('div');nm.append(el('b',null,m.n||'You'),el('small',null,roleName(m)));
   const edit=el('button','primary','Edit profile');edit.type='button';edit.onclick=()=>{ov().close();api().editProfile()};
-  const pic=el('button',null,'Change picture');pic.type='button';pic.onclick=()=>{ov().close();window.openProfile&&window.openProfile()};
+  const pic=el('button',null,'Change picture');pic.type='button';pic.onclick=async()=>{if(window.myPicture&&await window.myPicture()&&pic.isConnected){const f=window.faceOf({...me(),id:me().id},84);f.style.flex='none';row1.firstChild.replaceWith(f)}};
   row1.append(face,nm,el('span','sp'),pic,edit);card.append(ban,row1);box.append(card);
   box.append(el('h3',null,'Account info'));
   const info=el('div','hxlist');
@@ -27708,12 +27789,11 @@ async function openProfile(id){
   if(mine){
     const bx=el('div',null,'box');bx.append(el('h4','Picture'));
     const row=el('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
-    const pick=el('button','Upload a picture');pick.type='button';
+    const pick=el('button','Choose picture');pick.type='button';
+    pick.onclick=async()=>{if(await myPicture())openProfile()};
     const rm=el('button','Remove picture');rm.type='button';rm.disabled=!m.av;
-    const file=document.createElement('input');file.type='file';file.accept='image/png,image/jpeg,image/webp,image/avif,image/gif';file.hidden=true;file.id='avfile';
-    pick.onclick=()=>file.click();file.onchange=()=>{if(file.files[0])avatarEditor(file.files[0],bx,()=>openProfile())};
     rm.onclick=async()=>{await window.net.clearAvatar();setTimeout(()=>openProfile(),1500)};
-    row.append(pick,rm,file);bx.append(row);
+    row.append(pick,rm);bx.append(row);
     const bs=el('div',null,'box');bs.append(el('h4','Progress bar'));
     for(const [v,t] of MODES){
       const lab=el('label'),r=document.createElement('input');r.type='radio';r.name='xpmode';r.value=v;r.checked=mode()===v;
@@ -27740,36 +27820,16 @@ function xpHistory(id,m,hist,mine){
   }
   box.append(list,row);return box;
 }
-function avatarEditor(file,host,done){
-  const old=host.querySelector('#avedit');if(old)old.remove();
-  const box=el('div');box.id='avedit';
-  const cv=document.createElement('canvas');cv.width=cv.height=240;
-  const zoom=document.createElement('input');zoom.type='range';zoom.min='-100';zoom.max='100';zoom.value='0';
-  const pct=el('div','0%');pct.style.cssText='text-align:center;font-size:12px;opacity:.8';
-  const zr=el('div',null,'zoom');zr.append(el('span','Small'),zoom,el('span','Large'));
-  const ok=el('button','Use this picture');ok.type='button';ok.className='primary';ok.disabled=true;
-  box.append(cv,zr,pct,el('small','Drag to move the picture, use the slider or mouse wheel to zoom in or out.'),ok);host.append(box);
-  const img=new Image(),url=URL.createObjectURL(file);let ox=0,oy=0,base=1;
-  let low=.25;
-  const scale=()=>zoom.value>=0?base*(1+zoom.value/100*4):base*Math.pow(low/base,-zoom.value/100);
-  const inside=(o,d)=>Math.min(Math.max(0,d),Math.max(Math.min(0,d),o));
-  const clamp=()=>{const s=scale();ox=inside(ox,240-img.width*s);oy=inside(oy,240-img.height*s)};
-  const draw=(c,size)=>{const k=size/240,g=c.getContext('2d');g.fillStyle='#1d2a27';g.fillRect(0,0,size,size);const s=scale();g.drawImage(img,ox*k,oy*k,img.width*s*k,img.height*s*k)};
-  img.onload=()=>{base=Math.max(240/img.width,240/img.height);low=Math.min(base*.25,240/img.width,240/img.height);ox=(240-img.width*base)/2;oy=(240-img.height*base)/2;draw(cv,240);ok.disabled=false};
-  img.onerror=()=>{box.prepend(el('p','This picture could not be opened.'))};img.src=url;
-  let ps=1;img.addEventListener('load',()=>{ps=scale()});
-  zoom.oninput=()=>{if(Math.abs(+zoom.value)<4)zoom.value='0';pct.textContent=(zoom.value>0?'+':'')+zoom.value+'%';const cx=(120-ox)/ps,cy=(120-oy)/ps;ps=scale();ox=120-cx*ps;oy=120-cy*ps;clamp();draw(cv,240)}; // zooming keeps the middle fixed
-  cv.addEventListener('wheel',e=>{e.preventDefault();const v=+zoom.value,n=Math.round(Math.min(100,Math.max(-100,v-e.deltaY*.08)));zoom.value=String(Math.abs(n)<4&&n!==0?(v===0?Math.sign(n)*4:0):n);zoom.oninput()},{passive:false});
-  let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,ox,oy};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
-  cv.onpointermove=e=>{if(!drag)return;const k=240/cv.getBoundingClientRect().width;ox=drag.ox+(e.clientX-drag.x)*k;oy=drag.oy+(e.clientY-drag.y)*k;clamp();draw(cv,240)};
-  cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor=''};
-  zoom.ondblclick=()=>{zoom.value='0';zoom.oninput()};
-  ok.onclick=async()=>{
-    ok.disabled=true;ok.textContent='Saving…';
-    const out=document.createElement('canvas');out.width=out.height=512;draw(out,512);
-    out.toBlob(async b=>{try{await window.net.setAvatar(b);URL.revokeObjectURL(url);setTimeout(done,1500)}catch(e){ok.disabled=false;ok.textContent='Could not save, try again'}},'image/jpeg',.9);
-  };
+// choose or re-frame my picture and save it; false when nothing changed
+async function myPicture(){
+  const id=window.account.id,m=window.folk.get(id)||{};
+  const out=await window.picPick({w:512,h:512,round:true,type:'image/jpeg',fill:'#1d2a27',current:()=>m.av?window.avatarBlob(id,m.av):null});
+  if(!out)return false;
+  try{await window.net.setAvatar(out)}catch(e){(window.hubAlert||alert)('Could not save the picture. Try again.');return false}
+  await new Promise(r=>setTimeout(r,1500));
+  return true;
 }
+window.myPicture=myPicture;
 function close(){$('prof').hidden=true}
 function init(){
   $('profclose').onclick=close;$('prof').addEventListener('pointerdown',e=>{if(e.target===$('prof'))close()});
