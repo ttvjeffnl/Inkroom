@@ -1981,6 +1981,7 @@ body.hubopen #adminfloat{display:none!important}
 .hbfile:hover{background:#ffffff18}.hbfile small{color:var(--dim)}
 #hxcomp{padding:0 14px 14px;flex:none}
 .hbc{display:flex;flex-direction:column;gap:6px}
+.hbnosend{display:flex;align-items:center;min-height:44px;box-sizing:border-box;padding:11px 16px;border:1px solid #2d3f3a;border-radius:10px;background:#1d2a27;color:#7f928b;line-height:20px;cursor:not-allowed;user-select:none}
 .hbc input.title{background:#22302d;border:1px solid #3b4d48;border-radius:10px;color:var(--ink);font:inherit;font-weight:700;padding:11px 14px;outline:none}
 .hbline{display:flex;align-items:stretch;gap:12px}
 .hbplus{width:40px;min-height:44px;flex:none;border-radius:10px;background:#22302d;border:1px solid #3b4d48;color:#b9c7c1;font-size:26px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
@@ -4745,7 +4746,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='a8bde7a23a'; // replaced when the page is built
+const BUILD='e82cd3c1fc'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -15630,6 +15631,8 @@ async function prepare(file,chip){
 }
 
 /* ---- the box where you write: messages, threads and replies ---- */
+// where the writing box would be, for somebody who may not write: no attaching, emoji, activities or send button
+function noSendBar(){const d=el('div','hbnosend','You do not have permission to send messages in this channel.');d.setAttribute('aria-disabled','true');return d}
 function composer(opts){
   const root=el('div','hbc'),pending=[],chips=el('div','hbchips');chips.hidden=true;
   let title=null;
@@ -15932,7 +15935,7 @@ function renderForum(c){
     out.push(head,postNode(c,t,true,t));for(const p of t.posts)out.push(postNode(c,p,false,t));
     sc.replaceChildren(...out);
     if(canSend()&&(!t.lock||iAmMod()))comp.append(keep('t'+t.s,()=>composer({placeholder:'Write a reply',label:'Reply',send:async d=>{await send(c,{t:'p',th:t.s,x:d.x,a:d.a})},done:()=>{setTimeout(()=>{sc.scrollTop=sc.scrollHeight},120)}})));
-    else{c.comp=null;c.compKey='';comp.append(el('div','hbempty',t.lock?'This thread is locked.':'You may not reply here.'))}
+    else{c.comp=null;c.compKey='';comp.append(t.lock&&canSend()?el('div','hbempty','This thread is locked.'):noSendBar())}
     return;
   }
   c.thread=0;if(!c.composing){c.comp=null;c.compKey=''}
@@ -16025,7 +16028,7 @@ function renderPage(c,first){
   if(!c.comp||first){
     comp.replaceChildren();
     if(info.thread&&info.arch&&!canManageThread(info)){c.comp=null;comp.append(el('div','hbempty','This thread is closed.'));return}
-    if(!canSend()||(info.ro&&!iAmMod())){c.comp=null;comp.append(el('div','hbempty',info.ro?'Only moderators can post in this channel.':'You may not write here.'));return}
+    if(!canSend()||(info.ro&&!iAmMod())){c.comp=null;comp.append(noSendBar());return}
     c.comp=composer({poll:()=>pollDialog(c),placeholder:info.dm?'Message @'+(info.t||''):'Message #'+(info.t||''),activity:()=>window.hubActivities&&window.hubActivities.open({chan:info.id}),send:async d=>{await send(c,{t:'m',x:d.x,a:d.a,r:c.reply?c.reply.s:0});c.reply=null;c.comp.replying(null)},reply:m=>{c.reply=m}});
     comp.append(c.comp);
   }
