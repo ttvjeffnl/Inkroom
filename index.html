@@ -1803,6 +1803,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 .bwtag{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:2px 9px 2px 6px;border-radius:10px;background:#000b;font:700 12px system-ui;color:#fff;white-space:nowrap;border:1px solid transparent}
 .bwtag i{width:9px;height:9px;border-radius:50%}.bwtag.on{border-color:#ffe678}.bwtag[hidden]{display:none}
 #bwhall{touch-action:none}
+#bwpins[hidden],#bwzones[hidden],#bwcur[hidden],#bwframe[hidden],#bwprompt[hidden],#bwover[hidden],#bwmsg:empty{display:none}
 #bwpins{position:absolute;left:10px;top:10px;pointer-events:none;background:#07081ab0;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;align-items:center;gap:3px}
 #bwpins div{display:flex;gap:4px}#bwpins i{width:11px;height:11px;border-radius:50%;background:#ffffff1c}#bwpins i.up{background:#fff;box-shadow:inset 0 -3px 0 #d1372c}
 #bwbtns{position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:3px;align-items:stretch}#bwbtns button{padding:3px 9px;font-size:12px;background:#07081ab8;border:1px solid #ffffff24;color:#fff}#bwbtns button.on{background:#3a3f8f}.bwfinal{margin:0 0 12px}.bwfinal p{display:flex;justify-content:center;align-items:baseline;gap:12px;margin:2px 0}.bwfinal b{font-size:22px;color:#ffe678}#bwbtns button::after{content:attr(data-key);float:right;margin-left:10px;opacity:.55;font-size:10px}@media(pointer:coarse){#bwbtns button::after{content:none}}
@@ -3394,10 +3395,10 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
         <section data-pane="xp">
           <h3>Earning XP</h3>
           <p>These count for every game and every server, from the moment you change them. XP already earned stays.</p>
-          <label class="xprate">XP for everything you do <b id="xprateout">100%</b><input type="range" id="xprate" min="0" max="5" step="1" value="4" list="xpticks" aria-valuetext="100%"></label>
-          <style>#adminpanes label.xprate{display:block}.xprate b{color:var(--accent);margin-left:6px}.xprate input{display:block;flex:none;box-sizing:border-box;width:min(360px,100%);padding:0;margin:8px 0 0;accent-color:var(--accent)}.xpstops{position:relative;width:min(360px,100%);height:16px;font-size:12px;opacity:.7}.xpstops span{position:absolute;transform:translateX(-50%);left:calc(8px + (100% - 16px) * var(--i) / 5)}.xpstops span:first-child{transform:none;left:0}.xpstops span:last-child{transform:translateX(-100%);left:100%}</style>
-          <datalist id="xpticks"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option></datalist>
-          <div class="xpstops" aria-hidden="true"><span style="--i:0">10%</span><span style="--i:1">25%</span><span style="--i:2">50%</span><span style="--i:3">75%</span><span style="--i:4">100%</span><span style="--i:5">200%</span></div>
+          <label class="xprate">XP for everything you do <b id="xprateout">100%</b><input type="range" id="xprate" min="0" max="6" step="1" value="5" list="xpticks" aria-valuetext="100%"></label>
+          <style>#adminpanes label.xprate{display:block}.xprate b{color:var(--accent);margin-left:6px}.xprate input{display:block;flex:none;box-sizing:border-box;width:min(360px,100%);padding:0;margin:8px 0 0;accent-color:var(--accent)}.xpstops{position:relative;width:min(360px,100%);height:16px;font-size:12px;opacity:.7}.xpstops span{position:absolute;transform:translateX(-50%);left:calc(8px + (100% - 16px) * var(--i) / 6)}.xpstops span:first-child{transform:none;left:0}.xpstops span:last-child{transform:translateX(-100%);left:100%}</style>
+          <datalist id="xpticks"><option value="0"></option><option value="1"></option><option value="2"></option><option value="3"></option><option value="4"></option><option value="5"></option><option value="6"></option></datalist>
+          <div class="xpstops" aria-hidden="true"><span style="--i:0">5%</span><span style="--i:1">10%</span><span style="--i:2">25%</span><span style="--i:3">50%</span><span style="--i:4">75%</span><span style="--i:5">100%</span><span style="--i:6">200%</span></div>
           <label>For which levels <select id="xpupto"><option value="0" selected>All levels</option><option value="10">1 to 10</option><option value="25">1 to 25</option><option value="50">1 to 50</option><option value="75">1 to 75</option></select></label>
           <p id="xpsays" role="status"></p>
           <h3>Wipe statistics</h3>
@@ -4874,7 +4875,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='40e15f4627'; // replaced when the page is built
+const BUILD='033b1f1436'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14868,7 +14869,7 @@ function ballPicture(col){
 // drawn 1000 wide and 440 high, onto a canvas of 1024 by 512 (a size the graphics card can shrink smoothly)
 const CHEERS={strike:['STRIKE!',3200],spare:['SPARE!',3200],open:['OPEN FRAME',2600],gutter:['GUTTER BALL',3000],double:['DOUBLE!',3400],turkey:['TURKEY!',4200],
   hambone:['HAMBONE!',4200],fivebagger:['FIVE-BAGGER!',4200],sixpack:['SIX-PACK!',4200],streak:['IN A ROW!',3800],perfect:['PERFECT GAME!',6500]};
-const txt=(g,s,x,y,size,col,max,weight)=>{g.font=(weight||900)+' '+size+'px system-ui,sans-serif';g.fillStyle=col;g.fillText(s,x,y,max)};
+const txt=(g,s,x,y,size,col,max,weight)=>{g.font=(weight||900)+' '+size+'px system-ui,sans-serif';g.fillStyle=col;g.fillText(s,x,y,max||1e4)}; /* a width of 0 would draw nothing */
 function backdrop(g,a,b){const gr=g.createLinearGradient(0,0,0,440);gr.addColorStop(0,a);gr.addColorStop(1,b);g.fillStyle=gr;g.fillRect(0,0,1000,440);g.strokeStyle='#ff4fa3';g.lineWidth=10;g.strokeRect(8,8,984,424)}
 function pin(g,x,y,h,turnBy){
   g.save();g.translate(x,y);g.rotate(turnBy||0);g.scale(h/100,h/100);
@@ -15151,7 +15152,7 @@ function apply(d){
   const old=state;state=Object.assign(d,{menuWanted:old&&old.menuWanted});
   d.lanes.forEach((l,i)=>{
     let a=anims[i];
-    if(l){l.deadline=performance.now()+(l.left||0);const was=old&&old.lanes[i];if(inHall&&i===focus&&was&&was.msg!==l.msg&&/ran out of time/.test(l.msg))flash(l.msg,3000)}
+    if(l){l.deadline=performance.now()+(l.left||0);}
     if(!l){anims[i]=null;kept[i]=null;if(have[i]<0)have[i]=0;return}
     const n=l.n||0;
     if(have[i]<0){have[i]=n;kept[i]=l}
@@ -15327,7 +15328,7 @@ function flick(px,py,t,h){
 const shape=slant=>Math.abs(slant)<.025?[0,0]:[clamp(slant*.11,-.06,.06),clamp(slant*1.2,-.5,.5)];
 function release(power,angle,curve){
   const c=ctl,i=state.me;lastX=c.x;c.ph=2;prompt();
-  flash('Power '+Math.round(power*100)+'%'+(angle?(angle<0?' · angled left':' · angled right'):' · straight'),1500);
+  ;
   send({do:'throw',x:c.x,p:power,a:angle,s:curve}).then(ok=>{if(!ok&&ctl===c){turnSeen='';hud()}});
 }
 let spinWait=0,spinHold=0; // which way the spin is being held: -1 left, 1 right
@@ -15442,9 +15443,9 @@ function run(i,now,dt){ // move one lane's throw along; returns where its ball a
   if(a.guide&&T<0)line=guideLines(a.guide,window.bowlLaneX(i),.85*clamp(-T/SWING,0,1));
   if(s){
     const end=s.frames.length*s.step;
-    if(s.cheer&&!a.cheered&&T>end*.6){a.cheered=true;cheers[i]={kind:s.cheer,row:s.row||0,t0:now}}
-    if(T>end+1.3){anims[i]=null;doneAt[i]=now;kept[i]=state.lanes[i];if(i===focus&&s.msg)flash(s.msg,2500);hud()}
-    else if(T>end*.72&&!a.said&&i===focus){a.said=true;flash(s.msg,4200)}
+    if(s.cheer&&!a.cheered&&T>end){/* not before the last pin has come to rest */a.cheered=true;cheers[i]={kind:s.cheer,row:s.row||0,t0:now}}
+    if(T>end+1.3){anims[i]=null;doneAt[i]=now;kept[i]=state.lanes[i];hud()}
+    
   }
   return{ball,pins,T,line,x:a.x,colour:a.colour,by:a.by};
 }
@@ -15521,7 +15522,6 @@ function frame(now){
   screens(now);scene.focus=focus;view.draw(scene);clock();
   tellAim(now);
   if(msgUntil&&performance.now()>msgUntil){msgUntil=0;$('bwmsg').textContent=''}
-  if(!msgUntil){const l=laneNow(focus),p=l&&l.stage==='play'&&!l.over&&!anims[focus]&&l.players.find(x=>x.id===l.turn);$('bwmsg').textContent=p&&!p.you?p.name+' is up'+(l.aim&&l.aim.Ph===1?' · about to throw':''):''}
 }
 function startView(){
   if(raf)return;
@@ -27598,13 +27598,13 @@ async function cleanDisk(){
   say(r.waiting?`${r.waiting} unused picture file${r.waiting>1?'s':''} (${size(r.waitingBytes)}) set aside. They are deleted after 14 days.`:'No unused pictures to remove.');
   $('emptybin').hidden=!r.waiting;
 }
-/* earning XP (host only): one slider from 10% to 200%, for every level or up to one */
+/* earning XP (host only): one slider from 5% to 200%, for every level or up to one */
 {
-  const RATES=[10,25,50,75,100,200];
+  const RATES=[5,10,25,50,75,100,200];
   const look=()=>{const r=RATES[+$('xprate').value];$('xprateout').textContent=r+'%';$('xprate').setAttribute('aria-valuetext',r+'%');$('xpupto').disabled=r===100;return r};
   const show=r=>{
     const rate=r.rate||100,upto=r.upto||0,i=RATES.indexOf(rate);
-    $('xprate').value=String(i<0?4:i);$('xpupto').value=String(upto);look();
+    $('xprate').value=String(i<0?5:i);$('xpupto').value=String(upto);look();
     const much=rate===200?'double':rate===50?'half':rate+'% of the normal amount';
     $('xpsays').textContent=rate===100?'Now: everybody earns the normal amount.':upto?`Now: levels 1 to ${upto} earn ${much}, higher levels the normal amount.`:`Now: everybody earns ${much}.`;
   };
