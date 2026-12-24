@@ -4875,7 +4875,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='033b1f1436'; // replaced when the page is built
+const BUILD='976f095ee6'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -15324,13 +15324,14 @@ function flick(px,py,t,h){
     release(clamp((speed-.3)/3.1,0,1),...shape(slant));
   }
 }
-// how far the upward move drifted sideways: the ball starts off that way and keeps curving a little further
-const shape=slant=>Math.abs(slant)<.025?[0,0]:[clamp(slant*.11,-.06,.06),clamp(slant*1.2,-.5,.5)];
+// how far the upward move drifted sideways: the ball starts off that way. It gives no spin: that is only ever put on by hand
+const shape=slant=>[Math.abs(slant)<.025?0:clamp(slant*.11,-.06,.06),0];
 function release(power,angle,curve){
-  const c=ctl,i=state.me;lastX=c.x;c.ph=2;prompt();
+  const c=ctl,i=state.me;lastX=c.x;c.ph=2;stale=btns!==0;prompt(); /* a button still down from the flick is not spin */
   ;
   send({do:'throw',x:c.x,p:power,a:angle,s:curve}).then(ok=>{if(!ok&&ctl===c){turnSeen='';hud()}});
 }
+let btns=0,stale=false; // mouse buttons now down, and whether they were already down when the ball was flicked
 let spinWait=0,spinHold=0; // which way the spin is being held: -1 left, 1 right
 function setSpin(v){
   const a=spinning();if(!a)return;
@@ -15535,7 +15536,8 @@ function stopView(){letGo();if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(nu
 {
   const hall=$('bwhall');let held=null;
   const onButton=e=>e.target.closest&&e.target.closest('button,#bwover');
-  const buttons=e=>(e.buttons&2?1:0)-(e.buttons&1?1:0);
+  const buttons=e=>stale?0:(e.buttons&2?1:0)-(e.buttons&1?1:0);
+  const note_=e=>{btns=e.buttons;if(!btns||e.type==='pointerdown')stale=false};
   const spot=(px,r)=>{ctl.x=clamp((px/r.width-.5)*1.3,-.42,.42)};
   // where a mouse or finger is over the hall; a held mouse only says how far it moved
   const at=(e,r)=>held_()&&e.pointerType==='mouse'?{x:vm.x,y:vm.y}:{x:e.clientX-r.left,y:e.clientY-r.top};
@@ -15548,7 +15550,7 @@ function stopView(){letGo();if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(nu
   document.addEventListener('pointerlockerror',()=>{noLock=true});
   hall.addEventListener('contextmenu',e=>e.preventDefault());
   hall.addEventListener('pointerdown',e=>{
-    if(!inHall||onButton(e))return;const r=hall.getBoundingClientRect();
+    note_(e);if(!inHall||onButton(e))return;const r=hall.getBoundingClientRect();
     if(e.pointerType==='mouse'&&!held_()&&(spinning()||ctl&&ctl.ph<2)){
       vm={x:e.clientX-r.left,y:e.clientY-r.top};const wait=!noLock&&!spinning();grab();
       // the click that takes hold does nothing else, unless the browser refused to take hold before
@@ -15563,6 +15565,7 @@ function stopView(){letGo();if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(nu
   hall.addEventListener('pointermove',e=>{
     const r=hall.getBoundingClientRect(),all=e.getCoalescedEvents&&e.getCoalescedEvents(),steps=all&&all.length?all:[e];
     const flicking=inHall&&ctl&&ctl.ph===1&&(e.pointerType==='mouse'||e.pointerId===held);
+    note_(e);
     for(const m of steps){
       move(m,r);
       if(flicking&&ctl&&ctl.ph===1&&!spinning()){const p=at(m,r);flick(p.x,p.y,m.timeStamp,r.height)}
@@ -15575,6 +15578,7 @@ function stopView(){letGo();if(raf)cancelAnimationFrame(raf);raf=0;anims.fill(nu
     else if(ctl.ph===1)prompt();
   });
   const up=e=>{
+    note_(e);
     if(spinHold)holdSpin(e.pointerType==='mouse'&&e.type==='pointerup'?buttons(e):0);
     if(e.pointerId!==held)return;held=null;if(ctl&&ctl.ph===0&&e.type==='pointerup')lockSpot();else if(ctl){ctl.flick={};ctl.line=[0,0];prompt()}};
   hall.addEventListener('pointerleave',()=>{if(!held_())mouse=null});
@@ -27377,7 +27381,7 @@ const BOARDS={
   pool:{name:'8-ball pool',area:'pool',sort:['balls','breakrun','streak'],about:'Ranked by balls pocketed, over all four ways to play.',
     cols:[['balls','Balls pocketed','n'],['breakrun','Break-and-runs','n'],['tricks','Bank & combo shots','n'],['streak','Longest win streak','n'],['fouls','Scratches & fouls','n'],['secs',TIMEHEAD,'t']]},
   bowl:{name:'Bowling',area:'bowl',sort:['perfect','pins'],about:'Ranked by perfect games, then total pins. Turkeys are three strikes in a row in one game; the strike streak carries over between games.',
-    cols:[['perfect','Perfect games (300)','n'],['turkeys','Turkeys','n'],['fourbags','Four-baggers+','n'],['streak','Strike streak','n'],['splits','Splits picked up','n'],['hardsplit','Hardest split','sp'],['pins','Total pins','n'],['games','Games played','n'],['gutters','Gutter balls','n'],['secs',TIMEHEAD,'t']]},
+    cols:[['perfect','Perfect games (300)','n'],['strikes','Strikes','n'],['turkeys','Turkeys','n'],['fourbags','Four-baggers+','n'],['streak','Strike streak','n'],['splits','Splits picked up','n'],['hardsplit','Hardest split','sp'],['pins','Total pins','n'],['games','Games played','n'],['gutters','Gutter balls','n'],['secs',TIMEHEAD,'t']]},
 };
 let lbTab='jigsaw',lbData={},lbTimer=0;const lbPart={};
 function lbTabs(){
