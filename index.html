@@ -393,6 +393,12 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
 #pnum{width:78px;font:inherit;color:var(--ink);background:#0006;border:1px solid #4a3f62;border-radius:8px;padding:5px 8px}
 #pmsg{margin:0;color:#ffb4a8;width:100%;text-align:center;font-weight:700;text-shadow:0 2px 4px #000}
 #pmsg:empty{display:none}
+#pclock{flex-basis:100%;display:flex;flex-direction:column;align-items:center;gap:4px;font:800 14px system-ui,sans-serif;color:#fff;text-shadow:0 2px 4px #000;font-variant-numeric:tabular-nums;pointer-events:none}
+#pclock[hidden]{display:none}
+#pclock span{background:#08060ed9;border-radius:999px;padding:3px 14px}
+#pclock u{display:block;width:min(320px,100%);height:8px;border-radius:5px;background:#08060ed9;border:1px solid #ffffff33;overflow:hidden;text-decoration:none}
+#pclock i{display:block;height:100%;background:#4ade80;transform-origin:0 50%}
+#pclock.low{color:#ff8a8a}#pclock.low i{background:#ff5d5d}
 #pask{margin:0;background:#0d0a16ee;border-radius:14px;padding:8px 12px;text-align:center}
 #pblbox{background:#0d0a16ee;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif}
 #cprompt{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:5;font:800 16px system-ui,sans-serif;border-radius:999px;padding:11px 22px;white-space:nowrap}
@@ -514,6 +520,7 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
   <div id="chint"></div>
   <button id="cprompt" type="button" class="primary" hidden></button>
   <div id="pacts">
+    <div id="pclock" role="timer" hidden><span></span><u><i></i></u></div>
     <button id="pstart" type="button" class="primary" hidden>Start game</button>
     <button id="prebuy" type="button" class="primary" hidden>Borrow $250 from the bank</button>
     <button id="prepay" type="button" hidden>Pay back the bank</button>
@@ -4917,7 +4924,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='1b2ddd0c02'; // replaced when the page is built
+const BUILD='9a550e57f5'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -8134,6 +8141,13 @@ function tag(id){
   }
   return t;
 }
+/* your own tag is not drawn from your own chair, so your time limit sits above your buttons */
+function ownClock(){
+  const box=$('pclock'),mine=!!view&&!!me()&&view.turn===view.me;box.hidden=!mine;if(!mine)return;
+  const left=Math.max(0,deadline-Date.now()),low=left<8000;
+  set(box.firstElementChild,'Your turn · '+Math.ceil(left/1000)+' s');box.classList.toggle('low',low);
+  box.lastElementChild.firstElementChild.style.transform=`scaleX(${Math.min(1,left/view.limit)})`;
+}
 function people(dt){
   // names stay clear of the buttons and cards along the top
   const tagTop=$('chead').offsetHeight+58;
@@ -8153,6 +8167,7 @@ function people(dt){
     t.style.transform=`translate(${Math.round(clamp(at.x,40,w-40))}px,${Math.round(Math.max(tagTop,at.y))}px) translate(-50%,-100%) scale(${s.toFixed(2)})`;
     t.style.zIndex=String(1000-Math.round(at.d*40));
   };
+  ownClock();
   for(const s of v?.seats||[]){
     seated.add(s.id);const c=CH[s.chair];
     const words=s.won&&v.stage==='done'?'wins '+money(s.won):s.leave?'leaving':s.away?'away':s.allin?'all in':!s.stack&&!s.in?'out of money':!s.in&&v.stage!=='waiting'?'next hand':s.last;
