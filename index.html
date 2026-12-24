@@ -4983,7 +4983,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='107c5e488c'; // replaced when the page is built
+const BUILD='affcba32f2'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -7621,7 +7621,9 @@ return{ORDER,RED,label,colour,SHAPE,floorAt,simulate,at,rotorAt,rotorSpeed,board
 <script>
 /* ---- the casino in 3D: the hall, the hold'em table, the people and the cards (our own small WebGL renderer, no libraries) ---- */
 (()=>{
-const PI=Math.PI,HX=8,HZ=6,TL=.65,TR=.6,RAIL=.14,TH=.76;
+const PI=Math.PI,
+  // the main hall, and the bingo hall beyond a passage three metres long in its right-hand wall
+  X0=-13,X1=13,Z0=-6,Z1=14,BX0=16,BX1=32,DZ0=.5,DZ1=3.5,DZ=(DZ0+DZ1)/2,TL=.65,TR=.6,RAIL=.14,TH=.76;
 // eight chairs, in the order the cards go round (clockwise seen from above); the dealer sits at the top
 const CHAIRS=[[-.85,-1.02],[.85,-1.02],[1.55,-.45],[1.55,.45],[.55,1.04],[-.55,1.04],[-1.55,.45],[-1.55,-.45]].map(([x,z])=>{
   const nx=Math.max(-TL,Math.min(TL,x)),dx=nx-x,dz=-z,l=Math.hypot(dx,dz)||1,f=[dx/l,dz/l];
@@ -7629,8 +7631,43 @@ const CHAIRS=[[-.85,-1.02],[.85,-1.02],[1.55,-.45],[1.55,.45],[.55,1.04],[-.55,1
   const at=(k,side=0)=>[x+f[0]*k-f[1]*side,z+f[1]*k+f[0]*side];
   return{x,z,f,cards:at(.6),bet:at(.83),stack:at(.53,.23),mark:at(.6,-.22)};
 });
-const BOXES=[[-7.9,-6.0,-2.6,2.6]]; // the bar, which cannot be walked through: x0 x1 z0 z1
-const LATER=[]; // places kept for tables still to come
+// what cannot be walked through: the bar, and the bingo caller's stage. x0 x1 z0 z1
+const BOXES=[[-12.9,-11,-2.6,2.6],[20,28,Z0,-3.6]];
+// the potted palms
+const PALMS=[[X0+1.4,Z1-1.3],[X1-1.4,Z1-1.3],[X1-1.2,-1.4],[BX0+1.3,Z1-1.3],[BX1-1.3,Z1-1.3],[BX0+1.3,-4.6],[BX1-1.3,-4.6]];
+// places kept for tables still to come: the middle of each, and how far its ropes reach along x and z
+const place=(name,seats,x,z,rx,rz=rx,face)=>({name,sub:'coming later · '+seats+' seats',x,z,rx,rz,face});
+const LATER=[
+  place('Omaha Poker',10,-7,.9,1.75,1.5),
+  place('5 Card Draw',8,7,.9,1.6,1.4),
+  place('Baccarat',7,-10,-3.7,1.5),
+  place('Pai Gow Poker',6,10,-3.7,1.45),
+  place('Three Card Poker',7,-9.4,6,1.45),
+  place('Let It Ride',7,-4.6,6.2,1.45),
+  place('Red Dog',7,4.6,6.2,1.45),
+  place('Sic Bo',7,9.4,6,1.45),
+  place('Craps',12,-5.2,11,2.7,1.6),
+  place('Sigma Derby',10,5.2,11,2.2,1.7),
+];
+// twelve bingo tables of twelve, in four rows of three facing the stage
+for(let row=0;row<4;row++)for(let i=0;i<3;i++)LATER.push(place('Bingo table '+(row*3+i+1),12,19.7+i*4.3,-.6+row*3.8,1.75,1.1,0));
+// the nearest spot to x z that is inside one of the rooms, keeping m away from the walls
+function keepIn(x,z,m){
+  let best=null,bd=1e9;
+  for(const[a,b,c,d]of[[X0+m,X1-m,Z0+m,Z1-m],[BX0+m,BX1-m,Z0+m,Z1-m],[X1-m-.1,BX0+m+.1,DZ0+m,DZ1-m]]){
+    const px=Math.max(a,Math.min(b,x)),pz=Math.max(c,Math.min(d,z)),far=Math.hypot(px-x,pz-z);if(far<bd){bd=far;best=[px,pz]}
+  }
+  return best;
+}
+// which room: 0 the main hall, 1 the passage, 2 the bingo hall
+const room=x=>x<X1?0:x>BX0?2:1;
+// where to head next on the way from here to there: rooms are only joined by the passage
+function toward(x,z,gx,gz){
+  const a=room(x),b=room(gx);if(a===b)return[gx,gz];
+  const A=[X1-.6,DZ],B=[BX0+.6,DZ],at=p=>Math.abs(z-DZ)<.9&&Math.abs(x-p[0])<.25;
+  if(b>a)return a===0&&!at(A)?A:b===1?[gx,gz]:B;
+  return a===2&&!at(B)?B:b===1?[gx,gz]:A;
+}
 // the roulette table: the wheel at its left end, the layout to the right; six chairs along the near side, two at the far end
 const RL=(()=>{
   const x=4.6,z=-3.75;
@@ -7685,7 +7722,15 @@ void main(){
     if(mat>8.5){float s=max(dot(N,normalize(L+V)),0.);spec+=pow(s,35.)*.16*k;}
     if(mat>1.5&&mat<3.5){float s=max(dot(N,normalize(L+V)),0.);spec+=pow(s,mat>2.5?90.:40.)*(mat>2.5?.5:.14)*k;}
   }
-  float far=smoothstep(7.,18.,length(eye-wp));
+  // the lamps of the wider hall and of the bingo hall: each lights only what is near it
+  for(int i=0;i<10;i++){
+    vec3 lp=i==0?vec3(-9.5,3.3,.5):i==1?vec3(9.5,3.3,.5):i==2?vec3(-8.,3.3,8.5):i==3?vec3(0.,3.3,9.5):i==4?vec3(8.,3.3,8.5):
+      i==5?vec3(20.,3.4,-1.5):i==6?vec3(28.,3.4,-1.5):i==7?vec3(20.,3.4,8.5):i==8?vec3(28.,3.4,8.5):vec3(14.5,3.1,2.);
+    vec3 D=lp-wp;float r=length(D);if(r>9.)continue;vec3 L=D/r;
+    float k=.75/(1.+.13*r*r)*smoothstep(9.,4.5,r);
+    sum+=c*vec3(1.,.82,.62)*max(dot(N,L),0.)*k;
+  }
+  float far=smoothstep(9.,30.,length(eye-wp));
   gl_FragColor=vec4(mix(sum+spec,vec3(.03,.02,.05),far*.6),a);
 }`;
 
@@ -7886,38 +7931,58 @@ class CasinoView{
           P(r0,h0,j);P(r1,h1,j);P(r1,h1,j+1);P(r0,h0,j);P(r1,h1,j+1);P(r0,h0,j+1)}}});
     this.faceG=this.buf(m=>{for(let j=0;j<36;j++){const P=q=>{const a=q/36*2*PI;m.v([.93*Math.cos(a),1,.93*Math.sin(a)],[0,1,0],[.5+.465*Math.cos(a),.5+.465*Math.sin(a)])};m.v([0,1,0],[0,1,0],[.5,.5]);P(j+1);P(j)}});
     this.boxG=this.buf(m=>m.box(-.5,.5,-.5,.5,-.5,.5));
-    // the floor and the walls
-    this.part([.16,.03,.075],7,m=>m.quad([-HX,0,HZ],[HX,0,HZ],[HX,0,-HZ],[-HX,0,-HZ]));
-    const H=3.6;
-    this.part([.20,.13,.30],8,m=>{m.quad([-HX,0,-HZ],[HX,0,-HZ],[HX,H,-HZ],[-HX,H,-HZ]);m.quad([HX,0,HZ],[-HX,0,HZ],[-HX,H,HZ],[HX,H,HZ]);
-      m.quad([-HX,0,HZ],[-HX,0,-HZ],[-HX,H,-HZ],[-HX,H,HZ]);m.quad([HX,0,-HZ],[HX,0,HZ],[HX,H,HZ],[HX,H,-HZ])});
-    const rim=(m,y0,y1,d)=>{m.box(-HX,HX,y0,y1,-HZ,-HZ+d);m.box(-HX,HX,y0,y1,HZ-d,HZ);m.box(-HX,-HX+d,y0,y1,-HZ,HZ);m.box(HX-d,HX,y0,y1,-HZ,HZ)};
+    // the floors and the walls
+    this.part([.16,.03,.075],7,m=>{for(const[a,b,c,d]of[[X0,X1,Z0,Z1],[BX0,BX1,Z0,Z1],[X1,BX0,DZ0,DZ1]])m.quad([a,0,d],[b,0,d],[b,0,c],[a,0,c])});
+    const H=3.6,DH=2.7;
+    // each wall as a line on the floor; the doorways are left open
+    const walls=[];
+    for(const[a,b,l,r]of[[X0,X1,false,true],[BX0,BX1,true,false]]){
+      walls.push([a,Z0,b,Z0],[b,Z1,a,Z1]);
+      if(l)walls.push([a,Z1,a,DZ1],[a,DZ0,a,Z0]);else walls.push([a,Z1,a,Z0]);
+      if(r)walls.push([b,Z0,b,DZ0],[b,DZ1,b,Z1]);else walls.push([b,Z0,b,Z1]);
+    }
+    walls.push([X1,DZ0,BX0,DZ0],[BX0,DZ1,X1,DZ1]);
+    const up=(m,x0,z0,x1,z1,y0,y1)=>m.quad([x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]);
+    this.part([.20,.13,.30],8,m=>{for(const w of walls)up(m,...w,0,H);for(const x of[X1,BX0])up(m,x,DZ0,x,DZ1,DH,H)});
+    // a strip along every wall, d thick
+    const rim=(m,y0,y1,d)=>{for(const[x0,z0,x1,z1]of walls)m.box(Math.min(x0,x1)-(x0===x1?d:0),Math.max(x0,x1)+(x0===x1?d:0),y0,y1,Math.min(z0,z1)-(z0===z1?d:0),Math.max(z0,z1)+(z0===z1?d:0))};
     this.part([.22,.10,.05],2,m=>{rim(m,0,1.0,.04);rim(m,1.0,1.07,.07)});
     this.part([.85,.66,.3],3,m=>rim(m,2.96,3.0,.05));
     this.part([1,.45,.68],4,m=>rim(m,3.3,3.32,.05));
+    // a brass frame round each doorway
+    this.part([.85,.66,.3],3,m=>{for(const x of[X1,BX0]){for(const z of[DZ0,DZ1])m.box(x-.09,x+.09,0,DH,z-.09,z+.09);m.box(x-.09,x+.09,DH,DH+.12,DZ0-.09,DZ1+.09)}});
     // pillars with a brass foot and head
-    const pillars=[[-7.4,-5.4],[7.4,-5.4],[-7.4,5.4],[7.4,5.4],[-2.6,-5.6],[2.6,-5.6]];
+    const pillars=[];for(const x of[X0+.6,X1-.6,BX0+.6,BX1-.6])for(const z of[Z0+.6,Z1-.6])pillars.push([x,z]);
+    pillars.push([-2.6,-5.6],[2.6,-5.6],[-7.2,-5.6],[7.4,-5.6],[0,13.4],[X0+.6,6],[X1-.6,6]);
     this.part([.09,.06,.13],3,m=>{for(const[x,z]of pillars)m.lathe([[.2,.18],[.16,.3],[.16,3.3],[.2,3.42]],x,z,20)});
     this.part([.85,.66,.3],3,m=>{for(const[x,z]of pillars){m.lathe([[.26,0],[.24,.14],[.2,.18]],x,z,20);m.lathe([[.2,3.42],[.26,3.6]],x,z,20)}});
     // wall lamps
-    const lamps=[];for(const x of[-5.2,5.2])lamps.push([x,-HZ+.1,0],[x,HZ-.1,PI]);for(const z of[-2.8,2.8])lamps.push([-HX+.1,z,PI/2],[HX-.1,z,-PI/2]);
+    const lamps=[];for(const x of[-9.8,-5.2,5.2,9.8])lamps.push([x,Z0+.1,0],[x,Z1-.1,PI]);
+    for(const z of[-3.4,4.6,9.5]){lamps.push([X0+.1,z,PI/2],[X1-.1,z,-PI/2],[BX0+.1,z,PI/2],[BX1-.1,z,-PI/2])}
+    for(const x of[20,28])lamps.push([x,Z1-.1,PI]);
     this.part([1,.86,.6],4,m=>{for(const[x,z]of lamps)m.lathe([[.001,2.02],[.07,2.08],[.09,2.24],[.001,2.26]],x,z,12)});
     for(const[x,z,yaw]of lamps){
       this.veil([1,.7,.35],5,.34,M.mul(M.at(x+Math.sin(yaw)*-.05,2.15,z+Math.cos(yaw)*-.05,yaw),new Float32Array([.9,0,0,0,0,0,1,0,0,-1.3,0,0,0,0,0,1])),this.discG);
     }
-    // the sign over the far wall, and one over the door side
+    // the signs over the far wall and the door side of the main hall
     this.veil([1,1,1],4,0,ID,this.flatG);
-    this.neon=[M.at(0,2.45,-HZ+.09,0,3.6,.9,1),M.at(0,2.45,HZ-.09,PI,3.6,.9,1)];
+    this.neon=[M.at(0,2.45,Z0+.09,0,3.6,.9,1),M.at(0,2.45,Z1-.09,PI,3.6,.9,1)];
+    // the bingo caller's stage, with a desk and the drum for the balls
+    const mid=(BX0+BX1)/2;
+    this.part([.30,.13,.06],2,m=>{m.box(mid-4,mid+4,0,.42,Z0,-3.6);m.box(mid-.9,mid+.9,.42,1.42,-4.55,-4.1)});
+    this.part([.85,.66,.3],3,m=>{m.box(mid-4,mid+4,.40,.45,-3.63,-3.57);m.box(mid-.95,mid+.95,1.42,1.48,-4.6,-4.05);for(const x of[mid+1.7,mid+2.5])m.box(x-.03,x+.03,.42,1.3,-4.63,-4.57)});
+    this.drum=M.at(mid+2.1,1.45,-4.6,0,.48);
     // the bar along the left wall, with bottles behind it
-    this.part([.25,.11,.06],2,m=>m.box(-6.45,-6.05,0,1.05,-2.4,2.4));
-    this.part([.07,.05,.09],3,m=>m.box(-6.52,-5.95,1.05,1.11,-2.5,2.5));
-    this.part([.85,.66,.3],3,m=>{m.box(-6.02,-6.0,.18,.22,-2.4,2.4);for(const z of[-1.8,-.6,.6,1.8])m.lathe([[.17,0],[.16,.03],[.03,.05],[.03,.66]],-5.55,z,16)});
-    this.part([.45,.08,.14],0,m=>{for(const z of[-1.8,-.6,.6,1.8])m.lathe([[.001,.66],[.19,.67],[.2,.73],[.001,.76]],-5.55,z,18)});
-    this.part([.2,.1,.06],2,m=>{for(const y of[1.25,1.65,2.05])m.box(-HX,-HX+.28,y,y+.04,-2.2,2.2)});
+    const bx=X0+8;
+    this.part([.25,.11,.06],2,m=>m.box(bx-6.45,bx-6.05,0,1.05,-2.4,2.4));
+    this.part([.07,.05,.09],3,m=>m.box(bx-6.52,bx-5.95,1.05,1.11,-2.5,2.5));
+    this.part([.85,.66,.3],3,m=>{m.box(bx-6.02,bx-6.0,.18,.22,-2.4,2.4);for(const z of[-1.8,-.6,.6,1.8])m.lathe([[.17,0],[.16,.03],[.03,.05],[.03,.66]],bx-5.55,z,16)});
+    this.part([.45,.08,.14],0,m=>{for(const z of[-1.8,-.6,.6,1.8])m.lathe([[.001,.66],[.19,.67],[.2,.73],[.001,.76]],bx-5.55,z,18)});
+    this.part([.2,.1,.06],2,m=>{for(const y of[1.25,1.65,2.05])m.box(X0,X0+.28,y,y+.04,-2.2,2.2)});
     const bottles=[[.1,.5,.3],[.55,.28,.07],[.1,.22,.5],[.5,.07,.12],[.75,.72,.6]];
-    bottles.forEach((col,i)=>this.part(col,3,m=>{for(const[j,y]of[1.29,1.69,2.09].entries())for(let k=i+j;k<20;k+=5)m.lathe([[.001,0],[.055,0],[.055,.17],[.018,.22],[.018,.3],[.001,.3]].map(([r,h])=>[r,h+y]),-HX+.14,-2+k*.21,10)}));
-    // potted palms in the corners by the door
-    for(const[x,z]of[[-6.9,4.9],[6.9,4.9],[6.9,-.0]]){
+    bottles.forEach((col,i)=>this.part(col,3,m=>{for(const[j,y]of[1.29,1.69,2.09].entries())for(let k=i+j;k<20;k+=5)m.lathe([[.001,0],[.055,0],[.055,.17],[.018,.22],[.018,.3],[.001,.3]].map(([r,h])=>[r,h+y]),X0+.14,-2+k*.21,10)}));
+    // potted palms in the corners
+    for(const[x,z]of PALMS){
       this.part([.35,.17,.1],0,m=>m.lathe([[.001,0],[.19,0],[.27,.45],[.23,.47],[.001,.46]],x,z,18));
       this.part([.07,.32,.16],0,m=>{for(let k=0;k<11;k++){const a=k*2.4,l=.55+(k%3)*.12,h=.9+(k%4)*.22,c=Math.cos(a),s=Math.sin(a);
         const base=[x,.45,z],mid=[x+c*l*.55,h+.35,z+s*l*.55],tip=[x+c*l,h,z+s*l],w=[-s*.09,0,c*.09];
@@ -7925,12 +7990,10 @@ class CasinoView{
     }
     this.buildTable();
     // the places kept for the tables still to come: a ring on the carpet, posts and ropes
-    for(const t of LATER){
-      const posts=[];for(let k=0;k<6;k++){const a=k/6*2*PI+PI/6;posts.push([t.x+Math.cos(a)*1.25,t.z+Math.sin(a)*1.25])}
-      this.part([.85,.66,.3],3,m=>{for(const[x,z]of posts)m.lathe([[.001,0],[.13,0],[.12,.03],[.025,.06],[.025,.9],[.05,.93],[.001,.98]],x,z,14);m.lathe([[.025,0],[.025,1.0]],t.x,t.z,10)});
-      this.part([.5,.06,.12],0,m=>posts.forEach(([x,z],k)=>{const[x2,z2]=posts[(k+1)%6],n=8,P=i=>{const f=i/n;return[x+(x2-x)*f,.88-Math.sin(f*PI)*.16,z+(z2-z)*f]};
-        for(let i=0;i<n;i++){const a=P(i),b=P(i+1);m.quad(a,b,[b[0],b[1]+.045,b[2]],[a[0],a[1]+.045,a[2]])}}));
-    }
+    const fence=t=>{const n=Math.max(t.rx,t.rz)>1.9?8:6;return Array.from({length:n},(_,k)=>{const a=k/n*2*PI+PI/n;return[t.x+Math.cos(a)*t.rx*.92,t.z+Math.sin(a)*t.rz*.92]})};
+    this.part([.85,.66,.3],3,m=>{for(const t of LATER){for(const[x,z]of fence(t))m.lathe([[.001,0],[.13,0],[.12,.03],[.025,.06],[.025,.9],[.05,.93],[.001,.98]],x,z,14);m.lathe([[.025,0],[.025,1.0]],t.x,t.z,10)}});
+    this.part([.5,.06,.12],0,m=>{for(const t of LATER){const posts=fence(t);posts.forEach(([x,z],k)=>{const[x2,z2]=posts[(k+1)%posts.length],n=8,P=i=>{const f=i/n;return[x+(x2-x)*f,.88-Math.sin(f*PI)*.16,z+(z2-z)*f]};
+      for(let i=0;i<n;i++){const a=P(i),b=P(i+1);m.quad(a,b,[b[0],b[1]+.045,b[2]],[a[0],a[1]+.045,a[2]])}})}});
   }
   chair(c){
     const gold=[.85,.66,.3];
@@ -8066,7 +8129,7 @@ class CasinoView{
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],view=new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1]);
     // a narrow window looks wider, so that the table still fits
     const asp=cw/ch,fy=asp<1.2?Math.min(1.75,2*Math.atan(Math.tan(fov/2)*1.2/asp)):fov;
-    this.basis={f,r,u,e,tan:Math.tan(fy/2),asp,w:cw,h:ch};this.vp=M.mul(M.persp(fy,asp,.05,40),view);
+    this.basis={f,r,u,e,tan:Math.tan(fy/2),asp,w:cw,h:ch};this.vp=M.mul(M.persp(fy,asp,.05,70),view);
   }
   // the spot at height y under a point of the screen, or null
   floor(px,py,y){
@@ -8091,13 +8154,19 @@ class CasinoView{
     const neon=this.texture('neon',()=>sign('CASINO','',true));
     for(const m of this.neon)this.put(this.wallG,m,[1,1,1],6,1,neon);
     for(const t of LATER){
-      const tex=this.texture('later:'+t.name,()=>sign(t.name,'coming later',false)),yaw=Math.atan2(-t.x,-t.z);
+      const tex=this.texture('later:'+t.name,()=>sign(t.name,t.sub,false)),yaw=t.face??Math.atan2(-t.x,4-t.z);
       this.put(this.wallG,M.at(t.x+Math.sin(yaw)*.03,1.17,t.z+Math.cos(yaw)*.03,yaw,1.0,.25,1),[1.7,1.7,1.7],6,1,tex);
       this.put(this.wallG,M.at(t.x-Math.sin(yaw)*.03,1.17,t.z-Math.cos(yaw)*.03,yaw+PI,1.0,.25,1),[1.7,1.7,1.7],6,1,tex);
     }
     this.put(this.flatG,M.at(BJ.x,TH+.0006,BJ.z+BJ.R/2,0,BJ.R*2,1,BJ.R),[1.7,1.7,1.7],6,1,this.texture('bjfelt',bjPicture));
-    this.put(this.wallG,M.at(BJ.x,2.0,-HZ+.1,0,1.7,.43,1),[1.6,1.6,1.6],6,1,this.texture('bjsign',()=>sign('BLACKJACK','7 seats · pays 3 to 2',false)));
-    this.put(this.wallG,M.at(RL.x,2.0,-HZ+.1,0,1.7,.43,1),[1.6,1.6,1.6],6,1,this.texture('rlsign',()=>sign('ROULETTE','8 seats · one zero or two',false)));
+    this.put(this.wallG,M.at(BJ.x,2.0,Z0+.1,0,1.7,.43,1),[1.6,1.6,1.6],6,1,this.texture('bjsign',()=>sign('BLACKJACK','7 seats · pays 3 to 2',false)));
+    this.put(this.wallG,M.at(RL.x,2.0,Z0+.1,0,1.7,.43,1),[1.6,1.6,1.6],6,1,this.texture('rlsign',()=>sign('ROULETTE','8 seats · one zero or two',false)));
+    // the bingo hall's signs, over its doors and over the stage, and the drum
+    const bingo=this.texture('bingo',()=>sign('BINGO','',true)),way=this.texture('bingoway',()=>sign('BINGO HALL','12 tables · 12 seats each',false));
+    this.put(this.wallG,M.at((BX0+BX1)/2,2.5,Z0+.09,0,4.2,1.05,1),[1,1,1],6,1,bingo);
+    this.put(this.wallG,M.at(X1-.1,3.14,DZ,-PI/2,2.2,.55,1),[1.6,1.6,1.6],6,1,way);
+    this.put(this.wallG,M.at(BX0+.1,3.14,DZ,PI/2,2.2,.55,1),[1.6,1.6,1.6],6,1,this.texture('casinoway',()=>sign('CASINO','the card tables',false)));
+    this.put(this.headG,this.drum,[.85,.66,.3],3,.55);
     this.figures(s.figures||[]);
     this.chips(s);
     if(s.roulette)this.roulette(s.roulette);
@@ -8117,7 +8186,7 @@ class CasinoView{
     this.put(this.discG,M.at(BJ.x,TH+.002,BJ.z+.55,0,.9,1,.6),[1,.92,.7],5,.10);
     this.put(this.discG,M.at(RL.x,.004,RL.z,0,2.1,1,1.1),[0,0,0],5,.55);
     for(const q of this.shadows)this.put(this.discG,M.at(q[0],TH+.0015,q[1],0,q[2]),[0,0,0],5,q[3]);
-    for(const t of LATER)this.put(this.ringG,M.at(t.x,.006,t.z,0,1.0),[.85,.66,.3],4,.45);
+    for(const t of LATER)this.put(this.ringG,M.at(t.x,.006,t.z,0,t.rx*.72,1,t.rz*.72),[.85,.66,.3],4,.45);
     for(const c of s.turns||[])this.put(this.discG,M.at(c.x,.008,c.z,0,.55),[1,.85,.3],5,.55+.25*Math.sin(now/180));
     if(s.hover){const c=s.hover;this.put(this.ringG,M.at(c.x,.01,c.z,0,.34),[.55,1,.75],4,.85)}
     if(s.goal)this.put(this.ringG,M.at(s.goal[0],.012,s.goal[1],0,.16+.03*Math.sin(now/140)),[1,1,1],4,.6);
@@ -8174,7 +8243,7 @@ class CasinoView{
     }
   }
 }
-Object.assign(CasinoView,{RL,BJ,CHAIRS,LATER,BOXES,HX,HZ,TL,TR,RAIL,TH,CHIP,CR,CT,piles});
+Object.assign(CasinoView,{RL,BJ,CHAIRS,LATER,BOXES,PALMS,X0,X1,Z0,Z1,keepIn,room,toward,TL,TR,RAIL,TH,CHIP,CR,CT,piles});
 window.CasinoView=CasinoView;
 })();
 </script>
@@ -8211,14 +8280,16 @@ const walk={x:0,z:4.6},look={yaw:0,pitch:.12},seatLook={yaw:0,pitch:0,zoom:1},ke
 const fromTable=(x,z)=>{const nx=clamp(x,-TL,TL);return{d:Math.hypot(x-nx,z),nx}};
 // nobody walks through a wall, the table and its chairs, the roped-off places or the bar
 function solid(p){
-  p.x=clamp(p.x,-V.HX+.35,V.HX-.35);p.z=clamp(p.z,-V.HZ+.35,V.HZ-.35);
+  [p.x,p.z]=V.keepIn(p.x,p.z,.35);
   const push=(cx,cz,r)=>{const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);if(d<r){const k=d?r/d:0;p.x=cx+(d?dx*k:r);p.z=cz+dz*k}};
   push(clamp(p.x,-TL,TL),0,1.3);
   push(BJ.x,BJ.z+.35,1.35);
   push(clamp(p.x,RL.x-1.2,RL.x+1.4),RL.z+.15,1.2);
-  for(const t of V.LATER)push(t.x,t.z,1.38);
+  for(const[x,z]of V.PALMS)push(x,z,.5);
+  // the roped places are ovals
+  for(const t of V.LATER){const rx=t.rx*.92+.18,rz=t.rz*.92+.18,dx=(p.x-t.x)/rx,dz=(p.z-t.z)/rz,d=Math.hypot(dx,dz);if(d<1){p.x=t.x+(d?dx/d:1)*rx;p.z=t.z+(d?dz/d:0)*rz}}
   for(const[x0,x1,z0,z1]of V.BOXES){const m=.55;if(p.x>x0-m&&p.x<x1+m&&p.z>z0-m&&p.z<z1+m){
-    const out=[[p.x-(x0-m),()=>p.x=x0-m],[(x1+m)-p.x,()=>p.x=x1+m],[p.z-(z0-m),()=>p.z=z0-m],[(z1+m)-p.z,()=>p.z=z1+m]].filter((o,i)=>i!==0||x0>-V.HX+1).sort((a,b)=>a[0]-b[0]);out[0][1]()}}
+    const out=[[p.x-(x0-m),()=>p.x=x0-m],[(x1+m)-p.x,()=>p.x=x1+m],[p.z-(z0-m),()=>p.z=z0-m],[(z1+m)-p.z,()=>p.z=z1+m]].filter((o,i)=>(i!==0||x0>V.X0+1)&&(i!==2||z0>V.Z0+1)).sort((a,b)=>a[0]-b[0]);out[0][1]()}}
 }
 const typing=e=>e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
 const SHEETS=['pseat','pstats','pbank','phelp'];
@@ -8313,8 +8384,8 @@ function step(dt){
     goal=null;const l=Math.hypot(f,s),sy=Math.sin(look.yaw),cy=Math.cos(look.yaw);
     walk.x+=(sy*f+cy*s)/l*speed;walk.z+=(-cy*f+sy*s)/l*speed;
   }else if(goal){
-    const dx=goal[0]-walk.x,dz=goal[1]-walk.z,d=Math.hypot(dx,dz),bx=walk.x,bz=walk.z;
-    if(d<=speed){walk.x=goal[0];walk.z=goal[1]}
+    const[nx,nz]=V.toward(walk.x,walk.z,goal[0],goal[1]),dx=nx-walk.x,dz=nz-walk.z,d=Math.hypot(dx,dz),bx=walk.x,bz=walk.z;
+    if(d<=speed){walk.x=nx;walk.z=nz}
     else{
       walk.x+=dx/d*speed;walk.z+=dz/d*speed;
       // turn to where you are going
@@ -8330,7 +8401,7 @@ function aim(dt){
   const m=seatOf(),c=cv.cam;
   if(!m){
     const back=follow?2.2:0,sy=Math.sin(look.yaw),cy=Math.cos(look.yaw);
-    c.e=[clamp(walk.x-sy*back,-V.HX+.15,V.HX-.15),follow?2.45:1.65,clamp(walk.z+cy*back,-V.HZ+.15,V.HZ-.15)];
+    const[ex,ez]=V.keepIn(walk.x-sy*back,walk.z+cy*back,.15);c.e=[ex,follow?2.45:1.65,ez];
     c.yaw=look.yaw;c.pitch=clamp(look.pitch+(follow?.32:0),-.7,1.2);c.fov=1.05;return;
   }
   const bj=sat()==='bj',ch=chairsOf(sat())[m.chair],asp=(cv.basis?.asp)||1.6;
@@ -8961,6 +9032,8 @@ function people(dt){
     const who=person(id),col=rgb(who.col),self=id===v?.me;
     if(!self||follow&&!mine){out.push({x:p.x,z:p.z,a:p.a,col,sit,ghost:extra?.away})}
     if(self&&!(follow&&!mine))return;
+    // no names through the wall between the two halls
+    if(Math.abs(V.room(p.x)-V.room(cv.cam.e[0]))>1)return;
     const at=cv.project([p.x,extra?.bj||extra?.rl?1.1:sit?1.42:1.76,p.z]);if(!at.front||at.x<-10||at.x>cv.basis.w+10)return;
     const t=tag(id);used.add(id);
     t.children[0].children[0].style.background=who.col;set(t.children[0].children[1],who.n);
