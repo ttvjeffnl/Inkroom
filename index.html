@@ -4887,7 +4887,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='2c5b7a6132'; // replaced when the page is built
+const BUILD='8818c6d076'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14386,11 +14386,11 @@ class PoolView{
     },true);
     // the apron and the slate under the cloth
     this.part(dark,2,m=>{
-      const x=W+.11,z=H+.11;
+      const x=W+.11,z=H+.116; // far enough out that the middle pockets do not notch its outer face
       m.box(-x,x,-.17,-.06,z-.03,z);m.box(-x,x,-.17,-.06,-z,-z+.03);m.box(x-.03,x,-.17,-.06,-z,z);m.box(-x,-x+.03,-.17,-.06,-z,z);
       m.box(-x-.008,x+.008,-.182,-.17,z-.038,z+.008);m.box(-x-.008,x+.008,-.182,-.17,-z-.008,-z+.038);m.box(x-.038,x+.008,-.182,-.17,-z,z);m.box(-x-.008,-x+.038,-.182,-.17,-z,z);
-    });
-    this.part([.1,.12,.12],0,m=>m.box(-W-.02,W+.02,-.1,-.085,-H-.02,H+.02));
+    },true); // and hollowed where the middle pockets go down through it
+    this.part([.1,.12,.12],0,m=>m.box(-W-.02,W+.02,-.1,-.085,-H-.02,H+.02),true); // cut at the pockets too, or its corners show down them
     // pockets: a leather throat going down, and a metal ring on top. Behind the pocket the leather and the ring stand
     // on the wood only: each ends exactly where the green of the cushions begins (i past the nose line)
     const arc=([x,z,r],rr,f)=>{ // the point a fraction f of the way round, at distance rr from the middle
