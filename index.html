@@ -4875,7 +4875,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='976f095ee6'; // replaced when the page is built
+const BUILD='dd34562b06'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -15415,7 +15415,7 @@ function turn(a,at,dt){
 }
 function run(i,now,dt){ // move one lane's throw along; returns where its ball and pins are
   const a=anims[i],s=a.s,T=sinceRelease(a,now);
-  let ball=null;const pins=new Map();
+  let ball=null,line=null;const pins=new Map();
   const mix=(u,v,k)=>{const d=u.q[0]*v.q[0]+u.q[1]*v.q[1]+u.q[2]*v.q[2]+u.q[3]*v.q[3]<0?-1:1,q=u.q.map((x,j)=>x*(1-k)+v.q[j]*d*k),len=Math.hypot(...q)||1;return{x:u.x+(v.x-u.x)*k,y:u.y+(v.y-u.y)*k,z:u.z+(v.z-u.z)*k,q:q.map(x=>x/len)}};
   if(s){
     const step=s.step;
@@ -15440,8 +15440,8 @@ function run(i,now,dt){ // move one lane's throw along; returns where its ball a
     if(!a.rolled){a.rolled=true;if(i===focus&&T<.5){sound(3,.3);sound(4,2.2)}}
     if(a.mine&&!a.sent){if(s)a.sent=true;else finishRoll(a);prompt()}
   }
-  // the aim line stays where it was aimed and fades out while the arm swings
-  if(a.guide&&T<0)line=guideLines(a.guide,window.bowlLaneX(i),.85*clamp(-T/SWING,0,1));
+  // the aim line stays where it was aimed and fades out while the arm swings. Only the one throwing sees it
+  if(a.mine&&a.guide&&T<0)line=guideLines(a.guide,window.bowlLaneX(i),.85*clamp(-T/SWING,0,1));
   if(s){
     const end=s.frames.length*s.step;
     if(s.cheer&&!a.cheered&&T>end){/* not before the last pin has come to rest */a.cheered=true;cheers[i]={kind:s.cheer,row:s.row||0,t0:now}}
