@@ -1722,6 +1722,7 @@ button.lncard:disabled{cursor:default;opacity:1}
 #plwho .plmodename{color:#9fc7b4;letter-spacing:.12em;text-transform:uppercase;font-size:11px}
 .plw{display:flex;align-items:center;gap:7px;padding:3px 6px;border-radius:8px;border:1px solid transparent}.plw.turn{border-color:#ffe678;background:#ffe67818}.plw.out{opacity:.4}.plw .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plw .lives{color:#ff7a6b;letter-spacing:2px}.plw .balls{display:flex;gap:2px;align-items:center}.plgrp{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;margin-right:3px;border-radius:7px;background:#ffffff1a;white-space:nowrap}
+.plpot{display:flex;flex-wrap:wrap;gap:3px;align-items:center;max-width:272px;margin-top:6px;padding:6px 6px 0;border-top:1px solid #ffffff1a}.plpot em{flex-basis:100%;font-style:normal;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9fc7b4}.plpot small{color:#a9bdb6;font-weight:400}
 .plb{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:var(--c);color:#fff;font:800 8px system-ui;font-style:normal;text-shadow:0 0 2px #000}
 .plb.str{background:linear-gradient(#f4efe2 22%,var(--c) 22%,var(--c) 78%,#f4efe2 78%)}
 #plclock{margin-top:4px;text-align:center;font:800 18px system-ui}#plclock.low{color:#ff8b7a}
@@ -1756,7 +1757,7 @@ button.lncard:disabled{cursor:default;opacity:1}
     <canvas id="plcanvas" tabindex="0" aria-label="Pool table"></canvas>
     <div id="pltags"></div>
     <div id="plwho"></div>
-    <div id="plbtns"><button id="plkeys" type="button">Controls</button><button id="plbehind" type="button">Behind cue</button><button id="pltop" type="button">Top view</button><button id="plwhole" type="button">Whole table</button><button id="plquit" type="button">Leave game</button></div>
+    <div id="plbtns"><button id="plkeys" type="button">Controls</button><button id="plbehind" type="button" title="Key 1">Behind cue</button><button id="pltop" type="button" title="Keys 2 (3D view) and 3 (top view)">Top view</button><button id="plwhole" type="button" title="Key 4">Whole table</button><button id="plquit" type="button">Leave game</button></div>
     <div id="plpow" hidden><span>POWER</span><div id="plpowbar"><div id="plpowfill"></div></div><span id="plpowval"></span></div>
     <div id="plspin" hidden><div id="plspinball" title="Where the tip hits: top, bottom or side spin. Double-click to centre."><span id="pldotspin"></span></div>SPIN<label id="plraisebox">RAISE<input id="plraise" type="range" min="0" max="70" step="1" aria-label="Raise the butt of the cue"></label></div>
     <div id="plmsg" role="status"></div>
@@ -1779,7 +1780,8 @@ button.lncard:disabled{cursor:default;opacity:1}
         <dt>S or A</dt><dd>back down behind the cue</dd>
         <dt>M + move</dt><dd>ball in hand</dd>
         <dt>Right button + left click</dt><dd>call the ball, then the pocket</dd>
-        <dt>H · T</dt><dd>this list · top view</dd>
+        <dt>1 · 2 · 3 · 4</dt><dd>behind the cue · 3D view · top view · whole table</dd>
+        <dt>H · T</dt><dd>this list · top view on or off</dd>
       </dl>
       <label>Field of view <input id="plfov" type="range" min="28" max="70" step="1"></label>
       <label>Bridge length <input id="plbridge" type="range" min="0.15" max="0.4" step="0.01"></label>
@@ -2197,7 +2199,7 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 .hbctx{overflow:visible}.hbmsgmenu{min-width:230px}.hbquick{display:flex;gap:6px;padding:4px 4px 8px}.hbquick button{flex:1;font-size:22px;background:#ffffff10;border:0;border-radius:8px;padding:6px 0;cursor:pointer;line-height:1.2}.hbquick button:hover{background:#ffffff22}
 .hbctx .hbmi{display:flex;align-items:center;gap:10px;width:100%;text-align:left}.hbctx .hbmi .ic{width:20px;text-align:center}.hbctx .hbmi .tx{flex:1}.hbctx .hbmi .arr{color:var(--dim)}
 .hbsub2{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px 6px}.hbsub2 button{font-size:20px;background:none;border:0;border-radius:6px;padding:4px 6px;cursor:pointer}.hbsub2 button:hover{background:#ffffff1c}
-.hbtools .hbic,.hbctx .hbic{display:inline-flex;align-items:center;justify-content:center;width:20px}.hbtools button{color:var(--dim)}.hbtools button:hover{color:var(--ink)}.hbtools .hbq{font-size:16px;padding:3px 7px}
+.hbtools .hbic,.hbctx .hbic{display:inline-flex;align-items:center;justify-content:center;width:20px}.hbtools button{color:var(--dim)}.hbtools button:hover{color:var(--ink)}.hbtools .hbqr{font-size:16px;padding:3px 7px}
 .hbtools .hbdelq{display:none;color:#ff6b6b}body.hbshift .hbtools .hbdelq{display:inline-block}body.hbshift .hbtools .hbdelq:hover{background:#c0392b33;color:#ff8a8a}
 .hbctx>button.red .hbic{color:#ff8a8a}
 
@@ -4885,7 +4887,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='605769389b'; // replaced when the page is built
+const BUILD='2c5b7a6132'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -14260,7 +14262,8 @@ void main(){
   vec3 c=col;if(useTex>.5)c=texture2D(tex,uv).rgb;
   if(mat>3.5){gl_FragColor=vec4(c,alpha);return;}
   vec3 N=normalize(wn);if(!gl_FrontFacing)N=-N;vec3 V=normalize(eye-wp);
-  if(mat>.5&&mat<1.5){float f=noise(wp.xz*420.)*.6+noise(wp.xz*95.)*.4;c*=.9+.2*f;}
+  if(mat>.5&&mat<1.5){vec2 q=abs(N.y)>.7?wp.xz:abs(N.x)>abs(N.z)?wp.zy:wp.xy; // the weave lies on the face, upright ones too
+    float f=noise(q*420.)*.6+noise(q*95.)*.4;c*=.9+.2*f;}
   if(mat>1.5&&mat<2.5){float g=noise(vec2(wp.x*5.+noise(wp.xz*9.)*2.5,(wp.z+wp.y)*85.));float g2=noise(vec2(wp.x*2.,(wp.z+wp.y)*300.));c*=.72+.42*g+.14*g2;}
   // two long lamps above the table and a soft fill from all round
   vec3 sum=c*(.30+.12*N.y);float spec=0.;
@@ -14354,20 +14357,25 @@ class PoolView{
     const cloth=[.055,.40,.32],wood=[.36,.17,.07],dark=[.17,.08,.035],brass=[.83,.66,.3];
     // the bed
     this.part(cloth,1,m=>m.quad([-W-.06,0,H+.06],[W+.06,0,H+.06],[W+.06,0,-H-.06],[-W-.06,0,-H-.06]),true);
-    // the cushions, cloth covered, cut at an angle beside each pocket
+    // the cushions, cloth covered, cut at an angle beside each pocket and hollowed where the hole bites into them
     this.part([.05,.36,.29],1,m=>{
-      const d=.055,top=.037,back=.047;
-      const cushion=(a,b,c,e)=>{ // a, b on the nose line; e behind a, c behind b
-        const A=[a[0],top,a[1]],B=[b[0],top,b[1]],C=[c[0],back,c[1]],E=[e[0],back,e[1]],A0=[a[0],0,a[1]],B0=[b[0],0,b[1]],C0=[c[0],0,c[1]],E0=[e[0],0,e[1]];
-        m.quad(A,B,C,E);m.quad(A0,B0,B,A);m.quad(B0,C0,C,B);m.quad(E0,A0,A,E);m.quad(C0,E0,E,C)};
+      const d=.055,low=.037,back=.047,N=24;
+      // s runs along the rail, u goes from the nose back into it; at(s,u,y) puts that on the table
+      const cushion=(at,s0,s1,j0,j1,p0,p1)=>{ // nose from s0 to s1; j: how far a jaw leans; p: [s, u, radius] of the pocket at that end
+        const bite=(p,u)=>Math.abs(u-p[1])<p[2]?Math.sqrt(p[2]*p[2]-(u-p[1])*(u-p[1])):0,L=[],Rt=[];
+        for(let k=0;k<=N;k++){const u=d*k/N,a=bite(p0,u),b=bite(p1,u);
+          L.push([Math.max(s0-j0*u/d,a?p0[0]+a:-9),u]);Rt.push([Math.min(s1+j1*u/d,b?p1[0]-b:9),u])}
+        const T=q=>at(q[0],q[1],low+(back-low)*q[1]/d),B=q=>at(q[0],q[1],0),wall=(a,b)=>m.quad(B(a),B(b),T(b),T(a));
+        for(let k=0;k<N;k++){m.quad(T(L[k]),T(Rt[k]),T(Rt[k+1]),T(L[k+1]));wall(L[k+1],L[k]);wall(Rt[k],Rt[k+1])}
+        wall(L[0],Rt[0]);wall(Rt[N],L[N])};
+      const rc=POCKETS[0][2],rs=POCKETS[1][2],corner=s=>[s,.012,rc],side=[0,.05,rs];
       for(const s of[1,-1]){
-        const z=s*H,zb=s*(H+d);
-        cushion([-W+CC,z],[-SM,z],[-SM+.017,zb],[-W+CC-d,zb]);
-        cushion([SM,z],[W-CC,z],[W-CC+d,zb],[SM-.017,zb]);
-        const x=s*W,xb=s*(W+d);
-        cushion([x,-H+CC],[x,H-CC],[xb,H-CC+d],[xb,-H+CC-d]);
+        const long=(x,u,y)=>[x,y,s*(H+u)],short=(z,u,y)=>[s*(W+u),y,z];
+        cushion(long,-W+CC,-SM,d,.017,corner(-W-.012),side);
+        cushion(long,SM,W-CC,.017,d,side,corner(W+.012));
+        cushion(short,-H+CC,H-CC,d,d,corner(-H-.012),corner(H+.012));
       }
-    },true);
+    });
     // the wooden rails round it, with a rounded outer edge
     const i=.055,o=.175,top=.047;
     this.part(wood,2,m=>{
@@ -14383,14 +14391,18 @@ class PoolView{
       m.box(-x-.008,x+.008,-.182,-.17,z-.038,z+.008);m.box(-x-.008,x+.008,-.182,-.17,-z-.008,-z+.038);m.box(x-.038,x+.008,-.182,-.17,-z,z);m.box(-x-.008,-x+.038,-.182,-.17,-z,z);
     });
     this.part([.1,.12,.12],0,m=>m.box(-W-.02,W+.02,-.1,-.085,-H-.02,H+.02));
-    // pockets: a leather throat going down, and a metal ring on top
-    this.part([.075,.045,.03],0,m=>{for(const[x,z,r]of POCKETS){m.lathe([[r*.55,-.15],[r*.95,-.09],[r+.002,0],[r+.002,.0008]],x,0,z,32);m.disc(x,-.15,z,r*.55,32);
-      // the raised leather only behind the pocket, so the mouth stays open
-      const out=Math.atan2(z,x||0),rr=r+.002;for(let j=0;j<44;j++){const a=j/44*2*PI,b=(j+1)/44*2*PI;if(Math.cos(a-out)<-.15)continue;const P=(t,y)=>[x+rr*Math.cos(t),y,z+rr*Math.sin(t)];m.quad(P(a,0),P(b,0),P(b,.048),P(a,.048))}}});
-    this.part(brass,3,m=>{for(const[x,z,r]of POCKETS){const out=Math.atan2(z,x||0),seg=44;
-      for(let j=0;j<seg;j++){const a=j/seg*2*PI,b=(j+1)/seg*2*PI,side=Math.cos(a-out);if(side<-.15)continue; // only the half that lies on the wood
-        const P=(t,rr,y)=>[x+rr*Math.cos(t),y,z+rr*Math.sin(t)];
-        m.quad(P(a,r,.0478),P(b,r,.0478),P(b,r+.008,.0505),P(a,r+.008,.0505));m.quad(P(a,r+.008,.0505),P(b,r+.008,.0505),P(b,r+.017,.0472),P(a,r+.017,.0472))}}});
+    // pockets: a leather throat going down, and a metal ring on top. Behind the pocket the leather and the ring stand
+    // on the wood only: each ends exactly where the green of the cushions begins (i past the nose line)
+    const arc=([x,z,r],rr,f)=>{ // the point a fraction f of the way round, at distance rr from the middle
+      const sx=Math.sign(x),sz=Math.sign(z);let t;
+      if(sx){const e=Math.acos((H+i-Math.abs(z))/rr);t=-e+f*(PI/2+2*e)}
+      else{const e=Math.asin((H+i-Math.abs(z))/rr);t=e+f*(PI-2*e)}
+      return[x+(sx||1)*rr*Math.cos(t),z+sz*rr*Math.sin(t)]};
+    const SEG=44,band=(m,p,r0,y0,r1,y1)=>{for(let j=0;j<SEG;j++){const P=(k,rr,y)=>{const q=arc(p,rr,k/SEG);return[q[0],y,q[1]]};
+      m.quad(P(j,r0,y0),P(j+1,r0,y0),P(j+1,r1,y1),P(j,r1,y1))}};
+    this.part([.075,.045,.03],0,m=>{for(const p of POCKETS){const[x,z,r]=p;m.lathe([[r*.55,-.15],[r*.95,-.09],[r,0],[r,.0008]],x,0,z,48);m.disc(x,-.15,z,r*.55,32);
+      band(m,p,r,0,r,.048)}}); // the raised leather only behind the pocket, so the mouth stays open
+    this.part(brass,3,m=>{for(const p of POCKETS){const r=p[2];band(m,p,r,.0478,r+.008,.0505);band(m,p,r+.008,.0505,r+.017,.0472)}});
     // the diamonds on the rails, the head line and the foot spot
     this.part([.93,.9,.8],3,m=>{
       for(let k=-3;k<=3;k++){if(!k)continue;for(const s of[1,-1])m.disc(k*W/4,.0482,s*(H+.113),.009,4)}
@@ -14761,10 +14773,18 @@ function story(l){
 const dotFor=n=>{const d=el('i','plb'+(n>8?' str':''),String(n));d.style.setProperty('--c',window.poolColour(n));return d};
 // a ball has just gone in: take it off the list at once, and say whose side is which as soon as it is known
 function dropped(){
-  const l=mine();if(!l||!l.match||l.mode==='killer')return;
+  const l=mine();if(!l||!l.match)return;
   const m=l.match,left=new Set([...unpack(anim.s.start).keys()]);for(const n of anim.drop.keys())left.delete(n);
+  if(l.mode==='killer'){potted(l,left);return}
   const decided=[...anim.drop.keys()].some(n=>n&&n!==8);
   names(l,decided&&m.group[0]?m.group:shownSides,left,anim.by);
+}
+// every ball that is down, whoever's it was
+function potted(l,left){
+  const box=$('plpot');if(!box)return;
+  const all=l.mode==='cutthroat'?l.players.flatMap(p=>p.balls||[]):Array.from({length:15},(x,i)=>i+1);
+  const down=[...new Set(all)].filter(n=>n&&!left.has(n)).sort((a,b)=>a-b);
+  box.replaceChildren(el('em',null,'Pocketed'),...(down.length?down.map(dotFor):[el('small',null,'none yet')]));
 }
 // who is playing, which side each has and the balls they still have to sink
 let shownSides=[0,0];
@@ -14780,6 +14800,7 @@ function names(l,group,left,turn){
       s.append(el('em','plgrp',SIDE[g]));
       if(g){const list=(g===1?[1,2,3,4,5,6,7]:[9,10,11,12,13,14,15]).filter(n=>left.has(n));for(const n of list.length?list:[8])s.append(dotFor(n))}row.append(s)}
     box.append(row)});
+  const pot=el('div','plpot');pot.id='plpot';box.append(pot);potted(l,left);
   const clock=el('div');clock.id='plclock';clock.hidden=!l.limit||m.over;box.append(clock);
 }
 function hud(){
@@ -14940,6 +14961,7 @@ const locked=()=>document.pointerLockElement===$('plcanvas');
     else if(c==='ArrowLeft'||c==='ArrowRight'){if(myTurn()){aim.a+=(c==='ArrowLeft'?1:-1)*(e.shiftKey?.0012:.006);e.preventDefault()}}
     else if(c==='ArrowUp'||c==='ArrowDown'){if(myTurn()){auto=clamp(auto+(c==='ArrowUp'?.05:-.05),.05,1);setPower(auto);e.preventDefault()}}
     else if(c==='KeyT'&&!e.repeat){toggleTop()}
+    else if(VIEWS[c]){e.preventDefault();e.stopPropagation();if(!e.repeat)VIEWS[c]()}
   },true);
   addEventListener('keyup',e=>{
     const c=e.code;if(!held[c])return;held[c]=false;
@@ -14955,10 +14977,15 @@ const locked=()=>document.pointerLockElement===$('plcanvas');
   $('plkeys').onclick=()=>{$('plhelp').hidden=!$('plhelp').hidden};$('plhelpx').onclick=()=>{$('plhelp').hidden=true};
   $('plcall').onclick=()=>{picking=true;call={b:0,p:0};toast('Tap the ball, then the pocket.')};
 }
-function toggleTop(){topView=!topView;$('pltop').textContent=topView?'3D view':'Top view';if(view)resetCamera()}
+function setTop(on){topView=on;$('pltop').textContent=on?'3D view':'Top view';if(view)resetCamera()}
+function toggleTop(){setTop(!topView)}
+function wholeTable(){setTop(false)}
+// the number keys: behind the cue, 3D view, top view, whole table
+const VIEWS={};
+for(const[n,go]of[[1,()=>stance()],[2,()=>setTop(false)],[3,()=>setTop(true)],[4,wholeTable]])VIEWS['Digit'+n]=VIEWS['Numpad'+n]=go;
 $('pltop').onclick=toggleTop;
 $('plbehind').onclick=stance;
-$('plwhole').onclick=()=>{topView=false;$('pltop').textContent='Top view';view&&resetCamera()};
+$('plwhole').onclick=wholeTable;
 $('plquit').onclick=()=>{const l=mine(),b=$('plquit');if(l&&l.match&&!l.match.over&&b.textContent!=='Sure? Leave'){b.textContent='Sure? Leave';setTimeout(()=>b.textContent='Leave game',3000);return}b.textContent='Leave game';send({do:'leave'})};
 
 /* ---- staying up to date ---- */
@@ -16612,7 +16639,7 @@ function msgNode(c,m,compact){
     if(repIsHidden(c,m))body.append(repCoverEl(c,m));else{const a=atts(m.a,'chan');if(a)body.append(a)}
     if(m.rx.size){const rx=el('div','hbrx');for(const[e,s]of m.rx){if(!s.size)continue;const b=el('button',s.has(window.uid())?'me':'');b.append(emoNode(e),' '+s.size);b.type='button';b.onclick=()=>reactWith(c,m,e);b.onmouseenter=()=>rxTip(b,m,e);b.onmouseleave=rxTipLater;rx.append(b)}if(rx.children.length)body.append(rx)}
     const tools=el('div','hbtools'),tb=(ic,tip,fn,cls)=>{const b=el('button',cls||null);b.type='button';b.title=tip;if(ic.startsWith('<')||IC[ic])b.append(icon(ic));else b.textContent=ic;b.onclick=fn;tools.append(b);return b};
-    if(canReact(c))for(const e of emoTop(3))tb(e,'React with '+e,ev=>{ev.stopPropagation();reactWith(c,m,e)},'hbq');
+    if(canReact(c))for(const e of emoTop(3))tb(e,'React with '+e,ev=>{ev.stopPropagation();reactWith(c,m,e)},'hbqr');
     if(canReact(c))tb('smile','Add reaction',ev=>{ev.stopPropagation();closeCtx();const bt=ev.currentTarget;if(window.emojiPick)window.emojiPick(bt,e=>reactWith(c,m,e))});
     if(canThread(c))tb('thread','Create thread',()=>threadDialog(c,m));
     if(m.by===window.uid())tb('pencil','Edit message',()=>editInline(c,m,body));
@@ -17102,7 +17129,7 @@ function switchSrv(id){
   offView=false;
   // a game, board or puzzle belongs to the server it was opened in
   if(id!==curSrv&&window.hubGameOn&&window.hubGameOn()){window.hubToast('Quit your game first (← Quit to setup), then switch server.');return}
-  vview=null;vchatOff();dmMode=false;$('hxcols').classList.remove('dmmode');curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
+  vview=null;vchatOff();dmMode=false;dmClass(false);document.body.classList.remove('hxgdm');$('hxcols').classList.remove('gdm');curSrv=id;try{localStorage.setItem('hub:srv:'+window.uid(),id)}catch(e){}
   syncWorld();window.hubActivities&&window.hubActivities.close();
   if(cur&&cur.ac)cur.ac.abort();cur=null;
   const pick=chans.find(c=>c.kind==='text'&&inSrv(c))||chans.find(c=>isCh(c)&&inSrv(c));
