@@ -400,6 +400,23 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
 #pclock i{display:block;height:100%;background:#4ade80;transform-origin:0 50%}
 #pclock.low{color:#ff8a8a}#pclock.low i{background:#ff5d5d}
 #pask{margin:0;background:#0d0a16ee;border-radius:14px;padding:8px 12px;text-align:center}
+#bjbet,#bjmoves,#bjins{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+#bjbet{background:#0d0a16ee;border-radius:30px;padding:6px 14px}
+#bjsum{font:800 15px system-ui,sans-serif;color:#ffd54a;font-variant-numeric:tabular-nums;min-width:8.5em;text-align:right}
+#bjchips{display:flex;gap:7px}
+#pacts .bjc{width:46px;height:46px;padding:0;border-radius:50%;border:4px dashed #ffffffcc;box-shadow:0 0 0 2px #0008,0 3px 8px #000a;font:800 12px system-ui,sans-serif}
+#pacts .bjc:disabled{opacity:.3}
+#bjhit{background:#1d6b49}#bjstand{background:#6b2630}#bjdbl{background:#b4541e}#bjsplit{background:#2d4f8a}
+#bjlbox{background:#0d0a16ee;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif}
+#chole.bj{bottom:76px}
+#chole.bj .two{align-items:flex-end;gap:6px}
+#chole.bj .cc{width:52px;height:74px;font-size:24px}#chole.bj .cc s{font-size:26px}
+.bjh{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:11px;padding:3px}
+.bjh .row{display:flex}.bjh .row .cc+.cc{margin-left:-28px}
+.bjh small{font:800 12px system-ui,sans-serif;background:#000c;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.bjh.on{background:#ffd54a33;box-shadow:0 0 0 2px #ffd54a}.bjh.lost .row{opacity:.45}
+#psmap.bj .felt{left:12%;right:12%;top:20%;bottom:22%;border-radius:0 0 999px 999px}
+#psmap.bj button{width:68px}
 #pblbox{background:#0d0a16ee;border-radius:999px;padding:6px 14px;font:600 13px system-ui,sans-serif}
 #cprompt{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:5;font:800 16px system-ui,sans-serif;border-radius:999px;padding:11px 22px;white-space:nowrap}
 #chint{position:absolute;left:12px;bottom:12px;z-index:3;font:600 12px system-ui,sans-serif;color:#c3b9d6;background:#000a;border-radius:8px;padding:6px 10px;pointer-events:none;max-width:min(520px,46%);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -436,14 +453,15 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
 @container casino (max-width:820px){
   #pbar{gap:6px 8px;font-size:12px;padding:6px 8px}#pbar button{padding:6px 9px;font-size:12px}#pbar .money{font-size:15px}#pbar .gap{flex-basis:100%;height:0}
   #pacts{left:6px;right:6px;bottom:68px;gap:6px}#pacts button{font-size:13px;padding:8px 14px}#praise{padding:4px 8px;gap:5px}#praise button{padding:5px 9px!important;font-size:12px!important}#prange{width:90px}#pnum{width:64px}
-  #chole{bottom:190px}#chole .cc{width:48px;height:68px;font-size:23px}#chole .cc s{font-size:25px}#cprompt{bottom:130px}#chint{display:none}
+  #bjbet{gap:5px;padding:5px 8px}#bjchips{gap:4px}#pacts .bjc{width:38px;height:38px;font-size:11px}#bjsum{min-width:0;width:100%;text-align:center}.bjh .row .cc+.cc{margin-left:-22px}
+  #chole,#chole.bj{bottom:190px}#chole.bj .cc{width:40px;height:58px;font-size:18px}#chole.bj .cc s{font-size:19px}#chole .cc{width:48px;height:68px;font-size:23px}#chole .cc s{font-size:25px}#cprompt{bottom:130px}#chint{display:none}
   .cc{width:34px;height:50px;font-size:16px}.cc s{font-size:17px}#cbanner{font-size:13px}#cbanner.big{font-size:15px}.ctag{font-size:12px}
   #psmap button{width:66px;font-size:11px}
 }
 #phelp{position:fixed;inset:0;z-index:30;background:#05100dd9;display:flex;align-items:center;justify-content:center;padding:12px}
 #phelp[hidden]{display:none}
 #pranks{--u:clamp(12px,min(.62vw + 6px,1.55vh),24px);font-size:var(--u);position:absolute;right:10px;top:64px;z-index:12;width:max-content;min-width:13em;max-height:calc(100% - 150px);overflow:auto;background:#0b1713e6;border:2px solid #d9b36a88;border-radius:.8em;padding:.6em .8em;box-shadow:0 8px 28px #000a;color:#f3ecd8}
-#pranks[hidden]{display:none}
+#pranks[hidden],#pranks.away{display:none}
 #pranks .rh{font-weight:800;font-size:.85em;text-transform:uppercase;letter-spacing:.06em;opacity:.85;margin:.1em 0 .5em}
 #pranks .rrow{display:grid;grid-template-columns:1.6em 1fr;gap:.2em .5em;align-items:center;padding:.4em .3em;border-bottom:1px solid #2a3b36;border-radius:.4em}
 #pranks .rrow .n{font-weight:900;color:#d9b36a;text-align:center;font-size:1.1em}
@@ -494,7 +512,7 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
   <canvas id="ccanvas" aria-label="The casino. Walk with W A S D or the arrow keys, drag to look round, click the floor to walk there."></canvas>
   <div id="ctags"></div>
   <div id="cdot" aria-hidden="true"></div>
-  <div id="phelp" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="phtitle"><header><h3 id="phtitle">How to play Texas Hold'em</h3><button id="phx" type="button" aria-label="Close">✕</button></header><div id="phbody"></div><footer id="phfoot"><button id="phprev" type="button">← Back</button><span id="phpage"></span><button id="phnext" type="button" class="primary">Next →</button></footer></div></div>
+  <div id="phelp" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="phtitle"><header><h3 id="phtitle">How to play at the casino</h3><button id="phx" type="button" aria-label="Close">✕</button></header><div id="phbody"></div><footer id="phfoot"><button id="phprev" type="button">← Back</button><span id="phpage"></span><button id="phnext" type="button" class="primary">Next →</button></footer></div></div>
   <div id="pbank" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pbtitle"><header><h3 id="pbtitle">🏦 Casino bank</h3><button id="pbx" type="button" aria-label="Close">✕</button></header><div id="pbbody"></div></div></div>
   <div id="pranks" hidden aria-label="All poker hands from best to worst"></div>
   <div id="chead">
@@ -526,6 +544,10 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
     <button id="prepay" type="button" hidden>Pay back the bank</button>
     <button id="pstay" type="button" hidden>Stay at the table</button>
     <label id="pblbox" hidden>Blinds <select id="pbl"></select></label>
+    <div id="bjbet" hidden><span id="bjsum"></span><div id="bjchips"></div><button id="bjsame" type="button" hidden></button><button id="bjclear" type="button" hidden>Clear</button></div>
+    <div id="bjmoves" hidden><button id="bjhit" type="button">Hit</button><button id="bjstand" type="button">Stand</button><button id="bjdbl" type="button">Double</button><button id="bjsplit" type="button">Split</button></div>
+    <div id="bjins" hidden><button id="bjyes" type="button"></button><button id="bjno" type="button">No insurance</button></div>
+    <label id="bjlbox" hidden>Bets <select id="bjl"></select></label>
     <button id="pstand" type="button" hidden>Stand up</button>
     <button id="pfold" type="button" hidden>Fold</button>
     <button id="pcall" type="button" hidden></button>
@@ -540,7 +562,7 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
   </div>
   <div id="pseat" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pstitle"><header><h3 id="pstitle">Take a seat</h3><button id="psx" type="button" aria-label="Close">✕</button></header><div id="psbody">
     <div id="psmap"></div>
-    <p id="psblinds"><label>Blinds for this table <select id="pssel"></select></label></p>
+    <p id="psblinds"><label><span id="pswhat">Blinds for this table </span><select id="pssel"></select></label></p>
     <p id="pstext"></p>
     <div id="psfoot"><button id="pscancel" type="button">Not now</button><button id="psit" type="button" class="primary">Sit down</button></div>
   </div></div></div>
@@ -1984,7 +2006,7 @@ body.hubopen #adminfloat{display:none!important}
 .hbmsg:hover{background:#ffffff08}.hbmsg.first{margin-top:12px}
 .hbmsg .av{width:40px;flex:none}.hbmsg .body{min-width:0;flex:1}
 .hbmsg .who{display:flex;gap:8px;align-items:baseline}.hbmsg .who b{font-size:15px}.hbmsg .who time,.hbmsg .when{font-size:11px;color:var(--dim)}
-.hbmsg .when{width:40px;flex:none;text-align:right;visibility:hidden;padding-top:3px}.hbmsg:hover .when{visibility:visible}
+.hbmsg .when{width:40px;flex:none;display:flex;justify-content:flex-end;align-items:flex-start;white-space:nowrap;visibility:hidden;padding-top:3px}.hbmsg:hover .when{visibility:visible}
 .hbtext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
 .hbtext code{background:#0006;padding:1px 5px;border-radius:4px;font-family:ui-monospace,Consolas,monospace;font-size:13px}
 .hbtext pre{background:#0007;padding:8px 10px;border-radius:8px;overflow:auto;margin:4px 0;white-space:pre}
@@ -4928,7 +4950,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='327046610b'; // replaced when the page is built
+const BUILD='8989cdba1f'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -7444,7 +7466,18 @@ const CHAIRS=[[-.85,-1.02],[.85,-1.02],[1.55,-.45],[1.55,.45],[.55,1.04],[-.55,1
   return{x,z,f,cards:at(.6),bet:at(.83),stack:at(.53,.23),mark:at(.6,-.22)};
 });
 const BOXES=[[-7.9,-6.0,-2.6,2.6]]; // the bar, which cannot be walked through: x0 x1 z0 z1
-const LATER=[{x:-4.6,z:-3.3,name:'Blackjack'},{x:4.6,z:-3.3,name:'Roulette'}];
+const LATER=[{x:4.6,z:-3.3,name:'Roulette'}];
+// the blackjack table: a half circle, the dealer at its flat side (towards the far wall), seven chairs round the curve.
+// Chair 0 is at the dealer's left, the way the cards go round.
+const BJ=(()=>{
+  const x=-4.5,z=-4.15,R=1.18;
+  const chairs=[0,1,2,3,4,5,6].map(i=>{
+    const a=(162-(6-i)*24)*PI/180,c=Math.cos(a),s=Math.sin(a),f=[-c,-s],cx=x+c*1.45,cz=z+s*1.45;
+    const at=(r,side=0)=>[x+c*r+s*side,z+s*r-c*side];
+    return{x:cx,z:cz,f,cards:at(.78),bet:at(1.01),stack:at(1.08,.14),at};
+  });
+  return{x,z,R,CHAIRS:chairs,SHOE:[x+.66,z+.13],MUCK:[x-.66,z+.13],HOUSE:[x,z+.32],TRAY:[x,z+.09],dealer:[x,z+.37]};
+})();
 
 const VS=`attribute vec3 p;attribute vec3 n;attribute vec2 t;uniform mat4 vp,mdl;varying vec3 wp,wn;varying vec2 uv;
 void main(){vec4 w=mdl*vec4(p,1.);wp=w.xyz;wn=mat3(mdl)*n;uv=t;gl_Position=vp*w;}`;
@@ -7550,6 +7583,21 @@ function sign(text,sub,neon){
     g.fillStyle='#1a1322';g.fillRect(0,0,512,128);g.strokeStyle='#d9b36a';g.lineWidth=6;g.strokeRect(5,5,502,118);
     g.fillStyle='#ffdf9e';g.font='bold 52px Georgia,serif';g.fillText(text,256,50);g.fillStyle='#b9aecb';g.font='28px system-ui,sans-serif';g.fillText(sub,256,98);
   }
+  return c;
+}
+// what is printed on the blackjack felt (the picture's top edge is the dealer's side)
+function bjPicture(){
+  const[c,g]=canvas(1024,512),k=1024/(BJ.R*2),px=x=>(x-BJ.x+BJ.R)*k,pz=z=>(z-BJ.z)*k*(512/(BJ.R*k));
+  const arc=(text,r,size,col)=>{
+    g.font='bold '+size+'px Georgia,serif';g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';
+    const w=[...text].map(ch=>g.measureText(ch).width),total=w.reduce((a,b)=>a+b,0),R=r*k;let a=PI/2+total/2/R;
+    [...text].forEach((ch,i)=>{const m=a-w[i]/2/R;a-=w[i]/R;g.save();g.translate(px(BJ.x)+Math.cos(m)*R,pz(BJ.z)+Math.sin(m)*R);g.rotate(m-PI/2);g.fillText(ch,0,0);g.restore()});
+  };
+  arc('BLACKJACK PAYS 3 TO 2',.56,34,'#f2d98a');
+  arc('Dealer stands on all 17s  ·  Insurance pays 2 to 1',.645,23,'#e8e4d8');
+  g.strokeStyle='#d9b36a';g.lineWidth=4;
+  for(const s of BJ.CHAIRS){g.beginPath();g.arc(px(s.bet[0]),pz(s.bet[1]),.062*k,0,7);g.stroke()}
+  g.lineWidth=3;g.beginPath();g.arc(px(BJ.x),pz(BJ.z),.70*k,.12,PI-.12);g.stroke();
   return c;
 }
 function marker(text,bg,fg){
@@ -7682,6 +7730,15 @@ class CasinoView{
         for(let i=0;i<n;i++){const a=P(i),b=P(i+1);m.quad(a,b,[b[0],b[1]+.045,b[2]],[a[0],a[1]+.045,a[2]])}}));
     }
   }
+  chair(c){
+    const gold=[.85,.66,.3];
+      const yaw=Math.atan2(c.f[0],c.f[1]),turn=(x,y,z)=>[c.x+x*Math.cos(yaw)+z*Math.sin(yaw),y,c.z-x*Math.sin(yaw)+z*Math.cos(yaw)];
+      const box=(m,x0,x1,y0,y1,z0,z1)=>{const q=(a,b,cc,d)=>m.quad(turn(...a),turn(...b),turn(...cc),turn(...d));
+        q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);
+        q([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0])};
+      this.part([.33,.06,.13],0,m=>{box(m,-.2,.2,.45,.52,-.2,.19);box(m,-.2,.2,.62,1.0,-.24,-.18)});
+      this.part(gold,3,m=>{m.lathe([[.001,0],[.19,0],[.18,.025],[.03,.05],[.03,.45]],c.x,c.z,16);box(m,-.18,-.15,.5,.63,-.225,-.195);box(m,.15,.18,.5,.63,-.225,-.195)});
+  }
   buildTable(){
     const gold=[.85,.66,.3];
     this.part([.035,.30,.22],1,m=>m.slab(TR+.01,TH));
@@ -7699,18 +7756,37 @@ class CasinoView{
     this.part([.06,.05,.05],3,m=>m.box(-.27,.27,TH,TH+.025,-TR+.02,-TR+.16));
     this.part([.16,.05,.08],3,m=>m.box(.42,.54,TH,TH+.07,-TR+.04,-TR+.2));
     // the chairs
-    for(const c of CHAIRS){
-      const yaw=Math.atan2(c.f[0],c.f[1]),turn=(x,y,z)=>[c.x+x*Math.cos(yaw)+z*Math.sin(yaw),y,c.z-x*Math.sin(yaw)+z*Math.cos(yaw)];
-      const box=(m,x0,x1,y0,y1,z0,z1)=>{const q=(a,b,cc,d)=>m.quad(turn(...a),turn(...b),turn(...cc),turn(...d));
-        q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);
-        q([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0])};
-      this.part([.33,.06,.13],0,m=>{box(m,-.2,.2,.45,.52,-.2,.19);box(m,-.2,.2,.62,1.0,-.24,-.18)});
-      this.part(gold,3,m=>{m.lathe([[.001,0],[.19,0],[.18,.025],[.03,.05],[.03,.45]],c.x,c.z,16);box(m,-.18,-.15,.5,.63,-.225,-.195);box(m,.15,.18,.5,.63,-.225,-.195)});
-    }
+    for(const c of CHAIRS)this.chair(c);
+    this.buildBlackjack();
     // the lamp hanging over the table
     const before=this.parts.length;
     this.part([.06,.04,.08],3,m=>{m.box(-.008,.008,2.45,3.6,-.008,.008);m.lathe([[.55,2.2],[.5,2.24],[.16,2.42],[.03,2.46]],0,0,32)});
     this.part([1,.92,.72],4,m=>m.lathe([[.001,2.22],[.5,2.22]],0,0,32));
+    for(const p of this.parts.slice(before))p.lamp=true;
+  }
+
+  buildBlackjack(){
+    const gold=[.85,.66,.3],{x,z,R,CHAIRS:seats}=BJ,N=40;
+    // the point of the curve at angle a and radius r (0 at the dealer's left, PI at their right)
+    const P=(r,y,i)=>{const a=i/N*PI;return[x+r*Math.cos(a),y,z+r*Math.sin(a)]};
+    const hoop=(m,prof)=>{for(let k=0;k<prof.length-1;k++)for(let i=0;i<N;i++){const[r0,y0]=prof[k],[r1,y1]=prof[k+1];m.quad(P(r0,y0,i),P(r0,y0,i+1),P(r1,y1,i+1),P(r1,y1,i))}};
+    const slab=(m,r,y)=>{for(let i=0;i<N;i++){m.v([x,y,z],[0,1,0]);m.v(P(r,y,i+1),[0,1,0]);m.v(P(r,y,i),[0,1,0])}};
+    this.part([.035,.24,.34],1,m=>{slab(m,R+.01,TH);m.quad([x-R-.01,TH,z],[x+R+.01,TH,z],[x+R+.01,TH,z-.14],[x-R-.01,TH,z-.14])});
+    this.part([.075,.045,.04],3,m=>hoop(m,[[R,TH],[R+.02,TH+.045],[R+.07,TH+.062],[R+.12,TH+.045],[R+.14,TH+.005]]));
+    this.part(gold,3,m=>hoop(m,[[R-.012,TH+.001],[R+.002,TH+.012]]));
+    this.part([.30,.13,.06],2,m=>{hoop(m,[[R+.14,TH+.005],[R+.15,TH-.04],[R+.09,TH-.10],[R-.14,TH-.12]]);m.box(x-R-.14,x+R+.14,TH-.10,TH+.012,z-.18,z-.14)});
+    this.part([.12,.06,.03],2,m=>slab(m,R-.13,TH-.12));
+    this.part([.22,.10,.05],2,m=>{for(const[px,pz]of[[x-.5,z+.3],[x+.5,z+.3]])m.lathe([[.24,0],[.22,.05],[.08,.1],[.07,.45],[.12,.55],[.1,.65]],px,pz,20)});
+    this.part(gold,3,m=>{for(const[px,pz]of[[x-.5,z+.3],[x+.5,z+.3]])m.lathe([[.001,0],[.28,0],[.27,.035],[.24,.04]],px,pz,20)});
+    // the chip tray, the shoe and the tray for used cards
+    this.part([.06,.05,.05],3,m=>m.box(x-.27,x+.27,TH,TH+.025,z+.02,z+.16));
+    this.part([.16,.05,.08],3,m=>m.box(x+.6,x+.74,TH,TH+.08,z+.02,z+.2));
+    this.part([.25,.25,.28],3,m=>m.box(x-.74,x-.6,TH,TH+.035,z+.02,z+.2));
+    for(const c of seats)this.chair(c);
+    // its own lamp
+    const before=this.parts.length;
+    this.part([.06,.04,.08],3,m=>{m.box(x-.008,x+.008,2.45,3.6,z+.55,z+.566);m.lathe([[.45,2.2],[.41,2.24],[.14,2.42],[.03,2.46]],x,z+.558,28)});
+    this.part([1,.92,.72],4,m=>m.lathe([[.001,2.22],[.41,2.22]],x,z+.558,28));
     for(const p of this.parts.slice(before))p.lamp=true;
   }
 
@@ -7751,6 +7827,8 @@ class CasinoView{
       this.put(this.wallG,M.at(t.x+Math.sin(yaw)*.03,1.17,t.z+Math.cos(yaw)*.03,yaw,1.0,.25,1),[1.7,1.7,1.7],6,1,tex);
       this.put(this.wallG,M.at(t.x-Math.sin(yaw)*.03,1.17,t.z-Math.cos(yaw)*.03,yaw+PI,1.0,.25,1),[1.7,1.7,1.7],6,1,tex);
     }
+    this.put(this.flatG,M.at(BJ.x,TH+.0006,BJ.z+BJ.R/2,0,BJ.R*2,1,BJ.R),[1.7,1.7,1.7],6,1,this.texture('bjfelt',bjPicture));
+    this.put(this.wallG,M.at(BJ.x,2.0,-HZ+.1,0,1.7,.43,1),[1.6,1.6,1.6],6,1,this.texture('bjsign',()=>sign('BLACKJACK','7 seats · pays 3 to 2',false)));
     this.figures(s.figures||[]);
     this.chips(s);
     this.cards(s.cards||[]);
@@ -7765,10 +7843,12 @@ class CasinoView{
     for(const c of this.clear)if(c.al)this.put(c.g,c.mdl,c.col,c.mat,c.al,c.tex);
     this.put(this.discG,M.at(0,.004,0,0,1.75,1,1.05),[0,0,0],5,.55);
     this.put(this.discG,M.at(0,TH+.002,0,0,1.15,1,.62),[1,.92,.7],5,.10);
+    this.put(this.discG,M.at(BJ.x,.004,BJ.z+.45,0,1.6,1,1.1),[0,0,0],5,.55);
+    this.put(this.discG,M.at(BJ.x,TH+.002,BJ.z+.55,0,.9,1,.6),[1,.92,.7],5,.10);
     for(const q of this.shadows)this.put(this.discG,M.at(q[0],TH+.0015,q[1],0,q[2]),[0,0,0],5,q[3]);
     for(const t of LATER)this.put(this.ringG,M.at(t.x,.006,t.z,0,1.0),[.85,.66,.3],4,.45);
-    if(s.turn!=null){const c=CHAIRS[s.turn];this.put(this.discG,M.at(c.x,.008,c.z,0,.55),[1,.85,.3],5,.55+.25*Math.sin(now/180))}
-    if(s.hover!=null){const c=CHAIRS[s.hover];this.put(this.ringG,M.at(c.x,.01,c.z,0,.34),[.55,1,.75],4,.85)}
+    for(const c of s.turns||[])this.put(this.discG,M.at(c.x,.008,c.z,0,.55),[1,.85,.3],5,.55+.25*Math.sin(now/180));
+    if(s.hover){const c=s.hover;this.put(this.ringG,M.at(c.x,.01,c.z,0,.34),[.55,1,.75],4,.85)}
     if(s.goal)this.put(this.ringG,M.at(s.goal[0],.012,s.goal[1],0,.16+.03*Math.sin(now/140)),[1,1,1],4,.6);
     for(const f of s.figures||[]){
       this.put(this.discG,M.at(f.x,.009,f.z,0,.42),f.col,5,f.ghost?.2:.6);
@@ -7798,6 +7878,7 @@ class CasinoView{
     this.shadows=[];
     // the house's chips in the dealer's tray
     for(let i=0;i<8;i++)for(let k=0;k<2;k++)this.chip(7-i,-.225+i*.064,TH+.025+k*CT,-TR+.09,i+k*.8,0,k===1);
+    for(let i=0;i<8;i++)for(let k=0;k<4;k++)this.chip(7-i,BJ.x-.224+i*.064,TH+.025+k*CT,BJ.z+.09,i+k*.8,0,k===3);
     for(const p of s.piles||[]){
       const list=piles(p.amount),across=Math.min(3,list.length);
       list.forEach(([i,count],n)=>{
@@ -7822,7 +7903,7 @@ class CasinoView{
     }
   }
 }
-Object.assign(CasinoView,{CHAIRS,LATER,BOXES,HX,HZ,TL,TR,RAIL,TH,CHIP,CR,CT,piles});
+Object.assign(CasinoView,{BJ,CHAIRS,LATER,BOXES,HX,HZ,TL,TR,RAIL,TH,CHIP,CR,CT,piles});
 window.CasinoView=CasinoView;
 })();
 </script>
@@ -7839,8 +7920,14 @@ const person=id=>{
   const m=window.folk?.get(id);return{n:m?m.n:'Player',col:m?m.col:'#7c8a86'};
 };
 const me=()=>view?.seats.find(s=>s.id===view.me);
-const live=()=>{const m=me();return!!m&&m.in&&!m.folded&&view.stage!=='done'&&view.stage!=='waiting'};
-const V=window.CasinoView,CH=V.CHAIRS,TL=V.TL,TH=V.TH;
+// the blackjack table: your seat there, and whether cards of yours are out at either table
+const bjMe=()=>view?.bj.seats.find(s=>s.id===view.me);
+const sat=()=>me()?'poker':bjMe()?'bj':null;
+const bjPlaying=()=>view.bj.stage==='playing'||view.bj.stage==='insurance';
+const live=()=>{const m=me();if(m)return m.in&&!m.folded&&view.stage!=='done'&&view.stage!=='waiting';const b=bjMe();return!!b&&bjPlaying()&&b.hands.length>0};
+const V=window.CasinoView,CH=V.CHAIRS,TL=V.TL,TH=V.TH,BJ=V.BJ,BCH=BJ.CHAIRS;
+const chairsOf=table=>table==='bj'?BCH:CH,seatsOf=table=>table==='bj'?view.bj.seats:view.seats,maxOf=table=>table==='bj'?view.bj.max:view.max;
+const bjDist=(x,z)=>Math.hypot(x-BJ.x,z-BJ.z-.55);
 const rgb=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');const n=m?parseInt(m[1],16):0x7c8a86;return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -7853,6 +7940,7 @@ function solid(p){
   p.x=clamp(p.x,-V.HX+.35,V.HX-.35);p.z=clamp(p.z,-V.HZ+.35,V.HZ-.35);
   const push=(cx,cz,r)=>{const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);if(d<r){const k=d?r/d:0;p.x=cx+(d?dx*k:r);p.z=cz+dz*k}};
   push(clamp(p.x,-TL,TL),0,1.3);
+  push(BJ.x,BJ.z+.35,1.35);
   for(const t of V.LATER)push(t.x,t.z,1.38);
   for(const[x0,x1,z0,z1]of V.BOXES){const m=.55;if(p.x>x0-m&&p.x<x1+m&&p.z>z0-m&&p.z<z1+m){
     const out=[[p.x-(x0-m),()=>p.x=x0-m],[(x1+m)-p.x,()=>p.x=x1+m],[p.z-(z0-m),()=>p.z=z0-m],[(z1+m)-p.z,()=>p.z=z1+m]].filter((o,i)=>i!==0||x0>-V.HX+1).sort((a,b)=>a[0]-b[0]);out[0][1]()}}
@@ -7883,7 +7971,7 @@ function escape(){
   const up=SHEETS.filter(id=>!$(id).hidden);
   if(up.length){for(const id of up)shut(id);return}
   if(asking){asking='';controls();return}
-  const m=me();stand(!m||m.leave);
+  const m=me()||bjMe();stand(!m||m.leave);
 }
 document.addEventListener('pointerlockchange',()=>{
   if(!open_)return;
@@ -7903,7 +7991,7 @@ addEventListener('keydown',e=>{
   if(WALK[e.code]||e.code==='ArrowLeft'||e.code==='ArrowRight'){keys.add(e.code);e.preventDefault()}
   else if(e.code==='ShiftLeft'||e.code==='ShiftRight')keys.add('run');
   else if(e.code==='KeyV'&&!e.repeat)nextView();
-  else if(e.code==='KeyE'&&!e.repeat&&!$('cprompt').hidden){e.preventDefault();openSeat(aimed?.chair)}
+  else if(e.code==='KeyE'&&!e.repeat&&!$('cprompt').hidden){e.preventDefault();openSeat(aimed?.table||near,aimed?.chair)}
 },true);
 addEventListener('keyup',e=>{keys.delete(e.code);if(e.code.startsWith('Shift'))keys.delete('run')});
 addEventListener('blur',()=>keys.clear());
@@ -7912,36 +8000,37 @@ addEventListener('blur',()=>keys.clear());
 let aimed=null,held=null;
 function lookingAt(){
   aimed=null;
-  if(me()||follow||!near||modal()||!view)return null;
+  if(!view||sat()||follow||!near||modal())return null;
   const{e,f}=cv.basis;let best=1e9;
-  CH.forEach((c,i)=>{
-    if(view.seats.some(s=>s.chair===i))return;
+  chairsOf(near).forEach((c,i)=>{
+    if(seatsOf(near).some(s=>s.chair===i))return;
     for(const y of[.5,.82]){const d=[c.x-e[0],y-e[1],c.z-e[2]],t=d[0]*f[0]+d[1]*f[1]+d[2]*f[2];
       if(t<0||t>3.4||t>best)continue;
-      if(Math.hypot(d[0]-f[0]*t,d[1]-f[1]*t,d[2]-f[2]*t)<.27){best=t;aimed={chair:i}}}
+      if(Math.hypot(d[0]-f[0]*t,d[1]-f[1]*t,d[2]-f[2]*t)<.27){best=t;aimed={table:near,chair:i}}}
   });
-  if(!aimed&&f[1]<-.05){const t=(TH-e[1])/f[1],x=e[0]+f[0]*t,z=e[2]+f[2]*t;if(t<3.4&&fromTable(x,z).d<V.TR+V.RAIL)aimed={chair:null}}
+  if(!aimed&&f[1]<-.05){const t=(TH-e[1])/f[1],x=e[0]+f[0]*t,z=e[2]+f[2]*t;if(t<3.4&&onFelt(near,x,z))aimed={table:near,chair:null}}
   return aimed;
 }
+const onFelt=(table,x,z)=>table==='bj'?z>BJ.z-.18&&Math.hypot(x-BJ.x,z-BJ.z)<BJ.R+.14:fromTable(x,z).d<V.TR+V.RAIL;
 let dotWas=false;
 function dot(seen){
   const on=!!seen;if(on!==dotWas){dotWas=on;$('cdot').classList.toggle('on',on)}
-  if(!$('cprompt').hidden&&view&&view.seats.length<view.max)set($('cprompt'),seen?.chair!=null?'E · Sit in seat '+(seen.chair+1):'E · Take a seat');
+  if(!$('cprompt').hidden&&view&&near&&seatsOf(near).length<maxOf(near))set($('cprompt'),seen?.chair!=null?'E · Sit in seat '+(seen.chair+1):near==='bj'?'E · Play blackjack':'E · Take a seat');
 }
 function nextView(){
-  if(me()){overhead=!overhead;seatLook.yaw=seatLook.pitch=0;seatLook.zoom=1}else follow=!follow;
+  if(sat()){overhead=!overhead;seatLook.yaw=seatLook.pitch=0;seatLook.zoom=1}else follow=!follow;
   hint();
 }
 function hint(){
-  const seated=!!me(),held=locked();
+  const seated=!!sat(),held=locked();
   set($('chint'),seated?(held?'Mouse looks round · Tab frees the mouse':mouse?'Click to look round · Tab':'Drag to look round')+' · V '+(overhead?'your chair':'from above')+(mouse?' · Esc stands up':'')
     :mouse?(held?'W A S D walk · Shift run · E sit · V view · Tab frees the mouse · Esc leaves':'Click to look round with the mouse · W A S D walk · Esc leaves')
     :'Drag to look · tap the floor to walk there · tap a chair to sit');
 }
 /* ---- walking and the camera, once a frame ---- */
 function step(dt){
-  const m=me();
-  if(m){goal=null;const c=CH[m.chair];walk.x=c.x;walk.z=c.z;return}
+  const m=me()||bjMe();
+  if(m){goal=null;const c=chairsOf(sat())[m.chair];walk.x=c.x;walk.z=c.z;return}
   let f=0,s=0;for(const k of keys){const w=WALK[k];if(w){f+=w[0];s+=w[1]}}
   if(keys.has('ArrowLeft'))look.yaw-=2.1*dt;if(keys.has('ArrowRight'))look.yaw+=2.1*dt;
   const speed=(keys.has('run')?3.8:2.1)*dt;
@@ -7963,15 +8052,18 @@ function step(dt){
   solid(walk);
 }
 function aim(){
-  const m=me(),c=cv.cam;
+  const m=me()||bjMe(),c=cv.cam;
   if(!m){
     const back=follow?2.2:0,sy=Math.sin(look.yaw),cy=Math.cos(look.yaw);
     c.e=[clamp(walk.x-sy*back,-V.HX+.15,V.HX-.15),follow?2.45:1.65,clamp(walk.z+cy*back,-V.HZ+.15,V.HZ-.15)];
     c.yaw=look.yaw;c.pitch=clamp(look.pitch+(follow?.32:0),-.7,1.2);c.fov=1.05;return;
   }
-  const ch=CH[m.chair],asp=(cv.basis?.asp)||1.6;
+  const bj=sat()==='bj',ch=chairsOf(sat())[m.chair],asp=(cv.basis?.asp)||1.6;
   let e,t;
-  if(overhead){const side=ch.z<0?-1:1;e=[0,asp<1?3.9:2.85,side*(asp<1?1.1:1.0)];t=[0,TH,side*.03]}
+  if(bj){
+    if(overhead){e=[BJ.x,asp<1?3.7:2.6,BJ.z+1.5];t=[BJ.x,TH,BJ.z+.55]}
+    else{e=[ch.x-ch.f[0]*.42,1.95,ch.z-ch.f[1]*.42];t=[BJ.x+(ch.x-BJ.x)*.3,TH,BJ.z+.45+(ch.z-BJ.z)*.15]}
+  }else if(overhead){const side=ch.z<0?-1:1;e=[0,asp<1?3.9:2.85,side*(asp<1?1.1:1.0)];t=[0,TH,side*.03]}
   else{e=[ch.x-ch.f[0]*.36,1.78,ch.z-ch.f[1]*.36];t=[ch.x*(Math.abs(ch.f[1])>.9?.6:.1),TH,ch.z*.08]}
   const dx=t[0]-e[0],dz=t[2]-e[2];
   c.e=e;c.yaw=Math.atan2(dx,-dz)+seatLook.yaw;c.pitch=clamp(Math.atan2(e[1]-t[1],Math.hypot(dx,dz))-(overhead?0:.14)+seatLook.pitch,-.4,1.45);c.fov=(overhead?.9:1.08)*seatLook.zoom;
@@ -7983,7 +8075,7 @@ function aim(){
 const SHOE=[.48,-V.TR+.2],MUCK=[-.4,-V.TR+.3],POT=[0,-.21];
 let cards=new Map(),flights=[],sounds=[],rest={piles:new Map(),markers:[],face:0},seq=0,boardAt=[],mineAt=0,winAt=0,hudT=[];
 const ease=t=>1-Math.pow(1-clamp(t,0,1),3),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-function clearTable(){cards=new Map();flights=[];sounds=[];rest={piles:new Map(),markers:[],face:0};boardAt=[];mineAt=winAt=0;for(const t of hudT)clearTimeout(t);hudT=[]}
+function clearTable(){bjRest=new Map();bjSeenAt=bjMineAt=0;cards=new Map();flights=[];sounds=[];rest={piles:new Map(),markers:[],face:0};boardAt=[];mineAt=winAt=0;for(const t of hudT)clearTimeout(t);hudT=[]}
 function card(key,o){const c={key,code:'',yaw:0,w:.098,from:SHOE,start:-1e9,dur:420,flipAt:Infinity,out:null,lift:0,...o};cards.set(key,c);return c}
 // sends a card away, face down: folded ones to the muck, finished ones back to the dealer
 function sweepAway(c,to,at,gone){
@@ -7993,7 +8085,7 @@ function sweepAway(c,to,at,gone){
 }
 // how a card stands at a moment (null: not yet dealt, or cleared away)
 function cardNow(c,now){
-  const light=c.dim?.5:c.glow?1.55:1.28;
+  const late=c.resAt!=null&&now>=c.resAt,glow=late?c.res==='win':c.glow,light=(late?c.res==='lose':c.dim)?.5:glow?1.55:1.28;
   if(c.out){
     const k=(now-c.out.at)/380;
     if(k>=0){
@@ -8006,8 +8098,8 @@ function cardNow(c,now){
   const k=(now-c.start)/c.dur;if(k<0)return null;
   const e=ease(k),turn=c.code?smooth((now-c.flipAt)/340):0,roll=Math.PI*(1-turn);
   // thrown flat and spinning; turned over about its long side, lifting clear of the cloth as it goes
-  return{code:c.code,w:c.w,light,glow:c.glow,x:c.from[0]+(c.x-c.from[0])*e,z:c.from[1]+(c.z-c.from[1])*e,
-    y:TH+.007+c.lift+Math.sin(Math.PI*e)*.13+Math.sin(Math.PI*turn)*c.w*.75+(c.glow?.012*smooth((now-c.flipAt-500)/300):0),yaw:c.yaw+(1-e)*3.6,roll};
+  return{code:c.code,w:c.w,light,glow,x:c.from[0]+(c.x-c.from[0])*e,z:c.from[1]+(c.z-c.from[1])*e,
+    y:TH+.007+c.lift+Math.sin(Math.PI*e)*(c.arc??.13)+Math.sin(Math.PI*turn)*c.w*.75+(glow?.012*smooth((now-(late?c.resAt:c.flipAt+500))/300):0),yaw:c.yaw+(1-e)*(c.spin??3.6),roll};
 }
 function fly(from,fromAt,to,toAt,amount,at){
   if(amount<=0)return 0;
@@ -8027,8 +8119,8 @@ function layTable(before){
   if(!anim)clearTable();
   // the last hand is gathered up before the next is dealt
   let dealFrom=now+150;
-  if(newHand){for(const c of cards.values()){sweepAway(c,SHOE,now,true);c.key+='~';}
-    const old=[...cards.values()];cards=new Map(old.map(c=>[c.key+(++seq),c]));boardAt=[];mineAt=winAt=0;dealFrom=now+520}
+  if(newHand){for(const c of [...cards.values()]){if(c.key.startsWith('j:'))continue;sweepAway(c,SHOE,now,true);cards.delete(c.key);c.key+='~'+(++seq);cards.set(c.key,c)}
+    boardAt=[];mineAt=winAt=0;dealFrom=now+520}
 
   /* chips */
   const bets=[];let gatherFrom=now+120,gathered=now;
@@ -8086,7 +8178,7 @@ function layTable(before){
     if(anim)shown=Math.max(shown,r.flipAt+340);
   });
   for(const[key,c]of cards)if(!keep.has(key)&&!c.out){
-    if(key.startsWith('burn:'))continue;
+    if(key.startsWith('burn:')||key.startsWith('j:'))continue;
     sweepAway(c,MUCK,now,v.stage==='waiting');sounds.push({at:now,kind:'card'});
   }
 
@@ -8115,7 +8207,7 @@ function layTable(before){
 function tableNow(now){
   const list=[];
   for(const[key,c]of cards){const p=cardNow(c,now);if(p)list.push(p);else if(c.out&&c.out.gone&&now>c.out.at+380)cards.delete(key)}
-  const amounts=new Map();for(const[k,p]of rest.piles)amounts.set(k,p.amount);
+  const lie=new Map([...rest.piles,...bjRest]),amounts=new Map();for(const[k,p]of lie)amounts.set(k,p.amount);
   const loose=[];
   flights=flights.filter(f=>now<f.at+f.dur+f.gap*(f.chips.length-1));
   for(const f of flights){
@@ -8131,10 +8223,213 @@ function tableNow(now){
         y:TH+.001+(wait?(f.chips.length-1-i)*V.CT:Math.sin(Math.PI*e)*(.11+(i%3)*.012)+(1-e)*(f.chips.length-1-i)*V.CT*.4),spin:i+e*5,tilt:wait?0:Math.sin(Math.PI*e)*Math.sin(i*2.3+e*7)*.5});
     });
   }
-  const piles=[];for(const[k,p]of rest.piles){const a=amounts.get(k);if(a>0)piles.push({x:p.x,z:p.z,amount:a})}
+  const piles=[];for(const[k,p]of lie){const a=amounts.get(k);if(a>0)piles.push({x:p.x,z:p.z,amount:a})}
   sounds=sounds.filter(q=>{if(now<q.at)return true;if(now-q.at<400)q.kind==='chip'?clink():swish();return false});
   return{cards:list,piles,loose,markers:rest.markers,face:rest.face};
 }
+
+/* ---- blackjack: the cards and chips of the other table, moved the same way ---- */
+let bjRest=new Map(),bjDeadline=0,bjTurnSeen=-1,bjWant=null,bjSeenAt=0,bjMineAt=0,bjDealer=[],bjHands=new Map();
+const BJVAL=code=>code[0]==='A'?11:'TJQK'.includes(code[0])?10:+code[0];
+function bjSum(codes){let n=0,aces=0;for(const c of codes){n+=BJVAL(c);if(c[0]==='A')aces++}while(n>21&&aces){n-=10;aces--}return{n,soft:aces>0&&n<21}}
+const bjIn=s=>s.bet+s.hands.reduce((n,h)=>n+h.bet,0);
+// where a hand's cards and chips lie: h of n hands in front of one chair
+const bjSide=(h,n)=>n<2?0:(h-(n-1)/2)*(n>3?.09:n>2?.105:.135);
+function layBJ(before){
+  const v=view,t=v.bj,p=before?.bj,now=performance.now(),anim=!!p;
+  const newRound=anim&&t.round!==p.round,done=t.stage==='done',turned=anim&&done&&(p.stage!=='done'||newRound);
+  const old=new Set([...cards.values()].filter(c=>c.key.startsWith('j:')&&!c.out));
+  const taken=new Set(),fresh=[];
+  const same=(c,who,code)=>c.who===who&&(!c.code||c.code===code)&&!taken.has(c)&&!newRound;
+  // the card that was lying there, or one of the same face that has moved (a split), or else a new one from the shoe
+  const place=(who,tag,code,at)=>{
+    let r=[...old].find(c=>c.tag===tag&&same(c,who,code))||[...old].find(c=>c.code&&same(c,who,code));
+    if(r){
+      taken.add(r);r.tag=tag;
+      if(Math.hypot(r.x-at.x,r.z-at.z)>.002){
+        const was=now<r.start?null:cardNow(r,now);
+        if(was){r.from=[was.x,was.z];r.start=now;r.dur=320;r.spin=0;r.arc=.04}
+        Object.assign(r,at);
+      }else Object.assign(r,at);
+    }else{
+      r=card(`j:${++seq}`,{...at,from:BJ.SHOE,who,tag,start:anim?now:-1e9});taken.add(r);fresh.push(r);
+    }
+    return r;
+  };
+  bjHands=new Map();
+  for(const s of t.seats){
+    const c=BCH[s.chair],yaw=Math.atan2(-c.f[0],-c.f[1]),n=s.hands.length;
+    bjHands.set(s.id,s.hands.map((hand,h)=>hand.cards.map((code,k)=>{
+      const[x,z]=c.at(.81-k*.03,bjSide(h,n)+(k-.5)*(n>2?.012:n>1?.02:.036)),w=n>2?.062:n>1?.076:.09;
+      const r=place(s.id,`${s.id}:${h}:${k}`,code,{x,z,w,yaw:yaw+(hand.doubled&&k===2?Math.PI/2:0),lift:k*.0016});
+      r.want=code;r.k=k;
+      r.glow=t.turn===s.id&&t.hand===h&&n>1;
+      r.res=done?(hand.result==='win'||hand.result==='blackjack'?'win':hand.result==='push'?'':'lose'):'';
+      return r;
+    })));
+  }
+  bjDealer=t.dealer.map((code,i)=>{
+    const r=place('d','d:'+i,code,{x:BJ.HOUSE[0]-.09+i*.104,z:BJ.HOUSE[1],w:.098,yaw:0,lift:i*.0012});
+    r.want=code;r.k=i;return r;
+  });
+  for(const c of old)if(!taken.has(c)){sweepAway(c,BJ.MUCK,now,true);sounds.push({at:now,kind:'card'})}
+
+  /* when each new card leaves the shoe: two rounds of the table and the dealer, later ones one by one */
+  const inRound=t.seats.filter(s=>s.hands.length).map(s=>s.id),each=inRound.length+1;
+  let landed=now;
+  for(const r of fresh.filter(r=>r.who!=='d')){
+    if(!anim)continue;
+    r.start=now+150+(newRound&&r.k<2?(r.k*each+inRound.indexOf(r.who))*170:0);
+    landed=Math.max(landed,r.start+r.dur);sounds.push({at:r.start,kind:'card'});
+  }
+  let houseAt=Math.max(now+150,landed+200);
+  bjDealer.forEach((r,i)=>{
+    if(anim&&fresh.includes(r)){
+      r.start=newRound&&i<2?now+150+(i*each+inRound.length)*170:houseAt+(i>1?400+(i-2)*620:0);
+      sounds.push({at:r.start,kind:'card'});
+    }
+    if(r.want&&!r.code){
+      r.code=r.want;
+      // the hole card turns over once everyone has their cards
+      r.flipAt=!anim?-1e9:Math.max(r.start+r.dur+60,i===1?houseAt:now+150);
+    }
+  });
+  for(const hand of bjHands.values())for(const h of hand)for(const r of h)if(r.want&&!r.code){r.code=r.want;r.flipAt=!anim?-1e9:r.start+r.dur+60}
+  let shown=now;for(const r of bjDealer)if(r.code)shown=Math.max(shown,r.flipAt+340);
+  if(!anim||!done)bjSeenAt=0;
+  else if(turned)bjSeenAt=Math.max(shown,landed+400,now+350);
+  for(const hand of bjHands.values())for(const h of hand)for(const r of h)r.resAt=done?bjSeenAt:null;
+
+  /* chips */
+  const lie=new Map();
+  for(const s of t.seats){
+    const c=BCH[s.chair],n=s.hands.length,w=anim&&p.seats.find(q=>q.id===s.id);
+    const spot=h=>c.at(1.012,bjSide(h,n)),key=h=>`jb:${s.id}:${h}`,mine='js:'+s.id,ins=c.at(.9,-.1),insKey='ji:'+s.id;
+    lie.set(mine,{x:c.stack[0],z:c.stack[1],amount:s.stack});
+    if(!n)lie.set(key(0),{x:spot(0)[0],z:spot(0)[1],amount:s.bet});
+    s.hands.forEach((hand,h)=>lie.set(key(h),{x:spot(h)[0],z:spot(h)[1],amount:done?0:hand.bet}));
+    lie.set(insKey,{x:ins[0],z:ins[1],amount:t.stage==='insurance'?s.ins:0});
+    if(!w)continue;
+    // what has gone in or come back since we last looked
+    if(p.stage!=='done'){
+      const d=bjIn(s)-bjIn(w);
+      let h=s.hands.findIndex((hand,i)=>hand.bet>(w.hands[i]?.bet||0));if(h<0||!w.hands.length)h=0;
+      else if(n>w.hands.length)h=Math.min(n-1,h||w.hands.length);
+      if(d>0)fly(mine,c.stack,key(h),spot(h),d,now);
+      else if(d<0&&t.stage==='betting')fly(key(0),spot(0),mine,c.stack,-d,now);
+    }
+    const inPlay=p.stage!=='done'||newRound;
+    if(inPlay&&s.ins>0&&!w.ins)fly(mine,c.stack,insKey,ins,s.ins,now);
+    if((p.stage==='insurance'||newRound)&&t.stage!=='insurance'&&s.ins>0){
+      if(done&&t.dealer.length===2&&bjSum(t.dealer).n===21){
+        fly('house',BJ.TRAY,insKey,ins,2*s.ins,bjSeenAt+200);fly(insKey,ins,mine,c.stack,3*s.ins,bjSeenAt+1100);
+      }else fly(insKey,ins,'house',BJ.TRAY,s.ins,Math.max(now+500,landed));
+    }
+    if(turned)s.hands.forEach((hand,h)=>{
+      if(!hand.pays)fly(key(h),spot(h),'house',BJ.TRAY,hand.bet,bjSeenAt+250);
+      else if(hand.pays>hand.bet){fly('house',BJ.TRAY,key(h),spot(h),hand.pays-hand.bet,bjSeenAt+150);fly(key(h),spot(h),mine,c.stack,hand.pays,bjSeenAt+1150)}
+      else fly(key(h),spot(h),mine,c.stack,hand.bet,bjSeenAt+600);
+    });
+  }
+  bjRest=lie;
+  for(const r of[...bjDealer,...[...bjHands.values()].flat(2)])if(r.code)later(r.flipAt+230,now);
+  if(bjSeenAt)later(bjSeenAt,now);
+}
+function bjResult(s){
+  const bj=s.hands.some(h=>h.result==='blackjack');
+  if(s.net>0)return(bj?'blackjack! +':'wins ')+money(s.net);
+  if(s.net<0)return(s.hands.every(h=>h.result==='bust')?'bust −':'loses ')+money(-s.net);
+  return s.hands.every(h=>h.result==='push')?'push':'breaks even';
+}
+// a card's face once it can be seen on the table
+const bjUp=(r,now)=>r.code&&now>=r.flipAt+200?r.code:'';
+function bjHud(){
+  const v=view,t=v.bj,b=bjMe(),close_=!!b||near==='bj',now=performance.now(),settled=t.stage==='done'&&now>=bjSeenAt;
+  let text='';
+  if(close_){
+    if(t.stage==='betting'){
+      if(b&&!b.bet&&b.stack<t.min)text='You are out of money. Borrow a new stake to go on.';
+      else if(t.seats.some(s=>s.bet))text=b&&!b.bet?'Place your bet to be dealt in.':'Bets are in…';
+      else if(t.seats.length)text=b?'Place your bet to start the round.':'Waiting for bets…';
+    }else if(t.stage==='insurance')text='The dealer shows an ace. Insurance?';
+    else if(settled){
+      const n=t.dealerTotal;text=n>21?'Dealer busts with '+n:n===21&&t.dealer.length===2?'Dealer has blackjack':'Dealer has '+n;
+      if(b&&b.hands.length){const r=bjResult(b);text+='\nYou: '+r.replace(/^wins/,'win').replace(/^loses/,'lose').replace(/^breaks/,'break')}
+    }
+  }
+  if(noGL)text=noGL+(text?'\n'+text:'');
+  set($('cbanner'),text);$('cbanner').classList.toggle('big',settled&&!!text);
+  const board=$('cboard'),dealt=bjDealer.filter(r=>now>=r.start);board.hidden=!(close_&&dealt.length);
+  if(!board.hidden){
+    const up=dealt.map(r=>bjUp(r,now)),known=up.filter(Boolean),key='bj:'+up.join()+':'+dealt.length;
+    if(board.dataset.key!==key){board.dataset.key=key;
+      const sum=known.length?'Dealer '+bjSum(known).n:'Dealer';
+      board.replaceChildren(...up.map(c=>card2(c)),el('span','',sum));board.lastChild.id='cpot';
+    }
+  }
+  const hands=b?bjHands.get(b.id)||[]:[],show=!!b&&b.hands.length>0&&hands.length===b.hands.length&&hands.some(h=>h.some(r=>bjUp(r,now)));
+  $('chole').hidden=!show;$('chole').classList.add('bj');curHand='';
+  let words='';
+  if(show){
+    const two=$('chole').querySelector('.two');
+    const list=hands.map((h,i)=>({codes:h.map(r=>bjUp(r,now)).filter(Boolean),on:t.turn===v.me&&t.hand===i&&hands.length>1,res:settled?b.hands[i].result:'',bet:b.hands[i].bet}));
+    const key='bj:'+JSON.stringify(list);
+    if(two.dataset.key!==key){two.dataset.key=key;two.replaceChildren(...list.map(h=>{
+      const box=el('div','bjh'+(h.on?' on':'')+(h.res==='lose'||h.res==='bust'?' lost':'')),row=el('div','row'),s=bjSum(h.codes);
+      row.append(...h.codes.map(c=>card2(c)));
+      box.append(row,el('small','',(s.soft?(s.n-10)+' or '+s.n:s.n)+' · '+money(h.bet)+(h.res?' · '+h.res:'')));return box;
+    }))}
+    const i=t.turn===v.me?t.hand:0,s=bjSum(list[i]?.codes||[]);
+    words=list.length>1?(t.turn===v.me?'Playing hand '+(i+1)+' of '+list.length:list.length+' hands')
+      :s.n>21?'Bust':s.n===21&&list[0].codes.length===2?'Blackjack':'You have '+(s.soft?(s.n-10)+' or '+s.n:s.n);
+  }
+  set($('phand'),words);
+}
+// the buttons of this table. Says whether one of them needs the mouse
+function bjControls(){
+  const v=view,t=v.bj,b=bjMe(),mine=!!b&&t.turn===v.me&&!busy;
+  const betting=!!b&&t.stage==='betting'&&!asking&&!b.leave&&b.stack+b.bet>=t.min;
+  $('bjbet').hidden=!betting;
+  if(betting){
+    const top=Math.min(t.maxBet,b.stack+b.bet),vals=V.CHIP.map(c=>c[0]).filter(n=>n>=t.min&&n<=t.maxBet).reverse().slice(0,5),box=$('bjchips');
+    if(box.dataset.key!==vals.join()){box.dataset.key=vals.join();box.replaceChildren(...vals.map(n=>{
+      const chip=V.CHIP.find(c=>c[0]===n),x=el('button','bjc',chip[3]);x.type='button';x.dataset.v=n;x.style.background=chip[1];x.style.color=chip[2];x.title='Add '+money(n)+' to your bet';x.onclick=()=>bjAdd(n);return x}))}
+    for(const x of box.children)x.disabled=b.bet+(+x.dataset.v)>top;
+    set($('bjsum'),b.bet?'Your bet '+money(b.bet):'Your bet');
+    $('bjclear').hidden=!b.bet;
+    const again=!b.bet&&b.lastBet>=t.min&&b.lastBet<=top;$('bjsame').hidden=!again;if(again)set($('bjsame'),'Same again '+money(b.lastBet));
+  }
+  $('bjmoves').hidden=!mine||!!asking;
+  if(mine){$('bjhit').hidden=!v.bj.canHit;$('bjdbl').hidden=!v.bj.canDouble;$('bjsplit').hidden=!v.bj.canSplit;
+    if(t.turnNo!==bjTurnSeen){bjTurnSeen=t.turnNo;ding()}}
+  const insure=!!b&&!!t.insurance&&!asking;$('bjins').hidden=!insure;if(insure)set($('bjyes'),'Insurance '+money(t.insurance));
+  const may=!!b&&(t.owner===v.me||window.may('games'))&&t.stage==='betting'&&!t.seats.some(s=>s.bet);$('bjlbox').hidden=!may;
+  if(may){const sel=$('bjl'),low=Math.min(...t.seats.map(s=>s.stack)),key=low+':'+t.limits.length;
+    if(sel.dataset.key!==key){sel.dataset.key=key;sel.replaceChildren(...t.limits.map(([min,max,need])=>{const o=el('option','',money(min)+' – '+money(max)+(need>low?' · needs '+money(need):''));o.value=String(min);o.disabled=need>low&&min!==t.min;return o}))}
+    if(document.activeElement!==sel)sel.value=String(t.min)}
+  return betting||mine||insure;
+}
+// chips are added one press at a time; presses made while the server is being told are sent together
+function bjAdd(n){
+  const b=bjMe();if(!b)return;const t=view.bj;
+  bjWant=Math.min(t.maxBet,b.stack+b.bet,(bjWant??b.bet)+n);bjFlush();
+}
+async function bjFlush(){
+  if(busy||bjWant==null||!bjMe())return;
+  const to=bjWant,ok=await send({do:'bjbet',to});
+  if(!ok||bjWant===to){bjWant=null;return}
+  setTimeout(bjFlush,60);
+}
+const bjSet=to=>{bjWant=to;bjFlush()};
+$('bjclear').onclick=()=>bjSet(0);
+$('bjsame').onclick=()=>{const b=bjMe();if(b)bjSet(b.lastBet)};
+async function bjMove(move){
+  const t=view?.bj;if(!t||t.turn!==view.me)return;
+  $('bjmoves').hidden=true;await send({do:'bjmove',move,turn:t.turnNo});controls();
+}
+for(const[id,move]of[['bjhit','hit'],['bjstand','stand'],['bjdbl','double'],['bjsplit','split']])$(id).onclick=()=>bjMove(move);
+for(const[id,move]of[['bjyes','yes'],['bjno','no']])$(id).onclick=async()=>{$('bjins').hidden=true;await send({do:'bjins',move});controls()};
+$('bjl').onchange=async()=>{if(!await send({do:'bjlimits',small:+$('bjl').value})){$('bjl').dataset.key='';controls()}$('bjl').blur()};
 
 /* ---- the people: figures in the hall and at the table, with their names over them ---- */
 const tags=new Map();
@@ -8147,26 +8442,34 @@ function tag(id){
 }
 /* your own tag is not drawn from your own chair, so your time limit sits above your buttons */
 function ownClock(){
-  const box=$('pclock'),mine=!!view&&!!me()&&view.turn===view.me;box.hidden=!mine;if(!mine)return;
-  const left=Math.max(0,deadline-Date.now()),low=left<8000;
-  set(box.firstElementChild,'Your turn · '+Math.ceil(left/1000)+' s');box.classList.toggle('low',low);
-  box.lastElementChild.firstElementChild.style.transform=`scaleX(${Math.min(1,left/view.limit)})`;
+  const box=$('pclock'),b=view&&bjMe();let words='',end=deadline,limit=view?.limit;
+  if(view&&me()&&view.turn===view.me)words='Your turn';
+  else if(b){
+    const t=view.bj;end=bjDeadline;limit=t.limit;
+    if(t.turn===view.me)words='Your turn';
+    else if(t.stage==='insurance'&&!b.answered&&b.hands.length)words='Insurance?';
+    else if(t.stage==='betting'&&t.left)words=b.bet?'Cards in':'Place your bet';
+  }
+  box.hidden=!words;if(!words)return;
+  const left=Math.max(0,end-Date.now()),low=left<8000&&words!=='Cards in';
+  set(box.firstElementChild,words+' · '+Math.ceil(left/1000)+' s');box.classList.toggle('low',low);
+  box.lastElementChild.firstElementChild.style.transform=`scaleX(${Math.min(1,left/limit)})`;
 }
 function people(dt){
   // names stay clear of the buttons and cards along the top
   const tagTop=$('chead').offsetHeight+58;
-  const out=[],seated=new Set(),mine=me(),used=new Set(),v=view;
+  const out=[],seated=new Set(),mine=sat(),used=new Set(),v=view;
   const show=(id,p,sit,extra)=>{
     const who=person(id),col=rgb(who.col),self=id===v?.me;
     if(!self||follow&&!mine){out.push({x:p.x,z:p.z,a:p.a,col,sit,ghost:extra?.away})}
     if(self&&!(follow&&!mine))return;
-    const at=cv.project([p.x,sit?1.42:1.76,p.z]);if(!at.front||at.x<-10||at.x>cv.basis.w+10)return;
+    const at=cv.project([p.x,extra?.bj?1.1:sit?1.42:1.76,p.z]);if(!at.front||at.x<-10||at.x>cv.basis.w+10)return;
     const t=tag(id);used.add(id);
     t.children[0].children[0].style.background=who.col;set(t.children[0].children[1],who.n);
     set(t.children[1],extra?money(extra.stack):'');set(t.children[2],extra?.words||'');
-    const bar=t.children[3],turn=!!extra&&v.turn===id;bar.hidden=!turn;
-    if(turn){const left=Math.max(0,deadline-Date.now());bar.style.transform=`scaleX(${Math.min(1,left/v.limit)})`;bar.style.background=left<8000?'#ff5d5d':'#4ade80'}
-    t.classList.toggle('act',turn);t.classList.toggle('won',!!extra&&extra.won>0&&v.stage==='done');t.classList.toggle('out',!!extra&&extra.out);
+    const bar=t.children[3],turn=!!extra&&(extra.bj?v.bj.turn:v.turn)===id;bar.hidden=!turn;
+    if(turn){const left=Math.max(0,(extra.bj?bjDeadline:deadline)-Date.now());bar.style.transform=`scaleX(${Math.min(1,left/(extra.bj?v.bj.limit:v.limit))})`;bar.style.background=left<8000?'#ff5d5d':'#4ade80'}
+    t.classList.toggle('act',turn);t.classList.toggle('won',!!extra&&extra.won>0&&(extra.bj||v.stage==='done'));t.classList.toggle('out',!!extra&&extra.out);
     const w=cv.basis.w,s=clamp(2.6/at.d,.72,1.05);
     t.style.transform=`translate(${Math.round(clamp(at.x,40,w-40))}px,${Math.round(Math.max(tagTop,at.y))}px) translate(-50%,-100%) scale(${s.toFixed(2)})`;
     t.style.zIndex=String(1000-Math.round(at.d*40));
@@ -8176,6 +8479,14 @@ function people(dt){
     seated.add(s.id);const c=CH[s.chair];
     const words=s.won&&v.stage==='done'?'wins '+money(s.won):s.leave?'leaving':s.away?'away':s.allin?'all in':!s.stack&&!s.in?'out of money':!s.in&&v.stage!=='waiting'?'next hand':s.last;
     show(s.id,{x:c.x,z:c.z,a:Math.atan2(c.f[0],c.f[1])},true,{stack:s.stack,words,away:s.away,won:s.won,out:v.stage!=='waiting'&&(!s.in||s.folded)});
+  }
+  const settled=performance.now()>=bjSeenAt;
+  for(const s of v?.bj.seats||[]){
+    seated.add(s.id);const c=BCH[s.chair],done=v.bj.stage==='done'&&settled&&s.hands.length;
+    const totals=s.hands.map(h=>h.total).join(' | ');
+    const words=done?bjResult(s):s.leave?'leaving':s.away?'away':!s.stack&&!s.bet&&!s.hands.length?'out of money':s.hands.length?totals+(s.hands.length<2&&s.last&&s.last!=='hit'?' · '+s.last:''):s.bet?'bet '+money(s.bet):v.bj.stage==='betting'?'':'next round';
+    const[tx,tz]=c.at(1.3);
+    show(s.id,{x:s.id===v.me||!mine?c.x:tx,z:s.id===v.me||!mine?c.z:tz,a:Math.atan2(c.f[0],c.f[1])},true,{bj:true,stack:s.stack,words,away:s.away,won:done&&s.net>0?s.net:0,out:false});
   }
   for(const[id,p]of others){
     const k=Math.min(1,dt*9);p.x+=(p.tx-p.x)*k;p.z+=(p.tz-p.z)*k;
@@ -8192,13 +8503,15 @@ function frame(now){
   const dt=Math.min(.1,(now-last)/1000||0);last=now;
   if(!$('poker_game').getClientRects().length)return;
   step(dt);
-  const m=me(),d=fromTable(walk.x,walk.z).d;
-  const close_=!m&&d<REACH;
+  const m=sat(),d=fromTable(walk.x,walk.z).d;
+  const close_=m||!view?null:d<REACH?'poker':bjDist(walk.x,walk.z)<2.3?'bj':null;
   if(close_!==near){near=close_;controls()}
   if(!cv){dot(null);return}
   aim();cv.camera();
   const seen=lookingAt();dot(seen);
-  cv.draw({...tableNow(held??now),figures:people(dt),turn:view?.turn?view.seats.find(s=>s.id===view.turn)?.chair:null,hover:m?null:seen?.chair??hover,goal:goal&&[goal[0],goal[1]]},now);
+  const turns=[[view?.turn,view?.seats,CH],[view?.bj.turn,view?.bj.seats,BCH]].map(([id,seats,chairs])=>id&&chairs[seats.find(s=>s.id===id)?.chair]).filter(Boolean);
+  const under=m?null:seen?.chair!=null?seen:hover;
+  cv.draw({...tableNow(held??now),figures:people(dt),turns,hover:under&&chairsOf(under.table)[under.chair],goal:goal&&[goal[0],goal[1]]},now);
 }
 
 /* ---- the mouse and fingers: drag to look, click to walk or to take a chair ---- */
@@ -8207,31 +8520,34 @@ function frame(now){
   const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   // which free chair is under the pointer
   const chairAt=(x,y)=>{
-    if(!cv?.basis||me())return null;let best=null,bd=46;
-    CH.forEach((ch,i)=>{if(view?.seats.some(s=>s.chair===i))return;
-      const p=cv.project([ch.x,.55,ch.z]);if(!p.front)return;const d=Math.hypot(p.x-x,p.y-y),lim=Math.max(24,70/p.d);if(d<bd&&d<lim*1.6){bd=d;best=i}});
+    if(!cv?.basis||!view||sat())return null;let best=null,bd=46;
+    for(const table of['poker','bj'])chairsOf(table).forEach((ch,i)=>{if(seatsOf(table).some(s=>s.chair===i))return;
+      const p=cv.project([ch.x,.55,ch.z]);if(!p.front)return;const d=Math.hypot(p.x-x,p.y-y),lim=Math.max(24,70/p.d);if(d<bd&&d<lim*1.6){bd=d;best={table,chair:i}}});
     return best;
   };
-  const goSit=chair=>{
-    const open=()=>openSeat(chair),{d,nx}=fromTable(walk.x,walk.z);
-    if(d<2.1){open();return}
-    const t=chair==null?{x:nx+(walk.x-nx)/d*1.5,z:walk.z/d*1.5}:{x:CH[chair].x*1.35,z:CH[chair].z*1.45};
+  const closeTo=table=>table==='bj'?bjDist(walk.x,walk.z)<2.3:fromTable(walk.x,walk.z).d<2.1;
+  const goSit=(table,chair)=>{
+    const open=()=>openSeat(table,chair);
+    if(closeTo(table)){open();return}
+    let t;
+    if(table==='bj'){const c=chair==null?{x:BJ.x,z:BJ.z+1.45}:BCH[chair];t={x:BJ.x+(c.x-BJ.x)*1.3,z:BJ.z+(c.z-BJ.z)*1.3}}
+    else{const{d,nx}=fromTable(walk.x,walk.z);t=chair==null?{x:nx+(walk.x-nx)/d*1.5,z:walk.z/d*1.5}:{x:CH[chair].x*1.35,z:CH[chair].z*1.45}}
     goal=[t.x,t.z,open];
   };
   // a finger (or a mouse the browser will not hold) drags to look; a held mouse just moves
   const turn=(dx,dy,way)=>{
-    if(me()){seatLook.yaw=clamp(seatLook.yaw+way*dx*.0026,-1.7,1.7);seatLook.pitch=clamp(seatLook.pitch+way*dy*.0024,-.8,.6)}
+    if(sat()){seatLook.yaw=clamp(seatLook.yaw+way*dx*.0026,-1.7,1.7);seatLook.pitch=clamp(seatLook.pitch+way*dy*.0024,-.8,.6)}
     else{look.yaw+=way*dx*.0026;look.pitch=clamp(look.pitch+way*dy*.0024,-.8,1.1)}
   };
   document.addEventListener('mousemove',e=>{if(open_&&locked())turn(clamp(e.movementX,-250,250),clamp(e.movementY,-250,250),1)});
   c.addEventListener('pointerdown',e=>{
     if(e.button>0)return;
-    if(locked()){if(aimed&&!me())openSeat(aimed.chair);return}
+    if(locked()){if(aimed&&!sat())openSeat(aimed.table,aimed.chair);return}
     press={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,drag:false,type:e.pointerType};try{c.setPointerCapture(e.pointerId)}catch(x){}
   });
   c.addEventListener('pointermove',e=>{
     if(locked())return;
-    if(!press){hover=chairAt(...at(e));c.classList.toggle('point',hover!=null);return}
+    if(!press){hover=chairAt(...at(e));c.classList.toggle('point',!!hover);return}
     if(!press.drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>6){press.drag=true;c.classList.add('drag')}
     // a finger pulls the room along; a mouse points where it wants to look
     if(press.drag)turn(e.clientX-press.lx,e.clientY-press.ly,press.type==='mouse'?1.6:-1.7);
@@ -8240,15 +8556,15 @@ function frame(now){
   c.addEventListener('pointerup',e=>{
     const p=press;press=null;c.classList.remove('drag');
     if(!p||p.drag||!cv)return;
-    const[x,y]=at(e),chair=chairAt(x,y);
-    if(p.type==='mouse'&&mouse){if(chair!=null&&near){openSeat(chair);return}retake=false;capture();return}
-    if(me())return;
-    if(chair!=null){goSit(chair);return}
-    const felt=cv.floor(x,y,TH);if(felt&&fromTable(...felt).d<V.TR+V.RAIL+.05){goSit(null);return}
+    const[x,y]=at(e),spot0=chairAt(x,y);
+    if(p.type==='mouse'&&mouse){if(spot0&&near===spot0.table){openSeat(spot0.table,spot0.chair);return}retake=false;capture();return}
+    if(sat())return;
+    if(spot0){goSit(spot0.table,spot0.chair);return}
+    const felt=cv.floor(x,y,TH);if(felt)for(const table of['poker','bj'])if(onFelt(table,...felt)){goSit(table,null);return}
     const spot=cv.floor(x,y,0);if(spot){const t={x:spot[0],z:spot[1]};solid(t);goal=[t.x,t.z]}
   });
   c.addEventListener('pointercancel',()=>{press=null;c.classList.remove('drag')});
-  c.addEventListener('wheel',e=>{if(!me())return;e.preventDefault();seatLook.zoom=clamp(seatLook.zoom*(e.deltaY>0?1.08:1/1.08),.45,1.3)},{passive:false});
+  c.addEventListener('wheel',e=>{if(!sat())return;e.preventDefault();seatLook.zoom=clamp(seatLook.zoom*(e.deltaY>0?1.08:1/1.08),.45,1.3)},{passive:false});
   c.addEventListener('webglcontextlost',e=>{e.preventDefault();cv=null});
   c.addEventListener('webglcontextrestored',()=>{try{cv=new V(c);layTable(null)}catch(x){}});
 }
@@ -8284,7 +8600,9 @@ function card2(code,cls){
   c.setAttribute('aria-label',(code[0]==='T'?'10':code[0])+' of '+{s:'spades',h:'hearts',d:'diamonds',c:'clubs'}[code[1]]);return c;
 }
 function hud(){
-  const v=view,m=me(),close_=!!m||near;
+  // the strip along the top and your own cards belong to the table you are at
+  if((sat()||near)==='bj'){bjHud();return}
+  const v=view,m=me(),close_=!!m||near==='poker';
   const contest=v.stage==='done'&&(v.wins||[]).some(w=>w.hand),winning=new Set(contest?(v.wins||[]).flatMap(w=>w.best):[]);
   const cls=c=>contest?(winning.has(c)?'best':'faint'):'';
   let text='';
@@ -8294,7 +8612,7 @@ function hud(){
   else if(v.running&&close_)text='All in!';
   if(noGL)text=noGL+(text?'\n'+text:'');
   set($('cbanner'),text);$('cbanner').classList.toggle('big',v.stage==='done'&&!!text);
-  const board=$('cboard'),show=close_&&v.stage!=='waiting';board.hidden=!show;
+  const board=$('cboard'),show=close_&&v.stage!=='waiting';board.hidden=!show;$('chole').classList.remove('bj');
   if(show){
     const now=performance.now(),up=i=>v.board[i]&&!(now<boardAt[i])?v.board[i]:'';
     const key=v.hand+':'+[0,1,2,3,4].map(up).join()+':'+v.stage+':'+v.pot+':'+(now>=winAt);
@@ -8334,25 +8652,29 @@ function stakeOptions(sel,low,keep){
 }
 function controls(){
   if(!view)return;
-  const v=view,m=me(),mine=!!m&&v.turn===v.me&&!busy;
+  const v=view,m=me(),b=bjMe(),at=sat()||near,mine=!!m&&v.turn===v.me&&!busy;
   set($('pmoney'),money(v.money));
-  set($('pinfo'),`Blinds ${money(v.sb)} / ${money(v.bb)} · ${v.seats.length} of ${v.max} seats${v.hand?' · hand '+v.hand:''}`);
-  set($('pstat'),v.turn===v.me&&m?'Your turn':v.turn&&(m||near)?person(v.turn).n+' is thinking…':'');
-  if(!m)asking='';else if(asking&&!live()&&asking!=='leave')asking='';
+  if(at==='bj'){const t=v.bj;set($('pinfo'),`Blackjack · bets ${money(t.min)} to ${money(t.maxBet)} · ${t.seats.length} of ${t.max} seats`);
+    set($('pstat'),t.turn===v.me?'Your turn':t.turn?person(t.turn).n+' is thinking…':'')}
+  else{set($('pinfo'),`Blinds ${money(v.sb)} / ${money(v.bb)} · ${v.seats.length} of ${v.max} seats${v.hand?' · hand '+v.hand:''}`);
+    set($('pstat'),v.turn===v.me&&m?'Your turn':v.turn&&(m||near)?person(v.turn).n+' is thinking…':'')}
+  $('pranksbtn').hidden=at==='bj';$('pranks').classList.toggle('away',at==='bj');
+  if(!m&&!b)asking='';else if(asking&&!live()&&asking!=='leave')asking='';
   $('pask').hidden=!asking;
-  const can=!m&&(near||!!noGL);
-  $('cprompt').hidden=!can||modal();set($('cprompt'),v.seats.length>=v.max?'The table is full':'E · Take a seat');
+  set($('pquitnow'),b?'Stand on my cards and leave':'Fold and leave now');
+  const can=!m&&!b&&(near||!!noGL),where=near||'poker';
+  $('cprompt').hidden=!can||modal();set($('cprompt'),seatsOf(where).length>=maxOf(where)?'The table is full':where==='bj'?'E · Play blackjack':'E · Take a seat');
   $('pstart').hidden=!(!!m&&(v.owner===v.me||mayManage())&&!v.started&&v.stage==='waiting'&&v.seats.length>=2);
-  $('prebuy').hidden=!v.rebuy;set($('prebuy'),'Borrow '+money(v.rebuyAmount||250)+' from the bank');
+  $('prebuy').hidden=b?!v.bj.rebuy:!v.rebuy;set($('prebuy'),'Borrow '+money((b?v.bj.rebuyAmount:v.rebuyAmount)||250)+' from the bank');
   set($('powe'),v.owed?'You owe the bank '+money(v.owed):'');$('powe').hidden=!v.owed;
-  {const pay=!!m&&v.owed>0&&v.canRepay&&v.maxRepay>0;$('prepay').hidden=!pay;if(pay)set($('prepay'),'Pay back '+money(v.maxRepay))}
+  {const back=b?v.bj.maxRepay:m&&v.canRepay?v.maxRepay:0,pay=v.owed>0&&back>0;$('prepay').hidden=!pay;if(pay)set($('prepay'),'Pay back '+money(back))}
   {const may=!!m&&(v.owner===v.me||window.may('games'))&&(v.stage==='waiting'||v.stage==='done');$('pblbox').hidden=!may;
     if(may){stakeOptions($('pbl'),Math.min(v.money,v.poorest),v.sb);if(document.activeElement!==$('pbl'))$('pbl').value=String(v.sb)}}
   if(!$('pbank').hidden)bankDraw();
   if(!$('pstats').hidden)statsDraw();
-  if(!$('pseat').hidden){if(m)$('pseat').hidden=true;else seatDraw()}
-  $('pstand').hidden=!m||m.leave||!!asking;
-  $('pstay').hidden=!v.leaving;
+  if(!$('pseat').hidden){if(m||b)$('pseat').hidden=true;else seatDraw()}
+  $('pstand').hidden=!(m||b)||(m||b).leave||!!asking;
+  $('pstay').hidden=b?!v.bj.leaving:!v.leaving;
   const owed=mine?v.high-m.bet:0;
   $('pfold').hidden=!mine||!!asking;$('pcall').hidden=!mine||!!asking;$('praise').hidden=!mine||!v.canRaise||!!asking;
   if(mine){
@@ -8360,10 +8682,12 @@ function controls(){
     if(v.turnNo!==turnSeen){turnSeen=v.turnNo;if(v.canRaise)setAmount(raiseRange().min);ding()}
     else if(v.canRaise)setAmount(amount);
   }
+  const bjWants=bjControls();
   hud();ranksSync();hint();
-  cursorFor(modal()||!!asking||mine||!$('pstart').hidden||!$('prebuy').hidden);
-  $('plogbox').hidden=!(m||near);
-  const log=$('plog'),lines=(v.log||[]).map(t=>{const [id,what]=[t.slice(0,t.indexOf('|')),t.slice(t.indexOf('|')+1)];return id?person(id).n+' '+what.replace(/^fold/,'folds').replace(/^check/,'checks').replace(/^call/,'calls').replace(/^raise/,'raises to').replace(/^bet/,'bets'):what}).reverse();
+  cursorFor(modal()||!!asking||mine||bjWants||!$('pstart').hidden||!$('prebuy').hidden);
+  $('plogbox').hidden=!at;
+  const verbs={fold:'folds',check:'checks',call:'calls',raise:'raises to',bet:'bets',hit:'hits',stand:'stands',double:'doubles',split:'splits'};
+  const log=$('plog'),lines=((at==='bj'?v.bj.log:v.log)||[]).map(t=>{const [id,what]=[t.slice(0,t.indexOf('|')),t.slice(t.indexOf('|')+1)];return id?person(id).n+' '+what.replace(/^(fold|check|call|raise|bet|hit|stand|double|split)(?![a-z])/,w=>verbs[w]):what}).reverse();
   const key=lines.join('\n');if(log.dataset.key!==key){log.dataset.key=key;log.replaceChildren(...lines.map(t=>el('li','',t)))}
 }
 $('prange').oninput=()=>setAmount(+$('prange').value);
@@ -8388,48 +8712,56 @@ $('pfold').onclick=()=>move('fold');
 $('pcall').onclick=()=>{const m=me();move(view.high<=m.bet?'check':view.high-m.bet>=m.stack?'allin':'call')};
 $('pbet').onclick=()=>{setAmount(+$('pnum').value);const {max}=raiseRange();amount>=max?move('allin'):move('raise',amount)};
 $('pstart').onclick=()=>send({do:'start'});
-$('prebuy').onclick=()=>send({do:'rebuy'});
-$('prepay').onclick=()=>send({do:'repay',to:0});
+$('prebuy').onclick=()=>send({do:bjMe()?'bjrebuy':'rebuy'});
+$('prepay').onclick=()=>send(bjMe()?{do:'bjrepay'}:{do:'repay',to:0});
 $('pbl').onchange=async()=>{if(!await send({do:'blinds',small:+$('pbl').value})){$('pbl').dataset.key='';controls()}$('pbl').blur()};
 
 /* ---- taking a seat: which chair, and (for whoever finds the table empty) which blinds ---- */
-let pick=null;
-function openSeat(chair){
-  if(!view||me())return;
+let pick=null,seatTable='poker';
+function openSeat(table,chair){
+  if(!view||sat())return;
+  seatTable=table||near||'poker';
   keys.clear();goal=null;pick=chair??null;$('pssel').dataset.key='';$('psmap').dataset.key='';$('pssel').value='';
   $('pseat').hidden=false;$('cprompt').hidden=true;seatDraw();cursorFor(true);
 }
 function seatDraw(){
-  const v=view,taken=new Map(v.seats.map(s=>[s.chair,s]));
+  const v=view,bj=seatTable==='bj',seats=seatsOf(seatTable),chairs=chairsOf(seatTable),taken=new Map(seats.map(s=>[s.chair,s]));
   if(pick==null||taken.has(pick)){
     let bd=1e9;pick=null;
-    CH.forEach((c,i)=>{const d=Math.hypot(c.x-walk.x,c.z-walk.z);if(!taken.has(i)&&d<bd){bd=d;pick=i}});
+    chairs.forEach((c,i)=>{const d=Math.hypot(c.x-walk.x,c.z-walk.z);if(!taken.has(i)&&d<bd){bd=d;pick=i}});
   }
-  const key=JSON.stringify([pick,v.seats.map(s=>[s.chair,s.id])]);
+  set($('pstitle'),bj?'Take a seat at blackjack':'Take a seat');$('psmap').classList.toggle('bj',bj);
+  const key=JSON.stringify([seatTable,pick,seats.map(s=>[s.chair,s.id])]);
   if($('psmap').dataset.key!==key){$('psmap').dataset.key=key;
     const felt=el('div','felt'),dealer=el('span','dealer','Dealer');
-    $('psmap').replaceChildren(felt,dealer,...CH.map((c,i)=>{
+    $('psmap').replaceChildren(felt,dealer,...chairs.map((c,i)=>{
       const s=taken.get(i),b=el('button','',s?person(s.id).n:'Seat '+(i+1));b.type='button';b.disabled=!!s;b.dataset.chair=i;
-      b.style.left=(50+c.x/1.55*38)+'%';b.style.top=(50+c.z/1.04*38)+'%';b.setAttribute('aria-pressed',String(i===pick));
+      b.style.left=(bj?50+(c.x-BJ.x)/1.45*40:50+c.x/1.55*38)+'%';b.style.top=(bj?22+(c.z-BJ.z)/1.45*64:50+c.z/1.04*38)+'%';b.setAttribute('aria-pressed',String(i===pick));
       b.onclick=()=>{pick=i;seatDraw()};return b;
     }));
   }
-  const first=!v.seats.length,full=v.seats.length>=v.max,sel=$('pssel');
-  $('psblinds').hidden=!first;
-  let st=v.stakes.find(s=>s.Small===v.sb)||v.stakes[0];
+  const first=!seats.length,full=seats.length>=maxOf(seatTable),sel=$('pssel');
+  $('psblinds').hidden=!first;set($('pswhat'),bj?'Limits for this table ':'Blinds for this table ');
+  const list=bj?v.bj.limits.map(([Small,Big,Need])=>({Small,Big,Need})):v.stakes,now_=bj?v.bj.min:v.sb;
+  const name=s=>bj?'bets '+money(s.Small)+' to '+money(s.Big):stakeName(s);
+  let st=list.find(s=>s.Small===now_)||list[0];
   if(first){
     const had=sel.value;
-    if(stakeOptions(sel,v.money,null)){const ok=v.stakes.some(s=>String(s.Small)===had&&s.Need<=v.money);sel.value=ok?had:String(st.Need<=v.money?st.Small:1)}
-    st=v.stakes.find(s=>String(s.Small)===sel.value)||st;
+    if(bj){
+      const key=JSON.stringify(['bj',v.money]);
+      if(sel.dataset.key!==key){sel.dataset.key=key;sel.replaceChildren(...list.map(s=>{const o=el('option','',money(s.Small)+' – '+money(s.Big)+(s.Need>v.money?' · needs '+money(s.Need):''));o.value=String(s.Small);o.disabled=s.Need>v.money;return o}));
+        sel.value=list.some(s=>String(s.Small)===had&&s.Need<=v.money)?had:String(st.Need<=v.money?st.Small:list[0].Small)}
+    }else if(stakeOptions(sel,v.money,null)){const ok=v.stakes.some(s=>String(s.Small)===had&&s.Need<=v.money);sel.value=ok?had:String(st.Need<=v.money?st.Small:1)}
+    st=list.find(s=>String(s.Small)===sel.value)||st;
   }
-  const poor=!first&&st.Need>v.money;
-  set($('pstext'),full?'All eight seats are taken. You can watch from where you stand.':poor?`This table plays ${stakeName(st)}. You need ${money(st.Need)} to sit down and you have ${money(v.money)}.`:
-    (first?'You are the first at the table, so you choose the blinds. ':`Blinds ${stakeName(st)}, chosen by ${person(v.owner).n}. `)+`You sit down with ${money(v.money)}.`);
+  const poor=!first&&st.Need>v.money,owner=bj?v.bj.owner:v.owner;
+  set($('pstext'),full?`All ${maxOf(seatTable)} seats are taken. You can watch from where you stand.`:poor?`This table plays ${name(st)}. You need ${money(st.Need)} to sit down and you have ${money(v.money)}.`:
+    (first?`You are the first at the table, so you choose the ${bj?'limits':'blinds'}. `:`${bj?'This table plays':'Blinds'} ${name(st)}, chosen by ${person(owner).n}. `)+`You sit down with ${money(v.money)}.`);
   $('psit').disabled=full||poor||pick==null;
 }
 $('pssel').onchange=()=>seatDraw();
 $('psit').onclick=async()=>{
-  const data={do:'sit',chair:pick};if(!view.seats.length)data.small=+$('pssel').value;
+  const data={do:seatTable==='bj'?'bjsit':'sit',chair:pick};if(!seatsOf(seatTable).length)data.small=+$('pssel').value;
   if(await send(data)){$('pseat').hidden=true;overhead=false;seatLook.yaw=seatLook.pitch=0;seatLook.zoom=1}
   else set($('pstext'),$('pmsg').textContent);
 };
@@ -8450,22 +8782,23 @@ function statsDraw(){
   const v=view;if(!v)return;
   if(Date.now()-statsAt>5000)statsLoad();
   const wallet=new Map((v.bank?.wallets||[]).map(w=>[w.id,w]));
-  const ids=new Set([...wallet.keys(),...Object.keys(board),...v.seats.map(s=>s.id),...others.keys(),v.me]);
+  const ids=new Set([...wallet.keys(),...Object.keys(board),...v.seats.map(s=>s.id),...v.bj.seats.map(s=>s.id),...others.keys(),v.me]);
   const rows=[...ids].map(id=>{
-    const seat=v.seats.find(s=>s.id===id),w=wallet.get(id),st=board[id]||{},known=id===v.me||window.folk?.has(id)||w||board[id];
-    return known&&{id,seat,st,money:seat?seat.stack:w?w.money:id===v.me?v.money:250,debt:w?w.debt:0,where:seat?'At the table':others.has(id)||id===v.me?'In the hall':'–'};
+    const seat=v.seats.find(s=>s.id===id),bj=v.bj.seats.find(s=>s.id===id),w=wallet.get(id),st=board[id]||{},known=id===v.me||window.folk?.has(id)||w||board[id]||bj;
+    return known&&{id,seat,st,money:seat?seat.stack:bj?bj.stack+bj.bet:w?w.money:id===v.me?v.money:250,debt:w?w.debt:0,where:seat?'Hold ’Em':bj?'Blackjack':others.has(id)||id===v.me?'In the hall':'–'};
   }).filter(Boolean).sort((a,b)=>b.money-a.money);
   const sum=rows.reduce((n,r)=>n+r.money,0),mine=rows.find(r=>r.id===v.me);
   const box=$('pstbody'),tot=el('div','tot'),t=el('table');
   for(const[n,l]of[[money(v.money),'your money'],[money(mine?.debt||0),'you owe the bank'],[money(sum),'held by all players'],[money(v.bank?.owed||0),'owed to the bank']]){const d=el('div','',l);d.prepend(el('b','',n));tot.append(d)}
-  const head=el('tr');for(const h of['Player','Where','Money','Owes','Hands won','Won','Lost','Net','bb/100','Best hand','Hands','Time'])head.append(el('th','',h));t.append(head);
+  const head=el('tr');for(const h of['Player','Where','Money','Owes','Hands won','Won','Lost','Net','bb/100','Best hand','Hands','Time','BJ hands','BJ won','BJ net'])head.append(el('th','',h));t.append(head);
   const time=s=>!s?'–':s<60?s+'s':s<3600?Math.floor(s/60)+'m':Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';
   for(const r of rows){
     const s=r.st,tr=el('tr',r.id===v.me?'me':''),net=(s.earned||0)-(s.lost||0),bb=s.bbhands?s.bbx100/s.bbhands:null;
     const cell=(x,c)=>tr.append(el('td',c||'',x));
     cell(person(r.id).n+(r.id===v.me?' (you)':''));cell(r.where);cell(money(r.money));cell(r.debt?money(r.debt):'–',r.debt?'down':'');
     cell(String(s.wins||0));cell(money(s.earned||0));cell(money(s.lost||0));cell((net>0?'+':net<0?'-':'')+money(Math.abs(net)),net>0?'up':net<0?'down':'');
-    cell(bb==null?'–':(bb>0?'+':'')+bb.toFixed(1));cell(s.best?HAND[s.best-1]||'–':'–');cell(String(s.hands||0));cell(time(s.secs||0));t.append(tr);
+    cell(bb==null?'–':(bb>0?'+':'')+bb.toFixed(1));cell(s.best?HAND[s.best-1]||'–':'–');cell(String(s.hands||0));cell(time(s.secs||0));
+    const bjn=(s.bjearned||0)-(s.bjlost||0);cell(String(s.bjhands||0));cell(String(s.bjwins||0));cell((bjn>0?'+':bjn<0?'-':'')+money(Math.abs(bjn)),bjn>0?'up':bjn<0?'down':'');t.append(tr);
   }
   const top=box.scrollTop,side=box.scrollLeft;box.replaceChildren(tot,t);box.scrollTop=top;box.scrollLeft=side;
 }
@@ -8498,33 +8831,33 @@ function bankDraw(){
   $('pbbody').innerHTML=`<h4>You</h4><div class="tot"><div><b class="${mine.debt?'debt':'clear'}">${money(mine.debt)}</b>you owe the bank</div><div><b>${money(mine.borrowed)}</b>you borrowed</div><div><b class="clear">${money(mine.repaid)}</b>you paid back</div></div>`+
     `<h4>Everybody together</h4><div class="tot small"><div><b>${money(b.owed)}</b>owed by all players</div><div><b>${money(b.lent)}</b>lent to all players</div><div><b>${money(b.repaid)}</b>paid back by all players</div></div>`+
     (rows?`<table><tr><th>Player</th><th>Owes</th><th>Borrowed</th><th>Paid back</th></tr>${rows}</table>`:'<p>Nobody has borrowed yet.</p>')+
-    `<p>When you run out you can borrow a new stake: ${money(250)} at the small tables, a hundred big blinds at the high ones. It is a loan: what you borrow stays on your name until you pay it back from your winnings, between hands (you always keep a full stake).</p>`;
+    `<p>When you run out you can borrow a new stake: ${money(250)} at the small tables, a hundred big blinds at the high ones (at blackjack, fifty times the smallest bet). It is a loan: what you borrow stays on your name until you pay it back from your winnings, between hands (you always keep a full stake).</p>`;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('pbankbtn').onclick=()=>{bankDraw();$('pbank').hidden=false;$('pbankbtn').blur();controls()};
 $('pbx').onclick=()=>shut('pbank');
 $('pbank').addEventListener('click',e=>{if(e.target===$('pbank'))$('pbank').hidden=true});
-$('pstay').onclick=()=>send({do:'stay'});
+$('pstay').onclick=()=>send({do:bjMe()?'bjstay':'stay'});
 // standing up, or leaving the casino altogether, which asks first when you are still in a hand
 async function stand(leaving){
-  if(live()&&!me().allin){asking=leaving?'leave':'stand';controls();return}
-  if(me()){if(!await send({do:'leave'}))return}
+  if(live()&&!me()?.allin){asking=leaving?'leave':'stand';controls();return}
+  if(sat()){if(!await send({do:bjMe()?'bjleave':'leave'}))return}
   if(leaving)close();
 }
 $('pstand').onclick=()=>stand(false);
 $('pback').onclick=()=>stand(true);
-const quit=async fold=>{const leaving=asking==='leave';asking='';if(await send({do:'leave',fold})&&leaving)close();else controls()};
+const quit=async fold=>{const leaving=asking==='leave';asking='';if(await send({do:bjMe()?'bjleave':'leave',fold})&&leaving)close();else controls()};
 $('pquitnow').onclick=()=>quit(true);
 $('pquitlater').onclick=()=>quit(false);
 $('pquitno').onclick=()=>{asking='';controls()};
 
 /* ---- staying up to date ---- */
 function apply(before){
-  layTable(before);
+  layTable(before);layBJ(before);
   if(before){
     // standing up again puts you beside your chair
-    const was=before.seats.find(s=>s.id===before.me);
-    if(was&&!me()){const c=CH[was.chair];walk.x=c.x-c.f[0]*.4;walk.z=c.z-c.f[1]*.4;solid(walk);look.yaw=Math.atan2(c.f[0],-c.f[1]);look.pitch=.2}
+    const atPoker=before.seats.find(s=>s.id===before.me),was=atPoker||before.bj.seats.find(s=>s.id===before.me);
+    if(was&&!sat()){const c=(atPoker?CH:BCH)[was.chair];walk.x=c.x-c.f[0]*.4;walk.z=c.z-c.f[1]*.4;solid(walk);look.yaw=Math.atan2(c.f[0],-c.f[1]);look.pitch=.2}
   }
   controls();
 }
@@ -8533,8 +8866,8 @@ async function watch(stop){
     try{
       const v=await window.poker.get(view?view.v:-1,stop.signal);
       if(stop.signal.aborted)return;
-      if(view&&v.v===view.v){view=v;deadline=Date.now()+v.left;continue}
-      const before=view;view=v;deadline=Date.now()+v.left;apply(before);
+      if(view&&v.v===view.v){view=v;deadline=Date.now()+v.left;bjDeadline=Date.now()+v.bj.left;continue}
+      const before=view;view=v;deadline=Date.now()+v.left;bjDeadline=Date.now()+v.bj.left;apply(before);
     }catch(e){if(stop.signal.aborted)return;await new Promise(r=>setTimeout(r,1500))}
   }
 }
@@ -8554,7 +8887,7 @@ window.pokerGame={
   _walk(x,z,yaw,pitch){walk.x=x;walk.z=z;goal=null;if(yaw!=null)look.yaw=yaw;if(pitch!=null)look.pitch=pitch}
 };
 async function enter(){
-  if(open_)return;open_=true;saveWho();view=null;turnSeen=-1;asking='';near=false;follow=false;overhead=false;goal=null;hover=null;keys.clear();others.clear();sent='';
+  if(open_)return;open_=true;saveWho();view=null;turnSeen=bjTurnSeen=-1;bjWant=null;asking='';near=null;follow=false;overhead=false;goal=null;hover=null;keys.clear();others.clear();sent='';
   // in through the door, each a little beside the other
   walk.x=(Math.random()-.5)*3;walk.z=4.4+Math.random()*.8;look.yaw=0;look.pitch=.14;
   $('home').hidden=true;$('poker_game').hidden=false;set($('pmsg'),'');set($('cbanner'),'');
@@ -8577,7 +8910,7 @@ function close(){
 $('playpoker').onclick=()=>{if(!window.poker){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
 
 /* ---- how to play: one page at a time ---- */
-{const HELP="\n<h4>The goal</h4>\n<p>Everyone gets two private cards (your <b>hole cards</b>). Five shared cards (the <b>board</b>) are turned up in the middle over the course of a hand. You make the best five-card hand you can from any of the seven cards: both of yours, one of yours, or none of yours (then you play the board). The best hand at the end wins the pot (all the money bet in the hand). You can also win without a showdown: if everyone else folds, the pot is yours and you never have to show your cards.</p>\n\n<h4>How a hand goes, step by step</h4>\n<ol>\n<li><b>The button and the blinds.</b> A round marker called the dealer button (D) moves one seat clockwise every hand. The player to its left puts in the <b>small blind</b>, the next one the <b>big blind</b>. These are forced bets that make sure there is always something to win. Which size is used (for example $1 / $2) is shown at the top. Whoever sits down first at an empty table chooses it.</li>\n<li><b>Hole cards.</b> Everybody gets two cards, face down. Only you see yours.</li>\n<li><b>Betting round 1 (pre-flop).</b> Starting with the player after the big blind, everyone in turn can fold, call or raise.</li>\n<li><b>The flop.</b> Three cards are turned up in the middle. A new betting round starts, beginning with the first player still in the hand to the left of the button.</li>\n<li><b>The turn.</b> A fourth board card, then another round of betting.</li>\n<li><b>The river.</b> The fifth and last board card, and the last round of betting.</li>\n<li><b>The showdown.</b> If two or more players are still in, they show their cards. The best five-card hand wins the pot. The game shows who won and with which hand, and the button moves on for the next hand.</li>\n</ol>\n<p>With only two players, the dealer posts the small blind and acts first before the flop, and the other player has the big blind.</p>\n\n<h4>What you can do on your turn</h4>\n<table>\n<tr><th>Choice</th><th>What it means</th></tr>\n<tr><td><b>Fold</b></td><td>Throw your cards away and sit out the rest of this hand. You lose what you have already put in.</td></tr>\n<tr><td><b>Check</b></td><td>Pass without betting. Only possible when nobody has bet in this round (or you already match the highest bet, for instance the big blind pre-flop when nobody raised).</td></tr>\n<tr><td><b>Call</b></td><td>Put in exactly as much as it takes to match the highest bet.</td></tr>\n<tr><td><b>Bet / Raise</b></td><td>Put in more than the highest bet, so that everybody else has to answer it again. The first bet in a round is a <b>bet</b>, a bigger one after it is a <b>raise</b>. Use the slider or number box, or the quick buttons <i>Min</i>, <i>\u00bd pot</i> and <i>Pot</i>.</td></tr>\n<tr><td><b>All in</b></td><td>Put in all your money. If you cannot cover a bet you can still call with what you have: you then play for the part of the pot you have paid for.</td></tr>\n</table>\n<p><b>The smallest raise.</b> A raise has to be at least as big as the previous bet or raise in the same round (and at least the big blind when you open). If someone raises by less than that because they went all in, it does not reopen the betting: players who already acted can then only call or fold.</p>\n<p><b>The timer.</b> You have 30 seconds for each turn (a ring around your picture shows what is left). If it runs out, the game checks for you when it can, and folds otherwise. Miss three turns in a row and you are stood up after that hand. If your page goes quiet, your turns pass faster (8 seconds).</p>\n\n<h4>The hands, from best to worst</h4>\n<p>Suits never rank higher than other suits. Only the five cards of a hand count, so with seven cards available you always play your best five.</p>\n<div class=\"hand\"><span class=\"n\">1</span><span><b>Royal flush</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc\">K\u2660</span><span class=\"mc\">Q\u2660</span><span class=\"mc\">J\u2660</span><span class=\"mc\">10\u2660</span></span><small style=\"grid-column:2/-1\">Ace, king, queen, jack and ten of the same suit. The best hand there is, and very rare.</small></div><div class=\"hand\"><span class=\"n\">2</span><span><b>Straight flush</b></span><span class=\"mini\"><span class=\"mc r\">9\u2665</span><span class=\"mc r\">8\u2665</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">6\u2665</span><span class=\"mc r\">5\u2665</span></span><small style=\"grid-column:2/-1\">Five cards in a row, all of the same suit. A higher top card wins.</small></div><div class=\"hand\"><span class=\"n\">3</span><span><b>Four of a kind</b></span><span class=\"mini\"><span class=\"mc\">Q\u2660</span><span class=\"mc r\">Q\u2665</span><span class=\"mc r\">Q\u2666</span><span class=\"mc\">Q\u2663</span><span class=\"mc\">4\u2660</span></span><small style=\"grid-column:2/-1\">Four cards of the same rank. The fifth card (the kicker) only matters if two players share the same four.</small></div><div class=\"hand\"><span class=\"n\">4</span><span><b>Full house</b></span><span class=\"mini\"><span class=\"mc\">K\u2660</span><span class=\"mc r\">K\u2665</span><span class=\"mc r\">K\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc\">8\u2660</span></span><small style=\"grid-column:2/-1\">Three of one rank and two of another. Compare the three first, then the two.</small></div><div class=\"hand\"><span class=\"n\">5</span><span><b>Flush</b></span><span class=\"mini\"><span class=\"mc r\">A\u2666</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">9\u2666</span><span class=\"mc r\">6\u2666</span><span class=\"mc r\">3\u2666</span></span><small style=\"grid-column:2/-1\">Any five cards of the same suit, not in a row. The highest card decides, then the next highest, and so on.</small></div><div class=\"hand\"><span class=\"n\">6</span><span><b>Straight</b></span><span class=\"mini\"><span class=\"mc\">9\u2663</span><span class=\"mc r\">8\u2666</span><span class=\"mc\">7\u2660</span><span class=\"mc r\">6\u2665</span><span class=\"mc\">5\u2663</span></span><small style=\"grid-column:2/-1\">Five cards in a row, any suits. The ace counts high (10 J Q K A) or low (A 2 3 4 5, the lowest straight). It cannot wrap round (Q K A 2 3 is nothing).</small></div><div class=\"hand\"><span class=\"n\">7</span><span><b>Three of a kind</b></span><span class=\"mini\"><span class=\"mc\">7\u2660</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">7\u2666</span><span class=\"mc\">K\u2663</span><span class=\"mc\">2\u2660</span></span><small style=\"grid-column:2/-1\">Three cards of the same rank, with two unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">8</span><span><b>Two pair</b></span><span class=\"mini\"><span class=\"mc\">J\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">4\u2665</span><span class=\"mc\">4\u2663</span><span class=\"mc\">A\u2660</span></span><small style=\"grid-column:2/-1\">Two different pairs and one other card. The higher pair is compared first, then the lower pair, then the kicker.</small></div><div class=\"hand\"><span class=\"n\">9</span><span><b>One pair</b></span><span class=\"mini\"><span class=\"mc\">10\u2660</span><span class=\"mc r\">10\u2665</span><span class=\"mc r\">A\u2666</span><span class=\"mc\">7\u2663</span><span class=\"mc\">3\u2660</span></span><small style=\"grid-column:2/-1\">Two cards of the same rank and three unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">10</span><span><b>High card</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc r\">5\u2665</span><span class=\"mc r\">2\u2666</span></span><small style=\"grid-column:2/-1\">None of the above. The highest card plays, then the next, and so on.</small></div>\n<div class=\"tip\"><b>Ties.</b> When two players have the same type of hand, the higher cards win, in the order given above. If every one of the five cards is equal in rank, the pot is <b>split</b>. Example: both have a pair of tens, one with A-7-3 next to it and the other K-Q-J: the ace beats the king, so the first wins. If the best five cards are all on the board, everyone who is still in splits the pot. A pot that does not divide evenly gives the odd chip to the winner who sits first from the dealer's left.</div>\n\n<h4>All in and side pots</h4>\n<p>If you go all in for less than the others have bet, you can only win as much from each player as you put in yourself. The extra money forms a <b>side pot</b> that only the players who paid into it can win. At the showdown the game works out each pot on its own, so a short stack can win the main pot while someone else wins the side pot. If everyone still in is all in, the remaining board cards are simply turned up one after the other.</p>\n\n<h4>The casino</h4>\n<p><b>Walking:</b> click in the room and the mouse looks round; W A S D or the arrow keys walk, Shift to go faster. <b>E</b> sits down, <b>V</b> changes the view and <b>Tab</b> frees the mouse to press a button. <b>Esc</b> stands up from the table, and pressed again it leaves the casino. On a phone, drag to look and tap the floor to walk. The <b>Players</b> button shows everybody\'s money and statistics.</p>\n\n<h4>This table</h4>\n<ul>\n<li>Everybody starts with <b>$250</b>. Your money is kept between visits (it is tied to you and the device you play on), so you carry on where you stopped.</li>\n<li><b>Stakes.</b> The blinds start at $1 / $2. Higher blinds unlock as you win money: $10 / $20 needs $1,000, $25 / $50 needs $2,500, $50 / $100 needs $5,000, $100 / $200 needs $10,000, $200 / $400 needs $20,000, $300 / $600 needs $30,000 and $500 / $1,000 needs $50,000. Higher blinds can only be chosen when you and everybody sitting at the table have at least that much, and you need that much to sit down at such a table.</li>\n<li>Up to <b>8</b> players can sit down. More people can watch from beside the table.</li>\n<li>Walk up to the table and press <b>E</b> to sit down. The first player to sit down sees the <b>Start game</b> button (the host and helpers too). Nothing is dealt until it is pressed. After that, hands follow each other by themselves until fewer than two players are left.</li>\n<li><b>The casino bank.</b> If you run out of money (or have less than the big blind), a button lets you borrow a new stake: $250 at the small tables, and a hundred big blinds at the high ones ($2,000 at $10 / $20 up to $100,000 at $500 / $1,000). It is a <b>loan</b>: what you borrow stays on your name as a debt. When you win, press <b>Pay back the bank</b> (between hands): chips above a full stake go to the bank, so you are never left with nothing. The <b>Bank</b> button at the top shows how much everybody still owes, has borrowed and has paid back.</li>\n<li>You can stand up at any time. If you are in a hand, you can fold and leave straight away, or stay until the hand is over and leave after it. If you come straight back you keep your chips from that hand.</li>\n<li>A hand counts as <b>won</b> on the leaderboard when you finish it ahead. The leaderboard also tracks your money won and lost, your net profit, how many big blinds you win per 100 hands, and your best hand ever.</li>\n<li>XP: 500 XP for winning a hand (250 each when a pot is shared), 10,000 XP for winning with a royal flush.</li>\n</ul>\n\n<h4>A few tips</h4>\n<ul>\n<li>Strong starting hands are pairs, an ace with a high card (A-K, A-Q), and two high cards of the same suit. Most other hands are worth folding when there is a big raise.</li>\n<li>Position matters: acting late (close to the button) lets you see what others do first.</li>\n<li>Do not call everything \"to see what happens\". The cheapest way to lose is to keep paying for hands that are rarely the best.</li>\n<li>You win by being the last player standing as often as by showing the best hand: a good bet can take a pot that your cards could not.</li>\n</ul>\n";
+{const HELP="\n<h4>The goal</h4>\n<p>Everyone gets two private cards (your <b>hole cards</b>). Five shared cards (the <b>board</b>) are turned up in the middle over the course of a hand. You make the best five-card hand you can from any of the seven cards: both of yours, one of yours, or none of yours (then you play the board). The best hand at the end wins the pot (all the money bet in the hand). You can also win without a showdown: if everyone else folds, the pot is yours and you never have to show your cards.</p>\n\n<h4>How a hand goes, step by step</h4>\n<ol>\n<li><b>The button and the blinds.</b> A round marker called the dealer button (D) moves one seat clockwise every hand. The player to its left puts in the <b>small blind</b>, the next one the <b>big blind</b>. These are forced bets that make sure there is always something to win. Which size is used (for example $1 / $2) is shown at the top. Whoever sits down first at an empty table chooses it.</li>\n<li><b>Hole cards.</b> Everybody gets two cards, face down. Only you see yours.</li>\n<li><b>Betting round 1 (pre-flop).</b> Starting with the player after the big blind, everyone in turn can fold, call or raise.</li>\n<li><b>The flop.</b> Three cards are turned up in the middle. A new betting round starts, beginning with the first player still in the hand to the left of the button.</li>\n<li><b>The turn.</b> A fourth board card, then another round of betting.</li>\n<li><b>The river.</b> The fifth and last board card, and the last round of betting.</li>\n<li><b>The showdown.</b> If two or more players are still in, they show their cards. The best five-card hand wins the pot. The game shows who won and with which hand, and the button moves on for the next hand.</li>\n</ol>\n<p>With only two players, the dealer posts the small blind and acts first before the flop, and the other player has the big blind.</p>\n\n<h4>What you can do on your turn</h4>\n<table>\n<tr><th>Choice</th><th>What it means</th></tr>\n<tr><td><b>Fold</b></td><td>Throw your cards away and sit out the rest of this hand. You lose what you have already put in.</td></tr>\n<tr><td><b>Check</b></td><td>Pass without betting. Only possible when nobody has bet in this round (or you already match the highest bet, for instance the big blind pre-flop when nobody raised).</td></tr>\n<tr><td><b>Call</b></td><td>Put in exactly as much as it takes to match the highest bet.</td></tr>\n<tr><td><b>Bet / Raise</b></td><td>Put in more than the highest bet, so that everybody else has to answer it again. The first bet in a round is a <b>bet</b>, a bigger one after it is a <b>raise</b>. Use the slider or number box, or the quick buttons <i>Min</i>, <i>\u00bd pot</i> and <i>Pot</i>.</td></tr>\n<tr><td><b>All in</b></td><td>Put in all your money. If you cannot cover a bet you can still call with what you have: you then play for the part of the pot you have paid for.</td></tr>\n</table>\n<p><b>The smallest raise.</b> A raise has to be at least as big as the previous bet or raise in the same round (and at least the big blind when you open). If someone raises by less than that because they went all in, it does not reopen the betting: players who already acted can then only call or fold.</p>\n<p><b>The timer.</b> You have 30 seconds for each turn (a ring around your picture shows what is left). If it runs out, the game checks for you when it can, and folds otherwise. Miss three turns in a row and you are stood up after that hand. If your page goes quiet, your turns pass faster (8 seconds).</p>\n\n<h4>The hands, from best to worst</h4>\n<p>Suits never rank higher than other suits. Only the five cards of a hand count, so with seven cards available you always play your best five.</p>\n<div class=\"hand\"><span class=\"n\">1</span><span><b>Royal flush</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc\">K\u2660</span><span class=\"mc\">Q\u2660</span><span class=\"mc\">J\u2660</span><span class=\"mc\">10\u2660</span></span><small style=\"grid-column:2/-1\">Ace, king, queen, jack and ten of the same suit. The best hand there is, and very rare.</small></div><div class=\"hand\"><span class=\"n\">2</span><span><b>Straight flush</b></span><span class=\"mini\"><span class=\"mc r\">9\u2665</span><span class=\"mc r\">8\u2665</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">6\u2665</span><span class=\"mc r\">5\u2665</span></span><small style=\"grid-column:2/-1\">Five cards in a row, all of the same suit. A higher top card wins.</small></div><div class=\"hand\"><span class=\"n\">3</span><span><b>Four of a kind</b></span><span class=\"mini\"><span class=\"mc\">Q\u2660</span><span class=\"mc r\">Q\u2665</span><span class=\"mc r\">Q\u2666</span><span class=\"mc\">Q\u2663</span><span class=\"mc\">4\u2660</span></span><small style=\"grid-column:2/-1\">Four cards of the same rank. The fifth card (the kicker) only matters if two players share the same four.</small></div><div class=\"hand\"><span class=\"n\">4</span><span><b>Full house</b></span><span class=\"mini\"><span class=\"mc\">K\u2660</span><span class=\"mc r\">K\u2665</span><span class=\"mc r\">K\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc\">8\u2660</span></span><small style=\"grid-column:2/-1\">Three of one rank and two of another. Compare the three first, then the two.</small></div><div class=\"hand\"><span class=\"n\">5</span><span><b>Flush</b></span><span class=\"mini\"><span class=\"mc r\">A\u2666</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">9\u2666</span><span class=\"mc r\">6\u2666</span><span class=\"mc r\">3\u2666</span></span><small style=\"grid-column:2/-1\">Any five cards of the same suit, not in a row. The highest card decides, then the next highest, and so on.</small></div><div class=\"hand\"><span class=\"n\">6</span><span><b>Straight</b></span><span class=\"mini\"><span class=\"mc\">9\u2663</span><span class=\"mc r\">8\u2666</span><span class=\"mc\">7\u2660</span><span class=\"mc r\">6\u2665</span><span class=\"mc\">5\u2663</span></span><small style=\"grid-column:2/-1\">Five cards in a row, any suits. The ace counts high (10 J Q K A) or low (A 2 3 4 5, the lowest straight). It cannot wrap round (Q K A 2 3 is nothing).</small></div><div class=\"hand\"><span class=\"n\">7</span><span><b>Three of a kind</b></span><span class=\"mini\"><span class=\"mc\">7\u2660</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">7\u2666</span><span class=\"mc\">K\u2663</span><span class=\"mc\">2\u2660</span></span><small style=\"grid-column:2/-1\">Three cards of the same rank, with two unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">8</span><span><b>Two pair</b></span><span class=\"mini\"><span class=\"mc\">J\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">4\u2665</span><span class=\"mc\">4\u2663</span><span class=\"mc\">A\u2660</span></span><small style=\"grid-column:2/-1\">Two different pairs and one other card. The higher pair is compared first, then the lower pair, then the kicker.</small></div><div class=\"hand\"><span class=\"n\">9</span><span><b>One pair</b></span><span class=\"mini\"><span class=\"mc\">10\u2660</span><span class=\"mc r\">10\u2665</span><span class=\"mc r\">A\u2666</span><span class=\"mc\">7\u2663</span><span class=\"mc\">3\u2660</span></span><small style=\"grid-column:2/-1\">Two cards of the same rank and three unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">10</span><span><b>High card</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc r\">5\u2665</span><span class=\"mc r\">2\u2666</span></span><small style=\"grid-column:2/-1\">None of the above. The highest card plays, then the next, and so on.</small></div>\n<div class=\"tip\"><b>Ties.</b> When two players have the same type of hand, the higher cards win, in the order given above. If every one of the five cards is equal in rank, the pot is <b>split</b>. Example: both have a pair of tens, one with A-7-3 next to it and the other K-Q-J: the ace beats the king, so the first wins. If the best five cards are all on the board, everyone who is still in splits the pot. A pot that does not divide evenly gives the odd chip to the winner who sits first from the dealer's left.</div>\n\n<h4>All in and side pots</h4>\n<p>If you go all in for less than the others have bet, you can only win as much from each player as you put in yourself. The extra money forms a <b>side pot</b> that only the players who paid into it can win. At the showdown the game works out each pot on its own, so a short stack can win the main pot while someone else wins the side pot. If everyone still in is all in, the remaining board cards are simply turned up one after the other.</p>\n\n<h4>Blackjack</h4>\n<p>The half-round table has <b>seven seats</b>. You play against the dealer, not against each other: get closer to <b>21</b> than the dealer without going over. Cards 2 to 10 count their number, jacks, queens and kings count 10, and an ace counts 1 or 11, whichever suits you.</p>\n<ol>\n<li><b>Bet.</b> Press the chips to build your bet. The cards are dealt 15 seconds after the first bet, or at once when everyone has bet.</li>\n<li><b>Cards.</b> Everyone gets two face up. The dealer gets one face up and one face down.</li>\n<li><b>Your turn</b> (30 seconds, seat by seat). <b>Hit</b> takes a card, <b>Stand</b> keeps what you have. Over 21 is <b>bust</b> and loses.</li>\n<li><b>The dealer</b> turns the hidden card and draws until reaching 17 or more.</li>\n</ol>\n<table>\n<tr><th>Rule</th><th>At this table</th></tr>\n<tr><td><b>Blackjack</b></td><td>An ace and a ten-card as your first two cards. Pays 3 to 2.</td></tr>\n<tr><td><b>Winning</b></td><td>Pays 1 to 1. The same total as the dealer is a <b>push</b>: your bet comes back.</td></tr>\n<tr><td><b>Double</b></td><td>On your first two cards: double the bet and take exactly one more card.</td></tr>\n<tr><td><b>Split</b></td><td>Two cards of the same value can be played as two hands, up to four. Split aces get one card each, and 21 after a split is not a blackjack.</td></tr>\n<tr><td><b>Insurance</b></td><td>When the dealer shows an ace: a side bet of half your bet that pays 2 to 1 if the dealer has blackjack.</td></tr>\n<tr><td><b>Dealer</b></td><td>Stands on all 17s. With an ace or ten up, checks for blackjack before anyone plays. Six decks.</td></tr>\n</table>\n<p><b>Bets.</b> Whoever sits down first chooses the limits: $5 to $500, $25 to $2,500 (needs $500), $100 to $10,000 (needs $2,500), $500 to $25,000 (needs $10,000) or $1,000 to $50,000 (needs $25,000). Your money and the bank are the same as at the Hold 'Em table, and you can sit at one table at a time. Doing nothing on your turn stands; twice in a row, or five rounds without a bet, and you are stood up.</p>\n\n<h4>The casino</h4>\n<p><b>Walking:</b> click in the room and the mouse looks round; W A S D or the arrow keys walk, Shift to go faster. <b>E</b> sits down, <b>V</b> changes the view and <b>Tab</b> frees the mouse to press a button. <b>Esc</b> stands up from the table, and pressed again it leaves the casino. On a phone, drag to look and tap the floor to walk. The <b>Players</b> button shows everybody\'s money and statistics.</p>\n\n<h4>This table</h4>\n<ul>\n<li>Everybody starts with <b>$250</b>. Your money is kept between visits (it is tied to you and the device you play on), so you carry on where you stopped.</li>\n<li><b>Stakes.</b> The blinds start at $1 / $2. Higher blinds unlock as you win money: $10 / $20 needs $1,000, $25 / $50 needs $2,500, $50 / $100 needs $5,000, $100 / $200 needs $10,000, $200 / $400 needs $20,000, $300 / $600 needs $30,000 and $500 / $1,000 needs $50,000. Higher blinds can only be chosen when you and everybody sitting at the table have at least that much, and you need that much to sit down at such a table.</li>\n<li>Up to <b>8</b> players can sit down. More people can watch from beside the table.</li>\n<li>Walk up to the table and press <b>E</b> to sit down. The first player to sit down sees the <b>Start game</b> button (the host and helpers too). Nothing is dealt until it is pressed. After that, hands follow each other by themselves until fewer than two players are left.</li>\n<li><b>The casino bank.</b> If you run out of money (or have less than the big blind), a button lets you borrow a new stake: $250 at the small tables, and a hundred big blinds at the high ones ($2,000 at $10 / $20 up to $100,000 at $500 / $1,000). It is a <b>loan</b>: what you borrow stays on your name as a debt. When you win, press <b>Pay back the bank</b> (between hands): chips above a full stake go to the bank, so you are never left with nothing. The <b>Bank</b> button at the top shows how much everybody still owes, has borrowed and has paid back.</li>\n<li>You can stand up at any time. If you are in a hand, you can fold and leave straight away, or stay until the hand is over and leave after it. If you come straight back you keep your chips from that hand.</li>\n<li>A hand counts as <b>won</b> on the leaderboard when you finish it ahead. The leaderboard also tracks your money won and lost, your net profit, how many big blinds you win per 100 hands, and your best hand ever.</li>\n<li>XP: 500 XP for winning a hand (250 each when a pot is shared), 10,000 XP for winning with a royal flush.</li>\n</ul>\n\n<h4>A few tips</h4>\n<ul>\n<li>Strong starting hands are pairs, an ace with a high card (A-K, A-Q), and two high cards of the same suit. Most other hands are worth folding when there is a big raise.</li>\n<li>Position matters: acting late (close to the button) lets you see what others do first.</li>\n<li>Do not call everything \"to see what happens\". The cheapest way to lose is to keep paying for hands that are rarely the best.</li>\n<li>You win by being the last player standing as often as by showing the best hand: a good bet can take a pot that your cards could not.</li>\n</ul>\n";
  // the side list of all hands, best to worst, that can be switched on and off
  {
    let on=false;try{on=localStorage.getItem('ink:pranks')==='1'}catch(e){}
@@ -16859,7 +17192,10 @@ function tsText(sec,style){
   }
 }
 /* for places that show a message as bare text: previews, search, notifications */
-const plainTimes=s=>String(s).replace(/\[#[0-9A-Fa-f]{6}\] ?/g,'').replace(TS_MARK,(all,sec,style)=>tsText(+sec,style)??all);
+/* may this message use them? its sender needed the switch when sending it, and again when editing it */
+const fmtOk=(m,p)=>!m||!!m.dm||(stampHas(m,p)&&(!m.ed||stampHas(m.ed,p)));
+let noTimes=false; // set while drawing a message whose sender may not use time codes
+const plainTimes=(s,m)=>{s=String(s);if(fmtOk(m,'color_text'))s=s.replace(/\[#[0-9A-Fa-f]{6}\] ?/g,'');return fmtOk(m,'timestamps')?s.replace(TS_MARK,(all,sec,style)=>tsText(+sec,style)??all):s};
 setInterval(()=>{for(const n of document.querySelectorAll('time.hbts[data-style="R"]')){const t=tsText(+n.dataset.sec,'R');if(n.textContent!==t)n.textContent=t}},1000);
 
 /* ---- text with formatting: the same marks Discord uses ---- */
@@ -16899,7 +17235,7 @@ function inline(parent,text,depth=0){
     else if(kind==='s'){node=el('s');inline(node,body,depth+1)}
     else if(kind==='esc'){node=document.createTextNode(body)}
     else if(kind==='time'){
-      const t=tsText(+body,m[2]);
+      const t=noTimes?null:tsText(+body,m[2]);
       if(t===null)node=document.createTextNode(m[0]);
       else{node=el('time','hbts',t);node.dateTime=new Date(body*1000).toISOString();node.title=tsText(+body,'F');node.dataset.sec=body;node.dataset.style=m[2]||'f'}
     }
@@ -16958,13 +17294,14 @@ function preview(into,text){
       if(n<lines.length-1)frag.append('\n');
     });
   });
-  frag.append('\u200b');into.replaceChildren(frag);colorize(into,true);
+  frag.append('\u200b');into.replaceChildren(frag);if((cur&&cur.dm)||chHas('color_text'))colorize(into,true);
 }
 /* ---- @mentions: plain text "@Name" (or @everyone); the sender's permission is stamped on the entry by the server ---- */
 // what the sender of a message was allowed to do, as the server marked it when it arrived
 const stampHas=(m,p)=>{
   if(!m)return false;if(m.h)return true;const c=m.can||[];if(c.includes('manage')||c.includes('h:'+p))return true;
   if((p==='attach_img'||p==='attach_vid')&&c.includes('h:1')&&!c.includes('h:2'))return c.includes('h:attach'); // sent before the three were apart
+  if((p==='color_text'||p==='timestamps')&&!c.includes('h:3'))return true; // sent before these had switches (and private messages, which have none)
   if(c.includes('h:1'))return false;
   // sent before roles existed
   return p==='embed'||p.startsWith('attach')||p==='react'||p==='polls'||((p==='manage_msgs'||p==='manage_threads')&&c.includes('moderate'))||(p==='pin'&&c.includes('pin'))||(p==='mention_all'&&c.includes('everyone'));
@@ -17051,6 +17388,7 @@ function mentionify(box,ev){
   }
 }
 function rich(text,ent){
+  noTimes=!fmtOk(ent,'timestamps');
   const box=el('div','hbtext');links.length=0;
   const parts=text.split('```');
   // an odd number of fences means the last one is not closed: show it as plain text
@@ -17063,7 +17401,7 @@ function rich(text,ent){
     }
     const src=idx%2?'```'+part:part;blocks(box,src);
   });
-  mentionify(box,canEv(ent));colorize(box);box.links=[...links];return box;
+  noTimes=false;mentionify(box,canEv(ent));if(fmtOk(ent,'color_text'))colorize(box);box.links=[...links];return box;
 }
 function blocks(box,text){
   const lines=text.split('\n');let para=[],list=null,quote=null;
@@ -17459,7 +17797,7 @@ function apply(c,e){
       }
       else if(op.t==='v'){const m=c.msgs.get(op.p);if(m&&m.poll&&!m.del&&!m.poll.over&&(!m.poll.end||(+op.ts||0)<=m.poll.end)){let v=(Array.isArray(op.o)?op.o:[]).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<m.poll.o.length);v=[...new Set(v)];if(!m.poll.mul)v=v.slice(0,1);if(v.length)m.votes.set(e.by,v);else m.votes.delete(e.by);m.ver++;m.refs.push(e.s)}}
       else if(op.t==='pe'){const m=c.msgs.get(op.p);if(m&&m.poll&&(m.by===e.by||modEntry(e))){m.poll.over=1;m.ver++;m.refs.push(e.s)}}
-      else if(op.t==='e'){const m=c.msgs.get(op.m);if(m&&!m.del&&m.by===e.by&&!m.poll){m.x=base.x;m.edited=1;m.ver++;m.refs.push(e.s)}}
+      else if(op.t==='e'){const m=c.msgs.get(op.m);if(m&&!m.del&&m.by===e.by&&!m.poll){m.x=base.x;m.edited=1;m.ed={can:e.can,h:e.h};m.ver++;m.refs.push(e.s)}}
       else if(op.t==='d'){const m=c.msgs.get(op.m);if(m&&!m.del&&(m.by===e.by||modEntry(e))){m.del=1;m.x='';m.a=[];m.poll=null;m.ver++;m.refs.push(e.s)}}
       else if(op.t==='pn'){const m=c.msgs.get(op.m);if(m&&!m.del&&pinEntry(e)){m.pin=op.on?1:0;m.pinAt=e.s;m.ver++;m.refs.push(e.s)}}
       else if(op.t==='rx'&&isEmo(op.e)&&(c.dm||stampHas(e,'react'))){const m=c.msgs.get(op.m);if(m){const s=m.rx.get(op.e)||new Set();op.on?s.add(e.by):s.delete(e.by);m.rx.set(op.e,s);m.ver++;m.refs.push(e.s)}}
@@ -17467,7 +17805,7 @@ function apply(c,e){
     }else{
       if(op.t==='th'){const t={...base,title:String(op.title||'Untitled').slice(0,120),posts:[],pin:0,lock:0,last:e.s,lastTs:base.ts,lastBy:e.by};c.threads.set(e.s,t);c.posts.set(e.s,t)}
       else if(op.t==='p'){const t=c.threads.get(+op.th);if(t&&!t.del&&(!t.lock||modThreadEntry(e))){const p={...base,th:t.s};t.posts.push(p);c.posts.set(e.s,p);t.last=e.s;t.lastTs=base.ts;t.lastBy=e.by;t.ver++}}
-      else if(op.t==='e'){const p=c.posts.get(op.m);if(p&&!p.del&&p.by===e.by){p.x=base.x;if(op.title&&c.threads.get(p.s)===p)p.title=String(op.title).slice(0,120);p.edited=1;p.ver++;p.refs.push(e.s)}}
+      else if(op.t==='e'){const p=c.posts.get(op.m);if(p&&!p.del&&p.by===e.by){p.x=base.x;p.ed={can:e.can,h:e.h};if(op.title&&c.threads.get(p.s)===p)p.title=String(op.title).slice(0,120);p.edited=1;p.ver++;p.refs.push(e.s)}}
       else if(op.t==='d'){const p=c.posts.get(op.m);if(p&&!p.del&&(p.by===e.by||modThreadEntry(e))){p.del=1;p.x='';p.a=[];p.ver++;p.refs.push(e.s);const t=c.threads.get(p.s);if(t===p){for(const q of t.posts){q.del=1;q.x='';q.a=[]}}}}
       else if((op.t==='pin'||op.t==='lock')&&(op.t==='pin'?pinEntry(e):modThreadEntry(e))){const t=c.threads.get(+op.th);if(t){t[op.t]=op.on?1:0;t.ver++;t.refs.push(e.s)}}
       else if(op.t==='x'&&(e.h||(e.can||[]).includes('manage')))purged(c,op.ms)
@@ -17545,7 +17883,7 @@ function msgNode(c,m,compact){
   const body=el('div','body');
   if(m.by!==window.uid()&&ignHas(m.by)&&!m.del&&!ignShown.has(m.s)){const g=el('div','hbdel','Ignored message. ');const sh=el('button',null,'Show');sh.type='button';sh.onclick=()=>{ignShown.add(m.s);const n=msgNode(c,m,compact);row.replaceWith(n);c.nodes.set(m.s,n)};g.append(sh);row.append(el('div','when'),g);return row}
   if(!compact){const h=el('div','who'),n=el('b',null,w.n);n.style.color=w.col;n.style.cursor='pointer';n.onclick=ev=>{ev.stopPropagation();openCard(m.by,n,'right')};n.oncontextmenu=ev=>personMenu(ev,m.by);styleName(n,m.by);h.append(n);{const ri=roleIconOf(m.by);if(ri)h.append(roleIconEl(ri,16));const tc=tagChipFor(m.by,true);if(tc)h.append(tc)}const r=roleOf(w.m);if(r)h.append(el('span','hbtag',r));h.append(el('time',null,stamp(m.ts)));body.append(h)}
-  if(m.r){const q=c.msgs.get(m.r),rp=el('div','hbreply',q?(q.del?'Deleted message':who(q.by).n+': '+plainTimes(q.x).slice(0,80)||'Attachment'):'Earlier message');rp.onclick=()=>{const n=c.nodes.get(m.r);if(n)n.scrollIntoView({block:'center'})};body.append(rp)}
+  if(m.r){const q=c.msgs.get(m.r),rp=el('div','hbreply',q?(q.del?'Deleted message':who(q.by).n+': '+plainTimes(q.x,q).slice(0,80)||'Attachment'):'Earlier message');rp.onclick=()=>{const n=c.nodes.get(m.r);if(n)n.scrollIntoView({block:'center'})};body.append(rp)}
   if(m.del){const d=el('div','hbdel','This message was deleted.');if(boss()||c.dm)d.append(eraser(c,m.refs));body.append(d)}
   else{
     if(m.pin)body.append(el('div','hbpinned','📌 Pinned'));
@@ -17679,7 +18017,7 @@ function pinPanel(c,anchor){
   if(!list.length)pop.append(el('div','hbempty',canPin()?'Nothing is pinned yet. Use the 📌 button on a message.':'Nothing is pinned yet.'));
   for(const m of list){
     const r=el('div','hbpinrow'),w=who(m.by),n=el('b',null,w.n);n.style.color=w.col;
-    const t=el('div','tx',plainTimes(m.x||'Attachment').slice(0,160));
+    const t=el('div','tx',plainTimes(m.x||'Attachment',m).slice(0,160));
     r.append(n,el('small',null,' '+stamp(m.ts)),t);
     if(canPin()){const u=el('button',null,'Unpin');u.type='button';u.onclick=ev=>{ev.stopPropagation();send(c,{t:'pn',m:m.s,on:0}).catch(()=>{});r.remove()};r.append(u)}
     r.onclick=()=>{pop.remove();const nd=c.nodes.get(m.s);if(nd){nd.scrollIntoView({block:'center'});nd.classList.add('hbflash');setTimeout(()=>nd.classList.remove('hbflash'),1600)}};
@@ -20551,6 +20889,8 @@ const PERMS=[
     ['attach','Attach Documents and Other Files','Allows members to upload any other kind of file, such as documents, audio and archives.'],
     ['react','Add Reactions','Allows members to add new emoji reactions to a message.'],
     ['mention_all','Mention @everyone, @here, and All Roles','Allows members to use @everyone and to mention every role, even those that are not mentionable.'],
+    ['color_text','Colored Text','Allows members to color their messages with hex codes such as [#59A949]. Without it the codes show as ordinary text.'],
+    ['timestamps','Timestamps','Allows members to use time codes such as <t:1798142820:R> and the /time command. Without it the codes show as ordinary text.'],
     ['manage_msgs','Manage Messages','Allows members to delete messages by other members.'],
     ['pin','Pin Messages','Allows members to pin or unpin any message.'],
     ['manage_threads','Manage Threads and Posts','Allows members to rename, close and delete threads and to remove forum posts.'],
@@ -20566,7 +20906,7 @@ const PERMS=[
     ['move','Move Members','Allows members to move other members between voice channels, or to disconnect them.'],
     ['vstatus','Set Voice Channel Status','Allows members to set a short status line under a voice channel\'s name.']]]
 ];
-const PERM_DEFAULT=['view','nick','send','threads_pub','threads_priv','embed','attach_img','attach_vid','attach','react','history','polls','connect','speak','video','vad','vstatus'];
+const PERM_DEFAULT=['view','nick','send','threads_pub','threads_priv','embed','attach_img','attach_vid','attach','react','history','polls','color_text','timestamps','connect','speak','video','vad','vstatus'];
 const ROLE_COLORS=['#1abc9c','#2ecc71','#3498db','#9b59b6','#e91e63','#f1c40f','#e67e22','#e74c3c','#95a5a6','#607d8b','#11806a','#1f8b4c','#206694','#71368a','#ad1457','#c27c0e','#a84300','#992d22','#979c9f','#546e7a'];
 const BADGES=[
   ['leaf','M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z'],
@@ -21959,6 +22299,8 @@ const PCHAT=[['send','Send Messages','Allows members to send messages in this ch
   ['attach','Attach Documents and Other Files','Allows members to upload any other kind of file in this channel.'],
   ['react','Add Reactions','Allows members to add new emoji reactions to a message in this channel.'],
   ['mention_all','Mention @everyone and All Roles','Allows members to use @everyone in this channel, and to mention every role.'],
+  ['color_text','Colored Text','Allows members to color their messages with hex codes in this channel.'],
+  ['timestamps','Timestamps','Allows members to use time codes and /time in this channel.'],
   ['manage_msgs','Manage Messages','Allows members to delete or remove embeds from messages by other members in this channel.'],
   ['history','Read Message History','Allows members to read previous messages sent in this channel. Without it members only see messages sent while they are online.'],
   ['polls','Create Polls','Allows members to create polls in this channel.']];
@@ -22280,7 +22622,7 @@ function forwardDialog(c,m){
   };
   q.oninput=draw;
   const foot=el('div','hbfwf');
-  const pv=el('div','hbfwpv');pv.textContent=plainTimes(m.x||'').slice(0,160)||(m.a&&m.a.length?'📎 '+m.a.length+' attachment'+(m.a.length>1?'s':''):'');
+  const pv=el('div','hbfwpv');pv.textContent=plainTimes(m.x||'',m).slice(0,160)||(m.a&&m.a.length?'📎 '+m.a.length+' attachment'+(m.a.length>1?'s':''):'');
   const line=el('div','hbfwn'),note=el('textarea');note.rows=1;note.placeholder='Add an optional message...';note.maxLength=2000;
   const eb=el('button','hbfwe');eb.type='button';eb.title='Emoji';eb.innerHTML=SMILE;eb.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(eb,note)};
   const wrap=el('div','hbfwb');wrap.append(note,eb);
@@ -22342,6 +22684,7 @@ const CMDS=[
 function cmdAllowed(n,c){
   if(n==='ban'||n==='kick'||n==='timeout')return !c.dm&&memberList().some(m=>modMay(m.id));
   if(n==='msg')return !!window.dm;
+  if(n==='time')return canSend()&&(!!c.dm||chHas('timestamps'));
   if(n==='thread')return canThread(c);
   if(n==='join'||n==='leave')return !c.dm&&!!queueData[c.id];
   if(n==='positions')return !c.dm&&Object.keys(queueData).length>0;
@@ -22802,7 +23145,7 @@ function alertPing(info,m){
   const all=mentionsIn(m.x,canEv(m)).some(x=>x.all)&&!mentionsIn(m.x,false,[{id:window.uid(),n:who(window.uid()).n}]).length;
   const t=info.dm?who(m.by).n+' sent you a message':who(m.by).n+(all?' mentioned everyone in #':' mentioned you in #')+(info.t||'');
   try{window.hubToast&&window.hubToast(t,true)}catch(e){}
-  try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(t,{body:plainTimes(m.x||'').slice(0,120),silent:true})}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(t,{body:plainTimes(m.x||'',m).slice(0,120),silent:true})}catch(e){}
 }
 
 /* ---- what the files in the Hub are: the host's page opens the messages and sorts every file by kind ---- */
@@ -22946,7 +23289,7 @@ function toolsInit(){
       if(ch.id!==lastCh){lastCh=ch.id;p.append(el('div','hbsh','# '+(ch.t||'')))}
       const r=el('div','hbsrow'),w=who(m.by),n=el('b',null,w.n);n.style.color=w.col;
       const top=el('div','hbstop');top.append(n,el('small',null,' '+stamp(m.ts)+(m.pin?'  📌':'')));
-      r.append(top,mark(String((m.title?m.title+' — ':'')+plainTimes(m.x||'')).slice(0,300)||'(attachment)',f.terms));
+      r.append(top,mark(String((m.title?m.title+' — ':'')+plainTimes(m.x||'',m)).slice(0,300)||'(attachment)',f.terms));
       if((m.a||[]).length)r.append(el('small','hbsatt','📎 '+m.a.map(a=>a&&a.n||'file').join(', ').slice(0,120)));
       r.onclick=()=>{closeP();jump(ch.id,m.s,m.th)};p.append(r)}
     if(res.length>100)p.append(el('div','hbempty','Showing the first 100. Add words or filters to narrow it down.'));
