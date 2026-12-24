@@ -2327,7 +2327,11 @@ textarea{resize:vertical;flex-shrink:0}textarea:not(.hbbox *){max-height:min(240
 .cog.hang{color:#f23f43}
 .hbch.muted{opacity:.5}
 .hbctx{min-width:190px}
+time.hbts{background:#ffffff14;border-radius:4px;padding:0 3px;cursor:default}
 .hbmen{background:#5865f255;color:#dfe3ff;border-radius:4px;padding:0 3px;font-weight:600}.hbmen.me{background:#f0b23255;color:#ffe9b8}
+.hbtint,.hbback .hbtint,time.hbts.hbtint,.hbmen.hbtint,.hbmen.me.hbtint{color:var(--c)}
+.hbtint::selection,.hbtint ::selection{background:#4b63d6;color:#fff}
+.hbsp:not(.on) .hbtint{color:transparent}
 .hbmsg.hbping{background:#f0b2320f;box-shadow:inset 3px 0 0 #f0b232}
 .hbc{position:relative}
 .hbmpop{position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;background:#101917;border:1px solid #2d3f3a;border-radius:10px;padding:6px;box-shadow:0 8px 24px #000a;z-index:60;max-height:300px;overflow:auto}
@@ -4924,7 +4928,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='9a550e57f5'; // replaced when the page is built
+const BUILD='327046610b'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -16832,12 +16836,39 @@ function stamp(ts){if(!ts)return'';const d=new Date(ts),n=new Date(),t=d.toLocal
 const bytes=n=>n>=1e9?(n/1e9).toFixed(1)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':n>=1e3?Math.round(n/1e3)+' KB':n+' B';
 const dur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
+/* ---- dates and times written as <t:seconds:style>: every reader sees them in their own time zone ---- */
+const TS_MARK=/<t:(-?\d{1,13})(?::([dDtTfFsSR]))?>/g;
+function tsText(sec,style){
+  const d=new Date(sec*1000);if(isNaN(d))return null;
+  const day=o=>d.toLocaleDateString([],o),clock=o=>d.toLocaleTimeString([],o);
+  const short={day:'2-digit',month:'2-digit',year:'numeric'},long={day:'numeric',month:'long',year:'numeric'},hm={hour:'numeric',minute:'2-digit'},hms={...hm,second:'2-digit'};
+  switch(style||'f'){
+    case 'd':return day(short);
+    case 'D':return day(long);
+    case 't':return clock(hm);
+    case 'T':return clock(hms);
+    case 'F':return day({weekday:'long'})+', '+day(long)+' '+clock(hm);
+    case 's':return day(short)+' '+clock(hm);
+    case 'S':return day(short)+' '+clock(hms);
+    case 'R':{
+      const gap=sec-Date.now()/1000,a=Math.abs(gap);
+      const[unit,size]=a<60?['second',1]:a<3600?['minute',60]:a<86400?['hour',3600]:a<2592000?['day',86400]:a<31536000?['month',2592000]:['year',31536000];
+      return new Intl.RelativeTimeFormat(navigator.language,{numeric:'always'}).format(Math.trunc(gap/size),unit);
+    }
+    default:return day(long)+' '+clock(hm);
+  }
+}
+/* for places that show a message as bare text: previews, search, notifications */
+const plainTimes=s=>String(s).replace(/\[#[0-9A-Fa-f]{6}\] ?/g,'').replace(TS_MARK,(all,sec,style)=>tsText(+sec,style)??all);
+setInterval(()=>{for(const n of document.querySelectorAll('time.hbts[data-style="R"]')){const t=tsText(+n.dataset.sec,'R');if(n.textContent!==t)n.textContent=t}},1000);
+
 /* ---- text with formatting: the same marks Discord uses ---- */
 const RULES=[
+  ['time',/<t:(-?\d{1,13})(?::([dDtTfFsSR]))?>/],
   ['code2',/``(?!`)([\s\S]+?)``/],['code',/`([^`\n]+)`/],['spoil',/\|\|([\s\S]+?)\|\|/],
   ['bi',/\*\*\*([\s\S]+?)\*\*\*/],['b',/\*\*([\s\S]+?)\*\*/],['u',/__([\s\S]+?)__/],
   ['i',/\*([^\s*](?:[^*\n]*?[^\s*])?)\*/],['i',/(?<![A-Za-z0-9_])_([^_\n]+?)_(?![A-Za-z0-9_])/],['s',/~~([\s\S]+?)~~/],
-  ['link',/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/],['url',/https?:\/\/[^\s<>]+/],['esc',/\\([\\`*_~|>#\[\]()-])/],['cemoji',/:([A-Za-z0-9_]{2,32}):/]
+  ['link',/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/],['url',/https?:\/\/(?:(?!\[#[0-9A-Fa-f]{6}\])[^\s<>])+/],['esc',/\\([\\`*_~|>#\[\]()-])/],['cemoji',/:([A-Za-z0-9_]{2,32}):/]
 ];
 const links=[];
 function spoilerNode(){const s=el('span','hbsp');s.tabIndex=0;s.title='Spoiler: click to show';s.onclick=()=>{s.classList.toggle('on')};return s}
@@ -16867,6 +16898,11 @@ function inline(parent,text,depth=0){
     else if(kind==='i'){node=el('em');inline(node,body,depth+1)}
     else if(kind==='s'){node=el('s');inline(node,body,depth+1)}
     else if(kind==='esc'){node=document.createTextNode(body)}
+    else if(kind==='time'){
+      const t=tsText(+body,m[2]);
+      if(t===null)node=document.createTextNode(m[0]);
+      else{node=el('time','hbts',t);node.dateTime=new Date(body*1000).toISOString();node.title=tsText(+body,'F');node.dataset.sec=body;node.dataset.style=m[2]||'f'}
+    }
     else if(kind==='cemoji'){const ce=emojiFind(body);node=ce?emojiImg(ce):document.createTextNode(m[0])}
     else if(kind==='link'){
       node=el('a',null,body);node.href=m[2];node.target='_blank';node.rel='noopener noreferrer';node.title=m[2];
@@ -16897,7 +16933,7 @@ function pvInline(parent,text,depth){
     const{kind,m}=best;
     if(m.index>pos)parent.append(text.slice(pos,m.index));
     if(kind==='cemoji'){parent.append(m[0]);pos=m.index+m[0].length;continue}
-    if(kind==='esc'||kind==='url'||kind==='link'){
+    if(kind==='esc'||kind==='url'||kind==='link'||kind==='time'){
       parent.append(put(kind==='esc'?'pvd':'pvl',m[0]));pos=m.index+m[0].length;continue;
     }
     const n=(m[0].length-m[1].length)/2,cls={code2:'pvc',code:'pvc',spoil:'pvs',bi:'pvb pvi',b:'pvb',u:'pvu',i:'pvi',s:'pvx'}[kind];
@@ -16922,7 +16958,7 @@ function preview(into,text){
       if(n<lines.length-1)frag.append('\n');
     });
   });
-  frag.append('\u200b');into.replaceChildren(frag);
+  frag.append('\u200b');into.replaceChildren(frag);colorize(into,true);
 }
 /* ---- @mentions: plain text "@Name" (or @everyone); the sender's permission is stamped on the entry by the server ---- */
 // what the sender of a message was allowed to do, as the server marked it when it arrived
@@ -16946,7 +16982,7 @@ function mentionsIn(text,ev,list){
   const out=[];list=list||mentionList();if(!text||text.indexOf('@')<0)return out;
   const low=text.toLowerCase();
   for(let i=low.indexOf('@');i>=0;i=low.indexOf('@',i+1)){
-    if(i>0&&!/[\s(\[{,.;:!?'"]/.test(text[i-1]))continue;
+    if(i>0&&!/[\s(\[\]{,.;:!?'"]/.test(text[i-1]))continue;
     const at=low.slice(i+1),end=(len)=>!/[A-Za-z0-9_]/.test(text[i+1+len]||' ');
     if(at.startsWith('everyone')&&end(8)){if(ev)out.push({i,len:9,all:true});continue}
     for(const m of list){const n=m.n.toLowerCase();if(at.startsWith(n)&&end(n.length)){if(m.role&&!(m.mention||ev))continue;out.push({i,len:1+n.length,id:m.id,role:!!m.role});break}}
@@ -16954,6 +16990,56 @@ function mentionsIn(text,ev,list){
   return out;
 }
 const pingsMe=(m,sid,hl)=>{if(!m||m.del||!m.x||m.by===window.uid())return false;if(m.dm&&!hl)return true;const sup=ntSuppress(sid||curSrv);return mentionsIn(m.x,canEv(m)).some(x=>x.all?!sup.all:x.role?(!sup.roles&&personRoles(window.uid(),sid).some(r=>r.id===x.id)):x.id===window.uid())};
+/* ---- coloured text: [#RRGGBB] ... [#RRGGBB] fades from the first colour to the second, over any number of lines.
+   A tag without a partner colours the rest of its own line. Works on the finished text, so formatting inside it stays.
+   keep = the preview while typing, where the tags stay visible ---- */
+function colorize(box,keep){
+  if(!box.textContent.includes('[#'))return;
+  const seg=window.Intl&&Intl.Segmenter?new Intl.Segmenter():null;
+  const graphemes=s=>seg?Array.from(seg.segment(s),x=>x.segment):Array.from(s);
+  const units=[],nodes=[],tags=[];let block=null;
+  const walk=el0=>{
+    for(const n of el0.childNodes){
+      if(n.nodeType===3){
+        const b=n.parentElement.closest('.hbpar,.hbh1,.hbh2,.hbh3,.hbsub,li,blockquote,.hbquote')||box;
+        if(b!==block){if(block)units.push({nl:1});block=b}
+        const list=[];nodes.push({n,list});
+        n.nodeValue.split(/(\[#[0-9A-Fa-f]{6}\]|\n)/).forEach((part,i)=>{
+          if(!part)return;
+          if(i%2){const u=part==='\n'?{nl:1,t:part}:{tag:part.slice(1,8),t:part};units.push(u);list.push(u);if(u.tag)tags.push(u)}
+          else for(const g of graphemes(part)){const u={t:g};units.push(u);list.push(u)}
+        });
+      }else if(n.nodeType===1){
+        if(n.matches('code,pre,.pvc,.pvd'))continue;
+        if(n.matches('time,.hbmen'))units.push({atom:n});else walk(n);
+      }
+    }
+  };
+  walk(box);if(!tags.length)return;
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  for(let k=0;k<tags.length;k+=2){
+    const open=tags[k],close=tags[k+1],from=units.indexOf(open)+1;
+    let to=close?units.indexOf(close):units.findIndex((u,i)=>i>=from&&u.nl);if(to<0)to=units.length;
+    const run=units.slice(from,to).filter(u=>!u.nl&&!u.tag);
+    const a=rgb(open.tag),b=close?rgb(close.tag):a;
+    run.forEach((u,i)=>{const f=run.length>1?i/(run.length-1):0;u.c='rgb('+a.map((v,j)=>Math.round(v+(b[j]-v)*f)).join(',')+')'});
+    /* the space beside a hidden tag goes with it */
+    if(!keep){if(run[0]&&run[0].t===' '&&units[from]===run[0])run[0].gone=1;const last=run[run.length-1];if(close&&last&&last.t===' '&&units[to-1]===last)last.gone=1;if(close&&(!units[to-1]||units[to-1].nl)&&units[to+1]&&units[to+1].t===' ')units[to+1].gone=1}
+  }
+  for(const u of units)if(u.atom&&u.c){u.atom.classList.add('hbtint');u.atom.style.setProperty('--c',u.c)}
+  for(const{n,list}of nodes){
+    if(!list.some(u=>u.c||u.tag))continue;
+    const f=document.createDocumentFragment();let text='',col;
+    const flush=()=>{if(!text)return;if(col){const s=document.createElement('span');s.className='hbtint';s.style.setProperty('--c',col);s.textContent=text;f.append(s)}else f.append(text);text=''};
+    for(const u of list){
+      if(u.gone)continue;
+      if(u.tag){flush();if(keep){const s=document.createElement('span');s.className='pvd';s.textContent=u.t;f.append(s)}continue}
+      if(u.c!==col){flush();col=u.c}
+      text+=u.t;
+    }
+    flush();n.replaceWith(f);
+  }
+}
 function mentionify(box,ev){
   const list=mentionList(),me=window.uid(),walk=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),nodes=[];
   for(let n=walk.nextNode();n;n=walk.nextNode()){if(n.nodeValue.indexOf('@')>=0&&!n.parentElement.closest('code,pre,a'))nodes.push(n)}
@@ -16977,7 +17063,7 @@ function rich(text,ent){
     }
     const src=idx%2?'```'+part:part;blocks(box,src);
   });
-  mentionify(box,canEv(ent));box.links=[...links];return box;
+  mentionify(box,canEv(ent));colorize(box);box.links=[...links];return box;
 }
 function blocks(box,text){
   const lines=text.split('\n');let para=[],list=null,quote=null;
@@ -17459,7 +17545,7 @@ function msgNode(c,m,compact){
   const body=el('div','body');
   if(m.by!==window.uid()&&ignHas(m.by)&&!m.del&&!ignShown.has(m.s)){const g=el('div','hbdel','Ignored message. ');const sh=el('button',null,'Show');sh.type='button';sh.onclick=()=>{ignShown.add(m.s);const n=msgNode(c,m,compact);row.replaceWith(n);c.nodes.set(m.s,n)};g.append(sh);row.append(el('div','when'),g);return row}
   if(!compact){const h=el('div','who'),n=el('b',null,w.n);n.style.color=w.col;n.style.cursor='pointer';n.onclick=ev=>{ev.stopPropagation();openCard(m.by,n,'right')};n.oncontextmenu=ev=>personMenu(ev,m.by);styleName(n,m.by);h.append(n);{const ri=roleIconOf(m.by);if(ri)h.append(roleIconEl(ri,16));const tc=tagChipFor(m.by,true);if(tc)h.append(tc)}const r=roleOf(w.m);if(r)h.append(el('span','hbtag',r));h.append(el('time',null,stamp(m.ts)));body.append(h)}
-  if(m.r){const q=c.msgs.get(m.r),rp=el('div','hbreply',q?(q.del?'Deleted message':who(q.by).n+': '+q.x.slice(0,80)||'Attachment'):'Earlier message');rp.onclick=()=>{const n=c.nodes.get(m.r);if(n)n.scrollIntoView({block:'center'})};body.append(rp)}
+  if(m.r){const q=c.msgs.get(m.r),rp=el('div','hbreply',q?(q.del?'Deleted message':who(q.by).n+': '+plainTimes(q.x).slice(0,80)||'Attachment'):'Earlier message');rp.onclick=()=>{const n=c.nodes.get(m.r);if(n)n.scrollIntoView({block:'center'})};body.append(rp)}
   if(m.del){const d=el('div','hbdel','This message was deleted.');if(boss()||c.dm)d.append(eraser(c,m.refs));body.append(d)}
   else{
     if(m.pin)body.append(el('div','hbpinned','📌 Pinned'));
@@ -17593,7 +17679,7 @@ function pinPanel(c,anchor){
   if(!list.length)pop.append(el('div','hbempty',canPin()?'Nothing is pinned yet. Use the 📌 button on a message.':'Nothing is pinned yet.'));
   for(const m of list){
     const r=el('div','hbpinrow'),w=who(m.by),n=el('b',null,w.n);n.style.color=w.col;
-    const t=el('div','tx',(m.x||'Attachment').slice(0,160));
+    const t=el('div','tx',plainTimes(m.x||'Attachment').slice(0,160));
     r.append(n,el('small',null,' '+stamp(m.ts)),t);
     if(canPin()){const u=el('button',null,'Unpin');u.type='button';u.onclick=ev=>{ev.stopPropagation();send(c,{t:'pn',m:m.s,on:0}).catch(()=>{});r.remove()};r.append(u)}
     r.onclick=()=>{pop.remove();const nd=c.nodes.get(m.s);if(nd){nd.scrollIntoView({block:'center'});nd.classList.add('hbflash');setTimeout(()=>nd.classList.remove('hbflash'),1600)}};
@@ -22194,7 +22280,7 @@ function forwardDialog(c,m){
   };
   q.oninput=draw;
   const foot=el('div','hbfwf');
-  const pv=el('div','hbfwpv');pv.textContent=(m.x||'').slice(0,160)||(m.a&&m.a.length?'📎 '+m.a.length+' attachment'+(m.a.length>1?'s':''):'');
+  const pv=el('div','hbfwpv');pv.textContent=plainTimes(m.x||'').slice(0,160)||(m.a&&m.a.length?'📎 '+m.a.length+' attachment'+(m.a.length>1?'s':''):'');
   const line=el('div','hbfwn'),note=el('textarea');note.rows=1;note.placeholder='Add an optional message...';note.maxLength=2000;
   const eb=el('button','hbfwe');eb.type='button';eb.title='Emoji';eb.innerHTML=SMILE;eb.onclick=e=>{e.stopPropagation();if(window.emojiOpen)window.emojiOpen(eb,note)};
   const wrap=el('div','hbfwb');wrap.append(note,eb);
@@ -22229,6 +22315,7 @@ function forwardDialog(c,m){
 
 /* ---- slash commands: "/" in the message box lists them; choosing one turns the box into labelled fields ---- */
 const CMD_WHEN=[['In 10 minutes',6e5],['In 1 hour',36e5],['In 3 hours',108e5],['Tomorrow at 09:00','tom'],['Pick a date and time…','pick']];
+const CMD_STYLES=[['Date and time','f'],['Short date','d'],['Long date','D'],['Short time','t'],['Time with seconds','T'],['Weekday, date and time','F'],['Short date and time','s'],['Short date and time with seconds','S'],['Relative (in 3 hours)','R']];
 const CMD_SECS=[['60 secs',60],['5 mins',300],['10 mins',600],['1 hour',3600],['1 day',86400],['1 week',604800]];
 const cmdUser=what=>({k:'user',type:'user',tip:what,mod:1});
 const cmdReason=what=>({k:'reason',type:'text',tip:what,opt:1,max:200});
@@ -22238,6 +22325,7 @@ const CMDS=[
   {n:'msg',d:'Message user',f:[{k:'user',type:'user',tip:'Who to message'},{k:'message',type:'text',tip:'What to say'}]},
   {n:'schedule',d:'Schedule a message to send later',f:[{k:'message',type:'text',tip:'The message to send later'},{k:'when',type:'when',tip:'When to send it',list:()=>CMD_WHEN}]},
   {n:'spoiler',d:'Marks your message as a spoiler',f:[{k:'message',type:'text',tip:'The text to hide'}]},
+  {n:'time',d:'Post a date and time that everyone sees in their own time zone',f:[{k:'when',type:'when',tip:'Which moment',list:()=>CMD_WHEN,any:1},{k:'style',type:'choice',tip:'How it is shown',list:()=>CMD_STYLES,opt:1},{k:'message',type:'text',tip:'Text to put in front of it',opt:1}]},
   {n:'thread',d:'Start new thread',f:[{k:'name',type:'text',tip:'The name of the thread',max:60},{k:'message',type:'text',tip:'The first message in it'}]},
   {n:'timeout',d:'Timeout user',f:[cmdUser('The user to time out'),{k:'duration',type:'choice',tip:'How long they are in timeout',list:()=>CMD_SECS},cmdReason('The reason for the timeout, if any')]},
   {n:'join',d:'Join the queue in this channel',f:[]},
@@ -22270,6 +22358,7 @@ async function cmdRun(n,v,c,opts){
   else if(n==='ban'){const name=who(v.user).n;await srvMod(v.user,'ban',{reason:v.reason});const k=v.delete_messages>0?await purgeHistory(v.user,v.delete_messages):0;note('Banned '+name+'.'+(k?' '+k+' messages deleted.':''))}
   else if(n==='timeout'){await srvMod(v.user,'timeout',{secs:v.duration,reason:v.reason});note(who(v.user).n+' is in timeout.')}
   else if(n==='spoiler')await opts.send({x:'||'+v.message.replace(/\|\|/g,'')+'||',a:[],t:''});
+  else if(n==='time')await opts.send({x:(v.message?v.message+' ':'')+'<t:'+Math.floor(v.when/1000)+':'+(v.style||'f')+'>',a:[],t:''});
   else if(n==='msg'){
     await openDm(v.user);if(!cur||cur.id!=='dm:'+v.user)return false;
     await send(cur,{t:'m',x:v.message,a:[],r:0});
@@ -22357,7 +22446,7 @@ function cmdAttach(root,ta,line,c,opts){
       if(f.type==='user')showPop('Members',cmdPeople(f,c.id).filter(m=>String(m.n).toLowerCase().includes(q)).slice(0,8).map(m=>({t:String(m.n),av:m.id,id:m.id})),o=>choose(o.id,'@'+o.t));
       else if((f.type==='choice'||f.type==='when')&&i.type==='text')showPop(f.k,f.list().filter(([l])=>l.toLowerCase().includes(q)).map(([l,v])=>({t:l,v})),o=>{
         if(o.v==='pick'){ // a real date and time field takes the place of the list
-          closePop();i.type='datetime-local';const d=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);i.min=d(Date.now());i.max=d(Date.now()+30*864e5);i.value=d(Date.now()+36e5);i.style.width='';F.v=new Date(i.value).getTime();i.focus();return}
+          closePop();i.type='datetime-local';const d=t=>new Date(t-new Date(t).getTimezoneOffset()*6e4).toISOString().slice(0,16);if(!f.any){i.min=d(Date.now());i.max=d(Date.now()+30*864e5)}i.value=d(Date.now()+36e5);i.style.width='';F.v=new Date(i.value).getTime();i.focus();return}
         let v=o.v;if(v==='tom'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);v=d.getTime()}else if(f.type==='when')v=Date.now()+v;
         choose(v,o.t);
       });
@@ -22713,7 +22802,7 @@ function alertPing(info,m){
   const all=mentionsIn(m.x,canEv(m)).some(x=>x.all)&&!mentionsIn(m.x,false,[{id:window.uid(),n:who(window.uid()).n}]).length;
   const t=info.dm?who(m.by).n+' sent you a message':who(m.by).n+(all?' mentioned everyone in #':' mentioned you in #')+(info.t||'');
   try{window.hubToast&&window.hubToast(t,true)}catch(e){}
-  try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(t,{body:String(m.x||'').slice(0,120),silent:true})}catch(e){}
+  try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(t,{body:plainTimes(m.x||'').slice(0,120),silent:true})}catch(e){}
 }
 
 /* ---- what the files in the Hub are: the host's page opens the messages and sorts every file by kind ---- */
@@ -22857,7 +22946,7 @@ function toolsInit(){
       if(ch.id!==lastCh){lastCh=ch.id;p.append(el('div','hbsh','# '+(ch.t||'')))}
       const r=el('div','hbsrow'),w=who(m.by),n=el('b',null,w.n);n.style.color=w.col;
       const top=el('div','hbstop');top.append(n,el('small',null,' '+stamp(m.ts)+(m.pin?'  📌':'')));
-      r.append(top,mark(String((m.title?m.title+' — ':'')+(m.x||'')).slice(0,300)||'(attachment)',f.terms));
+      r.append(top,mark(String((m.title?m.title+' — ':'')+plainTimes(m.x||'')).slice(0,300)||'(attachment)',f.terms));
       if((m.a||[]).length)r.append(el('small','hbsatt','📎 '+m.a.map(a=>a&&a.n||'file').join(', ').slice(0,120)));
       r.onclick=()=>{closeP();jump(ch.id,m.s,m.th)};p.append(r)}
     if(res.length>100)p.append(el('div','hbempty','Showing the first 100. Add words or filters to narrow it down.'));
