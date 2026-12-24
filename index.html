@@ -4950,7 +4950,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='8989cdba1f'; // replaced when the page is built
+const BUILD='f3bcbcc032'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -7949,7 +7949,7 @@ const typing=e=>e.target&&(e.target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)
 const SHEETS=['pseat','pstats','pbank','phelp'];
 const modal=()=>SHEETS.some(id=>!$(id).hidden)||!!document.querySelector('.hxs,.hbmodal');
 const WALK={KeyW:[1,0],ArrowUp:[1,0],KeyS:[-1,0],ArrowDown:[-1,0],KeyA:[0,-1],KeyD:[0,1]};
-const REACH=2.4;
+const REACH=2.4,SIT_EYE=1.3,SIT_IN=.05; // eye height in a chair, and how far in from the middle of the seat
 
 /* the mouse is held by the casino while you look about, and let go whenever there is something to press */
 const locked=()=>document.pointerLockElement===$('ccanvas');
@@ -8062,11 +8062,11 @@ function aim(){
   let e,t;
   if(bj){
     if(overhead){e=[BJ.x,asp<1?3.7:2.6,BJ.z+1.5];t=[BJ.x,TH,BJ.z+.55]}
-    else{e=[ch.x-ch.f[0]*.42,1.95,ch.z-ch.f[1]*.42];t=[BJ.x+(ch.x-BJ.x)*.3,TH,BJ.z+.45+(ch.z-BJ.z)*.15]}
+    else{e=[ch.x+ch.f[0]*SIT_IN,SIT_EYE,ch.z+ch.f[1]*SIT_IN];t=[BJ.x+(ch.x-BJ.x)*.3,TH,BJ.z+.45+(ch.z-BJ.z)*.15]}
   }else if(overhead){const side=ch.z<0?-1:1;e=[0,asp<1?3.9:2.85,side*(asp<1?1.1:1.0)];t=[0,TH,side*.03]}
-  else{e=[ch.x-ch.f[0]*.36,1.78,ch.z-ch.f[1]*.36];t=[ch.x*(Math.abs(ch.f[1])>.9?.6:.1),TH,ch.z*.08]}
+  else{e=[ch.x+ch.f[0]*SIT_IN,SIT_EYE,ch.z+ch.f[1]*SIT_IN];t=[ch.x*(Math.abs(ch.f[1])>.9?.6:.1),TH,ch.z*.08]}
   const dx=t[0]-e[0],dz=t[2]-e[2];
-  c.e=e;c.yaw=Math.atan2(dx,-dz)+seatLook.yaw;c.pitch=clamp(Math.atan2(e[1]-t[1],Math.hypot(dx,dz))-(overhead?0:.14)+seatLook.pitch,-.4,1.45);c.fov=(overhead?.9:1.08)*seatLook.zoom;
+  c.e=e;c.yaw=Math.atan2(dx,-dz)+seatLook.yaw;const down=Math.atan2(e[1]-t[1],Math.hypot(dx,dz));c.pitch=clamp((overhead?down:Math.max(bj?.52:.42,down-(bj?0:.06)))+seatLook.pitch,-.4,1.45);c.fov=(overhead?.9:1.08)*seatLook.zoom;
 }
 
 /* ---- what is on the table, and how it gets there ----
@@ -8536,7 +8536,7 @@ function frame(now){
   };
   // a finger (or a mouse the browser will not hold) drags to look; a held mouse just moves
   const turn=(dx,dy,way)=>{
-    if(sat()){seatLook.yaw=clamp(seatLook.yaw+way*dx*.0026,-1.7,1.7);seatLook.pitch=clamp(seatLook.pitch+way*dy*.0024,-.8,.6)}
+    if(sat()){seatLook.yaw=clamp(seatLook.yaw+way*dx*.0026,-1.7,1.7);seatLook.pitch=clamp(seatLook.pitch+way*dy*.0024,-.8,.9)}
     else{look.yaw+=way*dx*.0026;look.pitch=clamp(look.pitch+way*dy*.0024,-.8,1.1)}
   };
   document.addEventListener('mousemove',e=>{if(open_&&locked())turn(clamp(e.movementX,-250,250),clamp(e.movementY,-250,250),1)});
