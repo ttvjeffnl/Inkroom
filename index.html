@@ -3385,6 +3385,16 @@ button.danger.sure{background:#c0281e;outline:2px solid #ffb4ab}
           <label>A short note when someone new signs up <select id="asknote"><option value="0">Do not ask</option><option value="1">Optional</option><option value="2">Required to get in</option></select></label>
           <p><button id="seclog" type="button">Show recent failed sign-ins</button></p><pre id="seclist" style="white-space:pre-wrap;font-size:12px;max-height:160px;overflow:auto"></pre>
           <p>Somebody who comes with a valid invite code gets straight in: the code is your yes. "Ask me" counts for new accounts without a code, when you have switched the code requirement off. What they may do in the Hub comes from the server's roles and Default Permissions.</p>
+          <div id="records" hidden>
+          <h3>Records the server keeps</h3>
+          <p>Shorter times mean less to find if somebody ever gets at this computer. Backups made earlier still hold what they held.</p>
+          <label>Failed sign-ins, with their addresses <select id="keepsign"><option value="1">1 hour</option><option value="24">1 day</option><option value="168">7 days</option><option value="0">Until the server stops</option></select></label>
+          <label>Who changed what in servers <select id="keepchanges"><option value="1">1 day</option><option value="7">7 days</option><option value="14">14 days</option><option value="0">45 days</option></select></label>
+          <label>Warnings, kicks and bans <select id="keepmod"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="0">1 year</option></select></label>
+          <p>A warning that is forgotten also stops counting towards Account Standing. Who is banned now is not affected.</p>
+          <p><button id="secforget" type="button">Forget failed sign-ins now</button></p>
+          <p id="recordsmsg" role="status"></p>
+          </div>
         </section>
         <section data-pane="theme">
           <h3>Christmas theme</h3>
@@ -4875,7 +4885,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='dd34562b06'; // replaced when the page is built
+const BUILD='605769389b'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -5041,12 +5051,206 @@ async function patched(blob,list){
   parts.push(blob.slice(pos));
   return new Blob(parts,{type:blob.type});
 }
+/* Sound files name the person in tags: MP3, FLAC, OGG/Opus and WAV. Like the films above, only bytes of the same
+   length are swapped, so the number of pieces stays what the caller worked out. (M4A is handled with the films.) */
+const CRC=(()=>{const a=new Uint32Array(256),b=new Uint32Array(256);
+  for(let n=0;n<256;n++){let c=n,d=n<<24;for(let k=0;k<8;k++){c=c&1?0xedb88320^(c>>>1):c>>>1;d=d&0x80000000?(d<<1)^0x04c11db7:d<<1}a[n]=c>>>0;b[n]=d>>>0}
+  return{zip:u=>{let c=0xffffffff;for(let i=0;i<u.length;i++)c=a[(c^u[i])&255]^(c>>>8);return(c^0xffffffff)>>>0},
+         ogg:u=>{let c=0;for(let i=0;i<u.length;i++)c=((c<<8)^b[((c>>>24)^u[i])&255])>>>0;return c}}})();
+const latin=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return s};
+const bytesAt=async(blob,a,b)=>new Uint8Array(await blob.slice(Math.max(0,a),Math.max(0,Math.min(b,blob.size))).arrayBuffer());
+async function mp3Patches(blob){
+  const out=[],size=blob.size;let at=0,end=size;
+  for(let g=0;g<20;g++){ // ID3v2 at the front (there can be more than one): the whole inside becomes padding
+    const h=await bytesAt(blob,at,at+10);if(h.length<10||latin(h.subarray(0,3))!=='ID3')break;
+    const len=(h[6]&127)*2097152+(h[7]&127)*16384+(h[8]&127)*128+(h[9]&127),all=10+len+(h[5]&16?10:0);
+    if(all>1<<26||at+all>size)break;
+    const u=new Uint8Array(all);u.set(h.subarray(0,10));u[5]=0;
+    const body=all-10;u[6]=(body>>>21)&127;u[7]=(body>>>14)&127;u[8]=(body>>>7)&127;u[9]=body&127;
+    out.push([at,u]);at+=all;
+  }
+  if(latin(await bytesAt(blob,at,at+4))==='fLaC'){out.push(...await flacPatches(blob,at));return out}
+  // and at the back: ID3v1 with its larger form, an APE tag, a Lyrics3 block
+  const wipe=n=>{end-=n;out.push([end,new Uint8Array(n)])};
+  for(let g=0;g<6;g++){
+    const t=latin(await bytesAt(blob,end-355,end));
+    if(end-at>=128&&t.substr(t.length-128,3)==='TAG'){end-=128;const e1=new Uint8Array(128);e1.set([84,65,71]);e1[127]=255;out.push([end,e1]);/* an empty tag, so players do not take it for sound */const p=latin(await bytesAt(blob,end-227,end-223));if(p==='TAG+')wipe(227);continue}
+    if(t.substr(t.length-32,8)==='APETAGEX'){const f=await bytesAt(blob,end-32,end),v=new DataView(f.buffer),n=v.getUint32(12,true)+(v.getUint32(20,true)&0x80000000?32:0);if(n<32||n>end-at||n>1<<25)break;wipe(n);continue}
+    if(t.endsWith('LYRICS200')){const n=+t.substr(t.length-15,6)+15;if(!(n>15&&n<=end-at))break;wipe(n);continue}
+    break;
+  }
+  return out;
+}
+async function flacPatches(blob,from){
+  const out=[];let at=from+4;
+  for(let g=0;g<500;g++){
+    const h=await bytesAt(blob,at,at+4);if(h.length<4)break;
+    const type=h[0]&127,len=h[1]*65536+h[2]*256+h[3];if(at+4+len>blob.size)break;
+    if(type===2||type>=4){const u=new Uint8Array(4+len);u.set(h);u[0]=(h[0]&128)|1;out.push([at,u])} // tags, pictures and the like become padding
+    if(h[0]&128)break;at+=4+len;
+  }
+  return out;
+}
+async function wavPatches(blob){
+  const out=[];
+  for(let at=12,g=0;at+8<=blob.size&&g<2000;g++){
+    const h=await bytesAt(blob,at,at+12),id=latin(h.subarray(0,4)),len=new DataView(h.buffer).getUint32(4,true);
+    const tag=id==='id3 '||id==='ID3 '||id==='bext'||id==='iXML'||id==='_PMX'||(id==='LIST'&&latin(h.subarray(8,12))==='INFO');
+    if(tag&&len<=1<<26&&at+8+len<=blob.size){const u=new Uint8Array(8+len);u.set(h.subarray(0,8));u.set([74,85,78,75]);out.push([at,u])}
+    at+=8+len+(len&1);
+  }
+  return out;
+}
+async function oggPatches(blob){
+  // the second packet of each stream holds the names; it may run over several pages
+  const out=[],seen=new Map(),pages=[],limit=Math.min(blob.size,1<<25);let at=0;
+  for(let g=0;g<20000&&at+27<=limit;g++){
+    const h=await bytesAt(blob,at,at+282);if(latin(h.subarray(0,4))!=='OggS')break;
+    const n=h[26];let len=0;for(let i=0;i<n;i++)len+=h[27+i];
+    const page={at,u:await bytesAt(blob,at,at+27+n+len),dirty:false},serial=new DataView(h.buffer).getUint32(14,true);
+    let s=seen.get(serial);if(!s){s={packet:0,parts:[]};seen.set(serial,s)}
+    let pos=27+n;
+    for(let i=0;i<n;i++){
+      const l=h[27+i];if(s.packet===1)s.parts.push({page,a:pos,l});pos+=l;
+      if(l<255){if(s.packet===1)blankComment(s.parts);s.packet++}
+    }
+    at+=27+n+len;
+    if([...seen.values()].every(x=>x.packet>1)){pages.push(page);break}
+    pages.push(page);
+  }
+  for(const p of pages)if(p.dirty){p.u.fill(0,22,26);new DataView(p.u.buffer).setUint32(22,CRC.ogg(p.u),true);out.push([p.at,p.u])}
+  return out;
+}
+function blankComment(parts){
+  const total=parts.reduce((n,p)=>n+p.l,0),all=new Uint8Array(total);let k=0;
+  for(const p of parts){all.set(p.page.u.subarray(p.a,p.a+p.l),k);k+=p.l}
+  const h=latin(all.subarray(0,8)),sig=h.startsWith('\x03vorbis')||h.startsWith('\x81theora')?7:h==='OpusTags'?8:0;
+  if(!sig||total<sig+9)return;
+  all.fill(0,sig);if(h[0]==='\x03')all[sig+8]=1; // no maker, no entries (Vorbis also wants its closing bit)
+  k=0;for(const p of parts){p.page.u.set(all.subarray(k,k+p.l),p.a);p.page.dirty=true;k+=p.l}
+}
+
+/* ---- documents: Office and OpenDocument files, and PDFs. Their size can change, so this is only used before a file
+   is first cut into pieces. left:true means the details could not be removed and the person should be asked ---- */
+const DOCMAX=200<<20;
+const squeeze=async(u,how,Way)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new Way(how))).arrayBuffer());
+const BLANKS={
+  'docProps/core.xml':'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties"/>',
+  'docProps/app.xml':'<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"/>',
+  'docProps/custom.xml':'<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"/>',
+  'meta.xml':'<office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" office:version="1.2"/>'
+};
+async function zipClean(blob){ // null: an ordinary zip, left as it is
+  const size=blob.size,tail=await bytesAt(blob,size-65557,size);let e=tail.length-22;
+  while(e>=0&&!(tail[e]===80&&tail[e+1]===75&&tail[e+2]===5&&tail[e+3]===6))e--;
+  if(e<0)return null;
+  const tv=new DataView(tail.buffer),count=tv.getUint16(e+10,true),cdLen=tv.getUint32(e+12,true),cdAt=tv.getUint32(e+16,true);
+  if(count===0xffff||cdAt===0xffffffff||cdLen>1<<24||cdAt+cdLen>size)return null;
+  const cd=await bytesAt(blob,cdAt,cdAt+cdLen),cv=new DataView(cd.buffer),list=[];
+  for(let i=0,k=0;k<count&&i+46<=cd.length;k++){
+    const nl=cv.getUint16(i+28,true),x={flags:cv.getUint16(i+8,true),way:cv.getUint16(i+10,true),crc:cv.getUint32(i+16,true),csize:cv.getUint32(i+20,true),usize:cv.getUint32(i+24,true),at:cv.getUint32(i+42,true),raw:cd.slice(i+46,i+46+nl)};
+    x.name=new TextDecoder().decode(x.raw);list.push(x);i+=46+nl+cv.getUint16(i+30,true)+cv.getUint16(i+32,true);
+  }
+  const office=list.some(x=>x.name==='[Content_Types].xml'),odf=list.some(x=>x.name==='mimetype')&&list.some(x=>x.name==='content.xml');
+  if(!office&&!odf)return null;
+  if(list.length!==count||list.some(x=>x.flags&1||x.csize===0xffffffff))throw new Error('cannot read');
+  const parts=[],central=[];let pos=0;
+  for(const x of list){
+    const lh=await bytesAt(blob,x.at,x.at+30),lv=new DataView(lh.buffer),start=x.at+30+lv.getUint16(26,true)+lv.getUint16(28,true);
+    let data=blob.slice(start,start+x.csize),{way,crc,csize,usize}=x,fresh=null;
+    if(BLANKS[x.name]&&(x.name==='meta.xml'?odf:office))fresh=new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8"?>'+BLANKS[x.name]);
+    else if(/\.(jpe?g|png|webp|gif)$/i.test(x.name)&&usize<1<<26&&(way===0||way===8)){ // pictures inside keep where and when they were taken
+      let pic=new Uint8Array(await data.arrayBuffer());if(way===8)pic=await squeeze(pic,'deflate-raw',DecompressionStream);
+      const clean=stripBytes(pic.slice());if(clean.length!==pic.length||clean.some((v,i)=>v!==pic[i]))fresh=clean;
+    }
+    if(fresh){data=new Blob([fresh]);way=0;crc=CRC.zip(fresh);csize=usize=fresh.length}
+    const head=(len,sig)=>{const u=new Uint8Array(len+x.raw.length),v=new DataView(u.buffer);v.setUint32(0,sig,true);u.set(x.raw,len);return[u,v]};
+    const fill=(v,o)=>{v.setUint16(o,x.flags&0x800,true);v.setUint16(o+2,way,true);v.setUint16(o+6,33,true);v.setUint32(o+8,crc,true);v.setUint32(o+12,csize,true);v.setUint32(o+16,usize,true);v.setUint16(o+20,x.raw.length,true)};
+    const[l,a]=head(30,0x04034b50);a.setUint16(4,20,true);fill(a,6);
+    const[c,b]=head(46,0x02014b50);b.setUint16(4,20,true);b.setUint16(6,20,true);fill(b,8);b.setUint32(42,pos,true);
+    parts.push(l,data);central.push(c);pos+=l.length+csize;
+  }
+  const cdSize=central.reduce((n,c)=>n+c.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);
+  v.setUint32(0,0x06054b50,true);v.setUint16(8,list.length,true);v.setUint16(10,list.length,true);v.setUint32(12,cdSize,true);v.setUint32(16,pos,true);
+  return new Blob([...parts,...central,end],{type:blob.type});
+}
+// write spaces over every text value between a and b (a PDF dictionary), keeping the punctuation
+function pdfHush(u,a,b){
+  for(let i=a;i<b;i++){
+    const c=u[i];
+    if(c===37){while(i<b&&u[i]!==10&&u[i]!==13)i++}
+    else if(c===40){let deep=1;for(i++;i<b;i++){if(u[i]===92){u[i]=32;if(i+1<b)u[++i]=32;continue}if(u[i]===40)deep++;else if(u[i]===41&&!--deep)break;u[i]=32}}
+    else if(c===60){if(u[i+1]===60){i++;continue}for(i++;i<b&&u[i]!==62;i++)u[i]=32}
+  }
+}
+async function pdfClean(blob){
+  const u=new Uint8Array(await blob.arrayBuffer()),s=latin(u);
+  if(/\/Encrypt\s*(\d+\s+\d+\s+R|<<)/.test(s))throw new Error('locked');
+  const info=new Set([...s.matchAll(/\/Info\s+(\d+)\s+\d+\s+R/g)].map(m=>+m[1])),objs=[];
+  const re=/(?:^|[\r\n\s>])(\d+)\s+\d+\s+obj\b/g;let m;
+  while((m=re.exec(s))){
+    const o={n:+m[1],a:re.lastIndex};let end=s.indexOf('endobj',o.a);if(end<0)end=s.length;
+    const st=/stream(\r\n|\n|\r)/g;st.lastIndex=o.a;const sm=st.exec(s);
+    if(sm&&sm.index<end){
+      o.b=sm.index;o.from=st.lastIndex;
+      const dict=s.slice(o.a,o.b),len=/\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict);
+      let to=len?o.from+ +len[1]:-1;
+      if(to<0||!/^\s*endstream/.test(s.slice(to,to+20))){to=s.indexOf('endstream',o.from);if(to<0)continue;if(s[to-1]==='\n')to--;if(s[to-1]==='\r')to--}
+      o.to=to;end=s.indexOf('endobj',to);re.lastIndex=end<0?to:end;
+    }else{o.b=end;re.lastIndex=end}
+    objs.push(o);
+  }
+  const found=new Set(),more=text=>{for(const r of text.matchAll(/(\d+)\s+\d+\s+R\b/g))info.add(+r[1])};
+  const signs=/\/(Producer|Author|Creator)\s*[(<](?!<)/;
+  const direct=()=>{for(const o of objs){const dict=s.slice(o.a,o.b);if(info.has(o.n)||(o.from===undefined&&signs.test(dict))){if(info.has(o.n))more(dict);pdfHush(u,o.a,o.b);found.add(o.n)}}};
+  direct();direct(); // twice: a value may live in an object of its own
+  let left=false;
+  const put=(o,bytes)=>{if(bytes.length>o.to-o.from){left=true;return}u.fill(0,o.from,o.to);u.set(bytes,o.from)};
+  for(const o of objs){
+    if(o.from===undefined)continue;
+    const dict=s.slice(o.a,o.b),flate=/\/Filter\s*(\[\s*)?\/FlateDecode(\s*\])?(?!\s*\/\w*Decode)/.test(dict),plain=!/\/Filter\b/.test(dict);
+    if(/\/Type\s*\/Metadata\b|\/Subtype\s*\/XML\b/.test(dict)){
+      if(plain)u.fill(32,o.from,o.to);else if(flate)put(o,await squeeze(new Uint8Array([32]),'deflate',CompressionStream));else left=true;
+    }else if(/\/Type\s*\/ObjStm\b/.test(dict)){
+      if(!flate||/\/DecodeParms/.test(dict)){left=true;continue}
+      let inner;try{inner=await squeeze(u.slice(o.from,o.to),'deflate',DecompressionStream)}catch(e){try{let to=o.to;while(to>o.from&&(u[to-1]===10||u[to-1]===13))to--;inner=await squeeze(u.slice(o.from,to),'deflate',DecompressionStream)}catch(e2){left=true;continue}}
+      const n=+(/\/N\s+(\d+)/.exec(dict)||[])[1],first=+(/\/First\s+(\d+)/.exec(dict)||[])[1],text=latin(inner),nums=text.slice(0,first).trim().split(/\s+/).map(Number);
+      let dirty=false;
+      for(let i=0;i<n;i++){
+        const num=nums[i*2],a=first+nums[i*2+1],b=i+1<n?first+nums[i*2+3]:inner.length,body=text.slice(a,b);
+        if(!info.has(num)&&!signs.test(body))continue;
+        more(body);pdfHush(inner,a,b);found.add(num);dirty=true;
+      }
+      if(dirty)put(o,await squeeze(inner,'deflate',CompressionStream));
+    }else if(/\/Filter\s*(\[\s*)?\/DCTDecode(\s*\])?(?!\s*\/\w*Decode)/.test(dict)){
+      const pic=u.slice(o.from,o.to),clean=stripBytes(pic);if(clean.length<=o.to-o.from)put(o,clean);
+    }
+  }
+  for(const x of s.matchAll(/<x:xmpmeta[\s\S]*?<\/x:xmpmeta>/g))u.fill(32,x.index,x.index+x[0].length);
+  if([...info].some(n=>!found.has(n)&&!objs.some(o=>o.n===n))&&/\/Info\s+\d+/.test(s)){
+    const top=[...s.matchAll(/\/Info\s+(\d+)\s+\d+\s+R/g)].map(x=>+x[1]);if(top.some(n=>!found.has(n)))left=true}
+  return{blob:new Blob([u],{type:blob.type}),left};
+}
+async function cleanDoc(blob){
+  try{
+    const h=latin(await bytesAt(blob,0,1024)),pdf=h.includes('%PDF-'),zip=h.startsWith('PK\x03\x04');
+    if(!pdf&&!zip)return{blob:await stripMeta(blob),left:false};
+    if(blob.size>DOCMAX)return{blob,left:true};
+    if(pdf)return await pdfClean(blob);
+    return{blob:await zipClean(blob)||blob,left:false};
+  }catch(e){return{blob,left:true}}
+}
+window.cleanDoc=cleanDoc;
 async function stripMeta(blob){
   const h=String.fromCharCode(...new Uint8Array(await blob.slice(0,12).arrayBuffer()));
   if(/^(\xff\xd8|\x89PNG|GIF8|RIFF....WEBP|....ftyp(heic|heix|hevc|heim|heis|mif1|msf1|avif|avis))/s.test(h))
     return new Blob([stripBytes(new Uint8Array(await blob.arrayBuffer()))],{type:blob.type});
   if(/^....(ftyp|moov|mdat|wide|free|skip)/s.test(h))return patched(blob,await mp4Patches(blob));
   if(h.startsWith('\x1a\x45\xdf\xa3'))return patched(blob,await webmPatches(blob));
+  if(h.startsWith('ID3')||(h.charCodeAt(0)===0xff&&(h.charCodeAt(1)&0xe0)===0xe0))return patched(blob,await mp3Patches(blob));
+  if(h.startsWith('fLaC'))return patched(blob,await flacPatches(blob,0));
+  if(h.startsWith('OggS'))return patched(blob,await oggPatches(blob));
+  if(h.startsWith('RIFF')&&h.slice(8)==='WAVE')return patched(blob,await wavPatches(blob));
   return blob;
 }
 window.stripMeta=stripMeta;
@@ -5596,6 +5800,7 @@ async function doorstep(you){
   while(you.status==='waiting'){await nap(1500);try{you=await (await api('GET','/me')).json()}catch(x){if(x.status===401)throw x}}
   $('login').hidden=false;$('waiting').hidden=true;
   if(you.status!=='in')throw new Error(you.status==='removed'?'The host has not let you in.':'Please try again.');
+  owner=!!you.host; // only the host's own account runs the server, even on the server computer
   return you;
 }
 $('giveup').onclick=()=>location.reload();
@@ -5748,6 +5953,7 @@ async function comeIn(colour){
       signOutOthers:async()=>(await api('POST','/account',JSON.stringify({do:'signout-others'}))).json(),
       kick:id=>api('POST','/account',JSON.stringify({do:'kick',id})),
       security:async()=>(await api('GET','/security')).json(),
+      records:async set=>(await (set?api('POST','/records',JSON.stringify(set)):api('GET','/records'))).json(),
       pk:{
         supported:()=>!!(window.PublicKeyCredential&&navigator.credentials),
         host:()=>location.hostname,
@@ -13556,7 +13762,7 @@ function playUpdate(dt){
   syncCam();e.updateCamera();xyz();keysRender();
   // the panels: hole, par, strokes, total; and the power bar
   const done=p.card.reduce((a,b)=>a+(b||0),0),parDone=p.card.reduce((a,b,i)=>a+(b?GP.holes(ed.course)[i].par:0),0),d=done-parDone;
-  $('gfplay').innerHTML='<b>HOLE '+pl.hole.num+'</b><span>PAR '+pl.hole.par+'</span><em>STROKES '+pl.strokes+'</em>'+(p.card.some(v=>v)?'<small>TOTAL '+done+'  '+(d>0?'+':'')+d+'</small>':'<small>TEST</small>');
+  $('gfplay').innerHTML='<b>HOLE '+(+pl.hole.num||0)+'</b><span>PAR '+(+pl.hole.par||0)+'</span><em>STROKES '+pl.strokes+'</em>'+(p.card.some(v=>v)?'<small>TOTAL '+done+'  '+(d>0?'+':'')+d+'</small>':'<small>TEST</small>');
   $('gfhud').textContent='';
   const showBar=pl.state==='aim'||pl.state==='roll',pw=pl.state==='aim'?p.charge:0;
   $('gfpow').style.visibility=showBar?'visible':'hidden';$('gfpow').querySelector('.cl').style.width=(pw*100)+'%';$('gfpow').querySelector('.pn').textContent=Math.round(pw*100)+'%';
@@ -15962,8 +16168,10 @@ function embeds(list,hidden){
 
 /* ---- files: pictures, videos and other things, stored sealed on the host's computer ---- */
 const urls=new Map(),lightbox=u=>{const d=el('div');d.id='hxlight';const i=el('img');i.src=u;d.append(i);d.onclick=()=>d.remove();document.body.append(d)};
+/* The sender says what type a file is. A blob address belongs to this page, so only kinds that can never run a script keep their type. */
+const SAFETY=/^(image\/(png|jpe?g|gif|webp|avif|bmp)|video\/[\w.+-]+|audio\/[\w.+-]+)(;[^<>]*)?$/i;
 function fileURL(a,prog,id,total,type){
-  id=id||a.id;total=total||a.ch||1;type=type||a.ty;
+  id=id||a.id;total=total||a.ch||1;type=type||a.ty;if(!SAFETY.test(String(type||'')))type='application/octet-stream';
   if(!urls.has(id)){const p=window.hub.get(id,total,type,prog).then(b=>URL.createObjectURL(b));p.catch(()=>urls.delete(id));urls.set(id,p)}
   return urls.get(id);
 }
@@ -16093,6 +16301,12 @@ function atts(list,where){if(!list||!list.length)return null;const b=el('div','h
 /* ---- getting a file ready to send ---- */
 async function bitmap(blob){try{return await createImageBitmap(blob)}catch(e){return null}}
 const fmtSize=n=>n>=1048576?(Math.round(n/104857.6)/10)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+// the person's own choice: a file's name often says more than they meant ("CV Jan de Vries.pdf")
+function plainNames(){try{return localStorage.getItem('ink.plainnames')==='1'}catch(e){return false}}
+function plainName(meta){
+  const ext=(/\.([A-Za-z0-9]{1,8})$/.exec(meta.n)||[])[1];
+  return(meta.k==='img'?'picture':meta.k==='vid'?'video':'file')+'-'+window.hub.newId().slice(0,6)+(ext?'.'+ext.toLowerCase():'');
+}
 async function prepare(file,chip){
   let blob=file,meta={k:'file',n:file.name||'file',ty:file.type||'application/octet-stream'};
   if(/^image\/(png|jpeg|webp|gif|avif|bmp)$/.test(file.type)){
@@ -16119,6 +16333,12 @@ async function prepare(file,chip){
     });
     if(info){meta.w=info.w;meta.h=info.h;meta.d=info.d;if(info.poster){const pid=window.hub.newId();window.hub.bind(pid,dmBoard());await window.hub.put(pid,info.poster,null,'p');meta.p={id:pid,ch:1}}}
   }
+  if(window.cleanDoc){ // hidden details (who, where, when) come out of the file before it is measured and sealed
+    const c=await window.cleanDoc(blob);
+    if(c.left&&!confirm('The hidden details in "'+meta.n+'" could not be removed (it may be password-protected or very large). It can still carry your name or other details.\n\nSend it anyway?'))throw new Error('Not sent.');
+    blob=c.blob;
+  }
+  if(plainNames())meta.n=plainName(meta);
   meta.id=window.hub.newId();window.hub.bind(meta.id,dmBoard());meta.ch=window.hub.chunks(blob.size);meta.sz=blob.size;
   {const lim=(window.hubLimits||[0,0,0])[meta.k==='img'?0:meta.k==='vid'?1:2];
     if(lim>0&&blob.size>lim){const sz=fmtSize(lim);
@@ -22115,6 +22335,10 @@ function reachSettings(box){
 function messagingTab(box){
   box.append(el('h2',null,'Messaging Permissions'));
   reachSettings(box);
+  box.append(el('h3',null,'Files you send'));
+  {const F=el('div','hxlist');let on=false;try{on=localStorage.getItem('ink.plainnames')==='1'}catch(e){}
+    F.append(row('Replace file names','Files go out with a made-up name, such as file-3f9a2c.pdf. Hidden details inside photos, videos, sound, Office files and PDFs are always removed.',toggle(on,v=>{try{v?localStorage.setItem('ink.plainnames','1'):localStorage.removeItem('ink.plainnames')}catch(e){}})));
+    box.append(F)}
   box.append(el('h3',null,'Sensitive content filters'));
   box.append(el('small','hxnote','Choose how you want to see media that other people marked as sensitive when they posted it.'));
   const wrap=el('div','hxsplit'),sub=el('div','hxsub'),rows=el('div','hxlist');
@@ -27234,7 +27458,7 @@ function floatAdmin(){
 $('adminclose').onclick=closeAdmin;
 $('admin').addEventListener('mousedown',e=>{if(e.target===$('admin'))closeAdmin()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('admin').hidden){e.stopPropagation();closeAdmin()}},true);
-for(const b of $('adminnav').querySelectorAll('button'))b.onclick=()=>{tab=b.dataset.tab;adminDraw(true);if(tab==='xp'&&window.lobbyXpLoad)window.lobbyXpLoad()};
+for(const b of $('adminnav').querySelectorAll('button'))b.onclick=()=>{tab=b.dataset.tab;adminDraw(true);if(tab==='xp'&&window.lobbyXpLoad)window.lobbyXpLoad();if(tab==='access'&&window.lobbyRecordsLoad)window.lobbyRecordsLoad()};
 $('psearch').oninput=()=>{pfind=$('psearch').value.trim().toLowerCase();adminDraw(true)};
 let adminKey='';
 // the panes of the admin panel can also sit inside the Hub's admin window
@@ -27243,7 +27467,7 @@ const adminLive=()=>!$('admin').hidden||!!(mountBox&&mountBox.isConnected);
 function adminMount(t,box,id){
   if(!mod())return null;
   tab=TABS().includes(t)?t:'people';if(id)picked=id;
-  mountBox=box;box.append($('adminpanes'));adminDraw(true);if(tab==='server')invList(true);if(tab==='xp'&&window.lobbyXpLoad)window.lobbyXpLoad();
+  mountBox=box;box.append($('adminpanes'));adminDraw(true);if(tab==='server')invList(true);if(tab==='xp'&&window.lobbyXpLoad)window.lobbyXpLoad();if(tab==='access'&&window.lobbyRecordsLoad)window.lobbyRecordsLoad();
   return adminUnmount; // the window calls this when it shows another tab or closes: the panes go home, so everything keeps finding them
 }
 function adminUnmount(){if(mountBox){mountBox=null;$('adminbody').append($('adminpanes'))}}
@@ -27466,6 +27690,21 @@ $('newpm').onchange=()=>window.net.newcomers({newPM:$('newpm').checked}).catch(f
 $('newsrv').onchange=()=>window.net.newcomers({newSrv:$('newsrv').checked}).catch(failed);
 $('asknote').onchange=()=>window.net.newcomers({note:+$('asknote').value}).catch(failed);
 $('need2fa').onchange=()=>window.net.settings(undefined,undefined,undefined,undefined,$('need2fa').checked).catch(failed);
+/* how long the server keeps its records (host only) */
+{
+  let kept={sign:0,changes:0,mod:0};
+  const show=k=>{kept=k;$('keepsign').value=String(k.sign);$('keepchanges').value=String(k.changes);$('keepmod').value=String(k.mod);$('records').hidden=false};
+  const say=t=>{$('recordsmsg').textContent=t};
+  window.lobbyRecordsLoad=async()=>{say('');try{show(await window.net.records())}catch(e){$('records').hidden=true}};
+  const save=async()=>{
+    const next={sign:+$('keepsign').value,changes:+$('keepchanges').value,mod:+$('keepmod').value};
+    const shorter=(a,b)=>(a||1e9)<(b||1e9);
+    if((shorter(next.changes,kept.changes)||shorter(next.mod,kept.mod))&&!confirm('Older history is deleted now and cannot be brought back. Continue?')){show(kept);return}
+    try{show(await window.net.records(next));say('Saved.')}catch(e){show(kept);say('That did not work.')}
+  };
+  for(const i of ['keepsign','keepchanges','keepmod'])$(i).onchange=save;
+  $('secforget').onclick=async()=>{try{await window.net.records({...kept,forget:true});$('seclist').textContent='';say('Failed sign-ins forgotten.')}catch(e){say('That did not work.')}};
+}
 $('seclog').onclick=async()=>{const b=$('seclist');try{const r=await window.net.security();b.textContent=r.length?r.map(e=>new Date(e.at*1000).toLocaleString()+'  '+e.what+'  ('+e.ip+')').join('\n'):'No failed sign-ins so far.'}catch(e){b.textContent=(e&&e.message)||'That did not work.'}};
 $('revokeall').onclick=async()=>{if(!confirm('Remove everyone except you? Their accounts are deleted and all open invite codes are cancelled. This cannot be undone.'))return;try{const r=await window.net.revokeAll();$('revokemsg').textContent=r.removed+' people removed. Make an invite code for each person you want back.';invList(true)}catch(e){$('revokemsg').textContent=(e&&e.message)||'That did not work.'}};
 $('approve').onchange=()=>window.net.settings(!$('approve').checked).catch(failed);
