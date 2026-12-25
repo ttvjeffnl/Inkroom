@@ -360,6 +360,7 @@ h1{margin:0 0 4px;font-size:30px}
 #pacts #pitboard .grid button.spot{position:absolute}
 #pacts #pitboard .row button.spot{min-width:96px;padding:6px 10px;background:#1c1830}
 #pacts #pitboard button.spot.on{box-shadow:inset 0 0 0 2px #ffd54a}
+#pitboard .grid .spot span.dice{display:flex;gap:2px;justify-content:center;width:100%}#pitboard .spot span.dice svg{width:clamp(10px,2.4cqw,19px);height:auto;aspect-ratio:1;min-width:0;flex:0 1 auto}
 #pitboard .spot i{font-style:normal;color:#ffd54a;font-weight:800;font-size:12px}
 #pitboard .spot i:empty{display:none}
 #pitboard .spot small{color:#b9aecb;font-size:11px}
@@ -372,7 +373,7 @@ h1{margin:0 0 4px;font-size:30px}
 #bgbuy{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 #bgbuy[hidden],#pitchips[hidden]{display:none}
 #bgbuy button[aria-pressed=true]{outline:3px solid #7dffbf;outline-offset:2px}
-#pitboard.bg{max-height:50cqh;gap:4px}
+#pitboard.bc .spot[data-spot=player],#pitboard.bc .spot[data-spot=ppair]{box-shadow:inset 0 0 0 2px #59a8ff}#pitboard.bc .spot[data-spot=banker],#pitboard.bc .spot[data-spot=bpair]{box-shadow:inset 0 0 0 2px #ff6470}#pitboard.bc .spot[data-spot=tie]{box-shadow:inset 0 0 0 2px #46d27f}#pitboard.bg:empty{display:none}#pitboard.bg{max-height:50cqh;gap:4px}
 #pitboard .calls{display:flex;gap:6px;align-items:center;flex:none}
 #pitboard .calls:empty{display:none}
 #pitboard .calls .ball{border-radius:20px;padding:3px 14px;font:900 20px system-ui,sans-serif}
@@ -684,6 +685,7 @@ body.hubopen #poker_game.hgm{min-height:0;overflow:hidden!important}
 <div id="pitmoves" hidden><button id="pita" type="button"></button><button id="pitb" type="button"></button></div>
 <label id="hslbox" hidden>Bets <select id="hsl"></select></label>
     <button id="pdraw" type="button" class="primary" hidden></button>
+    <button id="pshout" type="button" class="primary" hidden>BINGO! (Space)</button>
     <button id="pstand" type="button" hidden>Stand up</button>
     <button id="pfold" type="button" hidden>Fold</button>
     <button id="pcall" type="button" hidden></button>
@@ -5086,7 +5088,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='bb7e7cc5cc'; // replaced when the page is built
+const BUILD='cc1c8946bc'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -7614,7 +7616,7 @@ function floorAt(r){
 
 /* ---- the spin ---- */
 function random(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
-const FPS=60,SUB=8,LONG=13.5;
+const FPS=60,SUB=8,LONG=14;
 const mod=(a,n)=>((a%n)+n)%n;
 // how far the rotor has turned t seconds into a spin, and how fast it is going
 const ROTOR={w:2.3,slow:.065};
@@ -7649,7 +7651,7 @@ function simulate(seed,pockets){
       }else{ // over the wheel itself: now it is the speed against the wheel that counts
         let u=w-wr;
         const down=h<.0015;
-        if(down){u-=u*(r<SHAPE.ring?1.5:.9)*dt;u-=Math.sign(u)*Math.min(Math.abs(u),.55*dt)}
+        if(down){u-=u*(r<SHAPE.ring?0.55:.9)*dt;u-=Math.sign(u)*Math.min(Math.abs(u),0.22*dt)}
         vr-=(r>SHAPE.pocket?1.25:-.9)*dt;vr*=1-(down?3.2:.6)*dt;r+=vr*dt;
         if(r>SHAPE.rotor-.002&&vr>0){r=SHAPE.rotor-.002;vr=-vr*.45}
         if(r<SHAPE.inner+SHAPE.ball){r=SHAPE.inner+SHAPE.ball;vr=Math.abs(vr)*(.3+rnd()*.3)}
@@ -7657,7 +7659,7 @@ function simulate(seed,pockets){
         const next=rel+u*dt;
         if(r<SHAPE.ring&&h<SHAPE.fret&&Math.floor(next/D)!==Math.floor(rel/D)){
           const speed=Math.abs(u);
-          if(speed>1.25){vy=Math.max(vy,(.16+.34*rnd())*Math.min(1,speed/3));u*=.54+.3*rnd();vr+=(rnd()-.45)*.16;hits.push({t,hard:Math.min(1,speed/4)})}
+          if(speed>0.8){vy=Math.max(vy,(0.34+.34*rnd())*Math.min(1,speed/2.4));u*=0.72+.22*rnd();vr+=(rnd()-.45)*.16;hits.push({t,hard:Math.min(1,speed/4)})}
           else{u=-u*(.35+.35*rnd());if(speed>.3){vy=Math.max(vy,.05+.06*rnd());hits.push({t,hard:.25})}}
         }
         w=wr+u;
@@ -7665,7 +7667,7 @@ function simulate(seed,pockets){
       // hopping
       if(h>0||vy>0){
         vy-=5.2*dt;h+=vy*dt;
-        if(h<=0){h=0;if(vy<-.11){vy=-vy*.46;if(r<SHAPE.rotor)w+=(rnd()-.5)*.9;hits.push({t,hard:Math.min(.7,vy*2)})}else vy=0}
+        if(h<=0){h=0;if(vy<-.11){vy=-vy*0.58;if(r<SHAPE.rotor)w+=(rnd()-.5)*2.2;hits.push({t,hard:Math.min(.7,vy*2)})}else vy=0}
       }
       th+=w*dt;t+=dt;
       if(r<SHAPE.ring&&h===0&&Math.abs(w-wr)<.22&&(t>6))settled=t;
@@ -7848,7 +7850,7 @@ function shape(mesh){
 }
 const PIPS={1:[[0,0]],2:[[-1,1],[1,-1]],3:[[-1,1],[0,0],[1,-1]],4:[[-1,-1],[-1,1],[1,-1],[1,1]],5:[[-1,-1],[-1,1],[0,0],[1,-1],[1,1]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
 function faces(g){
-  const W=512/3,H=128*2;
+  const W=512/3,H=128; // the picture is 512 x 256: three faces across, two down
   VALUES.forEach((value,f)=>{
     const x=(f%3)*W,y=(f/3|0)*H;
     g.fillStyle='#f2ead6';g.fillRect(x,y,W+1,H);
@@ -7866,7 +7868,12 @@ window.Dice={HALF,VALUES,simulate,top,shape,faces};
 /* ---- where each bet lies on the Sic Bo and craps layouts (u across, v from the dealer's side; the felt is painted from this list) ---- */
 (()=>{
 const row=(v,h,u0,u1,ids,label,col)=>ids.map((id,i)=>({id,label:label(id,i),u:u0+(u1-u0)*i/ids.length,v,w:(u1-u0)/ids.length,h,col:col||''}));
+// a die in a label is written as its symbol, but we draw the face ourselves: fonts draw those symbols badly
 const DIE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+// where the pips of each face lie, on a square one unit across
+const L=.27,M=.5,R=.73,PIPS=[[],[[M,M]],[[L,L],[R,R]],[[L,L],[M,M],[R,R]],[[L,L],[R,L],[L,R],[R,R]],[[L,L],[R,L],[M,M],[L,R],[R,R]],[[L,L],[R,L],[L,M],[R,M],[L,R],[R,R]]];
+const faces=label=>/^[⚀-⚅]+$/.test(label)?[...label].map(c=>c.charCodeAt(0)-0x267f):null;
+const svg=v=>'<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="18" fill="#f7f1e1"/>'+PIPS[v].map(([x,y])=>'<circle cx="'+x*100+'" cy="'+y*100+'" r="10.5" fill="#8d1426"/>').join('')+'</svg>';
 const sc=[
   ...row(0,.2,0,.16,['small'],()=>'SMALL','#1d5d8a'),...row(0,.2,.16,.84,['d1','d2','d3','d4','d5','d6'],(id,i)=>DIE[i+1]+DIE[i+1]),...row(0,.2,.84,1,['big'],()=>'BIG','#8a2b35'),
   ...row(.2,.18,0,.16,['odd'],()=>'ODD'),...row(.2,.18,.16,.84,['t1','t2','t3','t4','t5','t6'],(id,i)=>DIE[i+1].repeat(3)),...row(.2,.18,.84,1,['even'],()=>'EVEN'),
@@ -7892,7 +7899,7 @@ const at=(list,id)=>{
   if(come){const b=list.find(q=>q.id==='place'+come[2]);return b&&{u:b.u+b.w*(come[1]==='come'?.3:.7),v:b.v+b.h*(come[3]?.55:.22)}}
   const b=list.find(q=>q.id===id);return b&&{u:b.u+b.w/2,v:b.v+b.h/2};
 };
-window.PitBoard={sc,cr,at};
+window.PitBoard={sc,cr,at,PIPS,faces,svg};
 })();
 </script>
 <script>
@@ -7919,6 +7926,9 @@ const POKER={
   h1:oval(0,0,TL,TR,GREEN,EIGHT), h2:oval(-7.2,0,TL,TR,GREEN,EIGHT),
   om:oval(7.35,0,.92,.68,RED,TEN), dr:oval(14.7,0,TL,TR,BLUE,EIGHT),
 };
+// Omaha's tenth seats put a player where the dealer's chips would stand, so that table has no tray,
+// and its card shoe sits in the gap between two players' cards
+POKER.om.noTray=true;POKER.om.SHOE=[POKER.om.x+.38,POKER.om.z-POKER.om.TR+.14];
 const CHAIRS=POKER.h1.CHAIRS;
 // what cannot be walked through: the bar, and the bingo caller's stage. x0 x1 z0 z1
 // (a little past the wall behind, so that nobody is ever pushed that way)
@@ -7960,16 +7970,55 @@ function lane(T,n,k){
   d-=PI*rz;return{x:T.x-cx+d,z:T.z+rz,yaw:PI/2};
 }
 const SILKS=['#d8343f','#eef0f4','#2c6fd1','#f0b429','#2fa35a','#8e4fc0'];
-// twelve bingo tables of twelve, in four rows of three facing the stage. Chairs 0-11 are at table 1, and so on:
-// five along the side nearest the stage, five along the other, one at each end
+// twelve bingo tables for one each, in four rows of three facing the stage, 1.5 m clear between them
 function bingoHall(){
   const tables=[],chairs=[];
   for(let row=0;row<4;row++)for(let i=0;i<3;i++){
-    const x=BMID+(i-1)*5,z=-.4+row*3.7,at=(dx,dz,ax,az)=>seatAt(x+ax,z+az,x+dx,z+dz),run=[-.92,-.46,0,.46,.92];
-    tables.push({x,z});
-    chairs.push(...run.map(dx=>at(dx,-.78,dx,-.3)),at(1.5,0,1,0),...run.slice().reverse().map(dx=>at(dx,.78,dx,.3)),at(-1.5,0,-1,0));
+    const x=BMID+(i-1)*2.4,z=-.9+row*2.6;tables.push({x,z});chairs.push({x,z:z+.55,f:[0,-1]});
   }
-  return{x:BMID,z:5.15,felt:[.05,.20,.42],hw:6.75,hd:6.6,tables,CHAIRS:chairs,TRAY:[BMID,5.15]};
+  return{x:BMID,z:3.4,felt:[.05,.20,.42],hw:2.85,hd:4.7,tables,CHAIRS:chairs,TRAY:[BMID,3.4]};
+}
+// the screen on a bingo table: how wide and high, how far it is tipped up towards its player, and where its middle is
+const PAD={w:.72,h:.5,tilt:35*PI/180,cw:1024,ch:712};
+const padMid=t=>[t.x,TH+.025+Math.sin(PAD.tilt)*PAD.h/2,t.z+.02];
+// where the cards lie on the screen (in its own picture's points): [x, y, width, height] each
+const padRects=n=>n<=1?[[252,92,520,608]]:n===2?[[10,92,498,608],[516,92,498,608]]:[[8,88,500,308],[516,88,500,308],[8,400,500,308],[516,400,500,308]].slice(0,n);
+const padCell=([x,y,w,h],i)=>{const head=h*.14,cw=w/5,ch=(h-head)/5;return[x+(i%5)*cw,y+head+Math.floor(i/5)*ch,cw,ch]};
+// which number a look or a press along e, d falls on: {card, cell}, or nothing
+function padHit(t,e,d,count){
+  const s=Math.sin(PAD.tilt),c=Math.cos(PAD.tilt),n=[0,c,s],v=[0,s,-c],mid=padMid(t);
+  const down=d[1]*n[1]+d[2]*n[2];if(down>=0||!count)return null;
+  const k=((mid[0]-e[0])*n[0]+(mid[1]-e[1])*n[1]+(mid[2]-e[2])*n[2])/down;if(k<0)return null;
+  const q=[0,1,2].map(i=>e[i]+d[i]*k-mid[i]),px=(q[0]/PAD.w+.5)*PAD.cw,py=(.5-(q[1]*v[1]+q[2]*v[2])/PAD.h)*PAD.ch;
+  const rects=padRects(count);
+  for(let card=0;card<rects.length;card++)for(let cell=0;cell<25;cell++){const[x,y,w,h]=padCell(rects[card],cell);if(px>=x&&px<x+w&&py>=y&&py<y+h)return{card,cell}}
+  return null;
+}
+// q: {table, mine, sheets, marks, head, ball, hover}
+function padPicture(q){
+  const[c,g]=canvas(1024,1024);g.scale(1,1024/PAD.ch);g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#0b1026';g.fillRect(0,0,PAD.cw,PAD.ch);g.strokeStyle='#d9b36a';g.lineWidth=8;g.strokeRect(4,4,PAD.cw-8,PAD.ch-8);
+  g.fillStyle='#f2d98a';g.font='bold 44px Arial';g.textAlign='left';g.fillText('TABLE '+q.table,26,46);
+  if(q.ball){const col=Math.floor((q.ball-1)/15);g.fillStyle=BINGOCOL[col];g.beginPath();g.roundRect(430,10,164,70,35);g.fill();g.fillStyle=BINGOINK[col];g.textAlign='center';g.font='bold 48px Arial';g.fillText('BINGO'[col]+'-'+q.ball,512,48)}
+  g.textAlign='right';g.fillStyle='#c9d2f0';g.font='bold 34px Arial';g.fillText(q.head||'',998,46,370);g.textAlign='center';
+  if(!q.sheets?.length){
+    g.fillStyle='#f2d98a';g.font='bold 170px Georgia,serif';g.fillText('BINGO',512,300);g.fillStyle='#f4f0e4';g.font='bold 54px Arial';
+    g.fillText(q.mine?'Buy 1 to 4 cards below':q.taken?q.taken+(q.taken>1?' cards':' card')+' in play':'Sit down to play',512,490);return c;
+  }
+  padRects(q.sheets.length).forEach((r,card)=>{
+    const[x,y,w,h]=r,head=h*.14,cw=w/5,ch=(h-head)/5;
+    g.fillStyle='#fbf6e6';g.fillRect(x,y,w,h);
+    [...'BINGO'].forEach((l,i)=>{g.fillStyle=BINGOCOL[i];g.fillRect(x+i*cw+1,y+1,cw-2,head-2);g.fillStyle=BINGOINK[i];g.font='bold '+head*.7+'px Arial';g.fillText(l,x+(i+.5)*cw,y+head*.54)});
+    q.sheets[card].forEach((n,cell)=>{
+      const[cx,cy]=padCell(r,cell),mx=cx+cw/2,my=cy+ch/2,col=cell%5,free=n===0,on=free||q.marks.has(card+':'+cell);
+      g.strokeStyle='#b9ad8c';g.lineWidth=2;g.strokeRect(cx,cy,cw,ch);
+      if(on){g.fillStyle=BINGOCOL[col];g.beginPath();g.arc(mx,my,Math.min(cw,ch)*.46,0,2*PI);g.fill()}
+      g.fillStyle=on?BINGOINK[col]:'#1c1830';g.font='bold '+Math.min(cw*.5,ch*.62)+'px Arial';g.fillText(free?'★':String(n),mx,my+2);
+      if(q.hover&&q.hover.card===card&&q.hover.cell===cell){g.strokeStyle='#ff9f1c';g.lineWidth=7;g.strokeRect(cx+3,cy+3,cw-6,ch-6)}
+    });
+  });
+  if(q.out){g.fillStyle='#0b1026cc';g.fillRect(8,88,1008,616);g.fillStyle='#ff6b6b';g.font='bold 100px Arial';g.fillText('FALSE BINGO',512,350);g.fillStyle='#f4f0e4';g.font='bold 48px Arial';g.fillText('You are out of this game',512,450)}
+  return c;
 }
 // the nearest spot to x z that is inside one of the rooms, keeping m away from the walls
 function keepIn(x,z,m){
@@ -8003,7 +8052,7 @@ function half(x,z,n,step,felt){
   const chairs=Array.from({length:n},(_,i)=>{
     const a=(90+(i-(n-1)/2)*step)*PI/180,c=Math.cos(a),s=Math.sin(a),f=[-c,-s],cx=x+c*1.45,cz=z+s*1.45;
     const at=(r,side=0)=>[x+c*r+s*side,z+s*r-c*side];
-    return{x:cx,z:cz,f,cards:at(.78),bet:at(1.01),stack:at(1.08,.14),at};
+    return{x:cx,z:cz,f,cards:at(.78),bet:at(1.01),stack:at(1.1,.19),at};
   });
   return{x,z,R,felt,CHAIRS:chairs,SHOE:[x+.66,z+.13],MUCK:[x-.66,z+.13],HOUSE:[x,z+.32],TRAY:[x,z+.09],dealer:[x,z+.37]};
 }
@@ -8140,10 +8189,11 @@ function halfPicture(T,lines,spots,extra){
   else{arc(lines[0],.56,34,'#f2d98a');arc(lines[1],.645,23,'#e8e4d8')}
   g.strokeStyle='#d9b36a';g.lineWidth=4*u;
   for(const s of T.CHAIRS)spots.forEach(([r,side],n)=>{
-    const[x,z]=s.at(r,side),label=extra?.labels?.[n];g.beginPath();g.arc(px(x),pz(z),.058*k,0,7);g.stroke();
+    const[x,z]=s.at(r,side),label=extra?.labels?.[n],own=extra?.cols?.[n],rad=extra?.r||.058;g.beginPath();g.arc(px(x),pz(z),rad*k,0,7);
+    if(own){g.fillStyle=own+'2e';g.fill();g.strokeStyle=own;g.lineWidth=6*u}g.stroke();
     if(label){
-      g.save();g.translate(px(x),pz(z));g.rotate(Math.atan2(z-T.z,x-T.x)-PI/2);g.fillStyle='#f2d98a';g.textAlign='center';g.textBaseline='middle';
-      let size=.062*k;g.font='bold '+size+'px Georgia,serif';const room=.1*k,w=g.measureText(label).width;if(w>room)g.font='bold '+size*room/w+'px Georgia,serif';
+      g.save();g.translate(px(x),pz(z));g.rotate(Math.atan2(z-T.z,x-T.x)-PI/2);g.fillStyle=own||'#f2d98a';g.textAlign='center';g.textBaseline='middle';
+      let size=rad*1.07*k;g.font='bold '+size+'px Georgia,serif';const room=rad*1.72*k,w=g.measureText(label).width;if(w>room)g.font='bold '+size*room/w+'px Georgia,serif';
       g.fillText(label,0,0);g.restore();
     }
   });
@@ -8159,6 +8209,34 @@ function halfPicture(T,lines,spots,extra){
     g.fillStyle='#f2d98a';g.textAlign='center';g.textBaseline='middle';g.font='bold '+.06*k+'px Georgia,serif';g.fillText(extra.badge[0],x,y);
   }
   if(!extra?.arcs&&!extra?.blocks){g.lineWidth=3*u;g.beginPath();g.arc(px(T.x),pz(T.z),.70*k,.12,PI-.12);g.stroke()}
+  return c;
+}
+// everybody's head is 40 cm across; these are the heights of its middle, seated and standing
+const HEAD={r:.2,sit:1.22,stand:1.55},MOODS=10;
+// the front of a head, for the face to lie on: a patch of the ball around +z
+function faceCap(m){
+  const N=14,A=1.05,point=(i,j)=>{const a=(i/N*2-1)*A,b=(1-j/N*2)*A,p=[Math.sin(a)*Math.cos(b),Math.sin(b),Math.cos(a)*Math.cos(b)];return[p,p,[i/N,j/N]]};
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const P=point(i,j),Q=point(i+1,j),R=point(i+1,j+1),S=point(i,j+1);for(const v of[P,S,R,P,R,Q])m.v(...v)}
+}
+// ten faces of our own: eyes, brows and a mouth on nothing, so the player's colour shows round them
+function facePicture(mood){
+  const[c,g]=canvas(256,256),ink='#1c1024';g.lineCap=g.lineJoin='round';
+  const line=(pts,w,col)=>{g.strokeStyle=col||ink;g.lineWidth=w;g.beginPath();g.moveTo(...pts[0]);for(const p of pts.slice(1))g.lineTo(...p);g.stroke()};
+  const curve=(a,c1,b,w)=>{g.strokeStyle=ink;g.lineWidth=w;g.beginPath();g.moveTo(...a);g.quadraticCurveTo(...c1,...b);g.stroke()};
+  const eye=(x,y,rx,ry,px,py,pr)=>{g.fillStyle='#fffdf6';g.strokeStyle=ink;g.lineWidth=5;g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*PI);g.fill();g.stroke();g.fillStyle=ink;g.beginPath();g.arc(x+(px||0),y+(py||0),pr||11,0,2*PI);g.fill()};
+  const eyes=(ry,px,py,pr)=>{eye(84,108,23,ry||27,px,py,pr);eye(172,108,23,ry||27,px,py,pr)};
+  const brows=(o,i)=>{line([[56,o],[108,i]],11);line([[200,o],[148,i]],11)};
+  const mouth=(path,fill)=>{g.fillStyle=fill;g.strokeStyle=ink;g.lineWidth=8;g.beginPath();path();g.closePath();g.fill();g.stroke()};
+  if(mood===0){eyes();curve([80,166],[128,212],[176,166],11)}                               // content
+  else if(mood===1){eyes();brows(66,66);mouth(()=>{g.moveTo(74,160);g.quadraticCurveTo(128,236,182,160)},'#7c1f33');g.fillStyle='#fffdf6';g.fillRect(94,164,68,12)} // laughing
+  else if(mood===2){eye(84,108,23,27);curve([148,112],[172,86],[196,112],11);curve([82,168],[136,208],[180,158],11)}   // a wink
+  else if(mood===3){eyes(31,0,0,8);brows(58,58);mouth(()=>g.ellipse(128,182,21,27,0,0,2*PI),'#4a1224')}          // surprised
+  else if(mood===4){eyes(20,6,3);g.lineWidth=12;line([[58,92],[110,92]],12);line([[146,92],[198,92]],12);curve([92,184],[142,192],[178,162],11)} // smug
+  else if(mood===5){eyes(19,0,3);brows(72,96);curve([84,192],[128,156],[172,192],11)}           // grumpy
+  else if(mood===6){curve([62,110],[84,128],[106,110],10);curve([150,110],[172,128],[194,110],10);mouth(()=>g.ellipse(128,180,14,12,0,0,2*PI),'#4a1224');g.fillStyle=ink;g.font='bold 34px Arial';g.fillText('z',196,62);g.fillText('z',218,40)} // dozing
+  else if(mood===7){eyes(27,0,-5);mouth(()=>{g.moveTo(108,172);g.quadraticCurveTo(128,230,150,172)},'#e8697d');curve([76,164],[128,196],[180,164],11)} // tongue out
+  else if(mood===8){eyes(29,-4,0,8);brows(78,62);line([[82,180],[100,170],[118,184],[136,170],[154,184],[174,172]],9);g.fillStyle='#8fd0ff';g.beginPath();g.moveTo(212,62);g.quadraticCurveTo(236,104,212,108);g.quadraticCurveTo(188,104,212,62);g.fill()} // nervous
+  else{eyes(24,7,0);brows(86,70);mouth(()=>{g.moveTo(80,162);g.quadraticCurveTo(128,176,176,162);g.quadraticCurveTo(128,222,80,162)},'#fffdf6');line([[108,174],[108,190]],4);line([[128,177],[128,194]],4);line([[148,174],[148,190]],4)} // toothy grin
   return c;
 }
 const BINGOCOL=['#d8343f','#f7c51e','#23924d','#2c6fd1','#c4248c'],BINGOINK=['#fff','#14102a','#fff','#fff','#fff'];
@@ -8188,12 +8266,6 @@ function bingoScreen(q){
   g.textAlign='right';g.fillStyle='#8fe8c8';g.fillText(q.sub||'',2000,460,560);
   return c;
 }
-function sheetPicture(){
-  const[c,g]=canvas(128,128);g.fillStyle='#fbf6e6';g.fillRect(0,0,128,128);BINGOCOL.forEach((col,i)=>{g.fillStyle=col;g.fillRect(i*128/5,0,128/5+1,24)});
-  g.font='bold 18px Arial';g.textAlign='center';g.textBaseline='middle';[...'BINGO'].forEach((l,i)=>{g.fillStyle=BINGOINK[i];g.fillText(l,(i+.5)*128/5,13)});
-  g.strokeStyle='#333';g.lineWidth=2;for(let i=0;i<6;i++){g.beginPath();g.moveTo(4+i*24,28);g.lineTo(4+i*24,124);g.stroke();g.beginPath();g.moveTo(4,28+i*19.2);g.lineTo(124,28+i*19.2);g.stroke()}
-  g.fillStyle='#b3202c';g.fillRect(53,67,22,17);return c;
-}
 // Omaha is an oval table: its lettering lies in the middle, below the shared cards
 function omahaPicture(){
   const[c,g]=canvas(1024,256);g.textAlign='center';g.textBaseline='middle';
@@ -8208,7 +8280,8 @@ const PRINTS={
     arcs:[['♠ ♥   THREE CARD POKER   ♦ ♣',.50,36,'#f2d98a'],['DEALER NEEDS A QUEEN HIGH TO QUALIFY',.575,21,'#f4f0e4']],badge:['3',.70],
     blocks:[{title:'PAIR PLUS',x0:-.45,x1:-.07,z0:.61,z1:.81,rows:[['Straight flush','40 to 1'],['Three of a kind','30 to 1'],['Straight','6 to 1'],['Flush','3 to 1'],['Pair','1 to 1']]},
       {title:'ANTE BONUS',x0:.07,x1:.45,z0:.61,z1:.81,rows:[['Straight flush','5 to 1'],['Three of a kind','4 to 1'],['Straight','1 to 1'],['',''],['','']]}]}],
-  bc:[['MINI BACCARAT','Player 1 to 1  ·  Banker 19 to 20  ·  Tie 8 to 1'],[[1.04,-.1],[1.04,.1],[.9,0]]],
+  bc:[['MINI BACCARAT','Player 1 to 1  ·  Banker 19 to 20  ·  Tie 8 to 1  ·  Pairs 11 to 1'],[[.93,-.1],[.93,0],[.93,.1],[1.045,-.052],[1.045,.052]],
+    {labels:['P','T','B','PP','BP'],cols:['#59a8ff','#46d27f','#ff6470','#59a8ff','#ff6470'],r:.043}],
   rd:[['RED DOG','In between wins  ·  A pair and a third pays 11 to 1'],[[1.03,0],[.89,0]]],
   lr:[['LET IT RIDE','Three bets  ·  Tens or better  ·  Take two back'],[[1.02,-.12],[1.02,0],[1.02,.12],[.89,0]],{labels:['1','2','$','BONUS'],
     blocks:[{title:'3 CARD BONUS',x0:-.22,x1:.22,z0:.665,z1:.825,rows:[['Straight flush','40 to 1'],['Three of a kind','30 to 1'],['Straight','6 to 1'],['Flush','3 to 1'],['Pair','1 to 1']]}]}],
@@ -8254,7 +8327,14 @@ function pitFelt(T,list,base){
     if(q.col){g.fillStyle=q.col;g.fillRect(x+3,y+3,w-6,h-6)}
     g.strokeStyle='#e6c886';g.lineWidth=5;g.strokeRect(x+3,y+3,w-6,h-6);
     g.fillStyle='#f6efdc';g.save();g.translate(x+w/2,y+h/2);g.scale(1/squash,1);
-    const room=w*squash*.9;let size=Math.min(h*.5,/^[⚀-⚅]+$/.test(q.label)?h*.8:h*.5);
+    const room=w*squash*.9,dice=window.PitBoard.faces(q.label);let size=h*.5;
+    if(dice){
+      const s=Math.min(h*.62,room/(dice.length*1.12-.12));
+      dice.forEach((v,i)=>{const left=(i-(dice.length-1)/2)*s*1.12-s/2,top=-s/2;
+        g.fillStyle='#f7f1e1';g.beginPath();g.roundRect(left,top,s,s,s*.18);g.fill();
+        g.fillStyle='#8d1426';for(const[px,py]of window.PitBoard.PIPS[v]){g.beginPath();g.arc(left+px*s,top+py*s,s*.105,0,2*PI);g.fill()}});
+      g.restore();continue;
+    }
     for(;size>18;size-=4){g.font='bold '+size+'px Georgia,serif';if(g.measureText(q.label).width<=room)break}
     g.fillText(q.label,0,4);g.restore();
   }
@@ -8357,8 +8437,8 @@ class CasinoView{
     walls.push([X1,DZ0,BX0,DZ0],[BX0,DZ1,X1,DZ1]);
     const up=(m,x0,z0,x1,z1,y0,y1)=>m.quad([x0,y0,z0],[x1,y0,z1],[x1,y1,z1],[x0,y1,z0]);
     this.part([.20,.13,.30],8,m=>{for(const w of walls)up(m,...w,0,H);for(const x of[X1,BX0])up(m,x,DZ0,x,DZ1,DH,H)});
-    // a strip along every wall, d thick
-    const rim=(m,y0,y1,d)=>{for(const[x0,z0,x1,z1]of walls)m.box(Math.min(x0,x1)-(x0===x1?d:0),Math.max(x0,x1)+(x0===x1?d:0),y0,y1,Math.min(z0,z1)-(z0===z1?d:0),Math.max(z0,z1)+(z0===z1?d:0))};
+    // a strip along every wall, d thick; its ends stop 3 mm short, so that they never share a surface with the next wall
+    const rim=(m,y0,y1,d)=>{for(const[x0,z0,x1,z1]of walls)m.box(Math.min(x0,x1)+(x0===x1?-d:.003),Math.max(x0,x1)+(x0===x1?d:-.003),y0,y1,Math.min(z0,z1)+(z0===z1?-d:.003),Math.max(z0,z1)+(z0===z1?d:-.003))};
     this.part([.22,.10,.05],2,m=>{rim(m,0,1.0,.04);rim(m,1.0,1.07,.07)});
     this.part([.85,.66,.3],3,m=>rim(m,2.96,3.0,.05));
     this.part([1,.45,.68],4,m=>rim(m,3.3,3.32,.05));
@@ -8387,7 +8467,7 @@ class CasinoView{
     // the bingo caller's stage, with a desk and the drum for the balls
     const mid=BMID;
     this.part([.30,.13,.06],2,m=>{m.box(mid-4,mid+4,0,.42,BZ0,-3.6);m.box(mid-.9,mid+.9,.42,1.42,-4.55,-4.1)});
-    this.part([.85,.66,.3],3,m=>{m.box(mid-4,mid+4,.40,.45,-3.63,-3.57);m.box(mid-.95,mid+.95,1.42,1.48,-4.6,-4.05);for(const x of[mid+2.55,mid+3.25])m.box(x-.03,x+.03,.42,1.1,-4.33,-4.27)});
+    this.part([.85,.66,.3],3,m=>{m.box(mid-4.003,mid+4.003,.40,.45,-3.63,-3.57);m.box(mid-.95,mid+.95,1.42,1.48,-4.6,-4.05);for(const x of[mid+2.55,mid+3.25])m.box(x-.03,x+.03,.42,1.1,-4.33,-4.27)});
     this.drum=M.at(mid+2.9,1.22,-4.3,0,.36);
     // the bar along the left wall, with bottles behind it
     const bx=X0+8; // (the bar's measures below are from this line)
@@ -8442,8 +8522,8 @@ class CasinoView{
     part([.22,.10,.05],2,m=>{for(const px of[-TL,TL])m.lathe([[.26,0],[.24,.05],[.09,.1],[.08,.45],[.13,.55],[.11,.64]],px,0,24)});
     part(gold,3,m=>{for(const px of[-TL,TL])m.lathe([[.001,0],[.3,0],[.29,.035],[.26,.04]],px,0,24)});
     // the dealer's tray and shoe
-    part([.06,.05,.05],3,m=>m.box(-.27,.27,TH,TH+.025,-TR+.02,-TR+.16));
-    part([.16,.05,.08],3,m=>m.box(TL-.23,TL-.11,TH,TH+.07,-TR+.04,-TR+.2));
+    if(!T.noTray)part([.06,.05,.05],3,m=>m.box(-.27,.27,TH,TH+.025,-TR+.02,-TR+.16));
+    {const sx=T.SHOE[0]-T.x;part([.16,.05,.08],3,m=>m.box(sx-.06,sx+.06,TH,TH+.07,-TR+.04,-TR+.2))}
     for(const c of T.CHAIRS)this.chair(c);
     this.lamp(x,z,.55);
   }
@@ -8455,15 +8535,30 @@ class CasinoView{
     this.buildPit(PITS.sc,[.30,.07,.11]);this.buildPit(PITS.cr,[.03,.27,.19]);this.buildDerby(PITS.dv);this.buildBingo(PITS.bg);
   }
 
-  // the bingo hall's long tables and their chairs
+  // the bingo tables: one chair each, and a screen tipped up towards it
   buildBingo(T){
-    // (their felt colour is used for the seat picker too)
-    for(const{x,z}of T.tables){
-      this.part([.30,.13,.06],2,m=>{m.box(x-1.2,x+1.2,TH-.09,TH-.01,z-.42,z+.42);for(const px of[x-.95,x+.95])m.lathe([[.22,0],[.2,.05],[.07,.1],[.07,.62],[.16,.68]],px,z,16)});
-      this.part([.05,.20,.42],1,m=>m.box(x-1.15,x+1.15,TH-.01,TH,z-.37,z+.37));
-      this.part([.85,.66,.3],3,m=>{for(const dz of[-.42,.4])m.box(x-1.2,x+1.2,TH-.04,TH+.004,z+dz,z+dz+.02)});
+    const s=Math.sin(PAD.tilt),c=Math.cos(PAD.tilt);
+    for(const t of T.tables){
+      const{x,z}=t,mid=padMid(t),hw=PAD.w/2+.015,hh=PAD.h/2+.015,at=(u,v,down)=>[x+u,mid[1]+v*s-down*c,mid[2]-v*c-down*s];
+      this.part([.30,.13,.06],2,m=>{m.box(x-.45,x+.45,TH-.06,TH,z-.28,z+.28);m.lathe([[.24,0],[.22,.05],[.06,.1],[.06,.64],[.13,.7]],x,z,16)});
+      this.part([.85,.66,.3],3,m=>m.box(x-.453,x+.453,TH-.035,TH+.004,z+.26,z+.285));
+      // the case of the screen: its back and four sides
+      this.part([.07,.05,.09],3,m=>{
+        const a=at(-hw,-hh,.012),b=at(hw,-hh,.012),d=at(hw,hh,.012),e=at(-hw,hh,.012),base=p=>[p[0],TH,p[2]];
+        m.quad(a,b,d,e);m.quad(base(a),base(b),b,a);m.quad(base(e),base(d),d,e);m.quad(base(a),base(e),e,a);m.quad(base(b),base(d),d,b);
+      });
     }
-    for(const c of T.CHAIRS)this.chair(c);
+    for(const k of T.CHAIRS)this.chair(k);
+  }
+  // what each table's screen shows: yours has your cards on it, the others how many are in play
+  pads(q){
+    PITS.bg.tables.forEach((t,i)=>{
+      const mine=q.mine===i,taken=q.taken[i]||0,key=mine?'pad:mine':'pad:'+i+':'+taken;
+      if(mine&&this.padKey!==q.key){const old=this.textures.get(key);if(old)this.gl.deleteTexture(old);this.textures.delete(key);this.padKey=q.key}
+      const tex=this.texture(key,()=>padPicture(mine?{...q.own,table:i+1,mine:true}:{table:i+1,taken,head:''}));
+      const s=Math.sin(PAD.tilt),c=Math.cos(PAD.tilt),mid=padMid(t);
+      this.put(this.flatG,new Float32Array([PAD.w,0,0,0,0,c,s,0,0,-s*PAD.h,c*PAD.h,0,mid[0],mid[1]+.001,mid[2],1]),mine?[1.9,1.9,1.9]:[1.5,1.5,1.5],6,1,tex);
+    });
   }
   // the caller's screen behind the stage: the last ball, the board of 75 and who has won
   screen(q){
@@ -8616,13 +8711,15 @@ class CasinoView{
     const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],view=new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,e),-dot(u,e),dot(f,e),1]);
     // a narrow window looks wider, so that the table still fits
     const asp=cw/ch,fy=asp<1.2?Math.min(1.75,2*Math.atan(Math.tan(fov/2)*1.2/asp)):fov;
-    this.basis={f,r,u,e,tan:Math.tan(fy/2),asp,w:cw,h:ch};this.vp=M.mul(M.persp(fy,asp,.05,95),view);
+    this.basis={f,r,u,e,tan:Math.tan(fy/2),asp,w:cw,h:ch};this.vp=M.mul(M.persp(fy,asp,.1,95),view);
   }
   // the spot at height y under a point of the screen, or null
   floor(px,py,y){
     const b=this.basis;if(!b)return null;const nx=(px/b.w*2-1)*b.tan*b.asp,ny=(1-py/b.h*2)*b.tan;
     const d=[0,1,2].map(i=>b.f[i]+b.r[i]*nx+b.u[i]*ny);if(Math.abs(d[1])<1e-6)return null;const t=((y||0)-b.e[1])/d[1];return t>0?[b.e[0]+d[0]*t,b.e[2]+d[2]*t]:null;
   }
+  // the line of sight through a point of the screen
+  ray(px,py){const b=this.basis;if(!b)return null;const nx=(px/b.w*2-1)*b.tan*b.asp,ny=(1-py/b.h*2)*b.tan;return{e:b.e,d:[0,1,2].map(i=>b.f[i]+b.r[i]*nx+b.u[i]*ny)}}
   project(p){const m=this.vp,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15],x=(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w,y=(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w;return{x:(x+1)/2*this.basis.w,y:(1-y)/2*this.basis.h,front:w>.05,d:w}}
   put(g,mdl,col,mat,al,tex){
     const gl=this.gl,a=this.a,u=this.u;gl.bindBuffer(gl.ARRAY_BUFFER,g.b);
@@ -8660,16 +8757,13 @@ class CasinoView{
       [PITS.sc,'SIC BO','7 seats · three dice',0],[PITS.cr,'CRAPS','12 places',0],[PITS.dv,'SIGMA DERBY','10 seats · pick two',0],[POKER.h1,"HOLD 'EM",'8 seats',0],[POKER.h2,"HOLD 'EM",'8 seats',0],[POKER.om,'OMAHA','10 seats · pot limit',0],[POKER.dr,'5 CARD DRAW','8 seats',0],[HALVES.pg,'PAI GOW','6 seats · three dice',.55]])
       for(const side of[0,PI])board(name,sub,T.x,2.66,T.z+dz+(side?-.012:.012),side,1.2);
     // the bingo hall's signs, over its doors and over the stage, and the drum
-    const way=this.texture('bingoway',()=>sign('BINGO HALL','12 tables · 12 seats each',false));
+    const way=this.texture('bingoway',()=>sign('BINGO HALL','12 tables · one seat each',false));
     
     this.put(this.wallG,M.at(X1-.1,3.14,DZ,-PI/2,2.2,.55,1),[1.6,1.6,1.6],6,1,way);
     this.put(this.wallG,M.at(BX0+.1,3.14,DZ,PI/2,2.2,.55,1),[1.6,1.6,1.6],6,1,this.texture('casinoway',()=>sign('CASINO','the card tables',false)));
     this.put(this.headG,this.drum,[.85,.66,.3],3,.55);
     if(s.screen)this.screen(s.screen);
-    // the bingo tables' numbers, and the cards lying in front of whoever bought them
-    PITS.bg.tables.forEach((t,i)=>this.put(this.flatG,M.at(t.x,TH+.0006,t.z,0,.5,1,.125),[1.7,1.7,1.7],6,1,this.texture('bgno:'+i,()=>sign('TABLE '+(i+1),'',false))));
-    for(const q of s.sheets||[])for(let k=0;k<q.n;k++){const side=(k-(q.n-1)/2)*.085;
-      this.put(this.flatG,M.at(q.x+Math.cos(q.yaw)*side,TH+.0012+k*.0002,q.z-Math.sin(q.yaw)*side,q.yaw,.08,1,.1),[1.6,1.6,1.6],6,1,this.texture('bgsheet',sheetPicture));}
+    if(s.pads)this.pads(s.pads);
     this.figures(s.figures||[]);
     this.chips(s);
     for(const q of s.roulette||[])this.roulette(q);
@@ -8714,13 +8808,15 @@ class CasinoView{
     gl.depthMask(true);
   }
   // a person is a line of light standing in a ring, with a ball for a head; the name is put above it by the page
+  // everybody is a pole with a head 40 cm across, in their own colour, with a face on it
   figures(list){
+    this.faceCapG||=this.buf(faceCap);
     for(const f of list){
-      const top=f.sit?1.2:1.52,base=f.sit?.52:0,al=f.ghost?.35:1;
-      this.put(this.poleG,M.at(f.x,base,f.z,0,.022,top-base-.09,.022),f.col,4,al);
-      this.put(this.headG,M.at(f.x,top,f.z,0,.105),f.col,3,al);
-      // two dots that show which way the head is turned
-      if(!f.sit)for(const side of[-1,1]){const a=f.a+side*.36;this.put(this.headG,M.at(f.x+Math.sin(a)*.097,top+.015,f.z+Math.cos(a)*.097,0,.019),[.04,.03,.06],4,al)}
+      const top=f.sit?HEAD.sit:HEAD.stand,base=f.sit?.52:0,al=f.ghost?.35:1;
+      this.put(this.poleG,M.at(f.x,base,f.z,0,.022,top-base-HEAD.r+.02,.022),f.col,4,al);
+      this.put(this.headG,M.at(f.x,top,f.z,0,HEAD.r),f.col,3,al);
+      const mood=(f.mood||0)%MOODS;
+      this.put(this.faceCapG,M.at(f.x,top,f.z,f.a,HEAD.r*1.006),[1.45,1.45,1.45],6,al,this.texture('mood:'+mood,()=>facePicture(mood)));
     }
   }
   // one chip, lying at y (its underside), turned by spin and leaning by tilt
@@ -8733,7 +8829,7 @@ class CasinoView{
   chips(s){
     this.shadows=[];
     // the house's chips in the dealer's tray
-    for(const T of Object.values(POKER))for(let i=0;i<8;i++)for(let k=0;k<2;k++)this.chip(7-i,T.x-.225+i*.064,TH+.025+k*CT,T.z-T.TR+.09,i+k*.8,0,k===1);
+    for(const T of Object.values(POKER))if(!T.noTray)for(let i=0;i<8;i++)for(let k=0;k<2;k++)this.chip(7-i,T.x-.225+i*.064,TH+.025+k*CT,T.z-T.TR+.09,i+k*.8,0,k===1);
     for(const T of Object.values(HALVES))for(let i=0;i<8;i++)for(let k=0;k<4;k++)this.chip(7-i,T.x-.224+i*.064,TH+.025+k*CT,T.z+.09,i+k*.8,0,k===3);
     for(const p of s.piles||[]){const base=TH+(p.lift||0);
       const list=piles(p.amount),across=Math.min(3,list.length);
@@ -8769,7 +8865,7 @@ class CasinoView{
     }
   }
 }
-Object.assign(CasinoView,{BMID,PITS,lane,SILKS,POKER,HALVES,ROULETTES,BZ1,RL,BJ,CHAIRS,LATER,BOXES,PALMS,X0,X1,Z0,Z1,BX0,BX1,BZ0,STOOLS,keepIn,room,toward,TL,TR,RAIL,TH,CHIP,CR,CT,piles});
+Object.assign(CasinoView,{HEAD,MOODS,padHit,BMID,PITS,lane,SILKS,POKER,HALVES,ROULETTES,BZ1,RL,BJ,CHAIRS,LATER,BOXES,PALMS,X0,X1,Z0,Z1,BX0,BX1,BZ0,STOOLS,keepIn,room,toward,TL,TR,RAIL,TH,CHIP,CR,CT,piles});
 window.CasinoView=CasinoView;
 })();
 </script>
@@ -8851,7 +8947,7 @@ function solid(p){
   for(const t of V.LATER){const rx=t.rx*.92+.18,rz=t.rz*.92+.18,dx=(p.x-t.x)/rx,dz=(p.z-t.z)/rz,d=Math.hypot(dx,dz);if(d<1){p.x=t.x+(d?dx/d:1)*rx;p.z=t.z+(d?dz/d:0)*rz}}
   for(const[x,z]of V.STOOLS)push(x,z,.42);
   // the roulette tables, the bar and the stage are square: you can come right up to them
-  const squares=[...Object.values(ROULETTES).map(r=>[r.x-1.77,r.x+2.25,r.z-.72,r.z+1.17]),...PITS.bg.tables.map(t=>[t.x-1.2,t.x+1.2,t.z-.42,t.z+.42]),...Object.values(PITS).filter(q=>!q.tables).map(q=>[q.x-q.hw-.1,q.x+q.hw+.1,q.z-q.hd-.1,q.z+q.hd+.1]),...V.BOXES];
+  const squares=[...Object.values(ROULETTES).map(r=>[r.x-1.77,r.x+2.25,r.z-.72,r.z+1.17]),...PITS.bg.tables.map(t=>[t.x-.45,t.x+.45,t.z-.28,t.z+.28]),...Object.values(PITS).filter(q=>!q.tables).map(q=>[q.x-q.hw-.1,q.x+q.hw+.1,q.z-q.hd-.1,q.z+q.hd+.1]),...V.BOXES];
   squares.forEach(([x0,x1,z0,z1])=>{const m=.25;if(p.x>x0-m&&p.x<x1+m&&p.z>z0-m&&p.z<z1+m){
     const out=[[p.x-(x0-m),()=>p.x=x0-m],[(x1+m)-p.x,()=>p.x=x1+m],[p.z-(z0-m),()=>p.z=z0-m],[(z1+m)-p.z,()=>p.z=z1+m]].filter((o,i)=>(i!==0||x0>V.X0)&&(i!==2||z0>V.BZ0)).sort((a,b)=>a[0]-b[0]);out[0][1]()}});
 }
@@ -8900,16 +8996,18 @@ addEventListener('keydown',e=>{
   if(e.code==='Tab'){e.preventDefault();retake=false;locked()?free():capture();return}
   if(WALK[e.code]||e.code==='ArrowLeft'||e.code==='ArrowRight'){keys.add(e.code);e.preventDefault()}
   else if(e.code==='ShiftLeft'||e.code==='ShiftRight')keys.add('run');
+  else if(e.code==='Space'&&sat()==='bg'&&view.bg.stage==='rolling'){e.preventDefault();if(!e.repeat)bingoShout()}
   else if(e.code==='KeyV'&&!e.repeat)nextView();
   else if(e.code==='KeyE'&&!e.repeat&&!$('cprompt').hidden){e.preventDefault();openSeat(aimed?.table||near,aimed?.chair,aimed?.inst)}
 },true);
-addEventListener('keyup',e=>{keys.delete(e.code);if(e.code.startsWith('Shift'))keys.delete('run')});
+addEventListener('keyup',e=>{if(e.code==='Space'&&open_&&!typing(e)&&sat()==='bg'&&view.bg.stage==='rolling')e.preventDefault();keys.delete(e.code);if(e.code.startsWith('Shift'))keys.delete('run')});
 addEventListener('blur',()=>keys.clear());
 
 /* what the middle of the view rests on, if it is something you can use */
 let aimed=null,held=null;
 function lookingAt(){
   aimed=null;
+  if(bingoAim())return null;
   if(!view||sat()||follow||!near||modal())return null;
   const{e,f}=cv.basis;let best=1e9;const inst=focus[near];
   inst.geo.CHAIRS.forEach((c,i)=>{
@@ -8931,7 +9029,7 @@ function onFelt(inst,x,z){
 }
 let dotWas=false;
 function dot(seen){
-  const on=!!seen;if(on!==dotWas){dotWas=on;$('cdot').classList.toggle('on',on)}
+  const on=!!seen||locked()&&sat()==='bg';if(on!==dotWas){dotWas=on;$('cdot').classList.toggle('on',on)}
   if(!$('cprompt').hidden&&view&&near&&seatsOf(near).length<maxOf(near))set($('cprompt'),seen?.chair!=null?'E · Sit in seat '+(seen.chair+1):promptFor(near));
 }
 function nextView(){
@@ -8981,10 +9079,10 @@ function aim(dt){
   const G=PIT.includes(kind)?focus[kind].geo:null;
   let e,t;const half=kind!=='poker',H=G||(kind==='bj'?BJ:kind==='tc'?TC:PG);
   if(kind==='bg'){
-    // from your chair towards the screen, narrowing the view for the tables at the back
-    if(overhead){const q=G.tables[Math.floor(m.chair/12)];c.e=[q.x,asp<1?4.2:3,q.z+1.3];c.yaw=seatLook.yaw;c.pitch=clamp(Math.atan2(c.e[1]-TH,1.25)+seatLook.pitch,-.4,1.45);c.fov=.9*seatLook.zoom;return}
-    c.e=[ch.x,1.62,ch.z];const dx=V.BMID-ch.x,dz=V.BZ0-ch.z,d=Math.hypot(dx,dz);
-    c.yaw=Math.atan2(dx,-dz)+seatLook.yaw;const wide=clamp(2*Math.atan(4/d/.82/asp),.4,1.05);c.pitch=clamp(Math.atan(.42*Math.tan(wide/2))-Math.atan(1/d)+seatLook.pitch,-.5,1.3);c.fov=wide*seatLook.zoom;return;
+    // at your own table: looking a little down at its screen, the big one above it
+    const q=G.tables[m.chair];
+    if(overhead){c.e=[q.x,2.15,q.z+.42];c.yaw=seatLook.yaw;c.pitch=clamp(1.22+seatLook.pitch,-.4,1.45);c.fov=.9*seatLook.zoom;return}
+    c.e=[ch.x,1.42,ch.z-.03];c.yaw=seatLook.yaw;c.pitch=clamp(.55+seatLook.pitch,-.4,1.3);c.fov=1.15*seatLook.zoom;return;
   }
   if(G&&G.hw){
     // an oblong table: from your place towards its middle, or from straight above
@@ -9091,11 +9189,11 @@ function layTable(before){
     if(anim&&w&&w.drew<0&&s.drew>0)for(let k=0;k<n;k++)if(own?w.cards[k]!==s.cards[k]:k>=n-s.drew)swapped.add(`${v.hand}:${s.id}:${k}`);
     let again=0;
     for(let k=0;k<n;k++){
-      const swap=swapped.has(`${v.hand}:${s.id}:${k}`),key=`h:${v.hand}:${s.id}:${k}${swap?':n':''}`,side=(k-(n-1)/2)*(n===2?.104:n===4?.05:.046);keep.add(key);
+      const swap=swapped.has(`${v.hand}:${s.id}:${k}`),key=`h:${v.hand}:${s.id}:${k}${swap?':n':''}`,side=(k-(n-1)/2)*(n===2?.104:n===4?.066:.062);keep.add(key); // far enough apart that every rank shows
       let r=cards.get(key);
       if(!r){
         const start=!anim?-1e9:swap?now+420+(again++)*140:dealFrom+(k*order.length+Math.max(0,order.indexOf(s.id)))*(n>2?90:140);
-        r=card(key,{x:c.cards[0]-c.f[1]*side,z:c.cards[1]+c.f[0]*side,yaw:yaw+(k-(n-1)/2)*(n===2?.18:.09),lift:k*.0014,start});
+        r=card(key,{x:c.cards[0]-c.f[1]*side,z:c.cards[1]+c.f[0]*side,yaw:yaw+(k-(n-1)/2)*(n===2?.18:.05),lift:k*.0014,start});
         if(anim)sounds.push({at:start,kind:'card'});
       }
       const code=s.cards[k]||'';
@@ -9824,7 +9922,7 @@ const CRODDS={4:3,5:4,6:5,8:5,9:4,10:3};
 
 // what a spot is called, and what it pays
 function spotWords(kind,id,t){
-  if(kind==='bc')return{player:['Player','1 to 1'],banker:['Banker','19 to 20'],tie:['Tie','8 to 1']}[id];
+  if(kind==='bc')return{player:['Player','1 to 1'],banker:['Banker','19 to 20'],tie:['Tie','8 to 1'],ppair:['Player pair','11 to 1'],bpair:['Banker pair','11 to 1']}[id];
   if(kind==='rd')return['Ante','up to 11 to 1'];
   if(kind==='lr')return id==='bonus'?['3 card bonus','pair or better, up to 40 to 1']:['Each of three bets','tens or better'];
   if(kind==='dv'){const a=+id[1],b=+id[2],word={w:'to win',p:'to place (first two)',s:'to show (first three)',q:'first and second, either way'}[id[0]];return[a+' '+HORSE[a-1]+(b?' + '+b+' '+HORSE[b-1]:'')+' '+word,odds_(t,id)]}
@@ -9848,6 +9946,7 @@ function spotWords(kind,id,t){
 // the most that may lie on a spot just now (0: nothing may be added)
 function spotMax(t,m,id){
   if(id==='bonus')return m.bets.ride?t.sideMax:0;
+  if(id==='ppair'||id==='bpair')return t.sideMax;
   if(t.kind!=='cr')return t.maxBet;
   if(id==='pass'||id==='dpass')return t.point?0:t.maxBet;
   if(id==='come'||id==='dcome')return t.point?t.maxBet:0;
@@ -9859,7 +9958,7 @@ const locked_=(t,id)=>t.kind==='cr'&&(id==='pass'&&!!t.point||/^come\d+$/.test(i
 
 /* ---- where things lie ---- */
 // [the spot, distance from the chair's dealer, sideways]: the card tables have their spots in front of each chair
-const PITSPOTS={bc:[['player',1.04,-.1],['banker',1.04,.1],['tie',.9,0]],rd:[['ante',1.03,0],['raise',.89,0]],lr:[['b1',1.02,-.12],['b2',1.02,0],['b3',1.02,.12],['bonus',.89,0]]};
+const PITSPOTS={bc:[['player',.93,-.1],['tie',.93,0],['banker',.93,.1],['ppair',1.045,-.052],['bpair',1.045,.052]],rd:[['ante',1.03,0],['raise',.89,0]],lr:[['b1',1.02,-.12],['b2',1.02,0],['b3',1.02,.12],['bonus',.89,0]]};
 const stackAt=(kind,c)=>PITSPOTS[kind]?c.stack:[c.x+c.f[0]*(kind==='dv'?.29:.42),c.z+c.f[1]*(kind==='dv'?.29:.42)];
 function spotAt(kind,G,c,chair,id){
   if(PITSPOTS[kind]){const q=PITSPOTS[kind].find(s=>s[0]===id);return q?c.at(q[1],q[2]):c.bet||c.at(1,0)}
@@ -9915,7 +10014,7 @@ function layPit(before,kind){
     const order=[['p',0],['b',0],['p',1],['b',1]];if(t.player?.[2])order.push(['p',2]);if(t.banker?.[2])order.push(['b',2]);
     if(t.player?.length)order.forEach(([who,k],n)=>{
       const way=who==='p'?-1:1,code=(who==='p'?t.player:t.banker)[k];
-      put(`p:${t.round}:${who}${k}`,code,{x:H.x+way*(.13+k*.105),z:H.z+.34,w:.095,yaw:k===2?Math.PI/2:0},now+n*850+150);
+      put(`p:${t.round}:${who}${k}`,code,{x:H.x+way*(.13+k*.105+(k===2?.024:0)),z:H.z+.34,w:.095,yaw:k===2?Math.PI/2:0},now+n*850+150);
     });
   }else if(kind==='rd'&&t.community?.length){
     const c3=t.community,pair=c3.length===3&&c3[0]&&c3[0][0]===c3[1]?.[0];
@@ -10017,7 +10116,7 @@ function raceLive(now,force){
 
 /* ---- the words ---- */
 function pitWords(i,t,s){
-  if(i.kind==='bg'){const n=s.tickets||0;return{words:t.stage==='done'&&s.tickets?(s.prize?'BINGO! '+money(s.prize):'no luck'):s.leave?'leaving':s.away?'away':n?n+(n>1?' cards':' card'):'',won:t.stage==='done'?s.prize||0:0}}
+  if(i.kind==='bg'){const n=s.tickets||0;return{words:s.out?'false call':t.stage==='done'&&s.tickets?(s.prize?'BINGO! '+money(s.prize):'no luck'):s.leave?'leaving':s.away?'away':n?n+(n>1?' cards':' card'):'',won:t.stage==='done'?s.prize||0:0}}
   const done=t.stage==='done',bet=sum_(s.bets)*(s.bets?.ride?3:1);
   const bet_=bet-(s.bets?.ride?2*(s.bets.bonus||0):0),words=done&&(s.wins||bet||s.net)?(s.net>0?'wins '+money(s.net):s.net<0?'loses '+money(-s.net):i.kind==='cr'?'still on':'push'):s.leave?'leaving':s.away?'away':t.shooter===s.id?'shooter'+(bet?' · bet '+money(bet):''):bet_?'bet '+money(bet_):!s.stack?'out of money':'';
   return{words,won:done&&s.net>0?s.net:0};
@@ -10028,8 +10127,9 @@ function pitHud(kind){
   if(close_&&kind==='bg'){
     const n=t.balls.length,have=m?.tickets||0;
     if(t.stage==='betting')text=m?(have?(m.ready?'Waiting for the others…':'Press Start when you have your cards.'):m.stack<t.min?'You are out of money. Borrow a new stake to go on.':'Buy 1 to 4 cards.'):t.seats.some(s=>s.tickets)?'Cards are being sold…':'';
-    else if(t.stage==='rolling')text=(n?'Ball '+n+': '+ballName(t.balls[n-1]):'Eyes down…')+(t.lineBy?'\nLine: '+winnerNames(t.lineBy,i=>person(i).n):'');
-    else if(t.stage==='done')text='BINGO! Full house: '+winnerNames(t.fullBy,i=>person(i).n)+(m?.tickets?'\n'+(m.prize?'You win '+money(m.prize):'Better luck next game'):'');
+    else if(t.stage==='rolling'){const shout=[...t.lineCalls||[],...t.fullCalls||[]];
+      text=[cv?'':n?'Ball '+n+': '+ballName(t.balls[n-1]):'Eyes down…',t.lineBy?'Line: '+winnerNames(t.lineBy,i=>person(i).n):'',shout.length?'BINGO called by '+winnerNames(shout,i=>person(i).n)+'!':'',m?.out?'False bingo! You are out of this game.':''].filter(Boolean).join('\n')}
+    else if(t.stage==='done')text=(t.fullBy?'BINGO! Full house: '+winnerNames(t.fullBy,i=>person(i).n):'Nobody called the full house.')+(m?.tickets?'\n'+(m.prize?'You win '+money(m.prize):'Better luck next game'):'');
   }else if(close_){
     if(t.stage==='betting'){
       const bet=m&&sum_(m.bets),any=t.seats.some(s=>sum_(s.bets));
@@ -10078,12 +10178,35 @@ function bingoState(t,name){
   let head='Come and sit down: cards '+money(t.min)+' each',sub='';
   if(t.stage==='betting'&&cards){head='Cards on sale: '+cards+' sold';sub=t.left&&left?'Starts in '+left+' s':''}
   else if(t.stage==='rolling'){const pot=t.pot,line=Math.floor(pot*3/10);head=t.lineBy?'Line: '+winnerNames(t.lineBy,name):'Playing for a line: '+money(line);sub='Full house '+money(pot-line)}
-  else if(t.stage==='done'){head='BINGO! '+winnerNames(t.fullBy,name);sub=money(t.pot-Math.floor(t.pot*3/10))}
+  else if(t.stage==='done'){head=t.fullBy?'BINGO! '+winnerNames(t.fullBy,name):'Nobody called the full house';sub=money(t.pot-Math.floor(t.pot*3/10))}
+  const shout=[...t.lineCalls||[],...t.fullCalls||[]];if(t.stage==='rolling'&&shout.length)head='BINGO called by '+winnerNames(shout,name)+'!';
   const q={balls,stage:t.stage,head,sub};q.key=JSON.stringify(q);return q;
 }
-function bingoSheets(t){
-  if(t.stage==='idle')return[];
-  return t.seats.filter(s=>s.tickets).map(s=>{const c=focus.bg.geo.CHAIRS[s.chair];return{x:c.x+c.f[0]*.56,z:c.z+c.f[1]*.56,yaw:Math.atan2(-c.f[0],-c.f[1]),n:s.tickets}});
+// the screen on your own table: your cards, and what you have crossed off on them
+let marks=new Set(),marksFor='',padAim=null;
+function myPad(){
+  const t=view?.bg,m=t?.seats.find(s=>s.id===view.me);if(!m)return null;
+  const sheets=m.sheets||[],key=JSON.stringify(sheets);if(key!==marksFor){marksFor=key;marks=new Set()}
+  return{t,m,sheets};
+}
+function bingoPads(t){
+  const taken={};for(const s of t.seats)taken[s.chair]=s.tickets||0;
+  const own=myPad();if(!own)return{taken,mine:-1,key:''};
+  const balls=t.balls||[],mine=[...t.lineCalls||[],...t.fullCalls||[]].includes(view.me),head=t.stage==='rolling'?own.m.out?'You are out':mine?'BINGO called!':own.sheets.length?'SPACE = BINGO · '+balls.length+'/75':'Ball '+balls.length+' of 75':t.stage==='done'?(own.m.prize?'You won '+money(own.m.prize):'Game over'):own.sheets.length?'Press Start when ready':'';
+  const q={taken,mine:own.m.chair,own:{sheets:own.sheets,marks,head,ball:balls[balls.length-1]||0,hover:padAim,out:!!own.m.out}};
+  q.key=JSON.stringify([own.m.chair,own.sheets,[...marks],head,q.own.ball,padAim,q.own.out]);return q;
+}
+// the number under a point of the view (none given: under the aim dot)
+function padAt(x,y){
+  const own=cv&&myPad();if(!own||!own.sheets.length)return null;
+  const line=x==null?{e:cv.basis.e,d:cv.basis.f}:cv.ray(x,y);
+  return V.padHit(focus.bg.geo.tables[own.m.chair],line.e,line.d,own.sheets.length);
+}
+function bingoAim(){padAim=sat()==='bg'&&locked()&&!modal()?padAt():null;return!!padAim}
+function bingoPress(x,y){
+  const hit=padAt(x,y);if(!hit)return false;
+  if(myPad().sheets[hit.card][hit.cell]===0)return true; // the free square stays marked
+  const key=hit.card+':'+hit.cell;marks.delete(key)||marks.add(key);tone(marks.has(key)?880:440,.05,.05,'triangle');return true;
 }
 function bingoBoard(t,m){
   const box=$('pitboard'),balls=t.balls||[],sheets=m.sheets||[],called=new Set(balls),key=JSON.stringify(['bg',sheets,balls.length,t.stage]);
@@ -10100,8 +10223,9 @@ function bingoBoard(t,m){
     if(balls.length){const tag=el('em','',full===0?'FULL HOUSE':need===0?'LINE · '+full+' to go':need===1?'1 to go!':need+' to a line');sheet.append(tag);sheet.classList.toggle('near',need===1||full===1);sheet.classList.toggle('won',full===0)}
     return sheet;
   });
-  const cards=el('div','sheets');cards.dataset.n=list.length;cards.append(...list);
-  box.replaceChildren(calls,cards);
+  const cards=el('div','sheets');cards.dataset.n=list.length;if(!cv)cards.append(...list);
+  // in the 3-D hall the screens show the balls and the cards, so nothing is laid over them
+  box.replaceChildren(...(cv?[]:[calls,cards]));
 }
 for(const b of $('bgbuy').children)b.onclick=()=>{const t=view.bg;send({do:'pitbet',g:'bg',spot:'cards',to:+b.dataset.n*t.min})};
 
@@ -10110,7 +10234,8 @@ let pitChip=0,pitShut=false;
 function pitControls(){
   const at=sat(),kind=PIT.includes(at)?at:null,t=kind&&view[kind],m=kind&&pitMe(kind);
   const betting=!!m&&t.stage==='betting'&&!asking&&!m.leave,watching=(kind==='dv'||kind==='bg')&&!!m&&!asking;
-  $('pitbar').hidden=!betting;$('pitboard').hidden=!(betting||watching)||pitShut;
+  $('pshout').hidden=!(kind==='bg'&&watching&&t.stage==='rolling'&&m.sheets?.length&&!m.out);
+  $('pitbar').hidden=!betting;$('pitboard').hidden=!(betting||watching)||pitShut&&kind!=='bg';
   const deciding=!!m&&t.stage==='deciding'&&!m.decided&&sum_(m.bets)>0&&!asking;$('pitmoves').hidden=!deciding;
   if(deciding){
     set($('pita'),kind==='rd'?'Raise '+money(m.bets.ante):'Let it ride');set($('pitb'),kind==='rd'?'Call':'Take back '+money(m.bets['b'+t.step]||0));
@@ -10130,7 +10255,7 @@ function pitControls(){
     const again=kind!=='cr'&&!sum_(m.bets)&&sum_(m.last)>0;$('pitsame').hidden=!again;
     const any=t.seats.some(s=>sum_(s.bets));
     $('pitgo').hidden=kind==='cr'?!(t.shooter===view.me&&any):!sum_(m.bets)||m.ready;set($('pitgo'),pitGo(kind));
-    $('pithide').hidden=false;set($('pithide'),kind==='bg'?(pitShut?'Show my cards':'Hide my cards'):pitShut?'Show the bets':'Hide the bets');
+    $('pithide').hidden=kind==='bg';set($('pithide'),pitShut?'Show the bets':'Hide the bets');
     $('pitchips').hidden=kind==='bg';$('bgbuy').hidden=kind!=='bg';
     if(kind==='bg'){
       set($('pitsum'),m.tickets?m.tickets+(m.tickets>1?' cards':' card')+' · '+money(total):'Cards '+money(t.min)+' each');
@@ -10150,14 +10275,14 @@ function pitControls(){
 // the list of places to bet. Sic Bo and craps are laid out as on the felt
 function pitBoardDraw(kind,t,m){
   const box=$('pitboard'),grid=kind==='sc'||kind==='cr',B=window.PitBoard;
-  let ids=kind==='bc'?['player','tie','banker']:kind==='rd'?['ante']:kind==='lr'?['ride','bonus']:kind==='dv'?[]:B[kind].map(q=>q.id);
+  let ids=kind==='bc'?['player','tie','banker','ppair','bpair']:kind==='rd'?['ante']:kind==='lr'?['ride','bonus']:kind==='dv'?[]:B[kind].map(q=>q.id);
   // odds on a come bet that has its number get a button of their own
   const extra=kind==='cr'?Object.keys(m.bets).filter(id=>/^d?come\d+$/.test(id)).sort():[];
   const key=JSON.stringify([kind,extra,t.prices]);
   if(box.dataset.key!==key){box.dataset.key=key;box.className=kind;
     const button=(id,q)=>{
       const[name,pays]=spotWords(kind,id,t),b=el('button','spot');b.type='button';b.dataset.spot=id;b.title=name+' · pays '+pays;
-      if(q){b.style.left=q.u*100+'%';b.style.top=q.v*100+'%';b.style.width=q.w*100+'%';b.style.height=q.h*100+'%';if(q.col)b.style.background=q.col;b.append(el('span','',q.label),el('i'))}
+      if(q){b.style.left=q.u*100+'%';b.style.top=q.v*100+'%';b.style.width=q.w*100+'%';b.style.height=q.h*100+'%';if(q.col)b.style.background=q.col;const face=el('span','',q.label),dice=B.faces(q.label);if(dice){face.className='dice';face.innerHTML=dice.map(B.svg).join('')}b.append(face,el('i'))}
       else b.append(el('span','',name),el('small','',pays),el('i'));
       b.setAttribute('aria-label',name+', pays '+pays);
       b.onclick=()=>{const t_=view[kind],me_=pitMe(kind);if(!me_)return;const have=me_.bets[id]||0,top=spotMax(t_,me_,id),mult=id==='ride'?3:1;
@@ -10180,6 +10305,12 @@ function pitBoardDraw(kind,t,m){
     b.classList.toggle('on',!!have);b.disabled=!have&&(top<=0||m.stack<Math.min(t.min,top)*(id==='ride'?3:1));b.classList.toggle('full',top<=0);
   }
 }
+// calling bingo: the space bar, or the button for a finger
+function bingoShout(){
+  const t=view?.bg,m=t?.seats.find(s=>s.id===view.me);if(!m||t.stage!=='rolling'||m.out||!m.sheets?.length||!t.balls?.length)return;
+  window.poker.send({do:'pitbingo'}).catch(e=>{set($('pmsg'),e.message||'That did not work. Try again.');setTimeout(()=>set($('pmsg'),''),5000)});
+}
+$('pshout').onclick=e=>{e.currentTarget.blur();bingoShout()};
 $('pitclear').onclick=()=>send({do:'pitclear',g:sat()});
 $('pitsame').onclick=()=>send({do:'pitsame',g:sat()});
 $('pitgo').onclick=()=>send({do:'pitready',g:sat()});
@@ -10217,17 +10348,20 @@ function ownClock(){
   set(box.firstElementChild,words+' · '+Math.ceil(left/1000)+' s');box.classList.toggle('low',low);
   box.lastElementChild.firstElementChild.style.transform=`scaleX(${Math.min(1,left/limit)})`;
 }
+// which face somebody wears: it changes every half minute or so, the same on every screen
+function moodOf(id){let h=0;for(const ch of id)h=h*31+ch.charCodeAt(0)>>>0;const turn=Math.floor((Date.now()+h%30000)/30000);return(Math.imul(h^turn,2654435761)>>>16)%V.MOODS}
 function people(dt){
   // names stay clear of the buttons and cards along the top
   const tagTop=$('chead').offsetHeight+58;
   const out=[],seated=new Set(),mine=sat(),used=new Set(),v=view;
   const show=(id,p,sit,extra)=>{
     const who=person(id),col=rgb(who.col),self=id===v?.me;
-    if(!self||follow&&!mine){out.push({x:p.x,z:p.z,a:p.a,col,sit,ghost:extra?.away})}
+    if(!self||follow&&!mine){out.push({x:p.x,z:p.z,a:p.a,col,sit,ghost:extra?.away,mood:moodOf(id)})}
     if(self&&!(follow&&!mine))return;
     // no names through the wall between the two halls
     if(Math.abs(V.room(p.x)-V.room(cv.cam.e[0]))>1)return;
-    const at=cv.project([p.x,extra?.low?1.1:sit?1.42:1.76,p.z]);if(!at.front||at.x<-10||at.x>cv.basis.w+10)return;
+    const at=cv.project([p.x,sit?V.HEAD.sit:V.HEAD.stand,p.z]);if(!at.front||at.x<-10||at.x>cv.basis.w+10)return;
+    at.y-=V.HEAD.r*cv.basis.h/(2*cv.basis.tan*at.d)+6; // just above the head, however near it is
     const t=tag(id);used.add(id);
     t.children[0].children[0].style.background=who.col;set(t.children[0].children[1],who.n);
     set(t.children[1],extra?money(extra.stack):'');set(t.children[2],extra?.words||'');
@@ -10310,7 +10444,7 @@ function frame(now){
     }
     settle();soundsNow(T);
   }
-  const hall=view?.bg;if(hall){all.screen=bingoState(hall,i=>person(i).n);all.sheets=bingoSheets(hall)}
+  const hall=view?.bg;if(hall){all.screen=bingoState(hall,i=>person(i).n);all.pads=bingoPads(hall)}
   cv.draw({...all,figures:people(dt),turns,hover:under&&under.inst.geo.CHAIRS[under.chair],goal:goal&&[goal[0],goal[1]]},now);
 }
 
@@ -10345,7 +10479,7 @@ function frame(now){
   document.addEventListener('mousemove',e=>{if(open_&&locked())turn(clamp(e.movementX,-250,250),clamp(e.movementY,-250,250),1)});
   c.addEventListener('pointerdown',e=>{
     if(e.button>0)return;
-    if(locked()){if(aimed&&!sat())openSeat(aimed.table,aimed.chair,aimed.inst);return}
+    if(locked()){if(sat()==='bg')bingoPress();else if(aimed&&!sat())openSeat(aimed.table,aimed.chair,aimed.inst);return}
     press={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,drag:false,type:e.pointerType};try{c.setPointerCapture(e.pointerId)}catch(x){}
   });
   c.addEventListener('pointermove',e=>{
@@ -10360,6 +10494,7 @@ function frame(now){
     const p=press;press=null;c.classList.remove('drag');
     if(!p||p.drag||!cv)return;
     const[x,y]=at(e),spot0=chairAt(x,y);
+    if(sat()==='bg'&&bingoPress(x,y))return; // a number on your table's screen
     if(p.type==='mouse'&&mouse){if(spot0&&near===spot0.table&&closeTo(spot0.inst)){openSeat(spot0.table,spot0.chair,spot0.inst);return}retake=false;capture();return}
     if(sat())return;
     if(spot0){goSit(spot0.inst,spot0.chair);return}
@@ -10555,17 +10690,17 @@ function seatDraw(){
     let bd=1e9;pick=null;
     chairs.forEach((c,i)=>{const d=Math.hypot(c.x-walk.x,c.z-walk.z);if(!taken.has(i)&&d<bd){bd=d;pick=i}});
   }
-  const tb=g.tables?Math.floor((pick??0)/12):-1,mid=tb<0?g:g.tables[tb],shown=tb<0?chairs.map((c,i)=>i):Array.from({length:12},(_,i)=>tb*12+i);
-  set($('pstitle'),tb<0?'Take a seat at '+inst.name:'Take a seat at Bingo table '+(tb+1));$('psmap').classList.toggle('bj',!poker&&!rl&&!g.hw);$('psmap').classList.toggle('rl',rl);$('psmap').classList.toggle('many',chairs.length>8||!!g.hw);
+  const shown=chairs.map((c,i)=>i);
+  set($('pstitle'),'Take a seat at '+inst.name);$('psmap').classList.toggle('bj',!poker&&!rl&&!g.hw);$('psmap').classList.toggle('rl',rl);$('psmap').classList.toggle('many',chairs.length>8||!!g.hw);
   const key=JSON.stringify([inst.key,pick,seats.map(s=>[s.chair,s.id])]);
   if($('psmap').dataset.key!==key){$('psmap').dataset.key=key;
     const felt=el('div','felt'),dealer=el('span','dealer',rl?'Wheel':'Dealer');
     const tint=g.felt&&'#'+g.felt.map(n=>Math.round(n*255).toString(16).padStart(2,'0')).join('');if(tint&&!rl)felt.style.background=tint;
-    const oval_=poker||!!g.hw,wide=oval_?Math.max(...shown.map(i=>Math.abs(chairs[i].x-mid.x))):1.45,deep=oval_?Math.max(...shown.map(i=>Math.abs(chairs[i].z-mid.z))):1.45;
-    dealer.hidden=tb>=0;
+    const oval_=poker||!!g.hw,wide=oval_?Math.max(...shown.map(i=>Math.abs(chairs[i].x-g.x))):1.45,deep=oval_?Math.max(...shown.map(i=>Math.abs(chairs[i].z-g.z))):1.45;
+    dealer.hidden=!!g.tables;
     $('psmap').replaceChildren(felt,dealer,...shown.map(i=>{const c=chairs[i];
-      const s=taken.get(i),b=el('button','',s?person(s.id).n:'Seat '+(tb<0?i+1:i%12+1));b.type='button';b.disabled=!!s;b.dataset.chair=i;
-      b.style.left=(rl?50+(c.x-g.x-.25)/1.8*40:oval_?50+(c.x-mid.x)/wide*38:50+(c.x-g.x)/1.45*40)+'%';b.style.top=(rl?44+(c.z-g.z)/.95*38:oval_?50+(c.z-mid.z)/deep*38:22+(c.z-g.z)/1.45*64)+'%';b.setAttribute('aria-pressed',String(i===pick));
+      const s=taken.get(i),b=el('button','',s?person(s.id).n:(g.tables?'Table ':'Seat ')+(i+1));b.type='button';b.disabled=!!s;b.dataset.chair=i;
+      b.style.left=(rl?50+(c.x-g.x-.25)/1.8*40:oval_?50+(c.x-g.x)/wide*38:50+(c.x-g.x)/1.45*40)+'%';b.style.top=(rl?44+(c.z-g.z)/.95*38:oval_?50+(c.z-g.z)/deep*38:22+(c.z-g.z)/1.45*64)+'%';b.setAttribute('aria-pressed',String(i===pick));
       b.onclick=()=>{pick=i;seatDraw()};return b;
     }));
   }
@@ -10757,7 +10892,7 @@ function close(){
 $('playpoker').onclick=()=>{if(!window.poker){$('msg').textContent='Still connecting. Try again in a moment.';return}enter()};
 
 /* ---- how to play: one page at a time ---- */
-{const HELP="\n<h4>The goal</h4>\n<p>Everyone gets two private cards (your <b>hole cards</b>). Five shared cards (the <b>board</b>) are turned up in the middle over the course of a hand. You make the best five-card hand you can from any of the seven cards: both of yours, one of yours, or none of yours (then you play the board). The best hand at the end wins the pot (all the money bet in the hand). You can also win without a showdown: if everyone else folds, the pot is yours and you never have to show your cards.</p>\n\n<h4>How a hand goes, step by step</h4>\n<ol>\n<li><b>The button and the blinds.</b> A round marker called the dealer button (D) moves one seat clockwise every hand. The player to its left puts in the <b>small blind</b>, the next one the <b>big blind</b>. These are forced bets that make sure there is always something to win. Which size is used (for example $1 / $2) is shown at the top. Whoever sits down first at an empty table chooses it.</li>\n<li><b>Hole cards.</b> Everybody gets two cards, face down. Only you see yours.</li>\n<li><b>Betting round 1 (pre-flop).</b> Starting with the player after the big blind, everyone in turn can fold, call or raise.</li>\n<li><b>The flop.</b> Three cards are turned up in the middle. A new betting round starts, beginning with the first player still in the hand to the left of the button.</li>\n<li><b>The turn.</b> A fourth board card, then another round of betting.</li>\n<li><b>The river.</b> The fifth and last board card, and the last round of betting.</li>\n<li><b>The showdown.</b> If two or more players are still in, they show their cards. The best five-card hand wins the pot. The game shows who won and with which hand, and the button moves on for the next hand.</li>\n</ol>\n<p>With only two players, the dealer posts the small blind and acts first before the flop, and the other player has the big blind.</p>\n\n<h4>What you can do on your turn</h4>\n<table>\n<tr><th>Choice</th><th>What it means</th></tr>\n<tr><td><b>Fold</b></td><td>Throw your cards away and sit out the rest of this hand. You lose what you have already put in.</td></tr>\n<tr><td><b>Check</b></td><td>Pass without betting. Only possible when nobody has bet in this round (or you already match the highest bet, for instance the big blind pre-flop when nobody raised).</td></tr>\n<tr><td><b>Call</b></td><td>Put in exactly as much as it takes to match the highest bet.</td></tr>\n<tr><td><b>Bet / Raise</b></td><td>Put in more than the highest bet, so that everybody else has to answer it again. The first bet in a round is a <b>bet</b>, a bigger one after it is a <b>raise</b>. Use the slider or number box, or the quick buttons <i>Min</i>, <i>\u00bd pot</i> and <i>Pot</i>.</td></tr>\n<tr><td><b>All in</b></td><td>Put in all your money. If you cannot cover a bet you can still call with what you have: you then play for the part of the pot you have paid for.</td></tr>\n</table>\n<p><b>The smallest raise.</b> A raise has to be at least as big as the previous bet or raise in the same round (and at least the big blind when you open). If someone raises by less than that because they went all in, it does not reopen the betting: players who already acted can then only call or fold.</p>\n<p><b>The timer.</b> You have 30 seconds for each turn (a ring around your picture shows what is left). If it runs out, the game checks for you when it can, and folds otherwise. Miss three turns in a row and you are stood up after that hand. If your page goes quiet, your turns pass faster (8 seconds).</p>\n\n<h4>The hands, from best to worst</h4>\n<p>Suits never rank higher than other suits. Only the five cards of a hand count, so with seven cards available you always play your best five.</p>\n<div class=\"hand\"><span class=\"n\">1</span><span><b>Royal flush</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc\">K\u2660</span><span class=\"mc\">Q\u2660</span><span class=\"mc\">J\u2660</span><span class=\"mc\">10\u2660</span></span><small style=\"grid-column:2/-1\">Ace, king, queen, jack and ten of the same suit. The best hand there is, and very rare.</small></div><div class=\"hand\"><span class=\"n\">2</span><span><b>Straight flush</b></span><span class=\"mini\"><span class=\"mc r\">9\u2665</span><span class=\"mc r\">8\u2665</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">6\u2665</span><span class=\"mc r\">5\u2665</span></span><small style=\"grid-column:2/-1\">Five cards in a row, all of the same suit. A higher top card wins.</small></div><div class=\"hand\"><span class=\"n\">3</span><span><b>Four of a kind</b></span><span class=\"mini\"><span class=\"mc\">Q\u2660</span><span class=\"mc r\">Q\u2665</span><span class=\"mc r\">Q\u2666</span><span class=\"mc\">Q\u2663</span><span class=\"mc\">4\u2660</span></span><small style=\"grid-column:2/-1\">Four cards of the same rank. The fifth card (the kicker) only matters if two players share the same four.</small></div><div class=\"hand\"><span class=\"n\">4</span><span><b>Full house</b></span><span class=\"mini\"><span class=\"mc\">K\u2660</span><span class=\"mc r\">K\u2665</span><span class=\"mc r\">K\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc\">8\u2660</span></span><small style=\"grid-column:2/-1\">Three of one rank and two of another. Compare the three first, then the two.</small></div><div class=\"hand\"><span class=\"n\">5</span><span><b>Flush</b></span><span class=\"mini\"><span class=\"mc r\">A\u2666</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">9\u2666</span><span class=\"mc r\">6\u2666</span><span class=\"mc r\">3\u2666</span></span><small style=\"grid-column:2/-1\">Any five cards of the same suit, not in a row. The highest card decides, then the next highest, and so on.</small></div><div class=\"hand\"><span class=\"n\">6</span><span><b>Straight</b></span><span class=\"mini\"><span class=\"mc\">9\u2663</span><span class=\"mc r\">8\u2666</span><span class=\"mc\">7\u2660</span><span class=\"mc r\">6\u2665</span><span class=\"mc\">5\u2663</span></span><small style=\"grid-column:2/-1\">Five cards in a row, any suits. The ace counts high (10 J Q K A) or low (A 2 3 4 5, the lowest straight). It cannot wrap round (Q K A 2 3 is nothing).</small></div><div class=\"hand\"><span class=\"n\">7</span><span><b>Three of a kind</b></span><span class=\"mini\"><span class=\"mc\">7\u2660</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">7\u2666</span><span class=\"mc\">K\u2663</span><span class=\"mc\">2\u2660</span></span><small style=\"grid-column:2/-1\">Three cards of the same rank, with two unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">8</span><span><b>Two pair</b></span><span class=\"mini\"><span class=\"mc\">J\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">4\u2665</span><span class=\"mc\">4\u2663</span><span class=\"mc\">A\u2660</span></span><small style=\"grid-column:2/-1\">Two different pairs and one other card. The higher pair is compared first, then the lower pair, then the kicker.</small></div><div class=\"hand\"><span class=\"n\">9</span><span><b>One pair</b></span><span class=\"mini\"><span class=\"mc\">10\u2660</span><span class=\"mc r\">10\u2665</span><span class=\"mc r\">A\u2666</span><span class=\"mc\">7\u2663</span><span class=\"mc\">3\u2660</span></span><small style=\"grid-column:2/-1\">Two cards of the same rank and three unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">10</span><span><b>High card</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc r\">5\u2665</span><span class=\"mc r\">2\u2666</span></span><small style=\"grid-column:2/-1\">None of the above. The highest card plays, then the next, and so on.</small></div>\n<div class=\"tip\"><b>Ties.</b> When two players have the same type of hand, the higher cards win, in the order given above. If every one of the five cards is equal in rank, the pot is <b>split</b>. Example: both have a pair of tens, one with A-7-3 next to it and the other K-Q-J: the ace beats the king, so the first wins. If the best five cards are all on the board, everyone who is still in splits the pot. A pot that does not divide evenly gives the odd chip to the winner who sits first from the dealer's left.</div>\n\n<h4>All in and side pots</h4>\n<p>If you go all in for less than the others have bet, you can only win as much from each player as you put in yourself. The extra money forms a <b>side pot</b> that only the players who paid into it can win. At the showdown the game works out each pot on its own, so a short stack can win the main pot while someone else wins the side pot. If everyone still in is all in, the remaining board cards are simply turned up one after the other.</p>\n\n<h4>Blackjack</h4>\n<p>The half-round table has <b>seven seats</b>. You play against the dealer, not against each other: get closer to <b>21</b> than the dealer without going over. Cards 2 to 10 count their number, jacks, queens and kings count 10, and an ace counts 1 or 11, whichever suits you.</p>\n<ol>\n<li><b>Bet.</b> Press the chips to build your bet. The cards are dealt 15 seconds after the first bet, or at once when everyone has bet.</li>\n<li><b>Cards.</b> Everyone gets two face up. The dealer gets one face up and one face down.</li>\n<li><b>Your turn</b> (30 seconds, seat by seat). <b>Hit</b> takes a card, <b>Stand</b> keeps what you have. Over 21 is <b>bust</b> and loses.</li>\n<li><b>The dealer</b> turns the hidden card and draws until reaching 17 or more.</li>\n</ol>\n<table>\n<tr><th>Rule</th><th>At this table</th></tr>\n<tr><td><b>Blackjack</b></td><td>An ace and a ten-card as your first two cards. Pays 3 to 2.</td></tr>\n<tr><td><b>Winning</b></td><td>Pays 1 to 1. The same total as the dealer is a <b>push</b>: your bet comes back.</td></tr>\n<tr><td><b>Double</b></td><td>On your first two cards: double the bet and take exactly one more card.</td></tr>\n<tr><td><b>Split</b></td><td>Two cards of the same value can be played as two hands, up to four. Split aces get one card each, and 21 after a split is not a blackjack.</td></tr>\n<tr><td><b>Insurance</b></td><td>When the dealer shows an ace: a side bet of half your bet that pays 2 to 1 if the dealer has blackjack.</td></tr>\n<tr><td><b>Dealer</b></td><td>Stands on all 17s. With an ace or ten up, checks for blackjack before anyone plays. Six decks.</td></tr>\n</table>\n<p><b>Bets.</b> Whoever sits down first chooses the limits: $5 to $500, $25 to $2,500 (needs $500), $100 to $10,000 (needs $2,500), $500 to $25,000 (needs $10,000) or $1,000 to $50,000 (needs $25,000). Your money and the bank are the same as at the Hold 'Em table, and you can sit at one table at a time. Doing nothing on your turn stands; twice in a row, or five rounds without a bet, and you are stood up.</p>\n\n<h4>Roulette</h4>\n<p>There are two tables by the far wall with <b>eight seats</b> each. A ball runs round a turning wheel and drops into one numbered pocket. You bet on where it will stop.</p>\n<p>One wheel is <b>European</b> (numbers 1 to 36 and one green <b>0</b>) and the other <b>American</b> (the same with a second green pocket, <b>00</b>). With more zeros the house wins more often: 2.7% of every bet on the European wheel, 5.3% on the American one.</p>\n<p><b>Betting:</b> choose a chip, then press the board. On a number is that number; on the line between two numbers is both; on a corner is four. Right-click, or <i>Take back</i>, removes chips. The wheel spins 30 seconds after the first bet, or sooner when everyone presses <i>Done</i>.</p>\n<table>\n<tr><th>Bet</th><th>Pays</th></tr>\n<tr><td>One number</td><td>35 to 1</td></tr>\n<tr><td>Split (2 numbers)</td><td>17 to 1</td></tr>\n<tr><td>Street or trio (3)</td><td>11 to 1</td></tr>\n<tr><td>Corner or first four (4)</td><td>8 to 1</td></tr>\n<tr><td>Top line 0, 00, 1, 2, 3 (American only)</td><td>6 to 1</td></tr>\n<tr><td>Six line (6)</td><td>5 to 1</td></tr>\n<tr><td>Dozen or column (12)</td><td>2 to 1</td></tr>\n<tr><td>Red, black, odd, even, 1 to 18, 19 to 36</td><td>1 to 1</td></tr>\n</table>\n<p>A zero loses all the bets outside the numbers. Your money and the bank are the same as at the other tables.</p>\n\n<h4>Omaha</h4>\n<p>The green table with <b>ten seats</b>. It plays like Hold 'Em, with two differences:</p>\n<ul>\n<li>You get <b>four</b> private cards, and your hand is made of <b>exactly two</b> of them and <b>exactly three</b> from the board.</li>\n<li>It is <b>pot limit</b>: the most you can raise is the size of the pot.</li>\n</ul>\n\n<h4>Five Card Draw</h4>\n<p>The blue table with <b>eight seats</b>. There is no board: you get <b>five</b> private cards. After the first round of betting, press the cards you want to throw away (none to all five) and draw new ones. A second round of betting follows, then the best hand wins.</p>\n\n<h4>Three Card Poker</h4>\n<p>The blue half-round table with <b>seven seats</b>. You play against the dealer. Place an <b>ante</b>, and if you like a <b>Pair Plus</b> side bet, then press <b>Deal</b> (the cards also come when the countdown ends). Look at your three cards, then <b>Play</b> (the same as your ante again) or <b>Fold</b>. From best to worst: straight flush, three of a kind, straight, flush, pair, high card.</p>\n<ul>\n<li>The dealer needs <b>queen high</b> or better. If the dealer has less, the ante pays 1 to 1 and the play bet comes back.</li>\n<li>Pair Plus pays on your cards alone: pair 1, flush 3, straight 6, three of a kind 30, straight flush 40 (to 1).</li>\n<li>Ante bonus: straight 1, three of a kind 4, straight flush 5 (to 1).</li>\n</ul>\n\n<h4>Pai Gow Poker</h4>\n<p>The red table with <b>six seats</b>. You and the dealer get <b>seven</b> cards each, and split them into a <b>five-card high hand</b> and a <b>two-card low hand</b>. The high hand must be the stronger one.</p>\n<ul>\n<li><b>The dice:</b> three dice decide who is dealt first. Their total is counted round the table, starting with the dealer as 1, over everybody who has bet.</li>\n<li><b>Starting:</b> place your bet, and the Fortune Bet if you like, then press <b>Deal</b>. The dice are also rolled when the countdown ends.</li>\n<li><b>Setting your hand:</b> press two cards for the low hand, or choose <b>House way</b> to have it done for you.</li>\n<li>Win <b>both</b> hands to win (1 to 1, less 5% of your bet). Lose both and you lose. One each is a push. An equal hand goes to the dealer.</li>\n<li>There is one <b>joker</b>: it counts as an ace, or completes a straight or a flush.</li>\n<li>The best hand is five aces. A-2-3-4-5 is the second best straight.</li>\n</ul>\n\n<p><b>Fortune Bet</b> (FB on the felt) is a side bet on the best hand in your seven cards: straight 2 to 1, three of a kind 3, flush 4, full house 5, four of a kind 25, straight flush 50, royal flush 150, five aces 400, seven card straight flush with the joker 1000, royal flush with a suited king and queen 2000, seven card straight flush 8000. Press \"Adding to\" to put chips on it.</p>\n\n<h4>Baccarat</h4>\n<p>Seven seats. You bet on which of two hands comes closer to nine: the <b>Player</b> or the <b>Banker</b>. These are only names for the two hands, and you may bet on either, or on a <b>Tie</b>.</p>\n<p>Aces count 1, tens and pictures count 0, and only the last figure of a total counts (7 + 8 = 5). The cards are dealt and any third card is drawn by fixed rules, so there is nothing to decide after your bet.</p>\n<p>Player pays 1 to 1. Banker pays 19 to 20 (the house keeps five per cent). Tie pays 8 to 1, and if the hands tie, Player and Banker bets are returned.</p>\n\n<h4>Red Dog</h4>\n<p>Seven seats. Two cards are turned up, and you win if the third one falls <b>between</b> them. Put down an ante. When there is a gap you may <b>raise</b> (the same again) or just <b>call</b>; after 30 seconds it is a call.</p>\n<p>A gap of one rank pays 5 to 1, two pays 4 to 1, three pays 2 to 1, four or more pays 1 to 1. Ranks next to each other are a push. With a pair, a third card of the same rank pays 11 to 1; otherwise your bet is returned. Aces are high.</p>\n\n<h4>Let It Ride</h4>\n<p>Seven seats. You put down <b>three equal bets</b> and get three cards. Two more cards are shared by everybody, and your five together are your hand.</p>\n<p>Before the first shared card is shown you may <b>take back</b> one bet or <b>let it ride</b>; before the second you may do the same again. The third bet always stays. If you do not answer in 30 seconds the bet is taken back.</p>\n<p>Each bet left riding pays: pair of tens or better 1 to 1, two pair 2, three of a kind 3, straight 5, flush 8, full house 11, four of a kind 50, straight flush 200, royal flush 1000. Anything lower loses.</p>\n\n<p><b>3 card bonus</b> is a side bet on your own three cards: pair 1 to 1, flush 3, straight 6, three of a kind 30, straight flush 40. It needs the three bets first and is not affected by taking bets back.</p>\n\n<h4>Sic Bo</h4>\n<p>Seven seats and three dice. Bet on what the dice will show. Click a box to put the chosen chip on it; right-click takes it off.</p>\n<ul>\n<li><b>Small</b> (total 4 to 10), <b>Big</b> (11 to 17), <b>Odd</b> and <b>Even</b> pay 1 to 1, and all four lose when the dice show a triple.</li>\n<li>A <b>total</b> pays 60 (4 or 17), 30 (5 or 16), 17 (6 or 15), 12 (7 or 14), 8 (8 or 13) or 6 to 1 (9 to 12).</li>\n<li><b>One number</b> pays 1 to 1 for each die showing it. <b>Two different numbers</b> pay 5 to 1. <b>A given pair</b> pays 10 to 1.</li>\n<li><b>Any triple</b> pays 30 to 1 and <b>a given triple</b> 180 to 1.</li>\n</ul>\n\n<h4>Craps</h4>\n<p>Twelve places round a long table and two dice. One player, the <b>shooter</b>, throws; everybody may bet.</p>\n<p>The first throw of a turn is the <b>come-out</b>. On the <b>pass line</b>, 7 or 11 wins and 2, 3 or 12 loses. Any other total becomes the <b>point</b>: the shooter throws until the point comes again (pass wins) or a 7 comes first (pass loses, and the dice move on). <b>Don't pass</b> is the other way round, with 12 a push.</p>\n<ul>\n<li><b>Come</b> and <b>Don't come</b> are the same bets started after the point is set.</li>\n<li><b>Odds</b> behind a line or come bet pay the true chances, up to 3, 4 or 5 times the bet.</li>\n<li><b>Place</b> bets on 4 to 10 win each time that number is thrown before a 7 (9 to 5, 7 to 5 or 7 to 6). <b>Hard</b> 4, 6, 8, 10 want the number as a pair.</li>\n<li><b>Field</b>, <b>Any seven</b>, <b>Any craps</b> and <b>Eleven</b> are decided by the very next throw.</li>\n</ul>\n<p><b>Ace deuce</b> (3) pays 15 to 1, <b>Aces</b> (2) and <b>Boxcars</b> (12) pay 30 to 1, each on the next throw only. <b>Big 6</b> and <b>Big 8</b> pay 1 to 1 every time the number comes before a 7. The <b>Don't</b> box above a number wins when a 7 comes first: 1 to 2 (4, 10), 2 to 3 (5, 9) or 5 to 6 (6, 8), less 5% of the win. Big 6, Big 8 and Don't bets work on every throw, the come-out too.</p>\n<p>A pass line bet cannot be removed once there is a point. If you stand up with line or come bets on a number, the house buys them from you at what they are fairly worth.</p>\n\n<h4>Sigma Derby</h4>\n<p>Ten seats round a racetrack with <b>six horses</b> running a mile. The race board shows each horse's running style (<b>FRONT</b> leads early, <b>STALK</b> sits close, <b>CLOSE</b> comes late), where it finished in its last five races (newest first), its class, and the prices. Higher class and better form mean a stronger horse and a shorter price. The running style only changes how the race looks.</p>\n<ul>\n<li><b>Win</b>: your horse finishes first. <b>Place</b>: first or second. <b>Show</b>: first, second or third.</li>\n<li><b>Pairs</b>: two horses finish first and second, in either order.</li>\n</ul>\n<p>A price such as x3.5 is what comes back for every 1 you bet, your stake included: $10 returns $35. You may make as many bets as you like. During the race the board shows who leads and by how many lengths.</p>\n\n<h4>Bingo</h4>\n<p>In the <b>bingo hall</b>, through the passage from the main room. Twelve tables of twelve, and one game for the whole hall. Sit at any chair.</p>\n<ul>\n<li><b>Cards:</b> buy <b>1 to 4</b>, all at the same price (set by whoever sits down first). Press <b>Start</b> when you have yours; the game also starts when the countdown ends.</li>\n<li><b>Calls:</b> 75 balls, one every three seconds. The screen behind the caller shows them, and your cards mark themselves.</li>\n<li><b>Prizes:</b> all the card money is paid out: <b>30%</b> to the first <b>line</b> (across, down or corner to corner) and <b>70%</b> to the first <b>full house</b>. Winners on the same ball share.</li>\n<li><b>The house:</b> when fewer than 12 cards are sold, the house plays the rest, so there is always a race. Every card has the same chance, the house's too.</li>\n<li><b>Leaving:</b> if you stand up during a game, your cards play on and you leave when it ends.</li>\n</ul>\n<h4>The casino</h4>\n<p>There are two tables each of Hold 'Em, Blackjack and Roulette, and one each of Omaha, Five Card Draw, Three Card Poker and Pai Gow. You can have one seat in the casino at a time, and your money goes with you.</p>\n<p><b>Walking:</b> click in the room and the mouse looks round; W A S D or the arrow keys walk, Shift to go faster. <b>E</b> sits down, <b>V</b> changes the view and <b>Tab</b> frees the mouse to press a button. <b>Esc</b> stands up from the table, and pressed again it leaves the casino. On a phone, drag to look and tap the floor to walk. The <b>Players</b> button shows everybody\'s money and statistics.</p>\n\n<h4>This table</h4>\n<ul>\n<li>Everybody starts with <b>$250</b>. Your money is kept between visits (it is tied to you and the device you play on), so you carry on where you stopped.</li>\n<li><b>Stakes.</b> The blinds start at $1 / $2. Higher blinds unlock as you win money: $10 / $20 needs $1,000, $25 / $50 needs $2,500, $50 / $100 needs $5,000, $100 / $200 needs $10,000, $200 / $400 needs $20,000, $300 / $600 needs $30,000 and $500 / $1,000 needs $50,000. Higher blinds can only be chosen when you and everybody sitting at the table have at least that much, and you need that much to sit down at such a table.</li>\n<li>Up to <b>8</b> players can sit down. More people can watch from beside the table.</li>\n<li>Walk up to the table and press <b>E</b> to sit down. The first player to sit down sees the <b>Start game</b> button (the host and helpers too). Nothing is dealt until it is pressed. After that, hands follow each other by themselves until fewer than two players are left.</li>\n<li><b>The casino bank.</b> If you run out of money (or have less than the big blind), a button lets you borrow a new stake: $250 at the small tables, and a hundred big blinds at the high ones ($2,000 at $10 / $20 up to $100,000 at $500 / $1,000). It is a <b>loan</b>: what you borrow stays on your name as a debt. When you win, press <b>Pay back the bank</b> (between hands): chips above a full stake go to the bank, so you are never left with nothing. The <b>Bank</b> button at the top shows how much everybody still owes, has borrowed and has paid back.</li>\n<li>You can stand up at any time. If you are in a hand, you can fold and leave straight away, or stay until the hand is over and leave after it. If you come straight back you keep your chips from that hand.</li>\n<li>A hand counts as <b>won</b> on the leaderboard when you finish it ahead. The leaderboard also tracks your money won and lost, your net profit, how many big blinds you win per 100 hands, and your best hand ever.</li>\n<li>XP: 500 XP for winning a hand (250 each when a pot is shared), 10,000 XP for winning with a royal flush.</li>\n</ul>\n\n<h4>A few tips</h4>\n<ul>\n<li>Strong starting hands are pairs, an ace with a high card (A-K, A-Q), and two high cards of the same suit. Most other hands are worth folding when there is a big raise.</li>\n<li>Position matters: acting late (close to the button) lets you see what others do first.</li>\n<li>Do not call everything \"to see what happens\". The cheapest way to lose is to keep paying for hands that are rarely the best.</li>\n<li>You win by being the last player standing as often as by showing the best hand: a good bet can take a pot that your cards could not.</li>\n</ul>\n";
+{const HELP="\n<h4>The goal</h4>\n<p>Everyone gets two private cards (your <b>hole cards</b>). Five shared cards (the <b>board</b>) are turned up in the middle over the course of a hand. You make the best five-card hand you can from any of the seven cards: both of yours, one of yours, or none of yours (then you play the board). The best hand at the end wins the pot (all the money bet in the hand). You can also win without a showdown: if everyone else folds, the pot is yours and you never have to show your cards.</p>\n\n<h4>How a hand goes, step by step</h4>\n<ol>\n<li><b>The button and the blinds.</b> A round marker called the dealer button (D) moves one seat clockwise every hand. The player to its left puts in the <b>small blind</b>, the next one the <b>big blind</b>. These are forced bets that make sure there is always something to win. Which size is used (for example $1 / $2) is shown at the top. Whoever sits down first at an empty table chooses it.</li>\n<li><b>Hole cards.</b> Everybody gets two cards, face down. Only you see yours.</li>\n<li><b>Betting round 1 (pre-flop).</b> Starting with the player after the big blind, everyone in turn can fold, call or raise.</li>\n<li><b>The flop.</b> Three cards are turned up in the middle. A new betting round starts, beginning with the first player still in the hand to the left of the button.</li>\n<li><b>The turn.</b> A fourth board card, then another round of betting.</li>\n<li><b>The river.</b> The fifth and last board card, and the last round of betting.</li>\n<li><b>The showdown.</b> If two or more players are still in, they show their cards. The best five-card hand wins the pot. The game shows who won and with which hand, and the button moves on for the next hand.</li>\n</ol>\n<p>With only two players, the dealer posts the small blind and acts first before the flop, and the other player has the big blind.</p>\n\n<h4>What you can do on your turn</h4>\n<table>\n<tr><th>Choice</th><th>What it means</th></tr>\n<tr><td><b>Fold</b></td><td>Throw your cards away and sit out the rest of this hand. You lose what you have already put in.</td></tr>\n<tr><td><b>Check</b></td><td>Pass without betting. Only possible when nobody has bet in this round (or you already match the highest bet, for instance the big blind pre-flop when nobody raised).</td></tr>\n<tr><td><b>Call</b></td><td>Put in exactly as much as it takes to match the highest bet.</td></tr>\n<tr><td><b>Bet / Raise</b></td><td>Put in more than the highest bet, so that everybody else has to answer it again. The first bet in a round is a <b>bet</b>, a bigger one after it is a <b>raise</b>. Use the slider or number box, or the quick buttons <i>Min</i>, <i>\u00bd pot</i> and <i>Pot</i>.</td></tr>\n<tr><td><b>All in</b></td><td>Put in all your money. If you cannot cover a bet you can still call with what you have: you then play for the part of the pot you have paid for.</td></tr>\n</table>\n<p><b>The smallest raise.</b> A raise has to be at least as big as the previous bet or raise in the same round (and at least the big blind when you open). If someone raises by less than that because they went all in, it does not reopen the betting: players who already acted can then only call or fold.</p>\n<p><b>The timer.</b> You have 30 seconds for each turn (a ring around your picture shows what is left). If it runs out, the game checks for you when it can, and folds otherwise. Miss three turns in a row and you are stood up after that hand. If your page goes quiet, your turns pass faster (8 seconds).</p>\n\n<h4>The hands, from best to worst</h4>\n<p>Suits never rank higher than other suits. Only the five cards of a hand count, so with seven cards available you always play your best five.</p>\n<div class=\"hand\"><span class=\"n\">1</span><span><b>Royal flush</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc\">K\u2660</span><span class=\"mc\">Q\u2660</span><span class=\"mc\">J\u2660</span><span class=\"mc\">10\u2660</span></span><small style=\"grid-column:2/-1\">Ace, king, queen, jack and ten of the same suit. The best hand there is, and very rare.</small></div><div class=\"hand\"><span class=\"n\">2</span><span><b>Straight flush</b></span><span class=\"mini\"><span class=\"mc r\">9\u2665</span><span class=\"mc r\">8\u2665</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">6\u2665</span><span class=\"mc r\">5\u2665</span></span><small style=\"grid-column:2/-1\">Five cards in a row, all of the same suit. A higher top card wins.</small></div><div class=\"hand\"><span class=\"n\">3</span><span><b>Four of a kind</b></span><span class=\"mini\"><span class=\"mc\">Q\u2660</span><span class=\"mc r\">Q\u2665</span><span class=\"mc r\">Q\u2666</span><span class=\"mc\">Q\u2663</span><span class=\"mc\">4\u2660</span></span><small style=\"grid-column:2/-1\">Four cards of the same rank. The fifth card (the kicker) only matters if two players share the same four.</small></div><div class=\"hand\"><span class=\"n\">4</span><span><b>Full house</b></span><span class=\"mini\"><span class=\"mc\">K\u2660</span><span class=\"mc r\">K\u2665</span><span class=\"mc r\">K\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc\">8\u2660</span></span><small style=\"grid-column:2/-1\">Three of one rank and two of another. Compare the three first, then the two.</small></div><div class=\"hand\"><span class=\"n\">5</span><span><b>Flush</b></span><span class=\"mini\"><span class=\"mc r\">A\u2666</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">9\u2666</span><span class=\"mc r\">6\u2666</span><span class=\"mc r\">3\u2666</span></span><small style=\"grid-column:2/-1\">Any five cards of the same suit, not in a row. The highest card decides, then the next highest, and so on.</small></div><div class=\"hand\"><span class=\"n\">6</span><span><b>Straight</b></span><span class=\"mini\"><span class=\"mc\">9\u2663</span><span class=\"mc r\">8\u2666</span><span class=\"mc\">7\u2660</span><span class=\"mc r\">6\u2665</span><span class=\"mc\">5\u2663</span></span><small style=\"grid-column:2/-1\">Five cards in a row, any suits. The ace counts high (10 J Q K A) or low (A 2 3 4 5, the lowest straight). It cannot wrap round (Q K A 2 3 is nothing).</small></div><div class=\"hand\"><span class=\"n\">7</span><span><b>Three of a kind</b></span><span class=\"mini\"><span class=\"mc\">7\u2660</span><span class=\"mc r\">7\u2665</span><span class=\"mc r\">7\u2666</span><span class=\"mc\">K\u2663</span><span class=\"mc\">2\u2660</span></span><small style=\"grid-column:2/-1\">Three cards of the same rank, with two unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">8</span><span><b>Two pair</b></span><span class=\"mini\"><span class=\"mc\">J\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc r\">4\u2665</span><span class=\"mc\">4\u2663</span><span class=\"mc\">A\u2660</span></span><small style=\"grid-column:2/-1\">Two different pairs and one other card. The higher pair is compared first, then the lower pair, then the kicker.</small></div><div class=\"hand\"><span class=\"n\">9</span><span><b>One pair</b></span><span class=\"mini\"><span class=\"mc\">10\u2660</span><span class=\"mc r\">10\u2665</span><span class=\"mc r\">A\u2666</span><span class=\"mc\">7\u2663</span><span class=\"mc\">3\u2660</span></span><small style=\"grid-column:2/-1\">Two cards of the same rank and three unrelated cards.</small></div><div class=\"hand\"><span class=\"n\">10</span><span><b>High card</b></span><span class=\"mini\"><span class=\"mc\">A\u2660</span><span class=\"mc r\">J\u2666</span><span class=\"mc\">8\u2663</span><span class=\"mc r\">5\u2665</span><span class=\"mc r\">2\u2666</span></span><small style=\"grid-column:2/-1\">None of the above. The highest card plays, then the next, and so on.</small></div>\n<div class=\"tip\"><b>Ties.</b> When two players have the same type of hand, the higher cards win, in the order given above. If every one of the five cards is equal in rank, the pot is <b>split</b>. Example: both have a pair of tens, one with A-7-3 next to it and the other K-Q-J: the ace beats the king, so the first wins. If the best five cards are all on the board, everyone who is still in splits the pot. A pot that does not divide evenly gives the odd chip to the winner who sits first from the dealer's left.</div>\n\n<h4>All in and side pots</h4>\n<p>If you go all in for less than the others have bet, you can only win as much from each player as you put in yourself. The extra money forms a <b>side pot</b> that only the players who paid into it can win. At the showdown the game works out each pot on its own, so a short stack can win the main pot while someone else wins the side pot. If everyone still in is all in, the remaining board cards are simply turned up one after the other.</p>\n\n<h4>Blackjack</h4>\n<p>The half-round table has <b>seven seats</b>. You play against the dealer, not against each other: get closer to <b>21</b> than the dealer without going over. Cards 2 to 10 count their number, jacks, queens and kings count 10, and an ace counts 1 or 11, whichever suits you.</p>\n<ol>\n<li><b>Bet.</b> Press the chips to build your bet. The cards are dealt 15 seconds after the first bet, or at once when everyone has bet.</li>\n<li><b>Cards.</b> Everyone gets two face up. The dealer gets one face up and one face down.</li>\n<li><b>Your turn</b> (30 seconds, seat by seat). <b>Hit</b> takes a card, <b>Stand</b> keeps what you have. Over 21 is <b>bust</b> and loses.</li>\n<li><b>The dealer</b> turns the hidden card and draws until reaching 17 or more.</li>\n</ol>\n<table>\n<tr><th>Rule</th><th>At this table</th></tr>\n<tr><td><b>Blackjack</b></td><td>An ace and a ten-card as your first two cards. Pays 3 to 2.</td></tr>\n<tr><td><b>Winning</b></td><td>Pays 1 to 1. The same total as the dealer is a <b>push</b>: your bet comes back.</td></tr>\n<tr><td><b>Double</b></td><td>On your first two cards: double the bet and take exactly one more card.</td></tr>\n<tr><td><b>Split</b></td><td>Two cards of the same value can be played as two hands, up to four. Split aces get one card each, and 21 after a split is not a blackjack.</td></tr>\n<tr><td><b>Insurance</b></td><td>When the dealer shows an ace: a side bet of half your bet that pays 2 to 1 if the dealer has blackjack.</td></tr>\n<tr><td><b>Dealer</b></td><td>Stands on all 17s. With an ace or ten up, checks for blackjack before anyone plays. Six decks.</td></tr>\n</table>\n<p><b>Bets.</b> Whoever sits down first chooses the limits: $5 to $500, $25 to $2,500 (needs $500), $100 to $10,000 (needs $2,500), $500 to $25,000 (needs $10,000) or $1,000 to $50,000 (needs $25,000). Your money and the bank are the same as at the Hold 'Em table, and you can sit at one table at a time. Doing nothing on your turn stands; twice in a row, or five rounds without a bet, and you are stood up.</p>\n\n<h4>Roulette</h4>\n<p>There are two tables by the far wall with <b>eight seats</b> each. A ball runs round a turning wheel and drops into one numbered pocket. You bet on where it will stop.</p>\n<p>One wheel is <b>European</b> (numbers 1 to 36 and one green <b>0</b>) and the other <b>American</b> (the same with a second green pocket, <b>00</b>). With more zeros the house wins more often: 2.7% of every bet on the European wheel, 5.3% on the American one.</p>\n<p><b>Betting:</b> choose a chip, then press the board. On a number is that number; on the line between two numbers is both; on a corner is four. Right-click, or <i>Take back</i>, removes chips. The wheel spins 30 seconds after the first bet, or sooner when everyone presses <i>Done</i>.</p>\n<table>\n<tr><th>Bet</th><th>Pays</th></tr>\n<tr><td>One number</td><td>35 to 1</td></tr>\n<tr><td>Split (2 numbers)</td><td>17 to 1</td></tr>\n<tr><td>Street or trio (3)</td><td>11 to 1</td></tr>\n<tr><td>Corner or first four (4)</td><td>8 to 1</td></tr>\n<tr><td>Top line 0, 00, 1, 2, 3 (American only)</td><td>6 to 1</td></tr>\n<tr><td>Six line (6)</td><td>5 to 1</td></tr>\n<tr><td>Dozen or column (12)</td><td>2 to 1</td></tr>\n<tr><td>Red, black, odd, even, 1 to 18, 19 to 36</td><td>1 to 1</td></tr>\n</table>\n<p>A zero loses all the bets outside the numbers. Your money and the bank are the same as at the other tables.</p>\n\n<h4>Omaha</h4>\n<p>The green table with <b>ten seats</b>. It plays like Hold 'Em, with two differences:</p>\n<ul>\n<li>You get <b>four</b> private cards, and your hand is made of <b>exactly two</b> of them and <b>exactly three</b> from the board.</li>\n<li>It is <b>pot limit</b>: the most you can raise is the size of the pot.</li>\n</ul>\n\n<h4>Five Card Draw</h4>\n<p>The blue table with <b>eight seats</b>. There is no board: you get <b>five</b> private cards. After the first round of betting, press the cards you want to throw away (none to all five) and draw new ones. A second round of betting follows, then the best hand wins.</p>\n\n<h4>Three Card Poker</h4>\n<p>The blue half-round table with <b>seven seats</b>. You play against the dealer. Place an <b>ante</b>, and if you like a <b>Pair Plus</b> side bet, then press <b>Deal</b> (the cards also come when the countdown ends). Look at your three cards, then <b>Play</b> (the same as your ante again) or <b>Fold</b>. From best to worst: straight flush, three of a kind, straight, flush, pair, high card.</p>\n<ul>\n<li>The dealer needs <b>queen high</b> or better. If the dealer has less, the ante pays 1 to 1 and the play bet comes back.</li>\n<li>Pair Plus pays on your cards alone: pair 1, flush 3, straight 6, three of a kind 30, straight flush 40 (to 1).</li>\n<li>Ante bonus: straight 1, three of a kind 4, straight flush 5 (to 1).</li>\n</ul>\n\n<h4>Pai Gow Poker</h4>\n<p>The red table with <b>six seats</b>. You and the dealer get <b>seven</b> cards each, and split them into a <b>five-card high hand</b> and a <b>two-card low hand</b>. The high hand must be the stronger one.</p>\n<ul>\n<li><b>The dice:</b> three dice decide who is dealt first. Their total is counted round the table, starting with the dealer as 1, over everybody who has bet.</li>\n<li><b>Starting:</b> place your bet, and the Fortune Bet if you like, then press <b>Deal</b>. The dice are also rolled when the countdown ends.</li>\n<li><b>Setting your hand:</b> press two cards for the low hand, or choose <b>House way</b> to have it done for you.</li>\n<li>Win <b>both</b> hands to win (1 to 1, less 5% of your bet). Lose both and you lose. One each is a push. An equal hand goes to the dealer.</li>\n<li>There is one <b>joker</b>: it counts as an ace, or completes a straight or a flush.</li>\n<li>The best hand is five aces. A-2-3-4-5 is the second best straight.</li>\n</ul>\n\n<p><b>Fortune Bet</b> (FB on the felt) is a side bet on the best hand in your seven cards: straight 2 to 1, three of a kind 3, flush 4, full house 5, four of a kind 25, straight flush 50, royal flush 150, five aces 400, seven card straight flush with the joker 1000, royal flush with a suited king and queen 2000, seven card straight flush 8000. Press \"Adding to\" to put chips on it.</p>\n\n<h4>Baccarat</h4>\n<p>Seven seats. You bet on which of two hands comes closer to nine: the <b>Player</b> or the <b>Banker</b>. These are only names for the two hands, and you may bet on either, or on a <b>Tie</b>. The cards are dealt from <b>eight decks</b>, shuffled for every round.</p>\n<p>Aces count 1, tens and pictures count 0, and only the last figure of a total counts (7 + 8 = 5). The cards are dealt and any third card is drawn by fixed rules, so there is nothing to decide after your bet.</p>\n<p>Player pays 1 to 1. Banker pays 19 to 20 (the house keeps five per cent). Tie pays 8 to 1, and if the hands tie, Player and Banker bets are returned. <b>PP</b> (player pair) and <b>BP</b> (banker pair) are side bets that pay 11 to 1 when that side\u2019s first two cards are the same rank, whoever wins the hand.</p>\n\n<h4>Red Dog</h4>\n<p>Seven seats. Two cards are turned up, and you win if the third one falls <b>between</b> them. Put down an ante. When there is a gap you may <b>raise</b> (the same again) or just <b>call</b>; after 30 seconds it is a call.</p>\n<p>A gap of one rank pays 5 to 1, two pays 4 to 1, three pays 2 to 1, four or more pays 1 to 1. Ranks next to each other are a push. With a pair, a third card of the same rank pays 11 to 1; otherwise your bet is returned. Aces are high.</p>\n\n<h4>Let It Ride</h4>\n<p>Seven seats. You put down <b>three equal bets</b> and get three cards. Two more cards are shared by everybody, and your five together are your hand.</p>\n<p>Before the first shared card is shown you may <b>take back</b> one bet or <b>let it ride</b>; before the second you may do the same again. The third bet always stays. If you do not answer in 30 seconds the bet is taken back.</p>\n<p>Each bet left riding pays: pair of tens or better 1 to 1, two pair 2, three of a kind 3, straight 5, flush 8, full house 11, four of a kind 50, straight flush 200, royal flush 1000. Anything lower loses.</p>\n\n<p><b>3 card bonus</b> is a side bet on your own three cards: pair 1 to 1, flush 3, straight 6, three of a kind 30, straight flush 40. It needs the three bets first and is not affected by taking bets back.</p>\n\n<h4>Sic Bo</h4>\n<p>Seven seats and three dice. Bet on what the dice will show. Click a box to put the chosen chip on it; right-click takes it off.</p>\n<ul>\n<li><b>Small</b> (total 4 to 10), <b>Big</b> (11 to 17), <b>Odd</b> and <b>Even</b> pay 1 to 1, and all four lose when the dice show a triple.</li>\n<li>A <b>total</b> pays 60 (4 or 17), 30 (5 or 16), 17 (6 or 15), 12 (7 or 14), 8 (8 or 13) or 6 to 1 (9 to 12).</li>\n<li><b>One number</b> pays 1 to 1 for each die showing it. <b>Two different numbers</b> pay 5 to 1. <b>A given pair</b> pays 10 to 1.</li>\n<li><b>Any triple</b> pays 30 to 1 and <b>a given triple</b> 180 to 1.</li>\n</ul>\n\n<h4>Craps</h4>\n<p>Twelve places round a long table and two dice. One player, the <b>shooter</b>, throws; everybody may bet.</p>\n<p>The first throw of a turn is the <b>come-out</b>. On the <b>pass line</b>, 7 or 11 wins and 2, 3 or 12 loses. Any other total becomes the <b>point</b>: the shooter throws until the point comes again (pass wins) or a 7 comes first (pass loses, and the dice move on). <b>Don't pass</b> is the other way round, with 12 a push.</p>\n<ul>\n<li><b>Come</b> and <b>Don't come</b> are the same bets started after the point is set.</li>\n<li><b>Odds</b> behind a line or come bet pay the true chances, up to 3, 4 or 5 times the bet.</li>\n<li><b>Place</b> bets on 4 to 10 win each time that number is thrown before a 7 (9 to 5, 7 to 5 or 7 to 6). <b>Hard</b> 4, 6, 8, 10 want the number as a pair.</li>\n<li><b>Field</b>, <b>Any seven</b>, <b>Any craps</b> and <b>Eleven</b> are decided by the very next throw.</li>\n</ul>\n<p><b>Ace deuce</b> (3) pays 15 to 1, <b>Aces</b> (2) and <b>Boxcars</b> (12) pay 30 to 1, each on the next throw only. <b>Big 6</b> and <b>Big 8</b> pay 1 to 1 every time the number comes before a 7. The <b>Don't</b> box above a number wins when a 7 comes first: 1 to 2 (4, 10), 2 to 3 (5, 9) or 5 to 6 (6, 8), less 5% of the win. Big 6, Big 8 and Don't bets work on every throw, the come-out too.</p>\n<p>A pass line bet cannot be removed once there is a point. If you stand up with line or come bets on a number, the house buys them from you at what they are fairly worth.</p>\n\n<h4>Sigma Derby</h4>\n<p>Ten seats round a racetrack with <b>six horses</b> running a mile. The race board shows each horse's running style (<b>FRONT</b> leads early, <b>STALK</b> sits close, <b>CLOSE</b> comes late), where it finished in its last five races (newest first), its class, and the prices. Higher class and better form mean a stronger horse and a shorter price. The running style only changes how the race looks.</p>\n<ul>\n<li><b>Win</b>: your horse finishes first. <b>Place</b>: first or second. <b>Show</b>: first, second or third.</li>\n<li><b>Pairs</b>: two horses finish first and second, in either order.</li>\n</ul>\n<p>A price such as x3.5 is what comes back for every 1 you bet, your stake included: $10 returns $35. You may make as many bets as you like. During the race the board shows who leads and by how many lengths.</p>\n\n<h4>Bingo</h4>\n<p>In the <b>bingo hall</b>, through the passage from the main room. Twelve small tables with one chair each, and one game for the whole hall.</p>\n<ul>\n<li><b>Cards:</b> buy <b>1 to 4</b>, all at the same price (set by whoever sits down first). Press <b>Start</b> when you have yours; the game also starts when the countdown ends.</li>\n<li><b>Calls:</b> 75 balls, one every five seconds. The screen behind the caller shows them.</li>\n<li><b>Marking:</b> your cards are on the screen on your table. Aim the dot at a number and <b>left click</b> to cross it off, and click again to take the cross away. A finger or the free mouse pointer works too.</li>\n<li><b>Calling:</b> when you have a line, and later a full house, press <b>Space</b> (or the BINGO button). Nothing is paid unless it is called. Everybody who calls before the next ball shares the prize. <b>A false call puts you out of that game.</b> The house never misses a call of its own.</li>\n<li><b>Prizes:</b> all the card money is paid out: <b>30%</b> to the first <b>line</b> (across, down or corner to corner) and <b>70%</b> to the first <b>full house</b>. Winners on the same ball share.</li>\n<li><b>The house:</b> when fewer than 12 cards are sold, the house plays the rest, so there is always a race. Every card has the same chance, the house's too.</li>\n<li><b>Leaving:</b> if you stand up during a game, your cards play on and you leave when it ends.</li>\n</ul>\n<h4>The casino</h4>\n<p>There are two tables each of Hold 'Em, Blackjack and Roulette, and one each of Omaha, Five Card Draw, Three Card Poker and Pai Gow. You can have one seat in the casino at a time, and your money goes with you.</p>\n<p><b>Walking:</b> click in the room and the mouse looks round; W A S D or the arrow keys walk, Shift to go faster. <b>E</b> sits down, <b>V</b> changes the view and <b>Tab</b> frees the mouse to press a button. <b>Esc</b> stands up from the table, and pressed again it leaves the casino. On a phone, drag to look and tap the floor to walk. The <b>Players</b> button shows everybody\'s money and statistics.</p>\n\n<h4>This table</h4>\n<ul>\n<li>Everybody starts with <b>$250</b>. Your money is kept between visits (it is tied to you and the device you play on), so you carry on where you stopped.</li>\n<li><b>Stakes.</b> The blinds start at $1 / $2. Higher blinds unlock as you win money: $10 / $20 needs $1,000, $25 / $50 needs $2,500, $50 / $100 needs $5,000, $100 / $200 needs $10,000, $200 / $400 needs $20,000, $300 / $600 needs $30,000 and $500 / $1,000 needs $50,000. Higher blinds can only be chosen when you and everybody sitting at the table have at least that much, and you need that much to sit down at such a table.</li>\n<li>Up to <b>8</b> players can sit down. More people can watch from beside the table.</li>\n<li>Walk up to the table and press <b>E</b> to sit down. The first player to sit down sees the <b>Start game</b> button (the host and helpers too). Nothing is dealt until it is pressed. After that, hands follow each other by themselves until fewer than two players are left.</li>\n<li><b>The casino bank.</b> If you run out of money (or have less than the big blind), a button lets you borrow a new stake: $250 at the small tables, and a hundred big blinds at the high ones ($2,000 at $10 / $20 up to $100,000 at $500 / $1,000). It is a <b>loan</b>: what you borrow stays on your name as a debt. When you win, press <b>Pay back the bank</b> (between hands): chips above a full stake go to the bank, so you are never left with nothing. The <b>Bank</b> button at the top shows how much everybody still owes, has borrowed and has paid back.</li>\n<li>You can stand up at any time. If you are in a hand, you can fold and leave straight away, or stay until the hand is over and leave after it. If you come straight back you keep your chips from that hand.</li>\n<li>A hand counts as <b>won</b> on the leaderboard when you finish it ahead. The leaderboard also tracks your money won and lost, your net profit, how many big blinds you win per 100 hands, and your best hand ever.</li>\n<li>XP: 500 XP for winning a hand (250 each when a pot is shared), 10,000 XP for winning with a royal flush.</li>\n</ul>\n\n<h4>A few tips</h4>\n<ul>\n<li>Strong starting hands are pairs, an ace with a high card (A-K, A-Q), and two high cards of the same suit. Most other hands are worth folding when there is a big raise.</li>\n<li>Position matters: acting late (close to the button) lets you see what others do first.</li>\n<li>Do not call everything \"to see what happens\". The cheapest way to lose is to keep paying for hands that are rarely the best.</li>\n<li>You win by being the last player standing as often as by showing the best hand: a good bet can take a pot that your cards could not.</li>\n</ul>\n";
  // the side list of all hands, best to worst, that can be switched on and off
  {
    let on=false;try{on=localStorage.getItem('ink:pranks')==='1'}catch(e){}
