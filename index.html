@@ -5118,7 +5118,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='c84931ca77'; // replaced when the page is built
+const BUILD='5d2009d4c7'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -7758,7 +7758,7 @@ return{ORDER,RED,label,colour,SHAPE,floorAt,simulate,at,rotorAt,rotorSpeed,board
    The server says what comes up; the throw is worked out from its seed, and the pips are then put on the
    faces so that the face which lands on top is the one the server named. ---- */
 (()=>{
-const HALF=.026,G=9.81,DT=1/480,FPS=60;
+const HALF=.031,G=9.81,DT=1/480,FPS=60;
 // faces by their direction on the die: +x -x +y -y +z -z. Opposite faces make seven.
 const DIRS=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],VALUES=[3,4,1,6,2,5];
 const rng=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}};
@@ -7769,13 +7769,17 @@ function matrix(q){const[w,x,y,z]=q;return[1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y)
 const turn=(m,v)=>[m[0]*v[0]+m[3]*v[1]+m[6]*v[2],m[1]*v[0]+m[4]*v[1]+m[7]*v[2],m[2]*v[0]+m[5]*v[1]+m[8]*v[2]];
 const times=(a,b)=>[...turn(a,b.slice(0,3)),...turn(a,b.slice(3,6)),...turn(a,b.slice(6,9))];
 const CORNERS=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])CORNERS.push([x*HALF,y*HALF,z*HALF]);
-// throws the dice from the dealer's side into the box (x0..x1, z0..z1) on a table of height "floor"
-function throwDice(seed,box,floor,count){
-  const R=rng(seed),mid=(box.x0+box.x1)/2,inv=1,I=(2/3)*HALF*HALF; // a unit mass, so these are per gram as it were
+// throws the dice from one end of the box (x0..x1, z0..z1) down its length on a table of height "floor", so that they
+// bounce, tumble along the cloth and come back off the far end. dir: 1 towards x1, -1 towards x0
+function throwDice(seed,box,floor,count,dir){
+  const R=rng(seed),mid=(box.z0+box.z1)/2,long_=box.x1-box.x0,inv=1,I=(2/3)*HALF*HALF; // a unit mass, so these are per gram as it were
+  dir=dir||(seed&1?1:-1);
+  const from=dir>0?box.x0:box.x1,pace=2.2+long_*.8;
   const dice=Array.from({length:count},(_,i)=>{
     let q=[R()-.5,R()-.5,R()-.5,R()-.5];const l=Math.hypot(...q)||1;q=q.map(n=>n/l);
-    return{p:[mid+(i-(count-1)/2)*.09+(R()-.5)*.02,floor+.36+R()*.1,box.z0+.04+R()*.03],v:[(R()-.5)*.55,.5+R()*.6,.55+R()*.45],
-      q,w:[(R()-.5)*60,(R()-.5)*60,(R()-.5)*60],still:0};
+    // out of the hand: close together, a little above the cloth, fast and tumbling forwards
+    return{p:[from+dir*(.06+(i%2)*.07+R()*.02),floor+.17+R()*.09,mid+(i-(count-1)/2)*.072+(R()-.5)*.012],
+      v:[dir*pace*(.85+R()*.3),.9+R()*.8,(R()-.5)*.45],q,w:[(R()-.5)*30,(R()-.5)*30,-dir*(26+R()*28)],still:0};
   });
   // one blow at a point r from the die's middle, against a surface with normal n
   const hit=(d,r,n,bounce,grip)=>{
@@ -7789,7 +7793,7 @@ function throwDice(seed,box,floor,count){
   const frames=[],hits=[];let time=0,settled=0;
   const snap=()=>frames.push(dice.map(d=>({p:d.p.slice(),m:matrix(d.q)})));
   snap();
-  for(let step=1;step<=4.5/DT;step++){
+  for(let step=1;step<=3.9/DT;step++){
     time+=DT;let moving=false;
     for(const d of dice){
       d.v[1]-=G*DT;d.p=add(d.p,mul(d.v,DT));
@@ -7806,14 +7810,14 @@ function throwDice(seed,box,floor,count){
         d.p[1]+=low*.8;
         if(before<-.35&&(!hits.length||time-hits[hits.length-1].t>.05))hits.push({t:time,hard:Math.min(1,-before/2)});
         // the cloth takes the last of the rocking
-        const soft=1-DT*3;d.w=mul(d.w,soft);d.v[0]*=1-DT*1.2;d.v[2]*=1-DT*1.2;
+        const soft=1-DT*.9;d.w=mul(d.w,soft);d.v[0]*=1-DT*.5;d.v[2]*=1-DT*.9;
       }
       // nearly still on the cloth: it settles rather than shivering on its corners
       if(touching.length&&len(d.v)<.22&&len(d.w)<5){const calm=1-DT*8;d.v[0]*=calm;d.v[2]*=calm;d.w=mul(d.w,calm)}
       // the raised edges of the area
       for(const r of corners){
         for(const[k,limit,side]of[[0,box.x0,1],[0,box.x1,-1],[2,box.z0,1],[2,box.z1,-1]]){
-          const over=(limit-(d.p[k]+r[k]))*side;if(over>0){const n=[0,0,0];n[k]=side;hit(d,r,n,.4,.2);d.p[k]+=side*over*.6}
+          const over=(limit-(d.p[k]+r[k]))*side;if(over>0){const n=[0,0,0];n[k]=side;hit(d,r,n,k?.4:.62,.2);d.p[k]+=side*over*.6}
         }
       }
       if(Math.hypot(d.v[0],d.v[2])>.03||Math.abs(d.v[1])>.08||len(d.w)>.8)moving=true;
@@ -7852,11 +7856,11 @@ function swing(a,b){
   return matrix([Math.cos(h),...mul(k,Math.sin(h))]).map(Math.round);
 }
 // the whole throw for these values: at(seconds) says how each die stands
-function simulate(seed,values,box,floor){
-  const run=throwDice(seed,box,floor,values.length);
+function simulate(seed,values,box,floor,dir){
+  const run=throwDice(seed,box,floor,values.length,dir);
   // which face must be the one that carries the wanted number: turn the die's markings, not its path
   const fix=run.up.map((up,i)=>swing(VALUES.indexOf(values[i]),up));
-  return{end:run.end,hits:run.hits,at(s){
+  return{box,end:run.end,hits:run.hits,at(s){
     const f=Math.max(0,Math.min(run.frames.length-1,s*FPS)),i=Math.floor(f),j=Math.min(i+1,run.frames.length-1),e=f-i;
     return run.frames[i].map((d,n)=>({at:d.p.map((v,k)=>v+(run.frames[j][n].p[k]-v)*e),rot:times(e<.5?d.m:run.frames[j][n].m,fix[n])}));
   }};
@@ -7891,7 +7895,7 @@ function faces(g){
     }
   });
 }
-window.Dice={HALF,VALUES,simulate,top,shape,faces};
+window.Dice={HALF,VALUES,simulate,top,shape,faces,throwDice};
 })();
 </script>
 <script>
@@ -7975,13 +7979,13 @@ function sicTable(x,z){
   const chairs=[-1.04,-.52,0,.52,1.04].map(dx=>seatAt(x+dx,z+.35,x+dx,z+.98));
   chairs.push(seatAt(x+1.2,z+.1,x+1.62,z+.1),seatAt(x-1.2,z+.1,x-1.62,z+.1));
   chairs.unshift(chairs.pop());
-  return{x,z,hw:1.3,hd:.68,CHAIRS:chairs,board:{x:x-1.22,z:z-.2,w:2.44,h:.82},box:{x0:x-.42,x1:x+.42,z0:z-.58,z1:z-.32},TRAY:[x-.85,z-.46]};
+  return{x,z,hw:1.3,hd:.68,CHAIRS:chairs,board:{x:x-1.22,z:z-.2,w:2.44,h:.82},box:{x0:x-.55,x1:x+1.2,z0:z-.4,z1:z-.18},TRAY:[x-.85,z-.46]};
 }
 function crapsTable(x,z){
   const at=(dx,dz,ax,az)=>seatAt(x+ax,z+az,x+dx,z+dz),run=[-1.36,-.68,0,.68,1.36];
   // round the table, in the order the dice go
   const chairs=[...run.map(dx=>at(dx,1.12,dx,.4)),at(2.15,0,1.5,0),...run.slice().reverse().map(dx=>at(dx,-1.12,dx,-.4)),at(-2.15,0,-1.5,0)];
-  return{x,z,hw:1.85,hd:.85,stand:true,CHAIRS:chairs,board:{x:x-1.62,z:z-.6,w:3.24,h:1.26},box:{x0:x-1.3,x1:x+.2,z0:z-.45,z1:z-.05},TRAY:[x+1.05,z-.7]};
+  return{x,z,hw:1.85,hd:.85,stand:true,CHAIRS:chairs,board:{x:x-1.62,z:z-.6,w:3.24,h:1.26},box:{x0:x-1.75,x1:x+1.75,z0:z-.5,z1:z-.05},TRAY:[x+1.05,z-.7]};
 }
 function derbyTable(x,z){
   const chairs=[[-1.65,1],[-.55,1],[.55,1],[1.65,1],[1,0],[1.65,-1],[.55,-1],[-.55,-1],[-1.65,-1],[-1,0]].map(([dx,dz])=>{
@@ -7996,6 +8000,22 @@ const SLOTLINES=[[1,1,1,1,1],[0,0,0,0,0],[2,2,2,2,2],[0,1,2,1,0],[2,1,0,1,2],[1,
 const SLOTINK=['#ff2d55','#00d2ff','#35e06a','#ffb300','#c45cff','#ff6ad5','#2f7bff','#ff7a1a','#19e3c0'];
 // the three liveries the cabinets come in: two neon colours and the dark behind them
 const SLOTLOOK=[['#ff2fb4','#2fe6ff','#2a0a44'],['#2fe6ff','#ffd21f','#07224a'],['#ff4326','#ffd21f','#3a0616']];
+// a cut stone: flat facets in their own shades of blue, bright edges between them and two glints
+function slotGem(g,x,y,r){
+  const A=[-.52,-.72],C=[0,-.72],B=[.52,-.72],L=[-1,-.22],P=[-.5,-.22],M=[0,-.22],Q=[.5,-.22],R=[1,-.22],K=[0,.92];
+  const path=pts=>{g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](x+p[0]*r,y+p[1]*r));g.closePath()};
+  const facet=(pts,top,bottom)=>{const ys=pts.map(p=>p[1]),fill=g.createLinearGradient(0,y+Math.min(...ys)*r,0,y+Math.max(...ys)*r);fill.addColorStop(0,top);fill.addColorStop(1,bottom);
+    path(pts);g.fillStyle=fill;g.fill();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(.6,r*.028);g.stroke()};
+  const rim=[A,B,R,K,L];
+  g.save();g.lineJoin='round';
+  g.shadowColor='rgba(0,190,255,.75)';g.shadowBlur=r*.28;path(rim);g.fillStyle='#0d7fc4';g.fill();g.shadowBlur=0;
+  facet([L,A,P],'#8fe9ff','#2bbbe8');facet([A,C,P],'#f2feff','#a6ecff');facet([P,C,Q],'#c4f5ff','#63d6f7');facet([C,B,Q],'#eafcff','#8ae2fb');facet([B,R,Q],'#55cdf2','#1795d6');
+  facet([L,P,K],'#35c3ee','#0b6fb8');facet([P,M,K],'#b5f2ff','#1f9fdc');facet([M,Q,K],'#4fcdf4','#0a5ea8');facet([Q,R,K],'#1586cc','#07417f');
+  path(rim);g.strokeStyle='#08305c';g.lineWidth=Math.max(1.5,r*.085);g.stroke();
+  for(const[a,b,size]of[[-.5,-.56,.36],[.56,.02,.2]]){const gx=x+a*r,gy=y+b*r,q=size*r,n=q*.16;
+    g.fillStyle='#fff';g.shadowColor='#fff';g.shadowBlur=q*.5;g.beginPath();g.moveTo(gx,gy-q);g.lineTo(gx+n,gy-n);g.lineTo(gx+q,gy);g.lineTo(gx+n,gy+n);g.lineTo(gx,gy+q);g.lineTo(gx-n,gy+n);g.lineTo(gx-q,gy);g.lineTo(gx-n,gy-n);g.closePath();g.fill()}
+  g.restore();
+}
 function slotSymbol(g,s,x,y,r){
   const ink='#1c1024',disc=(a,b,rad,col)=>{g.fillStyle=col;g.beginPath();g.arc(a,b,rad,0,2*PI);g.fill();g.stroke()};
   const shape=(col,pts)=>{g.fillStyle=col;g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](x+p[0]*r,y+p[1]*r));g.closePath();g.fill();g.stroke()};
@@ -8004,7 +8024,7 @@ function slotSymbol(g,s,x,y,r){
   else if(s===1){g.fillStyle='#ffd92e';g.beginPath();g.ellipse(x,y,r*.92,r*.64,-.5,0,2*PI);g.fill();g.stroke();disc(x+r*.76,y-r*.42,r*.12,'#e0b400');disc(x-r*.76,y+r*.42,r*.12,'#e0b400')}
   else if(s===2){g.fillStyle='#f0b429';g.beginPath();g.moveTo(x-r*.85,y+r*.55);g.quadraticCurveTo(x-r*.55,y+r*.3,x-r*.55,y-r*.15);g.bezierCurveTo(x-r*.55,y-r,x+r*.55,y-r,x+r*.55,y-r*.15);g.quadraticCurveTo(x+r*.55,y+r*.3,x+r*.85,y+r*.55);g.closePath();g.fill();g.stroke();disc(x,y+r*.72,r*.18,'#c98a12')}
   else if(s===3){g.strokeStyle='#14703a';g.lineWidth=r*.14;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+r*.1,y+r*.6,x+r*.45,y+r*.9);g.stroke();g.strokeStyle=ink;g.lineWidth=r*.07;for(const[a,b]of[[0,-.45],[-.45,0],[.45,0],[0,.4]])disc(x+a*r,y+b*r,r*.37,'#27a95a');disc(x,y,r*.14,'#bdf0c6')}
-  else if(s===4){shape('#39c6d6',[[-.5,-.65],[.5,-.65],[.9,-.2],[0,.85],[-.9,-.2]]);shape('#a9eef4',[[-.5,-.65],[-.2,-.2],[-.9,-.2]]);shape('#7fdde7',[[-.2,-.2],[.2,-.2],[0,.85]])}
+  else if(s===4)slotGem(g,x,y,r);
   else if(s===5){g.font='bold '+r*2+'px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=r*.22;g.strokeText('7',x,y+r*.08);g.fillStyle='#e8243c';g.fillText('7',x,y+r*.08)}
   else{for(let i=0;i<8;i++){g.fillStyle=['#e8243c','#f0b429','#2c6fd1','#27a95a'][i%4];g.beginPath();g.moveTo(x,y);g.arc(x,y,r*.92,i*PI/4,(i+1)*PI/4);g.closePath();g.fill()}g.beginPath();g.arc(x,y,r*.92,0,2*PI);g.stroke();disc(x,y,r*.2,'#ffe9ad')}
   g.restore();
@@ -8891,15 +8911,19 @@ class CasinoView{
 
   buildHalf(T){
     const gold=[.85,.66,.3],{x,z,R,CHAIRS:seats}=T,N=40;
-    // the point of the curve at angle a and radius r (0 at the dealer's left, PI at their right)
-    const P=(r,y,i)=>{const a=i/N*PI;return[x+r*Math.cos(a),y,z+r*Math.sin(a)]};
-    const hoop=(m,prof)=>{for(let k=0;k<prof.length-1;k++)for(let i=0;i<N;i++){const[r0,y0]=prof[k],[r1,y1]=prof[k+1];m.quad(P(r0,y0,i),P(r0,y0,i+1),P(r1,y1,i+1),P(r1,y1,i))}};
-    const slab=(m,r,y)=>{for(let i=0;i<N;i++){m.v([x,y,z],[0,1,0]);m.v(P(r,y,i+1),[0,1,0]);m.v(P(r,y,i),[0,1,0])}};
-    this.part(T.felt,1,m=>{slab(m,R+.01,TH);m.quad([x-R-.01,TH,z],[x+R+.01,TH,z],[x+R+.01,TH,z-.14],[x-R-.01,TH,z-.14])});
-    this.part([.075,.045,.04],3,m=>hoop(m,[[R,TH],[R+.02,TH+.045],[R+.07,TH+.062],[R+.12,TH+.045],[R+.14,TH+.005]]));
+    // the point of the curve at angle a and radius r (0 at the dealer's left, PI at their right); past either
+    // end (-1 and N+1) the edge runs straight back to the dealer's side, so the sides meet the back board
+    const back=z-.18,P=(r,y,i)=>{if(i<0)return[x+r,y,back];if(i>N)return[x-r,y,back];const a=i/N*PI;return[x+r*Math.cos(a),y,z+r*Math.sin(a)]};
+    const hoop=(m,prof)=>{for(let k=0;k<prof.length-1;k++)for(let i=-1;i<=N;i++){const[r0,y0]=prof[k],[r1,y1]=prof[k+1];m.quad(P(r0,y0,i),P(r0,y0,i+1),P(r1,y1,i+1),P(r1,y1,i))}};
+    const slab=(m,r,y,up)=>{const tri=(p,q)=>{m.v([x,y,z],[0,up,0]);m.v(p,[0,up,0]);m.v(q,[0,up,0])};for(let i=-1;i<=N;i++)tri(P(r,y,i+1),P(r,y,i));tri(P(r,y,-1),P(r,y,N+1))};
+    // the cut ends of the rail and the side, closed off
+    const ends=(m,prof)=>{for(const i of[-1,N+1])for(let k=1;k<prof.length-1;k++)for(const[r,y]of[prof[0],prof[k],prof[k+1]])m.v(P(r,y,i),[0,0,-1])};
+    const rail=[[R,TH],[R+.02,TH+.045],[R+.07,TH+.062],[R+.12,TH+.045],[R+.14,TH+.005]],side=[[R+.14,TH+.005],[R+.15,TH-.04],[R+.09,TH-.10],[R-.14,TH-.12]];
+    this.part(T.felt,1,m=>slab(m,R+.01,TH,1));
+    this.part([.075,.045,.04],3,m=>{hoop(m,rail);ends(m,[...rail,[R,TH]])});
     this.part(gold,3,m=>hoop(m,[[R-.012,TH+.001],[R+.002,TH+.012]]));
-    this.part([.30,.13,.06],2,m=>{hoop(m,[[R+.14,TH+.005],[R+.15,TH-.04],[R+.09,TH-.10],[R-.14,TH-.12]]);m.box(x-R-.14,x+R+.14,TH-.10,TH+.012,z-.18,z-.14)});
-    this.part([.12,.06,.03],2,m=>slab(m,R-.13,TH-.12));
+    this.part([.30,.13,.06],2,m=>{hoop(m,side);ends(m,[...side,[R-.14,TH]]);m.box(x-R,x+R,TH-.12,TH+.012,back,z-.14)});
+    this.part([.12,.06,.03],2,m=>slab(m,R-.13,TH-.12,-1));
     this.part([.22,.10,.05],2,m=>{for(const[px,pz]of[[x-.5,z+.3],[x+.5,z+.3]])m.lathe([[.24,0],[.22,.05],[.08,.1],[.07,.45],[.12,.55],[.1,.65]],px,pz,20)});
     this.part(gold,3,m=>{for(const[px,pz]of[[x-.5,z+.3],[x+.5,z+.3]])m.lathe([[.001,0],[.28,0],[.27,.035],[.24,.04]],px,pz,20)});
     // the chip tray, the shoe and the tray for used cards
@@ -9388,6 +9412,24 @@ function aim(dt){
   else{e=[ch.x+ch.f[0]*SIT_IN,SIT_EYE,ch.z+ch.f[1]*SIT_IN];t=[PT.x+(ch.x-PT.x)*(Math.abs(ch.f[1])>.9?.6:.1),TH,PT.z+(ch.z-PT.z)*.08]}
   const dx=t[0]-e[0],dz=t[2]-e[2];
   c.e=e;c.yaw=Math.atan2(dx,-dz)+seatLook.yaw;const down=Math.atan2(e[1]-t[1],Math.hypot(dx,dz));c.pitch=clamp((overhead?down:Math.max(half?.52:.42,down-(half?0:.06)))+seatLook.pitch,-.4,1.45);c.fov=(overhead?.9:1.08)*seatLook.zoom;
+  diceEye(c,kind,ch,asp,dt||0);
+}
+/* while the dice are in the air and for a moment after, a seated player's eyes go over the table to
+   them: far enough back to take in the whole throw, then home again */
+let diceMix=0,diceLast=null;
+function diceEye(c,kind,ch,asp,dt){
+  const d=houseState?.dice,now=performance.now();
+  const on=!!d&&(kind==='sc'||kind==='cr'||kind==='pg')&&now>=d.start-250&&now<d.start+d.sim.end*1000+1700;
+  if(on){
+    // close enough to read them, and going along the table with them
+    const b=d.sim.box,list=d.sim.at((now-d.start)/1000),mx=list.reduce((n,q)=>n+q.at[0],0)/list.length,mz=(b.z0+b.z1)/2,side=ch.z<mz-.4?-1:1;
+    const fov=.8,fy=asp<1.2?Math.min(1.75,2*Math.atan(Math.tan(fov/2)*1.2/asp)):fov,far=clamp(.62/(Math.tan(fy/2)*asp),.9,1.7);
+    diceLast={e:[mx,TH+far*.87,mz+side*far*.5],yaw:side>0?0:Math.PI,pitch:1.05,fov};
+  }
+  diceMix=clamp(diceMix+(on?dt/.3:-dt/.45),0,1);
+  if(!diceMix||!diceLast){diceMix=0;return}
+  const k=diceMix*diceMix*(3-2*diceMix),w=diceLast,turn=Math.atan2(Math.sin(w.yaw-c.yaw),Math.cos(w.yaw-c.yaw));
+  c.e=c.e.map((v,i)=>v+(w.e[i]-v)*k);c.yaw+=turn*k;c.pitch+=(w.pitch-c.pitch)*k;c.fov+=(w.fov-c.fov)*k;
 }
 
 /* ---- what is on the table, and how it gets there ----
@@ -10013,7 +10055,7 @@ function houseDealerPlace(kind,H,k,low){
   return two?{x:H.x+(n-.5)*.082,z:H.z+.205,w:.07,lift:n*.0016}:{x:H.x+(n-2)*.062,z:H.z+.33,w:.07,lift:n*.0016};
 }
 // the dice are thrown towards the players, between the dealer and the bets
-const diceBox=H=>({x0:H.x-.56,x1:H.x+.56,z0:H.z+.43,z1:H.z+.70});
+const diceBox=H=>({x0:H.x-.66,x1:H.x+.66,z0:H.z+.43,z1:H.z+.68});
 
 function layHouse(before,kind){
   const v=view,t=v[kind],p=before?.[kind],now=performance.now(),anim=!!p,H=houseGeo(kind);
@@ -10278,7 +10320,9 @@ function layPit(before,kind){
   const since=Math.max(0,t.limit-t.left);
   // the throw
   if((kind==='sc'||kind==='cr')&&t.dice&&st.thrown!==t.round){
-    const sim=window.Dice.simulate(t.seed,t.dice,G.box,TH+.001),fresh_=anim&&t.stage==='rolling';
+    // the shooter throws from their own end of the craps table; otherwise the round's seed picks the end
+    const by=kind==='cr'&&t.seats.find(s=>s.id===t.shooter),dir=by?(G.CHAIRS[by.chair].x>G.x?-1:1):t.seed&1?1:-1;
+    const sim=window.Dice.simulate(t.seed,t.dice,G.box,TH+.001,dir),fresh_=anim&&t.stage==='rolling';
     st.thrown=t.round;st.dice={sim,start:fresh_?now+200:t.stage==='rolling'?now-since:-1e9};
     if(fresh_)for(const h of sim.hits)sounds.push({at:now+200+h.t*1000,kind:'die',hard:h.hard});
   }
