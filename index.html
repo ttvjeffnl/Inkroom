@@ -5118,7 +5118,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='5d2009d4c7'; // replaced when the page is built
+const BUILD='9eb6838e5b'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -21479,6 +21479,12 @@ function personMenu(ev,id){
     mi(ignHas(id)?'Unignore':'Ignore',()=>ignSet(id,!ignHas(id)));
     mi(blockedBy().has(id)?'Unblock':'Block',()=>dmBlock(id,!blockedBy().has(id)),true);
     roleSub(m,id);
+    // the moderation team's under-18 mark: nobody else is told who carries it
+    if(tm&&!tm.host&&(window.account.host||may('moderate')||may('manage'))){
+      const rank=l=>l.host?3:(l.can||[]).includes('manage')?2:(l.can||[]).includes('moderate')?1:0,set=on=>window.net.member(id,'minor',undefined,undefined,{minor:on}).catch(e=>alert((e&&e.message)||'That did not work.'));
+      if(tm.minor){if(window.account.host){m.append(el('hr'));mi('Remove under-18 mark',()=>set(false))}}
+      else if(!rank(tm)&&(window.account.host||rank(window.account))){m.append(el('hr'));mi('Mark as under 18',()=>{if(confirm('Mark '+nm+' as under 18? They lose the Casino and everything age-restricted. Only the host can undo this.'))set(true)},true)}
+    }
     if(staffMe()){m.append(el('hr'));mi('Staff notes…',()=>notesDialog(id));if(warnMay(id))mi('Warn '+nm,()=>modWarn(id),true)}
     if(modMay(id)){
       if(m.lastElementChild.tagName!=='HR')m.append(el('hr'));
@@ -25818,6 +25824,7 @@ async function postActivity(chanId,g){
 function actCardsRefresh(){
   for(const d of document.querySelectorAll('.hbact[data-g]')){
     const live=Date.now()-(+d.dataset.ts||0)<25e3||(window.lobbyGames&&window.lobbyGames.inside(d.dataset.g).length>0),b=d.querySelector('button');
+    d.hidden=d.dataset.g==='poker'&&!window.may('see_poker');
     d.classList.toggle('ended',!live);if(b){b.disabled=!live;b.textContent=live?'Join':'Ended'}
   }
 }
@@ -26406,7 +26413,9 @@ function actOpen(o){
       c.onclick=()=>show(it.g);grid.append(c);
     }
   }
+  const gone=g=>!!g&&g!==PRG&&g!==LBK&&!window.lobbyGames.list().some(z=>z.g===g); // not this person's to play
   function show(g){
+    if(gone(g))g='';
     game=g;try{window.lobbyGames.unmount()}catch(e){}try{window.lobbyLb.unmount()}catch(e){}
     const lb=g===LBK;body.classList.toggle('lbm',lb);
     grid.hidden=!!g;detail.hidden=!g;back.hidden=!g;lbb.hidden=!!g||!window.lobbyLb;prb.hidden=!!g;detail.classList.toggle('hxprg',g===PRG);sub.hidden=!!g;detail.replaceChildren();
@@ -26421,8 +26430,9 @@ function actOpen(o){
   back.onclick=()=>show('');prb.onclick=()=>show(PRG);lbb.onclick=()=>show(LBK);
   // remember what was pressed to start: the card goes out once the game really opens
   detail.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b)actLaunch={chan:o.chan,game,text:b.textContent||'',at:Date.now()}},true);
-  actWin={ov,esc,show};show(o.game||'');
+  actWin={ov,esc,show,recheck:()=>{if(gone(game))show('');else if(!game)fill()}};show(o.game||'');
 }
+addEventListener('jig:people',()=>{if(actWin)actWin.recheck()});
 /* ---- games play in the middle of the Hub, with a button to go full screen and back ---- */
 const GAMES=['game','studio','draw','cards_game','poker_game','last_game','mystery_game','roast_game','weave_game','lantern_game','mosaic_game','penny_game','bell_game','golf_game','pool_game','bowl_game'];
 let hgFull=false,hgBtn=null;
@@ -31257,10 +31267,10 @@ function adminDraw(force){
   const section=(title,items)=>{if(!items.length)return[];return[el('h4',title),...items.map(m=>{
     const b=el('button',null,'pp');b.type='button';b.dataset.pick=m.id;b.setAttribute('aria-current',String(m.id===picked));
     const tagText=m.status==='waiting'?'waiting':m.status==='removed'?(m.banned?'banned':'removed'):(roleOf(m)||'Member');
-    b.append(dotted(m.col,m),el('span',m.n,'nm'),...[badge(m)].filter(Boolean),el('small',m.status==='in'&&online.has(m.id)?'online':''),...(m.status==='in'&&m.current===false?[el('span','old version','tag')]:[]),el('span',tagText,'tag'));
+    b.append(dotted(m.col,m),el('span',m.n,'nm'),...[badge(m)].filter(Boolean),el('small',m.status==='in'&&online.has(m.id)?'online':''),...(m.status==='in'&&m.current===false?[el('span','old version','tag')]:[]),...(m.minor?[el('span','under 18','tag')]:[]),el('span',tagText,'tag'));
     b.onclick=()=>{picked=m.id;adminDraw(true)};return b})]};
   const known=all.filter(m=>m.status==='in'&&m.current!==undefined),cur=known.filter(m=>m.current).length;
-  $('pitems').replaceChildren(...(known.length?[el('p',cur+' of '+known.length+' members are on the newest version.','dkhint2')]:[]),...section('Waiting to get in',all.filter(m=>m.status==='waiting')),...section('Members',all.filter(m=>m.status==='in')),...section('Removed and banned',all.filter(m=>m.status==='removed')));
+  $('pitems').replaceChildren(...(known.length?[el('p',cur+' of '+known.length+' members are on the newest version.','dkhint2')]:[]),...section('Waiting to get in',all.filter(m=>m.status==='waiting')),...section('Under 18 (only staff see this)',all.filter(m=>m.minor&&m.status==='in')),...section('Members',all.filter(m=>!m.minor&&m.status==='in')),...section('Removed and banned',all.filter(m=>m.status==='removed')));
   const m=window.folk.get(picked);
   $('pdetail').replaceChildren(m?detail(m):el('p','Pick a person on the left.'));
 }
@@ -31291,8 +31301,22 @@ function detail(m){
     if(can)box.append(c);return box;
   }
   const host=window.account.host;
+  if(can&&mod()){
+    const c=el('div',null,'card');c.append(el('h4','Age'));
+    if(m.minor){
+      const by=window.folk.get(m.minorBy);
+      c.append(el('p','Marked as under 18'+(by?' by '+by.n:'')+(m.minorAt?', '+ago(m.minorAt):'')+'. No Casino, no age-restricted channels or pictures, and no staff rank. Only staff can see this mark.'));
+      if(host){const b=smallButton('Remove the under-18 mark',()=>window.net.member(m.id,'minor',undefined,undefined,{minor:false}).catch(failed));b.dataset.adult=m.id;c.append(b)}
+      else c.append(el('p','Only the host can remove it.'));
+    }else if((m.can||[]).some(p=>p==='manage'||p==='moderate'))c.append(el('p','To mark someone as under 18, take away their staff rank first.'));
+    else{
+      const b=smallButton('Mark as under 18',()=>window.net.member(m.id,'minor',undefined,undefined,{minor:true}).catch(failed));b.dataset.minor=m.id;
+      c.append(el('p','Takes away the Casino and everything age-restricted. Only staff can see the mark, and only the host can remove it.'),b);
+    }
+    box.append(c);
+  }
   {const rb=el('div',null,'card');
-    if(host&&can){
+    if(host&&can&&!m.minor){
       const sel=el('select'),pick=el('label','Admin rank ');
       for(const [v,t] of [['','Member (no admin powers)'],['moderate','Moderator'],['manage','Co-admin']])sel.add(new Option(t,v));
       sel.value=m.can.includes('manage')?'manage':m.can.includes('moderate')?'moderate':'';
@@ -31703,7 +31727,7 @@ function build(){
   // drawing together comes first; the games are extras
   const cards=[['hub','Hub','Text channels and forum threads, with pictures and videos, all private to us'],['wall','Whiteboard','Paint and sketch together, with layers, brushes and pictures'],['pixels','Pixel wall','Make pixel art together on an endless grid'],
     ['puzzle','Jigsaw puzzle','Add a picture, pick the pieces, play alone or together'],['draw','Draw and guess','One draws a word, the others guess'],['cards','Fill the Blank','A card party game: the funniest answer wins'],['poker','Casino','Walk round the hall and sit down at the Texas Hold \'Em table'],['last','Last Card','Match colours and numbers, 2 to 10 players, lowest score wins'],['mystery','Meridian Mystery','A murder aboard ship: who, with what, and where? 2 to 6 players'],['roast','Worm Roast','Push your luck with the dice and grab tiles off the grill, or off each other. 2 to 7 players'],['mosaic','Palace Mosaic','Draft glazed tiles and set them into your palace wall. 2 to 4 players'],['penny','Penny Pass','Take the card or pay to pass, 3 to 7 players, lowest score wins'],['weave','Word Weave','Build words from letter tiles and rearrange the whole table. 2 to 8 players'],['lantern','Lantern Night','Work together: you see everyone\'s lanterns but your own. 2 to 5 players'],['bell','The Bell Thief','Detectives roll dice and gather evidence to catch the magpie that stole the bell. 2 to 4 players'],['golf','Minigolf','Putt around in 18 holes of courses. 1-12 players'],['pool','8-ball pool','A 3D pool table: 1 against 1, doubles, cutthroat or killer. 2 to 8 players'],['bowl','Bowling','A 3D hall with four lanes, up to 6 players on each']];
-  window.lobbyGames={list:()=>cards.filter(c=>c[0]!=='hub'&&PANEL[c[0]]).map(([g,n,w])=>({g,n,w})),inside:g=>[...people().values()].filter(p=>p.w===g).map(p=>p.you?'you':p.n),mount:gameMount,unmount:gameUnmount};
+  window.lobbyGames={list:()=>cards.filter(c=>c[0]!=='hub'&&PANEL[c[0]]&&window.may('see_'+(c[0]==='puzzle'?'jigsaw':c[0]))).map(([g,n,w])=>({g,n,w})),inside:g=>[...people().values()].filter(p=>p.w===g).map(p=>p.you?'you':p.n),mount:gameMount,unmount:gameUnmount};
   $('cards').append(...cards.map(([g,name,what])=>{const b=el('button');b.type='button';b.id='card-'+g;b.dataset.game=g;b.ariaExpanded='false';b.append(el('strong',name),el('small',what),el('em',''));b.onclick=()=>g==='hub'?$('playhub').click():show(g);return b}));
   $('card-hub').before(el('h2','Discord & Forum'));$('card-wall').before(el('h2','Draw together'));$('card-puzzle').before(el('h2','Extras'));
   const home=$('home'),panel=$('puzzlepanel'),heading=[...home.querySelectorAll(':scope > h2')][0];
@@ -31859,6 +31883,8 @@ function tick(){
   document.documentElement.classList.add('lobbyready');
 }
 addEventListener('jig:people',()=>{if(started)tick()});
+// the Casino was taken away while standing in it: out they go
+addEventListener('jig:people',()=>{if(window.account&&!window.may('see_poker')&&!$('poker_game').hidden)$('pback').click()});
 setInterval(tick,400);
 addEventListener('jig:tick',tick); // keeps notices coming while this tab is in the background
 for(const id of ['nick','ncolor'])$(id).addEventListener('input',()=>{if(started){saveWho();publish()}});
