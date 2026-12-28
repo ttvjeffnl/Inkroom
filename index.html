@@ -2110,16 +2110,18 @@ body.hubopen #adminfloat{display:none!important}
 .hbsi.on::before{height:36px}.hbsi.new::before{height:8px}.hbsi:hover:not(.on)::before{height:20px}
 .hbsi .dot{position:absolute;right:-4px;bottom:-4px;min-width:18px;height:18px;border-radius:9px;background:#d84c4c;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;box-shadow:0 0 0 3px #0e1715}
 #hxrail hr{width:32px;border:0;border-top:2px solid #2c3d39;margin:0}
-#hxme{flex:none;display:flex;align-items:center;gap:4px;padding:8px 8px;background:#0f1a17;border-top:1px solid #2c3d39}
+#hxme{flex:none;display:flex;align-items:center;gap:4px;padding:6px 8px;background:#0f1a17;border-top:1px solid #2c3d39}
 #hxme .who{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:3px 6px;border-radius:8px;cursor:pointer;color:var(--ink)}
 #hxme .who:hover{background:#ffffff12}#hxme .who b{display:block;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hxme .who small{display:block;color:var(--dim);font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hxme .cog{flex:none;background:none;border:0;color:#b9c7c1;padding:6px;border-radius:8px;cursor:pointer;line-height:0}#hxme .cog:hover{background:#ffffff14;color:#fff}
-#hxvc{flex:none;display:flex;align-items:center;gap:6px;padding:12px 12px 8px;background:#0f1a17;border-top:1px solid #2c3d39}
+#hxvc{flex:none;display:flex;align-items:center;gap:8px;padding:6px 8px 5px 10px;line-height:1.2;background:#0f1a17;border-top:1px solid #2c3d39}
 #hxvc[hidden]{display:none}
 .hxnetb{flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;background:#ffffff0a;border:0;border-radius:8px;cursor:pointer;color:#3ec36a}
 .hxnetb:hover{background:#ffffff1a}
 #hxnet{position:fixed;z-index:100002;width:290px;box-sizing:border-box;padding:12px 14px;background:#14201d;border:1px solid #2c3d39;border-radius:10px;box-shadow:0 10px 32px #000a;color:var(--ink);font-size:13px;text-align:left}
+#hxnettip{position:fixed;z-index:100003;pointer-events:none;background:#263531;color:var(--ink);border:1px solid #3a4d48;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px #0009}
+#hxnettip::after{content:'';position:absolute;left:var(--at);bottom:-5px;width:8px;height:8px;margin-left:-4px;background:#263531;border-right:1px solid #3a4d48;border-bottom:1px solid #3a4d48;transform:rotate(45deg)}
 #hxnet h4{margin:0 0 8px;font-size:14px}
 #hxnet canvas{display:block;width:100%;background:#0f1a17;border-radius:8px}
 #hxnet .hxnrows{margin:8px 0}
@@ -2128,7 +2130,7 @@ body.hubopen #adminfloat{display:none!important}
 #hxnet .hxnrows b{text-align:right}
 #hxnet p{margin:0 0 8px;color:var(--dim);font-size:12px;line-height:1.4}
 #hxnet .hxnlock{font-size:12px;color:#3ec36a}#hxvc small{display:block;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hxvc .cog{background:none;border:0;color:#b9c7c1;padding:6px;border-radius:8px;cursor:pointer}#hxvc .cog:hover{background:#ffffff14;color:#fff}
+#hxvc .cog{background:none;border:0;color:#b9c7c1;line-height:0;padding:3px 5px;border-radius:8px;cursor:pointer}#hxvc .cog:hover{background:#ffffff14;color:#fff}
 #hxme .cog{padding:6px 5px}
 .hbvp{display:flex;align-items:center;gap:8px;margin:1px 0 1px 26px;padding:3px 8px;border-radius:6px;color:var(--dim);font-size:13.5px;cursor:pointer}
 .hbvp:hover{background:#ffffff0d;color:var(--ink)}.hbvp span:not(.st){flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hbvp .st{font-size:12px}
@@ -5131,7 +5133,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='522dac33d2'; // replaced when the page is built
+const BUILD='ba87148f95'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -21192,7 +21194,7 @@ function renderMe(){
 }
 
 /* ---- the small profile card: banner, status, bio ---- */
-function closeCard(){$('hxnet')?.remove();$('hxcard')?.remove();$('hxstatmenu')?.remove()}
+function closeCard(){$('hxnet')?.remove();$('hxnettip')?.remove();$('hxcard')?.remove();$('hxstatmenu')?.remove()}
 // the big picture: click a profile picture to see it large in the middle of the screen
 async function avatarZoom(id){
   const m=who(id).m;if(!m||!m.av||!window.avatarURL)return;
@@ -21685,14 +21687,23 @@ const NETIC='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 const pingCol=ms=>ms<80?'#3ec36a':ms<160?'#e8c44a':'#ff6b6b';
 function pingShow(b){
   b=b||document.getElementById('hxping');const r=V.rtt,ms=r==null?null:Math.round(r);
-  if(b){b.style.color=ms==null?'#7d8f89':pingCol(ms);b.title=ms==null?'Connecting…':ms+' ms';b.setAttribute('aria-label','Voice connection, '+b.title)}
+  if(b){b.style.color=ms==null?'#7d8f89':pingCol(ms);const t=ms==null?'Connecting…':ms+' ms';b.dataset.ms=t;b.setAttribute('aria-label','Voice connection, '+t);const tip=$('hxnettip');if(tip)tip.textContent=t}
   netDraw();
 }
 function netButton(){
   const b=el('button','hxnetb');b.type='button';b.id='hxping';b.innerHTML=NETIC;
-  b.onclick=ev=>{ev.stopPropagation();if($('hxnet'))netClose();else netOpen()};pingShow(b);return b;
+  b.onclick=ev=>{ev.stopPropagation();netTipClose();if($('hxnet'))netClose();else netOpen()};
+  b.onmouseenter=b.onfocus=()=>netTip(b);b.onmouseleave=b.onblur=netTipClose;
+  netTipClose();pingShow(b);return b;
 }
 function netClose(){$('hxnet')?.remove()}
+function netTipClose(){$('hxnettip')?.remove()}
+// the ping in a small bubble above the button (not while the panel is open)
+function netTip(b){
+  netTipClose();if($('hxnet'))return;const t=el('div',null,b.dataset.ms);t.id='hxnettip';document.body.append(t);
+  const r=b.getBoundingClientRect(),mid=r.left+r.width/2,x=Math.max(6,mid-t.offsetWidth/2);
+  t.style.left=x+'px';t.style.top=(r.top-t.offsetHeight-9)+'px';t.style.setProperty('--at',(mid-x)+'px');
+}
 function netOpen(){
   netClose();const a=$('hxping');if(!a)return;
   const c=el('div');c.id='hxnet';c.onclick=ev=>ev.stopPropagation();
@@ -21735,7 +21746,7 @@ async function leaveVoice(note){
   stopShare();unwatch();
   if(V.ch)cue('leave',true);
   V.starting++;const was=V.ch;V.ch=null;if(was)vpatch(was,window.uid(),null);
-  clearInterval(V.pt);V.rtt=null;V.pings=[];V.pingCh=null;netClose();try{V.ws&&V.ws.close()}catch(e){}V.ws=null;
+  clearInterval(V.pt);V.rtt=null;V.pings=[];V.pingCh=null;netClose();netTipClose();try{V.ws&&V.ws.close()}catch(e){}V.ws=null;
   try{V.reader&&V.reader.cancel()}catch(e){}V.reader=null;
   try{V.enc&&V.enc.close()}catch(e){}V.enc=null;
   for(const id of[...V.peers.keys()])dropPeer(id);
@@ -22029,7 +22040,7 @@ function watch(sharer){
   if(!V.ch)return;
   if(!screenOK()){alert('Watching a screen needs a newer browser: Chrome, Edge or Brave on a computer.');return}
   const W=WV={id:sharer,ch:V.ch,ws:null,canvas:document.createElement('canvas'),parts:new Map(),chain:Promise.resolve(),cfg:'',dec:null,adec:null,wait:true,ctx:null,gain:null,next:0,vol:1,stage:null,live:false,note:'Connecting…',clk:null,synced:false,sm:0,tr:[],base:0,buf:0,q:0,meta:new Map(),held:0,shown:null,st:{},astamps:[],fed:0,out:0,hmin:99,hat:0,holds:0,soft:false,h:0};
-  W.g=W.canvas.getContext('2d');Object.assign(W,{vq:[],vt:0,extra:0,lateAt:0,d:undefined,trt:0});
+  W.g=W.canvas.getContext('2d');Object.assign(W,{vq:[],vt:0,worst:[],wat:0,extra:0,lateAt:0,d:undefined,trt:0});
   try{W.ctx=new AudioContext({sampleRate:48000});W.gain=W.ctx.createGain();W.gain.connect(W.ctx.destination);W.an=W.ctx.createAnalyser();W.gain.connect(W.an);const p=window.hubPrefs.get();if(W.ctx.setSinkId&&p.spk)W.ctx.setSinkId(p.spk).catch(()=>{});W.ctx.resume().catch(()=>{});watchVol()}catch(e){W.ctx=null}
   W.ws=window.hub.screen.open(W.ch,sharer,{
     msg:m=>{if(WV!==W)return;if('t' in m){W.clk&&clockGot(W.clk,m)}else if(m.ok){W.clk=clockRun(o=>W.ws.say(o));W.rep=setInterval(()=>{if(W.synced){try{W.ws.say({r:{q:Math.max(0,Math.round(W.q))}})}catch(e){}}},2000)}else if(m.no){unwatch(m.no)}else if(m.end){unwatch('The stream ended.')}},
@@ -22111,16 +22122,21 @@ async function gotConfig(W,plain){
   }
 }
 // how long things take to arrive: the quickest in the last twenty seconds is the line itself and the
-// spread above it is what the playback buffer has to absorb. Sound and picture share one delay, W.d,
-// which grows at once and shrinks slowly. What piles up over the last minute is reported back
+// spread above it is what the playback buffer has to absorb. The worst of each five seconds is kept for
+// three minutes, so a hiccup that comes back every half minute or so is still allowed for when it does.
+// Sound and picture share one delay, W.d, which grows at once and shrinks slowly
 function travelled(W,transit,now){
   W.tr.push({t:now,v:transit});while(W.tr.length&&now-W.tr[0].t>20000)W.tr.shift();
   const v=W.tr.map(x=>x.v).sort((a,b)=>a-b);W.base=v[0];
   const jit=v[Math.floor((v.length-1)*.99)]-W.base;
+  if(!W.worst.length||now-W.wat>5000){W.wat=now;W.worst.push(0);if(W.worst.length>36)W.worst.shift()}
+  const n=W.worst.length-1;W.worst[n]=Math.max(W.worst[n],transit-W.base);
+  // the second worst of those, so that one freak stall does not set the delay for minutes
+  const often=W.worst.length>1?[...W.worst].sort((a,b)=>b-a)[1]:0;
   const floor=Math.max(60,W.adec&&W.ctx?(W.ctx.outputLatency||0)*1000+40:0);
-  if(W.trt)W.extra=Math.max(0,W.extra-(now-W.trt)*.003);W.trt=now;
-  W.buf=Math.min(400,Math.max(floor,jit+20)+W.extra);
-  const t=W.base+W.buf;W.d=W.d===undefined||t>W.d?t:W.d+(t-W.d)*.005;
+  if(W.trt)W.extra=Math.max(0,W.extra-(now-W.trt)*.0004);W.trt=now;
+  W.buf=Math.min(400,Math.max(floor,jit+20,often+10)+W.extra);
+  const t=W.base+W.buf;W.d=W.d===undefined||t>W.d?t:W.d+(t-W.d)*.002;
   if(W.qbase===undefined||transit<W.qbase||now-W.qat>60000){W.qbase=transit;W.qat=now}
   W.q=W.q*.8+(transit-W.qbase)*.2;
 }
