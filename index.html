@@ -2120,8 +2120,32 @@ body.hubopen #adminfloat{display:none!important}
 .hxnetb{flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;background:#ffffff0a;border:0;border-radius:8px;cursor:pointer;color:#3ec36a}
 .hxnetb:hover{background:#ffffff1a}
 #hxnet{position:fixed;z-index:100002;width:290px;box-sizing:border-box;padding:12px 14px;background:#14201d;border:1px solid #2c3d39;border-radius:10px;box-shadow:0 10px 32px #000a;color:var(--ink);font-size:13px;text-align:left}
-#hxnettip{position:fixed;z-index:100003;pointer-events:none;background:#263531;color:var(--ink);border:1px solid #3a4d48;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px #0009}
-#hxnettip::after{content:'';position:absolute;left:var(--at);bottom:-5px;width:8px;height:8px;margin-left:-4px;background:#263531;border-right:1px solid #3a4d48;border-bottom:1px solid #3a4d48;transform:rotate(45deg)}
+.hxpair{flex:none;display:flex;align-items:stretch;border-radius:8px}
+.hxpair:hover{background:#ffffff0a}
+#hxme .hxpair .cog{padding:6px 4px}
+#hxme .hxpair .hxarrow{padding:0 2px;display:grid;place-items:center;color:#8fa39d}
+.hxarrow svg{transition:transform .15s}.hxarrow.open svg{transform:rotate(180deg)}
+.hxvpop{position:fixed;z-index:100002;box-sizing:border-box;width:260px;padding:6px;background:#14201d;border:1px solid #2c3d39;border-radius:10px;box-shadow:0 10px 32px #000a;color:var(--ink);font-size:13px;text-align:left}
+#hxvsub{z-index:100003;width:270px;max-height:min(420px,70vh);overflow:auto}
+.hxvrow{display:flex;align-items:center;gap:10px;width:100%;padding:7px 9px;background:none;border:0;border-radius:6px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hxvrow:hover{background:#ffffff12}
+.hxvrow span{flex:1;min-width:0}
+.hxvrow i{font-style:normal;line-height:0}
+.hxvdev b,.hxvdev small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hxvdev small,.hxvsec small{color:var(--dim);font-size:12px}
+.hxvdev>i{font-size:20px;line-height:1}
+.hxvsec{padding:8px 9px;border-top:1px solid #2c3d39}
+.hxvsec b{display:block}
+.hxvsec input{width:100%;margin:8px 0 0;accent-color:var(--accent)}
+.hxvhead{display:flex;justify-content:space-between;align-items:baseline}
+.hxvlevel{display:flex;gap:3px;margin-top:8px}
+.hxvlevel i{flex:1;height:16px;border-radius:2px;background:#2c3d39}
+.hxvlevel i.on{background:#3ec36a}
+.hxvpick i{flex:none;width:16px;height:16px;box-sizing:border-box;border:2px solid #8fa39d;border-radius:50%}
+.hxvpick.on i{border:5px solid var(--accent);background:#fff}
+.hxvset{border-top:1px solid #2c3d39;border-radius:0 0 6px 6px}
+.hxtip{position:fixed;z-index:100003;pointer-events:none;background:#263531;color:var(--ink);border:1px solid #3a4d48;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px #0009}
+.hxtip::after{content:'';position:absolute;left:var(--at);bottom:-5px;width:8px;height:8px;margin-left:-4px;background:#263531;border-right:1px solid #3a4d48;border-bottom:1px solid #3a4d48;transform:rotate(45deg)}
 #hxnet h4{margin:0 0 8px;font-size:14px}
 #hxnet canvas{display:block;width:100%;background:#0f1a17;border-radius:8px}
 #hxnet .hxnrows{margin:8px 0}
@@ -5133,7 +5157,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='ba87148f95'; // replaced when the page is built
+const BUILD='56a76760ce'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -21188,13 +21212,13 @@ function renderMe(){
   const t=el('div');t.style.minWidth='0';t.append(el('b',null,m.n||'You'),el('small',null,statusText(m)||(STAT[e]||STAT.online)[0]));
   who.append(av,t);who.title='Your profile';who.onclick=ev=>{ev.stopPropagation();openCard(id,who,'above')};
   const cog=el('button','cog');cog.type='button';cog.title='Profile settings';cog.innerHTML=COG;cog.onclick=ev=>{ev.stopPropagation();closeCard();window.hubSettings&&window.hubSettings.open()};
-  const vm=voiceBtn('mic'),vd=voiceBtn('deaf');
-  box.append(who,vm,vd,cog);
+  $('hxvtip')?.remove();
+  box.append(who,voicePair('mic'),voicePair('deaf'),cog);
   const vc=$('hxvc');if(vc){vc.replaceChildren();vc.hidden=!V.ch;if(V.ch){const info=vinfo(V.ch),d=el('div');d.style.cssText='flex:1;min-width:0';const t=el('b',null,isDmCall(V.ch)?'Private call connected':'Voice connected');t.style.color='#3ec36a';t.style.cssText+=';display:flex;align-items:baseline;gap:6px;white-space:nowrap';const row=el('div');row.style.cssText='display:flex;align-items:center;gap:6px;min-width:0';const sm=el('small',null,isDmCall(V.ch)?(info?info.t:''):(info?info.t:'')+' · '+(srvList().find(s=>s.id===(info?srvOf(info):''))?.t||''));sm.style.flex='1';const ab=actButton('cog');ab.onclick=ev=>{ev.stopPropagation();window.hubActivities&&window.hubActivities.open({chan:V.ch})};row.append(sm,ab,shareBtn('cog'),hangBtn('cog'));d.append(t,row);vc.append(netButton(),d)}}
 }
 
 /* ---- the small profile card: banner, status, bio ---- */
-function closeCard(){$('hxnet')?.remove();$('hxnettip')?.remove();$('hxcard')?.remove();$('hxstatmenu')?.remove()}
+function closeCard(){vmClose();$('hxvtip')?.remove();$('hxnet')?.remove();$('hxnettip')?.remove();$('hxcard')?.remove();$('hxstatmenu')?.remove()}
 // the big picture: click a profile picture to see it large in the middle of the screen
 async function avatarZoom(id){
   const m=who(id).m;if(!m||!m.av||!window.avatarURL)return;
@@ -21423,7 +21447,7 @@ async function restartMic(){
   if(!await openMic()){leaveVoice('The microphone could not be used.');return}
   if(V.ch===id)capture(id);
 }
-function applyOutput(){const p=window.hubPrefs.get();if(V.ctx&&V.ctx.setSinkId)V.ctx.setSinkId(p.spk||'').catch(()=>{})}
+function applyOutput(){const p=window.hubPrefs.get();for(const c of[V.ctx,typeof WV!=='undefined'&&WV&&WV.ctx])if(c&&c.setSinkId)c.setSinkId(p.spk||'').catch(()=>{})}
 function applyVolume(){if(V.master)V.master.gain.value=deafNow()?0:window.hubPrefs.get().spkVol/100;if(typeof watchVol==='function')watchVol()}
 // push to talk: only the keys held count; this works while this page is the one in front
 addEventListener('keydown',e=>{const p=window.hubPrefs.get();if(p.ptt&&p.pttKey&&e.code===p.pttKey&&!e.repeat)V.pttDown=true});
@@ -21698,9 +21722,10 @@ function netButton(){
 }
 function netClose(){$('hxnet')?.remove()}
 function netTipClose(){$('hxnettip')?.remove()}
-// the ping in a small bubble above the button (not while the panel is open)
-function netTip(b){
-  netTipClose();if($('hxnet'))return;const t=el('div',null,b.dataset.ms);t.id='hxnettip';document.body.append(t);
+function netTip(b){netTipClose();if(!$('hxnet'))bubble(b,'hxnettip',b.dataset.ms)} // not while the panel is open
+// a small bubble with a word or two above a button
+function bubble(b,id,text){
+  const t=el('div','hxtip',text);t.id=id;document.body.append(t);
   const r=b.getBoundingClientRect(),mid=r.left+r.width/2,x=Math.max(6,mid-t.offsetWidth/2);
   t.style.left=x+'px';t.style.top=(r.top-t.offsetHeight-9)+'px';t.style.setProperty('--at',(mid-x)+'px');
 }
@@ -21764,6 +21789,90 @@ function setVoiceState(){
 const toggleMute=()=>{if(V.smut||V.sdeaf){voiceNote('A moderator muted you for everyone.');if(vview)renderVoiceMain();return}if(V.deaf){V.deaf=false;V.muted=false}else V.muted=!V.muted;setVoiceState()};
 const toggleDeaf=()=>{if(V.sdeaf)return;V.deaf=!V.deaf;setVoiceState()};
 // the little buttons for the microphone and the headphones (also the small bar shown outside the Hub)
+/* ---- the little arrow beside the microphone and the headphones: device, volume, and the way to Voice settings ---- */
+function tipOn(b,text){
+  b.removeAttribute('title');b.setAttribute('aria-label',text);
+  b.onmouseenter=b.onfocus=()=>{$('hxvtip')?.remove();if(!$('hxvmenu'))bubble(b,'hxvtip',text)};
+  b.onmouseleave=b.onblur=()=>$('hxvtip')?.remove();
+}
+function voicePair(kind){
+  const w=el('div','hxpair'),main=voiceBtn(kind),io=kind==='mic'?'in':'out';
+  const go=main.onclick;main.onclick=ev=>{$('hxvtip')?.remove();vmClose();go(ev)};tipOn(main,main.title);
+  const ar=el('button','cog hxarrow'+($('hxvmenu')?.dataset.io===io?' open':''));ar.type='button';ar.dataset.io=io;
+  ar.innerHTML='<svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg>';
+  tipOn(ar,io==='in'?'Input Options':'Output Options');
+  ar.onclick=ev=>{ev.stopPropagation();const was=$('hxvmenu')?.dataset.io===io;closeCard();if(!was)vmOpen(io)};
+  w.append(main,ar);return w;
+}
+let vmStop=null;
+function vmClose(){
+  if(vmStop){vmStop();vmStop=null}
+  $('hxvmenu')?.remove();$('hxvsub')?.remove();for(const a of document.querySelectorAll('.hxarrow.open'))a.classList.remove('open');
+}
+function vmOpen(io){
+  vmClose();$('hxvtip')?.remove();
+  const a=document.querySelector('.hxarrow[data-io="'+io+'"]');if(!a)return;a.classList.add('open');
+  const mic=io==='in',P=window.hubPrefs,key=mic?'mic':'spk',kind=mic?'audioinput':'audiooutput',word=mic?'Input':'Output';
+  const m=el('div','hxvpop');m.id='hxvmenu';m.dataset.io=io;m.onclick=ev=>ev.stopPropagation();
+  let list=[];
+  const names=()=>list.filter(x=>x.kind===kind&&x.deviceId&&x.deviceId!=='default'&&x.deviceId!=='communications').map((x,i)=>({id:x.deviceId,n:x.label||(mic?'Microphone ':'Speaker ')+(i+1)}));
+  const canPick=mic||!!(window.AudioContext&&AudioContext.prototype.setSinkId);
+  const dev=el('button','hxvrow hxvdev');dev.type='button';
+  const cur=el('small'),tx=el('span');tx.append(el('b',null,word+' Device'),cur);dev.append(tx,el('i',null,'›'));
+  const showCur=()=>{const n=names().find(x=>x.id===P.get()[key]);cur.textContent=!canPick?'This browser uses the system default':n?n.n:'Default'};
+  const sub=()=>{
+    $('hxvsub')?.remove();if(!canPick)return;
+    const b=el('div','hxvpop');b.id='hxvsub';b.onclick=ev=>ev.stopPropagation();
+    for(const d of[{id:'',n:'Default'},...names()]){
+      const on=(P.get()[key]||'')===d.id,r=el('button','hxvrow hxvpick'+(on?' on':''));r.type='button';r.setAttribute('role','menuitemradio');r.setAttribute('aria-checked',String(on));
+      r.append(el('span',null,d.n),el('i'));r.onclick=()=>{P.set({[key]:d.id});showCur();$('hxvsub')?.remove();if(mic)meter()};b.append(r);
+    }
+    document.body.append(b);
+    const q=m.getBoundingClientRect(),right=q.right+6+b.offsetWidth<=innerWidth-6;
+    b.style.left=(right?q.right+6:Math.max(6,q.left-b.offsetWidth-6))+'px';
+    b.style.top=Math.max(6,Math.min(dev.getBoundingClientRect().top,innerHeight-b.offsetHeight-6))+'px';
+  };
+  dev.onclick=sub;dev.onmouseenter=sub;
+  const vk=mic?'micVol':'spkVol',max=mic?100:200,vol=el('div','hxvsec'),lab=el('b',null,word+' Volume'),num=el('small'),s=document.createElement('input');
+  s.type='range';s.min='0';s.max=String(max);s.value=String(Math.min(max,P.get()[vk]));s.setAttribute('aria-label',word+' volume');
+  const put=()=>num.textContent=s.value+'%';put();s.oninput=()=>{put();P.set({[vk]:+s.value})};
+  const head=el('div','hxvhead');head.append(lab,num);vol.append(head,s);vol.onmouseenter=()=>$('hxvsub')?.remove();
+  m.append(dev,vol);
+  // what the microphone hears right now; it is only listened to while this menu is open
+  let meter=()=>{};
+  if(mic){
+    const sec=el('div','hxvsec'),bar=el('div','hxvlevel');for(let i=0;i<22;i++)bar.append(el('i'));
+    const why=el('small');why.hidden=true;sec.append(el('b',null,'Input Level'),bar,why);m.append(sec);
+    let run=0,stream=null,ctx=null,raf=0;
+    const stop=()=>{run++;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(ctx)ctx.close().catch(()=>{});ctx=null};
+    vmStop=stop;
+    meter=async()=>{
+      stop();const mine=run,id=P.get().mic;let st;
+      try{st=await navigator.mediaDevices.getUserMedia({audio:id?{deviceId:{exact:id}}:true})}
+      catch(e){try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){if(mine===run){why.textContent='Allow the microphone in the address bar to see the level.';why.hidden=false}return}}
+      if(mine!==run){st.getTracks().forEach(t=>t.stop());return}
+      stream=st;why.hidden=true;fill();
+      ctx=new AudioContext();const an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(st).connect(an);ctx.resume().catch(()=>{});
+      const buf=new Float32Array(an.fftSize);
+      const loop=()=>{an.getFloatTimeDomainData(buf);let q=0;for(const v of buf)q+=v*v;const r=Math.sqrt(q/buf.length)*Math.min(100,P.get().micVol)/100;
+        const n=Math.round(Math.max(0,Math.min(1,(20*Math.log10(Math.max(r,1e-5))+70)/60))*22);[...bar.children].forEach((c,i)=>c.classList.toggle('on',i<n));raf=requestAnimationFrame(loop)};
+      loop();
+    };
+  }
+  const set=el('button','hxvrow hxvset');set.type='button';const cg=el('i');cg.innerHTML=COG;set.append(cg,el('span',null,'Voice Settings'));
+  set.onclick=()=>{vmClose();window.hubSettings&&window.hubSettings.open('voice')};set.onmouseenter=()=>$('hxvsub')?.remove();
+  m.append(set);document.body.append(m);
+  const r=a.getBoundingClientRect();m.style.left=Math.max(6,Math.min(r.left-190,innerWidth-m.offsetWidth-6))+'px';m.style.bottom=Math.max(6,innerHeight-r.top+10)+'px';
+  async function fill(){try{list=await navigator.mediaDevices.enumerateDevices()}catch(e){}showCur()}
+  if(mic)meter();
+  else fill().then(async()=>{ // the browser hides device names until the microphone has been allowed once
+    if($('hxvmenu')!==m||list.some(x=>x.kind===kind&&x.label))return;
+    try{const t=await navigator.mediaDevices.getUserMedia({audio:true});t.getTracks().forEach(k=>k.stop());await fill()}catch(e){}
+  });
+  showCur();
+}
+document.addEventListener('click',vmClose);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')vmClose()});
 function voiceBtn(kind,cls){
   const on=kind==='mic'?quiet():deafNow(),b=el('button',cls||'cog');b.type='button';b.style.position='relative';
   b.innerHTML='<span style="position:relative;display:inline-block;width:20px;height:20px;line-height:0;vertical-align:middle">'+(kind==='mic'?MIC:PHONES)+(on?SLASH:'')+'</span>';b.title=kind==='mic'?(V.smut||V.sdeaf?'Muted by a moderator':quiet()?'Unmute':'Mute'):(V.sdeaf?'Deafened by a moderator':V.deaf?'Undeafen':'Deafen');
