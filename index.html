@@ -5118,7 +5118,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='9eb6838e5b'; // replaced when the page is built
+const BUILD='1f36166953'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -21757,6 +21757,18 @@ function spieces(type,flags,id,sealed){
   return out;
 }
 
+/* ---- one clock for both ends: the host's server's. Each end asks it the time and keeps the answer that
+   came back quickest (the least room for error), so a delay can be measured and sound lined up with picture ---- */
+function clockRun(say){
+  const c={off:null,best:1e9,at:0,n:0,timer:0},ask=()=>{try{say({t:performance.now()})}catch(e){}c.timer=setTimeout(ask,c.n++<6?250:4000)};
+  ask();return c;
+}
+function clockGot(c,m){
+  const now=performance.now(),rtt=now-m.t;
+  if(rtt<c.best||now-c.at>60000){c.best=rtt;c.at=now;c.off=m.s+rtt/2-now}
+}
+const clockNow=c=>performance.now()+c.off,stamp32=ms=>Math.round(ms)>>>0,since=(a,b)=>((Math.round(a)>>>0)-b)|0;
+
 /* ---- sharing ---- */
 function shareDialog(){
   if(!V.ch){alert('Join a voice channel first.');return}
@@ -21778,21 +21790,24 @@ async function startShare(q,withSound){
   try{stream=await navigator.mediaDevices.getDisplayMedia({video:{width:{max:Q.w},height:{max:Q.h},frameRate:{max:Q.fps}},audio:withSound?{echoCancellation:false,noiseSuppression:false,autoGainControl:false}:false})}
   catch(e){return} // cancelled
   if(V.ch!==ch){stream.getTracks().forEach(t=>t.stop());return}
-  const S=SH={ch,me,stream,Q,ws:null,fid:0,afid:0,cfgid:0,key:true,viewers:0,chain:Promise.resolve(),pending:0,done:false,bit:Q.br,drops:0,dropAt:0,last:null,lastAt:0,lastTs:0,aud:null,res:res0,fps:Q0.fps,aOn:!!stream.getAudioTracks()[0],at:stream.getAudioTracks()[0]||null,kreq:[]};
+  const S=SH={ch,me,stream,Q,ws:null,fid:0,afid:0,cfgid:0,key:true,viewers:0,chain:Promise.resolve(),pending:0,done:false,bit:Q.br,drops:0,dropAt:0,last:null,lastAt:0,lastTs:0,aud:null,clk:null,stamps:new Map(),aseg:[],asamp:0,abase:0,vq:new Map(),skips:0,hot:0,calm:0,cfgAt:0,sm:0,nosvc:false,res:res0,fps:Q0.fps,aOn:!!stream.getAudioTracks()[0],at:stream.getAudioTracks()[0]||null,kreq:[]};
   const vt=stream.getVideoTracks()[0],at=stream.getAudioTracks()[0];
   vt.onended=()=>stopShare();
   V.ws.say({sh:true});vpatch(ch,me,{sh:true});floating();
   const ok=await new Promise(res=>{
     const t=setTimeout(()=>res(false),8000);
     S.ws=window.hub.screen.open(ch,me,{
-      msg:m=>{if(m.ok){S.viewers=m.n||0;clearTimeout(t);res(true)}else if(m.no){clearTimeout(t);res(false)}else if(m.k){S.key=true;const nw=Date.now();S.kreq=S.kreq.filter(t=>nw-t<12000);S.kreq.push(nw);if(S.kreq.length>=3&&S.bit>600000){S.kreq=[];S.bit=Math.round(S.bit*.75);try{if(S.venc&&S.venc.state==='configured'){S.cfg={...S.cfg,bitrate:S.bit};S.venc.configure(S.cfg)}}catch(e){}}}else if('n' in m){S.viewers=m.n;viewerNote()}},
+      msg:m=>{if('t' in m){S.clk&&clockGot(S.clk,m)}else if('vn' in m){S.vq.set(m.vn,{q:m.vq,at:Date.now()})}else if(m.ok){S.viewers=m.n||0;clearTimeout(t);res(true)}else if(m.no){clearTimeout(t);res(false)}else if(m.k){S.key=true}else if('n' in m){S.viewers=m.n;viewerNote()}},
       bin:()=>{},
       close:()=>{res(false);if(SH===S&&!S.done)stopShare('The screen share was disconnected.')}
     });
     if(!S.ws)res(false);
   });
   if(!ok){if(SH===S)stopShare('The screen share could not start.');return}
-  S.timer=setInterval(()=>idleKey(S),300);
+  S.clk=clockRun(o=>S.ws.say(o));
+  for(let i=0;i<30&&S.clk.off===null;i++)await new Promise(r=>setTimeout(r,50)); // an older server has no clock: carry on without
+  if(SH!==S||S.done)return;
+  S.timer=setInterval(()=>idleKey(S),300);S.ctl=setInterval(()=>steer(S),1000);
   pumpVideo(S,vt);if(at)pumpAudio(S,at);
   renderSide();renderMe();floating();if(vview)renderVoiceMain();
 }
@@ -21801,7 +21816,10 @@ async function codecFor(S,w,h){
   const Q=S.Q;if(S.codec){const c={...S.codec,width:w,height:h,bitrate:S.bit};return c}
   for(const codec of(Q.h>1080?['avc1.640033','avc1.640032','vp8']:[Q.fps>30?'avc1.64002A':'avc1.640028','avc1.4d4028','vp8'])){
     const c={codec,width:w,height:h,bitrate:S.bit,framerate:Q.fps,latencyMode:'realtime'};if(codec.startsWith('avc1'))c.avc={format:'annexb'};
-    try{const r=await VideoEncoder.isConfigSupported(c);if(r.supported){S.codec={...(r.config||c),codec};return{...S.codec,width:w,height:h,bitrate:S.bit}}}catch(e){}
+    // two layers where the computer can: every other picture can then be left out for a slow viewer
+    for(const o of S.nosvc?[c]:[{...c,scalabilityMode:'L1T2'},c]){
+      try{const r=await VideoEncoder.isConfigSupported(o);if(r.supported){S.codec={...(r.config||o),codec};if(o.scalabilityMode)S.codec.scalabilityMode=o.scalabilityMode;return{...S.codec,width:w,height:h,bitrate:S.bit}}}catch(e){}
+    }
   }
   return null;
 }
@@ -21809,11 +21827,13 @@ async function setupEnc(S,w,h){
   try{S.venc&&S.venc.close()}catch(e){}S.venc=null;
   const c=await codecFor(S,w,h);if(!c)return false;
   S.w=w;S.h=h;S.cfg=c;
-  S.venc=new VideoEncoder({output:chunk=>{const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);emitVideo(S,d,chunk.type==='key',chunk.timestamp)},error:()=>{if(SH===S)stopShare('The video encoder stopped.')}});
+  const enc=new VideoEncoder({output:(chunk,meta)=>{const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);emitVideo(S,d,chunk.type==='key',chunk.timestamp,!!(meta&&meta.svc&&meta.svc.temporalLayerId>0))},
+    error:()=>{if(SH!==S||S.venc!==enc)return;if(c.scalabilityMode&&!S.nosvc){S.nosvc=true;S.codec=null;S.venc=null}else stopShare('The video encoder stopped.')}});
+  S.venc=enc;
   S.venc.configure(c);S.key=true;return true;
 }
 async function cfgPieces(S){
-  const j={c:S.cfg.codec,w:S.w,h:S.h,f:S.Q.fps,a:S.aud};
+  const j={c:S.cfg.codec,w:S.w,h:S.h,f:S.Q.fps,a:S.aud,k:S.clk&&S.clk.off!==null?1:0,sm:Math.round(S.sm)};
   const sealed=await window.hub.screen.seal(new TextEncoder().encode(JSON.stringify(j)),S.ch,S.me,mykey());
   return spieces(3,0,S.cfgid++,sealed);
 }
@@ -21821,24 +21841,35 @@ const mykey=()=>{const k=window.hubApi.voiceState().key;if(!k)throw new Error('n
 // every frame carries, inside the seal, this share's random id and a counter that only goes up
 function frameStamp(S,plain){if(S.ep===undefined){S.ep=crypto.getRandomValues(new Uint32Array(1))[0];S.ctr=0}const dv=new DataView(plain.buffer);dv.setUint32(0,S.ep>>>0);dv.setUint32(4,(S.ctr++)>>>0)}
 function freshFrame(W,plain){const dv=new DataView(plain.buffer,plain.byteOffset,plain.byteLength),ep=dv.getUint32(0),c=dv.getUint32(4);if(W.ep===undefined){W.ep=ep;W.lastc=-1}else if(W.ep!==ep)return false;if(c<=W.lastc)return false;W.lastc=c;return true}
-function emitVideo(S,d,key,ts){
+function emitVideo(S,d,key,ts,spare){
   if(SH!==S||S.done)return;
-  const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,Math.round(ts/1000)>>>0);plain.set(d,12);
+  const synced=S.clk&&S.clk.off!==null,got=S.stamps.get(ts);S.stamps.delete(ts);
+  const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,synced?stamp32(got?got.st:clockNow(S.clk)):Math.round(ts/1000)>>>0);plain.set(d,12);
   const id=S.fid++;S.pending++;
   S.chain=S.chain.then(async()=>{
     try{
-      if(key)for(const p of await cfgPieces(S))S.ws.send(p); // the settings go ahead of every key frame
+      if(key||Date.now()-S.cfgAt>2000){S.cfgAt=Date.now();for(const p of await cfgPieces(S))S.ws.send(p)} // the settings go ahead of every key frame, and now and then
       frameStamp(S,plain);
       const sealed=await window.hub.screen.seal(plain,S.ch,S.me,mykey());
-      for(const p of spieces(1,key?1:0,id,sealed))S.ws.send(p);
+      for(const p of spieces(1,(key?1:0)|(spare&&!key?2:0),id,sealed))S.ws.send(p);
+      if(got){const took=performance.now()-got.t0;S.sm=S.sm?S.sm*.9+took*.1:took} // from the screen to sent off
     }catch(e){}
     S.pending--;
   });
 }
+// sound: the encoder's own times only count the sound it was given, so a gap would push sound and
+// picture apart for good. Each piece is stamped instead from when its samples were captured
+function soundStamp(S,ts){
+  const p=(ts-S.abase)*S.aud.sr/1e6;
+  while(S.aseg.length>1&&S.aseg[1].p<=p+1)S.aseg.shift();
+  const g=S.aseg[0];return g?g.st+(p-g.p)/S.aud.sr*1000:clockNow(S.clk);
+}
 function emitAudio(S,chunk){
-  if(SH!==S||S.done||S.aOn===false||S.ws.buffered()>6e5)return;
+  if(SH!==S||S.done)return;
+  const synced=S.clk&&S.clk.off!==null,at=synced?stamp32(soundStamp(S,chunk.timestamp)):Math.round(chunk.timestamp/1000)>>>0;
+  if(S.aOn===false||S.ws.buffered()>6e5)return;
   const d=new Uint8Array(chunk.byteLength);chunk.copyTo(d);
-  const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,Math.round(chunk.timestamp/1000)>>>0);plain.set(d,12);
+  const plain=new Uint8Array(12+d.length);new DataView(plain.buffer).setUint32(8,at);plain.set(d,12);
   const id=S.afid++;
   S.chain=S.chain.then(async()=>{try{frameStamp(S,plain);const sealed=await window.hub.screen.seal(plain,S.ch,S.me,mykey());for(const p of spieces(2,0,id,sealed))S.ws.send(p)}catch(e){}});
 }
@@ -21851,10 +21882,18 @@ function idleKey(S){
     S.key=false;S.venc.encode(f,{keyFrame:true});f.close();S.lastAt=Date.now();S.lastTs=ts;
   }catch(e){}
 }
-// too much for the connection: lower the quality for a while
-function slowDown(S){
-  const now=Date.now();if(now-S.dropAt>10000)S.drops=0;S.dropAt=now;S.drops++;
-  if(S.drops>=8&&S.bit>700000){S.drops=0;S.bit=Math.round(S.bit*.75);try{S.venc.configure({...S.cfg,bitrate:S.bit});S.cfg={...S.cfg,bitrate:S.bit};S.key=true}catch(e){}}
+// quality follows the line: down when this upload backs up, or when most viewers report pictures piling
+// up on their way (one slow viewer alone is dealt with by the server); back up after a calm spell
+function steer(S){
+  if(SH!==S||S.done||!S.venc||S.venc.state!=='configured')return;
+  const now=Date.now();for(const[n,v] of S.vq)if(now-v.at>4500)S.vq.delete(n);
+  const all=[...S.vq.values()],behind=all.filter(v=>v.q>150).length,bad=S.skips>S.Q.fps*.2||(all.length&&behind*2>all.length);S.skips=0;
+  if(bad){S.hot++;S.calm=0}else{S.hot=0;S.calm++}
+  const floor=Math.max(350000,S.Q.br*.15);let bit=S.bit;
+  if(S.hot>=2){bit=Math.max(floor,Math.round(S.bit*.75));S.hot=0}
+  else if(S.calm>=4&&S.bit<S.Q.br){bit=Math.min(S.Q.br,Math.round(S.bit*1.2));S.calm=0}
+  if(bit===S.bit)return;
+  S.bit=bit;try{S.cfg={...S.cfg,bitrate:bit};S.venc.configure(S.cfg);S.key=true}catch(e){}
 }
 async function pumpVideo(S,vt){
   let reader;try{reader=new MediaStreamTrackProcessor({track:vt}).readable.getReader()}catch(e){stopShare('This browser cannot capture the screen.');return}
@@ -21867,8 +21906,11 @@ async function pumpVideo(S,vt){
     try{
       const fw=f.displayWidth&~1,fh=f.displayHeight&~1;
       if(!S.venc||fw!==S.w||fh!==S.h){if(!await setupEnc(S,fw,fh)){f.close();stopShare('This computer cannot make video for sharing.');return}}
-      if(S.ws.buffered()>3e5||S.pending>3){S.key=true;slowDown(S);f.close();continue}
-      const key=S.key||n%(S.Q.fps*2)===0;S.key=false;
+      // leaving a picture out before it is encoded breaks nothing, so nothing is allowed to queue up here
+      if(S.ws.buffered()>Math.max(6e4,S.bit/8*.15)||S.pending>2){S.skips++;f.close();continue}
+      // few whole pictures (they are large and cause a bump): a viewer who needs one asks for it
+      const key=S.key||n%(S.Q.fps*10)===0;S.key=false;
+      if(S.clk&&S.clk.off!==null){S.stamps.set(f.timestamp,{st:clockNow(S.clk),t0:performance.now()});if(S.stamps.size>30)S.stamps.delete(S.stamps.keys().next().value)}
       S.venc.encode(f,{keyFrame:key});n++;
       if(S.last)S.last.close();S.last=f.clone();S.lastAt=Date.now();S.lastTs=f.timestamp;
     }catch(e){}
@@ -21888,16 +21930,19 @@ async function pumpAudio(S,at){
       if(!enc){
         const c={codec:'opus',sampleRate:ad.sampleRate,numberOfChannels:ad.numberOfChannels,bitrate:96000},sup=await AudioEncoder.isConfigSupported(c);
         if(!sup.supported){ad.close();break}
-        enc=S.aenc=new AudioEncoder({output:ch=>emitAudio(S,ch),error:()=>{}});enc.configure(c);S.aud={sr:c.sampleRate,ch:c.numberOfChannels};S.key=true;
+        enc=S.aenc=new AudioEncoder({output:ch=>emitAudio(S,ch),error:()=>{}});enc.configure(c);S.aseg=[];S.asamp=0;S.abase=ad.timestamp;S.aud={sr:c.sampleRate,ch:c.numberOfChannels};S.key=true;
       }
-      if(enc.encodeQueueSize<30)enc.encode(ad);
+      if(enc.encodeQueueSize<30){
+        if(S.clk&&S.clk.off!==null){S.aseg.push({p:S.asamp,st:clockNow(S.clk)-ad.numberOfFrames/ad.sampleRate*1000});if(S.aseg.length>200)S.aseg.shift()}
+        S.asamp+=ad.numberOfFrames;enc.encode(ad);
+      }
     }catch(e){}
     ad.close();
   }
 }
 function stopShare(note){
   const S=SH;if(!S)return;S.done=true;SH=null;
-  clearInterval(S.timer);
+  clearInterval(S.timer);clearInterval(S.ctl);S.clk&&clearTimeout(S.clk.timer);
   try{S.stream.getTracks().forEach(t=>t.stop())}catch(e){}
   try{S.vr&&S.vr.cancel()}catch(e){}try{S.ar&&S.ar.cancel()}catch(e){}
   try{S.venc&&S.venc.close()}catch(e){}try{S.aenc&&S.aenc.close()}catch(e){}
@@ -21915,11 +21960,11 @@ function watch(sharer){
   unwatch();
   if(!V.ch)return;
   if(!screenOK()){alert('Watching a screen needs a newer browser: Chrome, Edge or Brave on a computer.');return}
-  const W=WV={id:sharer,ch:V.ch,ws:null,canvas:document.createElement('canvas'),parts:new Map(),chain:Promise.resolve(),cfg:'',dec:null,adec:null,wait:true,ctx:null,gain:null,next:0,vol:1,stage:null,live:false,note:'Connecting…'};
+  const W=WV={id:sharer,ch:V.ch,ws:null,canvas:document.createElement('canvas'),parts:new Map(),chain:Promise.resolve(),cfg:'',dec:null,adec:null,wait:true,ctx:null,gain:null,next:0,vol:1,stage:null,live:false,note:'Connecting…',clk:null,synced:false,sm:0,tr:[],base:0,buf:0,q:0,meta:new Map(),held:0,shown:null,st:{},astamps:[],fed:0,out:0,hmin:99,hat:0,holds:0,soft:false,h:0};
   W.g=W.canvas.getContext('2d');
   try{W.ctx=new AudioContext();W.gain=W.ctx.createGain();W.gain.connect(W.ctx.destination);W.an=W.ctx.createAnalyser();W.gain.connect(W.an);const p=window.hubPrefs.get();if(W.ctx.setSinkId&&p.spk)W.ctx.setSinkId(p.spk).catch(()=>{});W.ctx.resume().catch(()=>{});watchVol()}catch(e){W.ctx=null}
   W.ws=window.hub.screen.open(W.ch,sharer,{
-    msg:m=>{if(WV!==W)return;if(m.no){unwatch(m.no)}else if(m.end){unwatch('The stream ended.')}},
+    msg:m=>{if(WV!==W)return;if('t' in m){W.clk&&clockGot(W.clk,m)}else if(m.ok){W.clk=clockRun(o=>W.ws.say(o));W.rep=setInterval(()=>{if(W.synced){try{W.ws.say({r:{q:Math.max(0,Math.round(W.q))}})}catch(e){}}},2000)}else if(m.no){unwatch(m.no)}else if(m.end){unwatch('The stream ended.')}},
     bin:b=>screenPiece(W,b),
     close:()=>{if(WV===W)unwatch('The stream was disconnected.')}
   });
@@ -21928,6 +21973,7 @@ function watch(sharer){
 }
 function unwatch(note){
   const W=WV;if(!W)return;WV=null;
+  clearInterval(W.rep);W.clk&&clearTimeout(W.clk.timer);
   try{W.ws&&W.ws.close()}catch(e){}
   try{W.dec&&W.dec.close()}catch(e){}try{W.adec&&W.adec.close()}catch(e){}
   try{W.ctx&&W.ctx.close()}catch(e){}
@@ -21963,23 +22009,26 @@ function screenPiece(W,b){
     q.list[idx]=body;q.got++;if(q.got<n)return;
     W.parts.delete(k);let len=0;for(const x of q.list)len+=x.length;sealed=new Uint8Array(len);let o=0;for(const x of q.list){sealed.set(x,o);o+=x.length}
   }
-  const key=(flags&1)===1;
+  const key=(flags&1)===1,arr=performance.now();
   W.chain=W.chain.then(async()=>{
     if(WV!==W)return;
     let plain;try{const pr=window.hubApi.voiceState().peers.get(W.id);if(!pr||!pr.key){window.hubApi.askKey(W.id);return}plain=await window.hub.screen.unseal(sealed,W.ch,W.id,[pr.key,pr.prev])}catch(e){return}
     if(WV!==W)return;
-    if(type===3)gotConfig(W,plain);else if(type===1)gotVideo(W,plain,key);else if(type===2)gotAudio(W,plain);
+    if(type===3)gotConfig(W,plain);else if(type===1)gotVideo(W,plain,key,arr);else if(type===2)gotAudio(W,plain);
   });
 }
 function setNote(W,t){W.note=t;if(W.stage){const n=W.stage.querySelector('.hbstn');if(n){n.textContent=t;n.hidden=!t}}}
 async function gotConfig(W,plain){
   let c;try{c=JSON.parse(new TextDecoder().decode(plain))}catch(e){return}
-  const sig=JSON.stringify([c.c]),asig=JSON.stringify(c.a||0);
+  W.synced=!!c.k&&!!W.clk&&W.clk.off!==null;W.sm=c.sm||0;W.h=c.h||0;
+  const sig=JSON.stringify([c.c,W.soft]),asig=JSON.stringify(c.a||0);
   if(W.vsig!==sig){
     W.vsig=sig;try{W.dec&&W.dec.close()}catch(e){}W.dec=null;
     const cfg={codec:c.c,optimizeForLatency:true};if(String(c.c).startsWith('avc1'))cfg.avc={format:'annexb'};
+    if(W.soft)cfg.hardwareAcceleration='prefer-software';
     let sup=null;try{sup=await VideoDecoder.isConfigSupported(cfg)}catch(e){}
     if(WV!==W)return;
+    W.fed=W.out=W.holds=0;W.hmin=99;W.hat=performance.now();W.meta.clear();
     if(!sup||!sup.supported){setNote(W,'This browser cannot play this video ('+c.c+').');return}
     const dec=new VideoDecoder({output:f=>drawFrame(W,f),error:()=>{if(WV===W&&W.dec===dec){W.dec=null;W.vsig='';askKey(W)}}});
     dec.configure(sup.config||cfg);W.dec=dec;W.wait=true;
@@ -21989,53 +22038,111 @@ async function gotConfig(W,plain){
     if(c.a&&W.ctx){
       const ac={codec:'opus',sampleRate:c.a.sr,numberOfChannels:c.a.ch};let sup=null;try{sup=await AudioDecoder.isConfigSupported(ac)}catch(e){}
       if(WV!==W)return;
-      if(sup&&sup.supported){const d=new AudioDecoder({output:ad=>streamSound(W,ad),error:()=>{}});d.configure(ac);W.adec=d}
+      if(sup&&sup.supported){const d=new AudioDecoder({output:ad=>streamSound(W,ad),error:()=>{}});d.configure(ac);W.adec=d;W.astamps=[]}
     }
   }
 }
-// how far behind the picture is: compared with the quickest picture seen in the last minute (the two computers' clocks need not agree)
-function delayNote(W,ts){
+// how long pictures take to arrive: the quickest in the last ten seconds is the line itself, the spread
+// above it is what a small buffer has to absorb, and what piles up over the last minute is reported back
+function travelled(W,transit,now){
+  W.tr.push({t:now,v:transit});while(W.tr.length&&now-W.tr[0].t>10000)W.tr.shift();
+  const v=W.tr.map(x=>x.v).sort((a,b)=>a-b);W.base=v[0];
+  const jit=v[Math.floor((v.length-1)*.95)]-W.base;
+  // no more buffer than the line needs, and enough for sound to be scheduled in time
+  const floor=W.adec&&W.ctx?Math.min(150,(W.ctx.outputLatency||0)*1000+30):0,want=Math.max(floor,Math.min(150,jit));
+  W.buf=want>W.buf?want:W.buf+(want-W.buf)*.02;
+  if(W.qbase===undefined||transit<W.qbase||now-W.qat>60000){W.qbase=transit;W.qat=now}
+  W.q=W.q*.8+(transit-W.qbase)*.2;
+}
+function delayNote(W){
+  const now=performance.now();if(now-(W.dshow||0)<1000)return;W.dshow=now;
+  const e=W.stage&&W.stage.querySelector('.hbstd');let text,ms;
+  if(W.synced){
+    ms=Math.round(W.st.total);
+    text='Delay '+ms+' ms (sharer '+Math.round(W.sm)+', network '+Math.max(0,Math.round(W.st.net-W.sm))+', you '+Math.round(W.st.own)+')'+(W.holds?' \u00b7 decoder holds '+W.holds:'');
+  }else{ms=W.about;text='Delay about '+ms+' ms'}
+  W.delay=ms;if(e){e.textContent=text;e.style.color=ms<150?'#3ec36a':ms<350?'#e8c44a':'#ff6b6b'}
+}
+// an older sharer sends no shared time: estimate, against the quickest picture of the last minute
+function delayGuess(W,ts){
   const now=performance.now(),d=((Math.round(now)-ts)|0);
   if(W.dmin===undefined||now-W.dat>60000){W.dmin=W.dnext!==undefined?Math.min(W.dnext,d):d;W.dnext=undefined;W.dat=now}
   W.dnext=W.dnext===undefined?d:Math.min(W.dnext,d);
   if(d<W.dmin)W.dmin=d;
   W.dnow=W.dnow===undefined?d:W.dnow*.8+d*.2;
-  if(now-(W.dshow||0)>1000){W.dshow=now;const ex=Math.max(0,Math.round(W.dnow-W.dmin+(V.rtt||0)/2+40));W.delay=ex;const e=W.stage&&W.stage.querySelector('.hbstd');if(e){e.textContent='Delay about '+ex+' ms';e.style.color=ex<250?'#3ec36a':ex<500?'#e8c44a':'#ff6b6b'}}
+  W.about=Math.max(0,Math.round(W.dnow-W.dmin+(V.rtt||0)/2+40));
 }
-function gotVideo(W,plain,key){
+function gotVideo(W,plain,key,arr){
   if(!W.dec||W.dec.state!=='configured'||plain.length<13||!freshFrame(W,plain))return;
   if(W.wait){if(!key)return;W.wait=false}
-  if(W.dec.decodeQueueSize>8&&!key)return; // far behind: wait for the next whole picture
+  if(W.dec.decodeQueueSize>8&&!key){askKey(W);return} // far behind: wait for the next whole picture
   const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(8);
-  delayNote(W,ts);
-  try{W.dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:ts*1000,data:plain.subarray(12)}))}catch(e){askKey(W)}
+  if(W.synced){
+    const transit=since(arr+W.clk.off,ts);travelled(W,transit,arr);
+    W.meta.set(ts,{arr,transit});if(W.meta.size>60)W.meta.delete(W.meta.keys().next().value);
+  }else delayGuess(W,ts);
+  try{W.dec.decode(new EncodedVideoChunk({type:key?'key':'delta',timestamp:ts*1000,data:plain.subarray(12)}));W.fed++}catch(e){askKey(W)}
 }
 function gotAudio(W,plain){
   if(!W.adec||W.adec.state!=='configured'||plain.length<13||W.adec.decodeQueueSize>20||!freshFrame(W,plain))return;
   const ts=new DataView(plain.buffer,plain.byteOffset).getUint32(8);
-  try{W.adec.decode(new EncodedAudioChunk({type:'key',timestamp:ts*1000,data:plain.subarray(12)}))}catch(e){}
+  try{W.astamps.push(ts);if(W.astamps.length>100)W.astamps.shift();W.adec.decode(new EncodedAudioChunk({type:'key',timestamp:ts*1000,data:plain.subarray(12)}))}catch(e){}
 }
+// some decoders keep pictures back to put them in order, though there is nothing to reorder. If this one
+// always has some in hand for three seconds, try the software decoder once
+function holding(W){
+  const now=performance.now();W.out++;W.hmin=Math.min(W.hmin,W.fed-W.out);
+  if(now-W.hat<3000)return;
+  W.holds=Math.max(0,W.hmin);W.hmin=99;W.hat=now;
+  if(W.holds>=2&&!W.soft&&W.h<=1080){W.soft=true;W.vsig='';askKey(W)}
+}
+// a picture out of the decoder: shown at its moment, so that it stays in step with the sound
 function drawFrame(W,f){
+  if(WV!==W){f.close();return}
+  holding(W);
+  const ts=Math.round(f.timestamp/1000)>>>0,m=W.synced&&W.meta.get(ts);
+  if(!m){paint(W,f,ts,null);return}
+  const wait=((ts+Math.round(W.base+W.buf))-(Math.round(clockNow(W.clk))>>>0))|0;
+  if(wait>4&&wait<400&&!document.hidden&&W.held<6){W.held++;setTimeout(()=>{W.held--;paint(W,f,ts,m)},wait)}
+  else paint(W,f,ts,m);
+}
+function paint(W,f,ts,m){
   try{
-    if(WV!==W){f.close();return}
+    if(WV!==W||(m&&W.shown!==null&&((ts-W.shown)|0)<0)){f.close();return}
+    if(m)W.shown=ts;
     const w=f.displayWidth,h=f.displayHeight;
     if(W.canvas.width!==w||W.canvas.height!==h){W.canvas.width=w;W.canvas.height=h}
     W.g.drawImage(f,0,0);W.vf=(W.vf||0)+1;
     if(!W.live){W.live=true;setNote(W,'')}
+    if(m){
+      const own=performance.now()-m.arr,mix=(k,v)=>{W.st[k]=W.st[k]===undefined?v:W.st[k]*.9+v*.1};
+      mix('total',m.transit+own);mix('net',m.transit);mix('own',own);
+    }
+    delayNote(W);
   }catch(e){}
   f.close();
 }
 function streamSound(W,ad){
   try{
-    const n=ad.numberOfFrames,chn=ad.numberOfChannels;
+    const n=ad.numberOfFrames,chn=ad.numberOfChannels,ts=W.astamps.shift();
     if(!W.ctx||deafNow()||WV!==W){ad.close();return}
     const buf=W.ctx.createBuffer(chn,n,ad.sampleRate),tmp=new Float32Array(n);
     for(let c=0;c<chn;c++){ad.copyTo(tmp,{planeIndex:c,format:'f32-planar'});buf.copyToChannel(tmp,c)}
     ad.close();
     const src=W.ctx.createBufferSource();src.buffer=buf;src.connect(W.gain);
-    const now=W.ctx.currentTime;if(W.next>now+0.4)return;
-    if(W.next<now+0.02)W.next=now+0.12;
-    src.start(W.next);W.next+=buf.duration;W.af=(W.af||0)+1;
+    const now=W.ctx.currentTime;let at;
+    if(W.synced&&ts!==undefined&&W.tr.length){
+      // the same moment as the picture stamped alike, allowing for what the speakers add
+      const wait=((ts+Math.round(W.base+W.buf))-(Math.round(clockNow(W.clk))>>>0))|0;
+      at=now+wait/1000-(W.ctx.outputLatency||0);
+      if(at>now+1)return;
+      if(at<now+0.005)at=now+0.01;
+      if(Math.abs(at-W.next)<0.04&&W.next>now)at=W.next; // follow on without a click
+    }else{
+      if(W.next>now+0.4)return;
+      at=W.next<now+0.02?now+0.12:W.next;
+    }
+    src.start(at);W.next=at+buf.duration;W.af=(W.af||0)+1;
   }catch(e){}
 }
 
@@ -22048,7 +22155,7 @@ function stageEl(W){
   const fs=el('button',null,'Full screen');fs.type='button';fs.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else st.requestFullscreen&&st.requestFullscreen().catch(()=>{})};
   const stop=el('button','hbstx','Stop watching');stop.type='button';stop.onclick=e=>{e.stopPropagation();unwatch()};
   const open=el('button',null,'Open');open.type='button';open.className='hbsto';open.onclick=e=>{e.stopPropagation();openVoice(W.ch)};
-  const dl=el('span','hbstd');dl.title='An estimate of how far behind the sharer\u2019s screen this picture is: the time it took to travel here, on top of the quickest it has been in the last minute, plus half the ping and the video work.';bar.append(nm,dl,el('span','sp'),el('span',null,'\ud83d\udd0a'),vol,open,fs,stop);
+  const dl=el('span','hbstd');dl.title='How long from the sharer\u2019s browser taking a picture of the screen to it being drawn here, timed with the server\u2019s clock. The screen capture itself and your monitor come on top.';bar.append(nm,dl,el('span','sp'),el('span',null,'\ud83d\udd0a'),vol,open,fs,stop);
   vw.ondblclick=()=>fs.click();vw.oncontextmenu=ev=>streamMenu(ev,W);
   st.append(vw,bar);W.stage=st;return st;
 }
@@ -22065,7 +22172,7 @@ function selfEl(){
   bar.append(nm,el('span','sp'),n,fs,stop);vw.ondblclick=()=>fs.click();
   st.append(vw,bar);st.classList.add('self');S.self=st;S.selfN=n;return st;
 }
-function selfTick(){const S=SH;if(S&&S.selfN)S.selfN.textContent=S.viewers?S.viewers+' watching':'Nobody is watching yet'}
+function selfTick(){const S=SH;if(S&&S.selfN)S.selfN.textContent=(S.viewers?S.viewers+' watching':'Nobody is watching yet')+' \u00b7 '+(S.bit/1e6).toFixed(1)+' Mbps'}
 setInterval(selfTick,500);
 /* right click on the picture: mute, volume up to 200%, pop out, attenuation */
 function popOut(W){
