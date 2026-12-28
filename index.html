@@ -2461,9 +2461,11 @@ body.hubopen #adminfloat{display:none!important}
 #hxmain:has(.hbcall) #hxhp>:not(.hbchatbtn),#hxmain:has(.hbcall) #hxht{display:none}
 #hxmain:has(.hbcall) :is(#hxscroll,#hxvstage){padding:0!important;overflow:hidden;display:flex;flex-direction:column}
 #hxcols:has(#hxmain .hbcall) #hxwho{display:none}
+/* the call view never scrolls: the tiles are sized to fit */
+#hxmain:has(.hbcall),#hxmain:has(.hbcall) :is(#hxscroll,#hxvstage,.hbcall,.hbctiles){overflow:hidden!important}
 .hbcall{flex:1;min-height:0;height:100%;display:flex;flex-direction:column;position:relative;background:#000;color:var(--ink)}
 .hbcall>:not(.hbctiles):not(.hbcbar){flex:none}
-.hbctiles{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 76px;align-content:safe center;justify-content:center}
+.hbctiles{flex:1;min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 76px;align-content:safe center;justify-content:center}
 .hbctiles>*{width:var(--tw,320px);aspect-ratio:16/9;flex:none;box-sizing:border-box}
 .hbctiles.focus>*{width:var(--sw,200px)}
 .hbctiles.focus>.big{width:var(--tw);order:-1;margin:0 calc((100% - var(--tw))/2)}
@@ -5233,7 +5235,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='bc9732dd0b'; // replaced when the page is built
+const BUILD='83ca43c988'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -26182,10 +26184,10 @@ callBox.addEventListener('mousemove',callWake);callBox.addEventListener('pointer
 callBox.addEventListener('mouseleave',()=>{clearTimeout(callIdle);callBox.classList.add('idle')});
 // every tile is 16 to 9 and as large as will let all of them be seen; a tile in focus takes the room, the rest a strip
 function callFit(){
-  const n=callTiles.children.length,W=callTiles.clientWidth-24,H=callTiles.clientHeight-16,G=8;if(!n||W<50||H<50)return;
+  const n=callTiles.children.length,W=callTiles.clientWidth-24,H=callTiles.clientHeight-86,G=8;if(!n||W<50||H<50)return;
   const big=callTiles.querySelector(':scope>.big');callTiles.classList.toggle('focus',!!big);
-  if(big){const strip=n>1?Math.max(70,Math.min(130,H*.18)):0;callTiles.style.setProperty('--tw',Math.floor(Math.min(W,(H-strip-G)*16/9))+'px');callTiles.style.setProperty('--sw',Math.floor(strip*16/9)+'px');return}
-  let best=120;for(let c=1;c<=n;c++){const r=Math.ceil(n/c);best=Math.max(best,Math.min((W-G*(c-1))/c,(H-G*(r-1))/r*16/9))}
+  if(big){const strip=n>1?Math.max(70,Math.min(130,H*.18)):0;callTiles.style.setProperty('--tw',Math.floor(Math.min(W,(H-strip-G)*16/9))+'px');callTiles.style.setProperty('--sw',Math.floor(n>1?Math.min(strip*16/9,(W-G*(n-2))/(n-1)):0)+'px');return}
+  let best=64;for(let c=1;c<=n;c++){const r=Math.ceil(n/c);best=Math.max(best,Math.min((W-G*(c-1))/c,(H-G*(r-1))/r*16/9))}
   callTiles.style.setProperty('--tw',Math.floor(Math.min(best,960))+'px');
 }
 new ResizeObserver(callFit).observe(callTiles);
@@ -26254,8 +26256,7 @@ function renderVoiceMain(){
     const c=el('button',null,'Choose Activity');c.type='button';c.onclick=()=>window.hubActivities&&window.hubActivities.open({chan:vview});row.append(c);t.append(i,row);tiles.push(t);
   }
   if(!list.length)tiles.push(el('div','hbcempty','Nobody is here yet. Be the first to join.'));
-  const out=[];{const sl=vstatusLine(info,true);if(sl)out.push(sl)}
-  out.push(callTiles);if(vnote)out.push(el('div','hbcnote',vnote));out.push(callBar(info,here));
+  const out=[callTiles];if(vnote)out.push(el('div','hbcnote',vnote));out.push(callBar(info,here));
   const fresh=callBox.parentNode!==sc;
   keepPlace(callTiles,tiles);keepPlace(callBox,out);keepPlace(sc,[callBox]);
   if(fresh)callWake();
