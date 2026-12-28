@@ -2465,14 +2465,21 @@ body.hubopen #adminfloat{display:none!important}
 #hxmain:has(.hbcall),#hxmain:has(.hbcall) :is(#hxscroll,#hxvstage,.hbcall,.hbctiles){overflow:hidden!important}
 .hbcall{flex:1;min-height:0;height:100%;display:flex;flex-direction:column;position:relative;background:#000;color:var(--ink)}
 .hbcall>:not(.hbctiles):not(.hbcbar){flex:none}
-.hbctiles{flex:1;min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 76px;align-content:safe center;justify-content:center}
+.hbctiles{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 76px;align-content:safe center;justify-content:center}
 .hbctiles>*{width:var(--tw,320px);aspect-ratio:16/9;flex:none;box-sizing:border-box}
 .hbctiles.focus>*{width:var(--sw,200px)}
 .hbctiles.focus>.big{width:var(--tw);order:-1;margin:0 calc((100% - var(--tw))/2)}
 .hbcall .hbctiles>.hbvt{position:relative;padding:0;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden}
 .hbcall .hbctiles>.hbuser{background:linear-gradient(color-mix(in srgb,var(--uc) 20%,#161616),color-mix(in srgb,var(--uc) 36%,#161616))}
 .hbuser .av{width:80px!important;height:80px!important;font-size:30px;max-width:44%;max-height:70%;box-shadow:none}
-.hbctiles.focus>.hbuser .av{width:40px!important;height:40px!important;font-size:16px}
+.hbctiles.focus>.hbuser:not(.big) .av{width:40px!important;height:40px!important;font-size:16px}
+.hbcall .hbctiles>.hbvt{cursor:pointer}.hbcall .hbctiles>.hbinvite{cursor:default}
+.hbcall .hbctiles>.dim>*:not(.hbtag){opacity:.35}
+.hbctiles.focus.nomem>:not(.big):not(.hbcpill){display:none}
+.hbcall .hbctiles>.hbcpill{position:absolute;left:50%;transform:translateX(-50%);z-index:5;width:auto;aspect-ratio:auto;display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #ffffff22;border-radius:18px;background:#2b2f33;color:#fff;cursor:pointer;line-height:0;opacity:0;transition:opacity .2s}
+.hbcall .hbctiles:hover>.hbcpill,.hbcall .hbctiles>.hbcpill:focus-visible{opacity:1}
+.hbcall.idle .hbctiles>.hbcpill:not(:focus-visible){opacity:0}
+@media(hover:none){.hbcall .hbctiles>.hbcpill{opacity:1}}
 .hbcall .hbctiles>.hbuser.speak{box-shadow:inset 0 0 0 3px #3ec36a}
 .hbcall .hbctiles>.hbshare{background:#14201d}
 .hbcall .hbctiles>.hbinvite{background:linear-gradient(#14302a,#05090a);cursor:default}
@@ -5235,7 +5242,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='83ca43c988'; // replaced when the page is built
+const BUILD='554715866d'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -26175,7 +26182,13 @@ function keepPlace(box,out){
 }
 /* the voice channel: a black stage of tiles (people and shared screens) with the controls along the bottom */
 const callBox=el('div','hbcall'),callTiles=el('div','hbctiles'),callIds=new Map();
-let callFocus='',callIdle=0,callWatched='';
+let callFocus='',callIdle=0,callWatched='',callChan='',callMem=true;
+// the pill between a tile in focus and the others: put the others away or bring them back
+const callPill=el('button','hbcpill');callPill.type='button';callPill.onclick=ev=>{ev.stopPropagation();$('hxvtip')?.remove();callMem=!callMem;callPillDraw();callFit()};
+function callPillDraw(){
+  const t=callMem?'Hide Members':'Show Members';callPill.setAttribute('aria-label',t);tipOn(callPill,t);
+  callPill.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(callMem?'M6 9l6 6 6-6':'M6 15l6-6 6 6')+'"/></svg><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8.500" r="3.800"/><path d="M2 20c0-4 3-6.500 7-6.500s7 2.500 7 6.500z"/><circle cx="16.500" cy="5.500" r="2.800"/><path d="M16 10.500c3.600 0 6 2.300 6 5.500h-4.500c-.3-2.200-1.500-4-3.300-5z"/></svg>';
+}
 function callWake(){
   callBox.classList.remove('idle');clearTimeout(callIdle);
   callIdle=setTimeout(()=>{if(!callBox.querySelector('.hbcbar:hover'))callBox.classList.add('idle')},3000);
@@ -26184,9 +26197,9 @@ callBox.addEventListener('mousemove',callWake);callBox.addEventListener('pointer
 callBox.addEventListener('mouseleave',()=>{clearTimeout(callIdle);callBox.classList.add('idle')});
 // every tile is 16 to 9 and as large as will let all of them be seen; a tile in focus takes the room, the rest a strip
 function callFit(){
-  const n=callTiles.children.length,W=callTiles.clientWidth-24,H=callTiles.clientHeight-86,G=8;if(!n||W<50||H<50)return;
-  const big=callTiles.querySelector(':scope>.big');callTiles.classList.toggle('focus',!!big);
-  if(big){const strip=n>1?Math.max(70,Math.min(130,H*.18)):0;callTiles.style.setProperty('--tw',Math.floor(Math.min(W,(H-strip-G)*16/9))+'px');callTiles.style.setProperty('--sw',Math.floor(n>1?Math.min(strip*16/9,(W-G*(n-2))/(n-1)):0)+'px');return}
+  const n=callTiles.children.length-(callPill.parentNode===callTiles?1:0),W=callTiles.clientWidth-24,H=callTiles.clientHeight-86,G=8;if(!n||W<50||H<50)return;
+  const big=callTiles.querySelector(':scope>.big');callTiles.classList.toggle('focus',!!big);callTiles.classList.toggle('nomem',!!big&&!callMem);
+  if(big){const strip=n>1&&callMem?Math.max(70,Math.min(130,H*.18)):0;callTiles.style.setProperty('--tw',Math.floor(Math.min(W,(H-strip-G)*16/9))+'px');callTiles.style.setProperty('--sw',Math.floor(n>1?Math.min(strip*16/9,(W-G*(n-2))/(n-1)):0)+'px');if(callPill.parentNode===callTiles)callPill.style.top=big.offsetTop+big.offsetHeight-(callMem?8:44)+'px';return}
   let best=64;for(let c=1;c<=n;c++){const r=Math.ceil(n/c);best=Math.max(best,Math.min((W-G*(c-1))/c,(H-G*(r-1))/r*16/9))}
   callTiles.style.setProperty('--tw',Math.floor(Math.min(best,960))+'px');
 }
@@ -26232,9 +26245,10 @@ function renderVoiceMain(){
   const sc=$('hxvstage')||$('hxscroll'),list=voiceBy[vview]||[],tiles=[],here=V.ch===vview;
   const watching=WV&&WV.ch===vview?WV:null;
   if((watching?watching.id:'')!==callWatched){callWatched=watching?watching.id:'';callFocus=watching?'watch':''} // a stream you start to watch takes the room
-  const focusable=(st,key)=>{
-    st.classList.toggle('big',callFocus===key);
-    st.onclick=e=>{if(st.classList.contains('mini')||e.target.closest('button,input,.hbstb'))return;callFocus=callFocus===key?'':key;st.classList.toggle('big',callFocus===key);for(const x of callTiles.children)if(x!==st)x.classList.remove('big');callFit()};
+  if(callChan!==vview){callChan=vview;if(callFocus!=='watch')callFocus=''}
+  const focusable=(st,key)=>{ // a click shows this one large; another click goes back to all of them
+    st.dataset.key=key;st.classList.remove('big','dim');
+    st.onclick=e=>{e.stopPropagation();if(st.classList.contains('mini')||e.target.closest('button,input,.hbstb'))return;$('hxvtip')?.remove();callFocus=callFocus===key?'':key;renderVoiceMain()};
   };
   if(SH&&SH.ch===vview){const se=selfEl();if(se){streamTags(se,window.uid(),qText(SH.res||SH.Q&&parseInt(SH.Q.t,10),SH.fps||SH.Q&&SH.Q.fps));focusable(se,'self');tiles.push(se);selfTick()}}
   if(watching){const st=stageEl(watching);streamTags(st,watching.id,qText(watching.h,watching.f));focusable(st,'watch');tiles.push(st)}
@@ -26242,20 +26256,27 @@ function renderVoiceMain(){
     if(!p.sh||p.id===window.uid()||(watching&&watching.id===p.id))continue;
     const t=el('div','hbvt hbshare');const wb=el('button','primary','Watch stream');wb.type='button';wb.onclick=ev=>{ev.stopPropagation();if(V.ch===vview)watch(p.id);else alert('Join this voice channel first.')};
     const tg=el('span','hbq');tg.append(el('span','hblive','LIVE'));t.append(wb,tg,callName(p.id));tiles.push(t);
-    const pv=here&&pvs.get(p.id);if(pv&&pv.url){t.classList.add('haspv');t.style.backgroundImage='linear-gradient(#0006,#0006),url("'+pv.url+'")'}
+    focusable(t,'s:'+p.id);const pv=here&&pvs.get(p.id);if(pv&&pv.url){t.classList.add('haspv');t.style.backgroundImage='linear-gradient(#0006,#0006),url("'+pv.url+'")'}
   }
-  for(const p of list){
+  const person=p=>{
     const t=el('div','hbvt hbuser'),av=avatar(p.id),col=who(p.id).col;t.dataset.vid=p.id;t.style.setProperty('--uc',col);
     let ic=null;if(p.d||p.m){ic=el('span','hbtic');ic.append(vmini(p.d))}
     t.append(av,callName(p.id,ic));
-    t.onclick=ev=>{ev.stopPropagation();openCard(p.id,t,'right')};t.oncontextmenu=ev=>personMenu(ev,p.id);tiles.push(t);
+    focusable(t,'u:'+p.id);t.oncontextmenu=ev=>personMenu(ev,p.id);return t;
+  };
+  for(const p of list){
+    const t=person(p);tiles.push(t);
+    if(callFocus==='u:'+p.id){const small=person(p);small.classList.add('dim');tiles.push(small)} // the one shown large stays in the row below too, dimmed
   }
-  if(here&&!info.dm&&list.length<2){ // alone: something to do
+  if(here&&!info.dm&&list.length<2&&!callFocus){ // alone: something to do
     const t=el('div','hbvt hbinvite'),i=el('i');i.innerHTML=ACT_ICON;const row=el('div');
     if(callCanInvite(info)){const a=el('button',null,'Invite to Voice');a.type='button';a.onclick=()=>invDialog();row.append(a)}
     const c=el('button',null,'Choose Activity');c.type='button';c.onclick=()=>window.hubActivities&&window.hubActivities.open({chan:vview});row.append(c);t.append(i,row);tiles.push(t);
   }
   if(!list.length)tiles.push(el('div','hbcempty','Nobody is here yet. Be the first to join.'));
+  const big=callFocus&&tiles.find(t=>t.dataset.key===callFocus);
+  if(big){big.classList.add('big');if(tiles.length>1){callPillDraw();tiles.push(callPill)}}
+  else if(callFocus){callFocus='';return renderVoiceMain()}
   const out=[callTiles];if(vnote)out.push(el('div','hbcnote',vnote));out.push(callBar(info,here));
   const fresh=callBox.parentNode!==sc;
   keepPlace(callTiles,tiles);keepPlace(callBox,out);keepPlace(sc,[callBox]);
