@@ -2842,6 +2842,10 @@ time.hbts{background:var(--o14,#ffffff14);border-radius:4px;padding:0 3px;cursor
 /* channel settings: full screen, Overview and Permissions */
 #hxcols.vcmode #hxwho{display:none}#hxvchat{flex:none;min-width:460px;max-width:70vw;background:var(--k1b2724,#1b2724);border-left:1px solid var(--k2c3d39,#2c3d39);display:flex;flex-direction:column;position:relative;min-height:0}
 #hxvchat .vcres{position:absolute;left:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5}#hxvchat .vcres:hover,body.vcdrag #hxvchat .vcres{background:#5b8cff55}body.vcdrag{user-select:none;cursor:col-resize}
+/* the names and buttons round the chat cannot be highlighted by dragging; messages and text boxes still can */
+#hxtop,#hxrail,#hxside,#hxvc,#hxme,#hxhead,.vchead,.hbcall{user-select:none;-webkit-user-select:none}
+:is(#hxtop,#hxside,#hxhead,.hbcall) :is(input,textarea){user-select:text;-webkit-user-select:text}
+.vchead .vcic{line-height:0;color:var(--dim);flex:none}.vchead .sp{flex:1}
 .vchead{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--k2c3d39,#2c3d39);flex:none;font-weight:700}.vchead small{color:var(--dim);font-weight:400;flex:1}.vchead .vcx{background:none;border:0;color:var(--dim);cursor:pointer;font-size:15px}.vchead .vcx:hover{color:var(--kfff,#fff)}
 #hxvchat #hxscroll{flex:1;overflow:auto;padding:8px 0 14px;min-height:0}
 .csov{position:fixed;inset:0;z-index:140;background:var(--k1b2724,#1b2724);color:var(--ink);display:flex;font-size:14px}
@@ -5242,7 +5246,7 @@ const enc=new TextEncoder(),dec=new TextDecoder(),$=id=>document.getElementById(
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let base='',token='',key=null,owner=false;
-const BUILD='554715866d'; // replaced when the page is built
+const BUILD='f989cb0f37'; // replaced when the page is built
 
 /* ---- photos lose their hidden details (where, when, which camera) before they are encrypted. The bytes are blanked
    where they are, so the file keeps its size and the picture itself is not touched; only "which way up" stays ---- */
@@ -21911,7 +21915,7 @@ function netTip(b){netTipClose();if(!$('hxnet'))bubble(b,'hxnettip',b.dataset.ms
 function bubble(b,id,text){
   const t=el('div','hxtip',text);t.id=id;(document.fullscreenElement||document.body).append(t);
   const r=b.getBoundingClientRect(),mid=r.left+r.width/2,x=Math.max(6,mid-t.offsetWidth/2);
-  const low=r.top-t.offsetHeight-9<4;t.classList.toggle('low',low);t.style.left=x+'px';t.style.top=(low?r.bottom+9:r.top-t.offsetHeight-9)+'px';t.style.setProperty('--at',(mid-x)+'px');
+  const low=!!b.dataset.tiplow||r.top-t.offsetHeight-9<4;t.classList.toggle('low',low);t.style.left=x+'px';t.style.top=(low?r.bottom+9:r.top-t.offsetHeight-9)+'px';t.style.setProperty('--at',(mid-x)+'px');
 }
 function netOpen(){
   netClose();const a=$('hxping');if(!a)return;
@@ -25619,8 +25623,9 @@ function vchatEnter(info){
     sc.replaceWith(stage);
     p.append(sc,comp);
   }
-  const h=$('hxvchead');h.replaceChildren(el('span','vcic','💬'),el('b',null,info.t||'Voice'),el('small',null,'Voice chat'));
-  const x=el('button','vcx','✕');x.type='button';x.title='Close the chat';x.onclick=()=>vchatClose();h.append(x);
+  const h=$('hxvchead');const ic=el('span','vcic');ic.innerHTML=CHATIC.replace('width="16" height="16"','width="20" height="20"'); // the same bubble as the button that opens this
+  h.replaceChildren(ic,el('b',null,info.t||'Voice'),el('span','sp'));
+  const x=el('button','vcx','✕');x.type='button';x.setAttribute('aria-label','Close');tipOn(x,'Close');x.dataset.tiplow='1';x.onclick=()=>{$('hxvtip')?.remove();vchatClose()};h.append(x);
   $('hxcols').classList.add('vcmode');vchatOn=true;
   if(cur&&cur.ac)cur.ac.abort();
   cur=fresh(info);cur.vchat=true;
@@ -26240,7 +26245,7 @@ const qText=(h,f)=>h?h+'P '+(f||30)+'FPS':'';
 function renderVoiceMain(){
   const info=vinfo(vview);if(!info)return;
   $('hxhp').replaceChildren();$('hxhl').replaceChildren(el('span',null,(info.dm?'📞 ':'🔊 ')+(info.t||'')),...(info.private?[el('small',null,'🔒 private')]:[]),el('span','sp'));
-  if(!info.dm){const cb=el('button','hbpinbtn hbchatbtn'+(vchatOn?' on':''));cb.type='button';cb.innerHTML=CHATIC.replace('width="16" height="16"','width="20" height="20"');tipOn(cb,vchatOn?'Hide Chat':'Show Chat');cb.onclick=()=>{$('hxvtip')?.remove();openVoiceChat(vview)};$('hxhp').append(cb)}
+  if(!info.dm&&!vchatOn){const cb=el('button','hbpinbtn hbchatbtn');cb.type='button';cb.innerHTML=CHATIC.replace('width="16" height="16"','width="20" height="20"');tipOn(cb,'Show Chat');cb.onclick=()=>{$('hxvtip')?.remove();openVoiceChat(vview)};$('hxhp').append(cb)}
   $('hxtitle').textContent=info.t||'Voice';if(!vchatOn)$('hxcomp').replaceChildren();
   const sc=$('hxvstage')||$('hxscroll'),list=voiceBy[vview]||[],tiles=[],here=V.ch===vview;
   const watching=WV&&WV.ch===vview?WV:null;
